@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest'
+import type { BuyingGuide } from '../../types'
+import {
+  GUIDE_CHECKLIST_ID,
+  GUIDE_CHECKLIST_TITLE,
+  GUIDES_PATH,
+  buildGuideArticleJsonLd,
+  buildGuideBreadcrumb,
+  buildGuideToc,
+  countGuideWords,
+  estimateGuideReadingMinutes,
+  formatGuideDate,
+  formatGuideReadingTime,
+  formatGuideTableCell,
+  guidePath,
+  pickOtherGuides,
+} from '../../utils/guide'
+
+const GUIDE: BuyingGuide = {
+  slug: 'ornek-rehber',
+  title: 'Örnek Satın Alma Rehberi',
+  seoTitle: 'Örnek Rehber',
+  summary: 'Kısa bir özet metni.',
+  categorySlug: 'camasir-makinesi',
+  image: '/images/lifestyle/camasir-1.webp',
+  imageAlt: 'Çamaşır makinesi',
+  imageWidth: 800,
+  imageHeight: 450,
+  readingMinutes: 1,
+  updatedAt: '2026-12-02',
+  order: 1,
+  sections: [
+    {
+      id: 'kapasite',
+      title: 'Kapasite',
+      paragraphs: ['Bir iki üç dört.', 'Beş altı.'],
+      tips: ['Yedi sekiz dokuz.'],
+      table: { caption: 'Tablo başlığı', columns: ['A', 'B'], rows: [['1 kg', '2 kg']] },
+    },
+    { id: 'enerji', title: 'Enerji etiketi', paragraphs: ['On.'] },
+  ],
+  checklist: ['Ölçtünüz mü?', 'Karşılaştırdınız mı?'],
+}
+
+describe('formatGuideDate', () => {
+  it('YYYY-MM-DD değerini Türkçe uzun tarihe çevirir (Date/Intl kullanmadan)', () => {
+    expect(formatGuideDate('2026-12-16')).toBe('16 Aralık 2026')
+    expect(formatGuideDate('2026-11-18')).toBe('18 Kasım 2026')
+    expect(formatGuideDate('2026-02-01')).toBe('1 Şubat 2026')
+    expect(formatGuideDate(' 2026-08-09 ')).toBe('9 Ağustos 2026')
+  })
+
+  it('biçim dışı ya da geçersiz ay/gün değerini olduğu gibi döndürür', () => {
+    expect(formatGuideDate('16.12.2026')).toBe('16.12.2026')
+    expect(formatGuideDate('2026-13-01')).toBe('2026-13-01')
+    expect(formatGuideDate('2026-12-00')).toBe('2026-12-00')
+    expect(formatGuideDate('')).toBe('')
+  })
+})
+
+describe('okuma süresi', () => {
+  it('formatGuideReadingTime en az 1 dakika gösterir', () => {
+    expect(formatGuideReadingTime(5)).toBe('5 dk okuma')
+    expect(formatGuideReadingTime(0)).toBe('1 dk okuma')
+    expect(formatGuideReadingTime(Number.NaN)).toBe('1 dk okuma')
+    expect(formatGuideReadingTime(4.6)).toBe('5 dk okuma')
+  })
+
+  it('countGuideWords başlık, özet, bölümler, tablo ve kontrol listesini sayar', () => {
+    // başlık 4 + özet 4 + "Kapasite" 1 + paragraflar 6 + ipucu 3 + tablo (2 + 2 + 4) + "Enerji etiketi" 2 + "On." 1 + liste 4
+    expect(countGuideWords(GUIDE)).toBe(33)
+  })
+
+  it('formatGuideTableCell sayıyı birimiyle bölünmez boşlukla birleştirir, aralık tirelerine dokunmaz', () => {
+    const nbsp = '\u00A0'
+    expect(formatGuideTableCell('42 dB(A)')).toBe(`42${nbsp}dB(A)`)
+    expect(formatGuideTableCell('84,5 cm')).toBe(`84,5${nbsp}cm`)
+    expect(formatGuideTableCell('75 cm genişlik, 476 L')).toBe(`75${nbsp}cm genişlik, 476${nbsp}L`)
+    expect(formatGuideTableCell('60 x 56 x 55 cm')).toBe(`60${nbsp}x 56${nbsp}x 55${nbsp}cm`)
+    expect(formatGuideTableCell('70 – 72')).toBe('70 – 72')
+    expect(formatGuideTableCell('Elektrik')).toBe('Elektrik')
+    // Kelime sayısı değişmez (U+00A0 de boşluk sayılır)
+    expect(formatGuideTableCell('2–3 kez').split(/\s+/)).toHaveLength(2)
+  })
+
+  it('estimateGuideReadingMinutes dakikada 180 kelimeyle yuvarlar, en az 1 döndürür', () => {
+    expect(estimateGuideReadingMinutes(900)).toBe(5)
+    expect(estimateGuideReadingMinutes(753)).toBe(4)
+    expect(estimateGuideReadingMinutes(10)).toBe(1)
+    expect(estimateGuideReadingMinutes(0)).toBe(1)
+    expect(estimateGuideReadingMinutes(600, 200)).toBe(3)
+  })
+})
+
+describe('buildGuideToc', () => {
+  it('bölümleri sırasıyla, ardından kontrol listesini listeler', () => {
+    expect(buildGuideToc(GUIDE)).toEqual([
+      { id: 'kapasite', title: 'Kapasite' },
+      { id: 'enerji', title: 'Enerji etiketi' },
+      { id: GUIDE_CHECKLIST_ID, title: GUIDE_CHECKLIST_TITLE },
+    ])
+  })
+
+  it('kontrol listesi boşsa o öğe eklenmez; başlıksız bölüm atlanır', () => {
+    const guide = { ...GUIDE, checklist: [], sections: [...GUIDE.sections, { id: 'bos', title: '  ', paragraphs: ['x'] }] }
+    expect(buildGuideToc(guide).map((item) => item.id)).toEqual(['kapasite', 'enerji'])
+  })
+})
+
+describe('kırıntı, yol ve diğer rehberler', () => {
+  it('buildGuideBreadcrumb: Ana Sayfa › Satın Alma Rehberleri › başlık', () => {
+    expect(buildGuideBreadcrumb(GUIDE)).toEqual([
+      { label: 'Ana Sayfa', to: '/' },
+      { label: 'Satın Alma Rehberleri', to: GUIDES_PATH },
+      { label: 'Örnek Satın Alma Rehberi' },
+    ])
+    expect(buildGuideBreadcrumb(null)).toEqual([{ label: 'Ana Sayfa', to: '/' }, { label: 'Satın Alma Rehberleri' }])
+  })
+
+  it('guidePath slug kodlar', () => {
+    expect(guidePath('buzdolabi-secimi')).toBe('/buying-guides/buzdolabi-secimi')
+    expect(guidePath('a b')).toBe('/buying-guides/a%20b')
+  })
+
+  it('pickOtherGuides geçerli rehberi çıkarır, order sırasıyla en çok limit kadar döndürür', () => {
+    const list = [
+      { slug: 'c', order: 3 },
+      { slug: 'a', order: 1 },
+      { slug: 'd', order: 4 },
+      { slug: 'b', order: 2 },
+    ]
+    expect(pickOtherGuides(list, 'b').map((guide) => guide.slug)).toEqual(['a', 'c', 'd'])
+    expect(pickOtherGuides(list, 'a', 2).map((guide) => guide.slug)).toEqual(['b', 'c'])
+    expect(pickOtherGuides(list, 'yok', 0)).toEqual([])
+    expect(list.map((guide) => guide.slug)).toEqual(['c', 'a', 'd', 'b'])
+  })
+})
+
+describe('buildGuideArticleJsonLd', () => {
+  it('mutlak adreslerle schema.org Article üretir', () => {
+    const data = buildGuideArticleJsonLd(GUIDE, 'https://profilo.example/')
+    expect(data).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: 'Örnek Satın Alma Rehberi',
+      description: 'Kısa bir özet metni.',
+      image: ['https://profilo.example/images/lifestyle/camasir-1.webp'],
+      dateModified: '2026-12-02',
+      inLanguage: 'tr-TR',
+      url: 'https://profilo.example/buying-guides/ornek-rehber',
+      mainEntityOfPage: { '@type': 'WebPage', '@id': 'https://profilo.example/buying-guides/ornek-rehber' },
+      publisher: { '@type': 'Organization', name: 'Profilo' },
+      wordCount: 33,
+    })
+  })
+})
