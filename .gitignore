@@ -25,12 +25,17 @@ ui-debug.log*
 # Test / kapsama
 coverage
 
+# Firebase CLI önbelleği ve TypeScript artımlı derleme dosyaları
+.firebase/
+*.tsbuildinfo
+
 # IDE / OS
 .idea
 .vscode/*
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Ders belgesi ve yerel ajan ayarları (repoya girmez)
 /proje_gereksinimleri.pdf
