@@ -1,0 +1,165 @@
+[
+  {
+    "slug": "bogazici-ev-teknolojileri-besiktas",
+    "name": "Boğaziçi Ev Teknolojileri",
+    "city": "İstanbul",
+    "district": "Beşiktaş",
+    "address": "Çınaraltı Mah. Lale Sok. No: 12, Beşiktaş/İstanbul",
+    "phone": "0(212) 000 00 11",
+    "hours": "Pzt-Cmt 09:00-19:00",
+    "services": [
+      "Satış",
+      "Kurulum",
+      "Teknik Servis"
+    ]
+  },
+  {
+    "slug": "anadolu-yakasi-elektrik-kadikoy",
+    "name": "Anadolu Yakası Elektrik",
+    "city": "İstanbul",
+    "district": "Kadıköy",
+    "address": "Sahilyolu Mah. Martı Cad. No: 48, Kadıköy/İstanbul",
+    "phone": "0(216) 000 00 12",
+    "hours": "Pzt-Cmt 09:30-19:30",
+    "services": [
+      "Satış",
+      "Kurulum",
+      "Yedek Parça"
+    ]
+  },
+  {
+    "slug": "kordon-beyaz-esya-konak",
+    "name": "Kordon Beyaz Eşya",
+    "city": "İzmir",
+    "district": "Konak",
+    "address": "Kordonboyu Mah. Palmiye Sok. No: 7, Konak/İzmir",
+    "phone": "0(232) 000 00 13",
+    "hours": "Pzt-Cmt 09:00-19:00",
+    "services": [
+      "Satış",
+      "Kurulum"
+    ]
+  },
+  {
+    "slug": "ege-ev-aletleri-bornova",
+    "name": "Ege Ev Aletleri",
+    "city": "İzmir",
+    "district": "Bornova",
+    "address": "Zeytinlik Mah. Defne Cad. No: 21, Bornova/İzmir",
+    "phone": "0(232) 000 00 14",
+    "hours": "Her gün 10:00-22:00",
+    "services": [
+      "Satış",
+      "Teknik Servis",
+      "Yedek Parça"
+    ]
+  },
+  {
+    "slug": "uludag-elektrik-pazarlama-nilufer",
+    "name": "Uludağ Elektrik Pazarlama",
+    "city": "Bursa",
+    "district": "Nilüfer",
+    "address": "Çamlıca Mah. Kestane Sok. No: 5, Nilüfer/Bursa",
+    "phone": "0(224) 000 00 15",
+    "hours": "Pzt-Cmt 09:00-19:00",
+    "services": [
+      "Satış",
+      "Kurulum",
+      "Teknik Servis"
+    ]
+  },
+  {
+    "slug": "akdeniz-ev-dunyasi-muratpasa",
+    "name": "Akdeniz Ev Dünyası",
+    "city": "Antalya",
+    "district": "Muratpaşa",
+    "address": "Portakal Mah. Turunç Cad. No: 33, Muratpaşa/Antalya",
+    "phone": "0(242) 000 00 16",
+    "hours": "Her gün 10:00-22:00",
+    "services": [
+      "Satış",
+      "Kurulum"
+    ]
+  },
+  {
+    "slug": "porsuk-beyaz-esya-tepebasi",
+    "name": "Porsuk Beyaz Eşya",
+    "city": "Eskişehir",
+    "district": "Tepebaşı",
+    "address": "Köprübaşı Mah. Kanal Sok. No: 9, Tepebaşı/Eskişehir",
+    "phone": "0(222) 000 00 17",
+    "hours": "Pzt-Cmt 09:00-18:30",
+    "services": [
+      "Satış",
+      "Yedek Parça"
+    ]
+  },
+  {
+    "slug": "korfez-ev-teknolojileri-izmit",
+    "name": "Körfez Ev Teknolojileri",
+    "city": "Kocaeli",
+    "district": "İzmit",
+    "address": "Liman Mah. Gemi Sok. No: 14, İzmit/Kocaeli",
+    "phone": "0(262) 000 00 18",
+    "hours": "Pzt-Cmt 09:00-19:00",
+    "services": [
+      "Satış",
+      "Kurulum",
+      "Teknik Servis",
+      "Yedek Parça"
+    ]
+  },
+  {
+    "slug": "travertin-elektronik-merkezefendi",
+    "name": "Travertin Elektronik",
+    "city": "Denizli",
+    "district": "Merkezefendi",
+    "address": "Bağlar Mah. Asma Sok. No: 26, Merkezefendi/Denizli",
+    "phone": "0(258) 000 00 19",
+    "hours": "Pzt-Cmt 09:00-19:00",
+    "services": [
+      "Satış",
+      "Teknik Servis"
+    ]
+  },
+  {
+    "slug": "trakya-ev-aletleri-suleymanpasa",
+    "name": "Trakya Ev Aletleri",
+    "city": "Tekirdağ",
+    "district": "Süleymanpaşa",
+    "address": "Ayçiçeği Mah. Rüzgâr Cad. No: 3, Süleymanpaşa/Tekirdağ",
+    "phone": "0(282) 000 00 20",
+    "hours": "Pzt-Cmt 09:00-18:30",
+    "services": [
+      "Satış",
+      "Kurulum"
+    ]
+  },
+  {
+    "slug": "yalikavak-elektrik-bodrum",
+    "name": "Yalıkavak Elektrik",
+    "city": "Muğla",
+    "district": "Bodrum",
+    "address": "Begonvil Mah. Yelken Sok. No: 18, Bodrum/Muğla",
+    "phone": "0(252) 000 00 21",
+    "hours": "Her gün 10:00-21:00",
+    "services": [
+      "Satış",
+      "Kurulum",
+      "Teknik Servis"
+    ]
+  },
+  {
+    "slug": "zeytin-dali-beyaz-esya-edremit",
+    "name": "Zeytin Dalı Beyaz Eşya",
+    "city": "Balıkesir",
+    "district": "Edremit",
+    "address": "Körfez Mah. Zeytin Cad. No: 41, Edremit/Balıkesir",
+    "phone": "0(266) 000 00 22",
+    "hours": "Pzt-Cmt 09:00-19:00",
+    "services": [
+      "Satış",
+      "Yedek Parça"
+    ]
+  }
+]

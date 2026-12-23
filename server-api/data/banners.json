@@ -1,0 +1,101 @@
+[
+  {
+    "id": "home-hero-1",
+    "placement": "home-hero",
+    "title": "Oh be Profilo yapmış!",
+    "text": "Lekeye, kırışıklığa ve uzun yıkama sürelerine veda edin; çamaşır günleri artık çok daha kolay.",
+    "image": "/images/banners/hero-camasir.webp",
+    "mobileImage": "/images/banners/hero-camasir-mobile.webp",
+    "ctaLabel": "Hemen Keşfet!",
+    "link": "/category/camasir-makinesi",
+    "order": 1
+  },
+  {
+    "id": "home-hero-2",
+    "placement": "home-hero",
+    "title": "Büyük yükler tek seferde",
+    "text": "11 kg kapasiteye varan çamaşır makineleriyle nevresimden battaniyeye her şeyi bir kerede yıkayın.",
+    "image": "/images/banners/hero-camasir-2.webp",
+    "mobileImage": null,
+    "ctaLabel": "Modelleri İncele",
+    "link": "/campaigns/camasir-kurutma-15000",
+    "order": 2
+  },
+  {
+    "id": "home-hero-3",
+    "placement": "home-hero",
+    "title": "Evinizi cebinizden yönetin",
+    "text": "Home Connect ile cihazlarınızı uygulamadan başlatın, takip edin ve yeni programlar indirin.",
+    "image": "/images/banners/hero-homeconnect.webp",
+    "mobileImage": null,
+    "ctaLabel": "Home Connect Ürünleri",
+    "link": "/brand/home-connect",
+    "order": 3
+  },
+  {
+    "id": "home-feature-1",
+    "placement": "home-feature",
+    "title": "XXL buzdolapları",
+    "text": "Geniş iç hacim ve nem kontrollü çekmecelerle haftalık alışverişiniz tek seferde yerleşsin.",
+    "image": "/images/features/xxl-buzdolabi.webp",
+    "mobileImage": null,
+    "ctaLabel": "Keşfet",
+    "link": "/brand/xxl-seri",
+    "order": 1
+  },
+  {
+    "id": "home-feature-2",
+    "placement": "home-feature",
+    "title": "Kendini temizleyen filtre",
+    "text": "Her yıkamada kendini temizleyen filtreyle bulaşık makinenizin bakımı çok daha kolay.",
+    "image": "/images/features/kendini-temizleyen-filtre.webp",
+    "mobileImage": null,
+    "ctaLabel": "Keşfet",
+    "link": "/category/bulasik-makinesi",
+    "order": 2
+  },
+  {
+    "id": "home-feature-3",
+    "placement": "home-feature",
+    "title": "11 kg kapasite",
+    "text": "Kalabalık ailelerin çamaşır yükü için geniş tamburlu modeller.",
+    "image": "/images/features/11kg-kapasite.webp",
+    "mobileImage": null,
+    "ctaLabel": "Keşfet",
+    "link": "/category/camasir-makinesi?capacity=11-kg",
+    "order": 3
+  },
+  {
+    "id": "home-feature-4",
+    "placement": "home-feature",
+    "title": "Fiyat listeleri",
+    "text": "Tüm ürünlerin güncel fiyatlarını tek sayfada karşılaştırın.",
+    "image": "/images/features/fiyat-listeleri.webp",
+    "mobileImage": null,
+    "ctaLabel": "Tüm Ürünler",
+    "link": "/products",
+    "order": 4
+  },
+  {
+    "id": "home-promo-1",
+    "placement": "home-promo",
+    "title": "Benim Profilom",
+    "text": "Üye olun; siparişlerinizi takip edin, favorilerinizi kaydedin ve size özel fırsatlardan ilk siz haberdar olun.",
+    "image": "/images/features/benimprofilom.webp",
+    "mobileImage": null,
+    "ctaLabel": "Hemen üye ol!",
+    "link": "/register",
+    "order": 1
+  },
+  {
+    "id": "campaigns-hero-1",
+    "placement": "campaigns-hero",
+    "title": "Kampanyalar",
+    "text": "Beyaz eşyadan küçük ev aletlerine, size özel fırsatları kaçırmayın.",
+    "image": "/images/banners/hero-kampanya.webp",
+    "mobileImage": "/images/banners/hero-kampanya-mobile.webp",
+    "ctaLabel": "Fırsatları Gör",
+    "link": "/campaigns",
+    "order": 1
+  }
+]

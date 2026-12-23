@@ -1,0 +1,154 @@
+[
+  {
+    "slug": "siparis-ve-teslimat",
+    "title": "Sipariş ve Teslimat",
+    "items": [
+      {
+        "question": "Siparişimi nasıl takip edebilirim?",
+        "answer": "Siparişinizin durumunu Hesabım > Siparişlerim sayfasından izleyebilirsiniz. Siparişiniz kargoya verildiğinde ayrıca e-posta ile bilgilendirilirsiniz."
+      },
+      {
+        "question": "Teslimat ne kadar sürer?",
+        "answer": "Küçük ev aletleri ve bakım ürünleri genellikle 1-3 iş günü içinde teslim edilir. Beyaz eşya, ankastre ürünler ve klimalarda teslimat süresi bölgenize ve stok durumuna göre 2-20 gün arasında değişebilir."
+      },
+      {
+        "question": "Kargo ücreti ne kadar?",
+        "answer": "2.000 TL ve üzeri siparişlerde standart teslimat ücretsizdir; bu tutarın altındaki siparişlerde 99,90 TL teslimat ücreti uygulanır. Hızlı teslimat ve randevulu teslimat seçeneklerinin ücretleri ödeme adımında gösterilir."
+      },
+      {
+        "question": "Büyük ev aletlerinde kurulum hizmeti var mı?",
+        "answer": "Randevulu teslimat ve kurulum seçeneğini tercih ederseniz ürününüz belirlediğiniz gün teslim edilir ve kurulumu yetkili servis tarafından yapılır. 10.000 TL ve üzeri siparişlerde bu hizmet ücretsizdir."
+      },
+      {
+        "question": "Teslimat adresimi değiştirebilir miyim?",
+        "answer": "Siparişiniz hazırlanma aşamasına geçmeden önce müşteri hizmetleriyle iletişime geçerek adres değişikliği talep edebilirsiniz. Kargoya verilmiş siparişlerde adres değiştirilemez."
+      }
+    ]
+  },
+  {
+    "slug": "odeme-ve-taksit",
+    "title": "Ödeme ve Taksit",
+    "items": [
+      {
+        "question": "Hangi ödeme yöntemlerini kullanabilirim?",
+        "answer": "Visa ve Mastercard logolu kredi ve banka kartlarıyla ödeme yapabilirsiniz. Kart bilgileriniz güvenli bağlantı üzerinden iletilir ve sistemde saklanmaz."
+      },
+      {
+        "question": "Taksitli alışveriş yapabilir miyim?",
+        "answer": "Kredi kartınızla 2, 3, 6, 9 ve 12 taksit seçeneklerinden yararlanabilirsiniz. 3 taksite kadar vade farkı uygulanmaz; daha uzun vadelerde aylık vade farkı ödeme adımında açıkça gösterilir."
+      },
+      {
+        "question": "Kupon kodumu nasıl kullanırım?",
+        "answer": "Sepet sayfasındaki kupon alanına kodunuzu yazıp Uygula düğmesine basmanız yeterlidir. Kuponun geçerli olması için sepet tutarının kuponda belirtilen alt limiti karşılaması gerekir."
+      },
+      {
+        "question": "Ödemem neden reddedildi?",
+        "answer": "Yetersiz kart limiti, hatalı girilen kart bilgileri veya bankanızın güvenlik kontrolleri ödemenin reddedilmesine yol açabilir. Bilgilerinizi kontrol ettikten sonra tekrar deneyebilir ya da bankanızla görüşebilirsiniz."
+      },
+      {
+        "question": "Faturamı nereden görüntüleyebilirim?",
+        "answer": "Siparişinize ait fatura ürün tesliminden sonra e-posta adresinize gönderilir. Sipariş detaylarına Hesabım > Siparişlerim sayfasından da ulaşabilirsiniz."
+      }
+    ]
+  },
+  {
+    "slug": "iade-ve-degisim",
+    "title": "İade ve Değişim",
+    "items": [
+      {
+        "question": "Ürünü hangi süre içinde iade edebilirim?",
+        "answer": "Teslim aldığınız tarihten itibaren 14 gün içinde, kullanılmamış ve ambalajı açılmamış ürünler için iade talebi oluşturabilirsiniz."
+      },
+      {
+        "question": "İade sürecini nasıl başlatırım?",
+        "answer": "Müşteri hizmetlerini arayarak veya Bize Ulaşın formunu doldurarak iade talebinizi iletebilirsiniz. Talebiniz onaylandığında ürün adresinizden teslim alınır."
+      },
+      {
+        "question": "İade ücretim ne zaman hesabıma geçer?",
+        "answer": "İade edilen ürün depomuza ulaşıp kontrol edildikten sonra ücret iadesi 3 iş günü içinde başlatılır. Tutarın kartınıza yansıma süresi bankanıza göre değişebilir."
+      },
+      {
+        "question": "Hasarlı gelen ürün için ne yapmalıyım?",
+        "answer": "Teslimat sırasında ambalajda hasar fark ederseniz tutanak tutulmasını isteyerek ürünü teslim almayabilirsiniz. Sonradan fark edilen hasarları 48 saat içinde müşteri hizmetlerine bildirmeniz gerekir."
+      },
+      {
+        "question": "Kurulumu yapılmış ürünü değiştirebilir miyim?",
+        "answer": "Kurulumu yapılmış ürünlerde değişim, yetkili servisin tespit ettiği üretim kaynaklı arızalarda mümkündür."
+      }
+    ]
+  },
+  {
+    "slug": "garanti-ve-servis",
+    "title": "Garanti ve Servis",
+    "items": [
+      {
+        "question": "Ürünlerin garanti süresi ne kadar?",
+        "answer": "Tüm ürünler en az 2 yıl garanti kapsamındadır. Bazı modellerde motor veya kompresör için 10 yıla varan ek garanti sunulur; bu bilgi ürün sayfasında yer alır."
+      },
+      {
+        "question": "Garanti belgemi kaybettim, ne yapmalıyım?",
+        "answer": "Garanti kaydınız ürünün seri numarası üzerinden takip edilir. Fatura veya sipariş numaranızla müşteri hizmetlerine başvurarak garanti durumunuzu öğrenebilirsiniz."
+      },
+      {
+        "question": "Servis talebi nasıl oluşturabilirim?",
+        "answer": "Servis Hizmetlerimiz sayfasındaki çevrim içi formu doldurarak, müşteri hizmetleri hattını arayarak veya Bize Ulaşın formunu kullanarak servis talebi oluşturabilirsiniz. Talebiniz bölgenizdeki yetkili servise yönlendirilir; kaydınızın durumunu kayıt numaranız ve telefonunuzun son 4 hanesiyle Onarım Takibi sayfasından izleyebilirsiniz."
+      },
+      {
+        "question": "Garanti kapsamı dışında kalan durumlar nelerdir?",
+        "answer": "Kullanım kılavuzuna aykırı kullanım, yetkisiz kişilerin müdahalesi ve taşıma sırasında oluşan hasarlar garanti kapsamı dışındadır."
+      },
+      {
+        "question": "Ürünümün kurulumunu kim yapar?",
+        "answer": "Kurulum gerektiren ürünlerde kurulum yetkili servis tarafından yapılır. Randevulu teslimatı seçmediyseniz ürün teslim edildikten sonra servis randevusu oluşturabilirsiniz."
+      }
+    ]
+  },
+  {
+    "slug": "uyelik-ve-hesap",
+    "title": "Üyelik ve Hesap",
+    "items": [
+      {
+        "question": "Nasıl üye olabilirim?",
+        "answer": "Sağ üst köşedeki kullanıcı simgesine tıklayıp kayıt formunu doldurabilirsiniz. Üyeliğinizle siparişlerinizi takip edebilir, favori ürünlerinizi kaydedebilirsiniz."
+      },
+      {
+        "question": "Şifremi unuttum, ne yapmalıyım?",
+        "answer": "Giriş sayfasındaki Şifremi Unuttum bağlantısını kullanarak e-posta adresinize şifre sıfırlama bağlantısı gönderebilirsiniz."
+      },
+      {
+        "question": "Adres bilgilerimi nasıl güncellerim?",
+        "answer": "Hesabım > Adreslerim sayfasından yeni adres ekleyebilir, mevcut adreslerinizi düzenleyebilir veya varsayılan adresinizi değiştirebilirsiniz."
+      },
+      {
+        "question": "Üyeliğimi nasıl silebilirim?",
+        "answer": "Üyeliğinizin silinmesi için Bize Ulaşın formundan talepte bulunabilirsiniz. Talebiniz kişisel verilerin korunması mevzuatına uygun şekilde işleme alınır."
+      }
+    ]
+  },
+  {
+    "slug": "site-kullanimi",
+    "title": "Site Kullanımı",
+    "items": [
+      {
+        "question": "Aradığım ürünü nasıl bulabilirim?",
+        "answer": "Üst menüdeki arama alanına ürün adı, model kodu veya kategori yazarak arama yapabilirsiniz. Kategori sayfalarındaki filtrelerle sonuçları kapasite, renk ve enerji sınıfına göre daraltabilirsiniz."
+      },
+      {
+        "question": "Favori listemi nasıl kullanırım?",
+        "answer": "Ürün kartlarındaki kalp simgesine tıklayarak ürünleri favorilerinize ekleyebilirsiniz. Favorilerinize Hesabım > Favorilerim sayfasından ulaşabilirsiniz."
+      },
+      {
+        "question": "Fiyatlar neden değişiyor?",
+        "answer": "Ürün fiyatları kampanya dönemlerine ve stok durumuna göre güncellenebilir. Sepetinizdeki ürünlerin güncel fiyatı ödeme adımında yeniden kontrol edilir."
+      },
+      {
+        "question": "Yetkili satıcıları nasıl bulabilirim?",
+        "answer": "Yetkili Satıcılar sayfasında şehir seçerek veya mağaza adıyla arama yaparak size en yakın satış noktasını bulabilirsiniz."
+      },
+      {
+        "question": "Bu site gerçek alışveriş için mi kullanılıyor?",
+        "answer": "Hayır. Bu site eğitim amaçlı hazırlanmış bir demodur; siparişler, ödemeler ve teslimatlar yalnızca simüle edilir."
+      }
+    ]
+  }
+]
