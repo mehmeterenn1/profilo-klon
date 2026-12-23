@@ -1,0 +1,211 @@
+/**
+ * Satın alma rehberleri — `server-api/data/guides.json` dosyasını BİR KEZ (modül yüklenirken) okur, yapısını doğrular
+ * ve slug dizini oluşturur. Dosya bozuksa (eksik alan, yinelenen slug / sıra / bölüm kimliği, katalogda olmayan
+ * kategori, sütun sayısı tutmayan tablo, site dışı bağlantı ...) sunucu açıklayıcı bir hatayla başlamaz
+ * (lib/data.ts ile aynı yaklaşım; o dosyaya dokunmadan katalogdaki kategori dizinini kullanır).
+ *
+ * Not: nuxt.config.ts prerender listesi ve /sitemap.xml rehber adreslerini bu dosyadaki `slug` alanlarından üretir;
+ * dosya bir JSON dizisi olarak kalmalıdır.
+ */
+import { readFileSync } from 'node:fs'
+import type { BuyingGuide, BuyingGuideSummary, GuideLink, GuideSection, GuideTable } from '../../types'
+import { catalog, DATA_DIR } from './data'
+import { isRecord } from './http'
+
+export const GUIDES_FILE = 'guides.json'
+
+/** Slug ve bölüm kimliği biçimi: küçük harf, rakam ve tek tire (ör. camasir-makinesi-secimi) */
+export const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/** Rehber sayfasında sabit bölümlerin kullandığı çapalar — veri bölümleri bunlarla çakışamaz */
+export const GUIDE_RESERVED_IDS: readonly string[] = ['main', 'kontrol-listesi', 'ilgili-urunler', 'diger-rehberler']
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Yapısal doğrulama (assertion fonksiyonları — `any` / tip zorlaması yok)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function fail(where: string, expected: string): never {
+  throw new Error(`Veri dosyası hatalı: ${where} → ${expected} bekleniyordu.`)
+}
+
+function record(value: unknown, where: string): Record<string, unknown> {
+  if (!isRecord(value)) fail(where, 'nesne')
+  return value
+}
+
+function nonEmpty(value: unknown, where: string): asserts value is string {
+  if (typeof value !== 'string' || value.trim() === '') fail(where, 'boş olmayan metin')
+}
+
+function positiveInt(value: unknown, where: string): asserts value is number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) fail(where, 'pozitif tam sayı')
+}
+
+function slugLike(value: unknown, where: string): asserts value is string {
+  if (typeof value !== 'string' || !GUIDE_SLUG_PATTERN.test(value)) fail(where, 'küçük harf, rakam ve tireden oluşan kimlik')
+}
+
+/** Boş olmayan metin dizisi (`allowEmpty`: boş dizi de kabul) */
+function textList(value: unknown, where: string, allowEmpty = false): asserts value is string[] {
+  if (!Array.isArray(value) || (!allowEmpty && value.length === 0)) fail(where, allowEmpty ? 'metin dizisi' : 'en az bir öğeli metin dizisi')
+  value.forEach((item: unknown, index: number) => nonEmpty(item, `${where}[${index}]`))
+}
+
+/** YYYY-MM-DD biçiminde ve takvimde gerçekten var olan tarih (ör. 2026-02-30 reddedilir) */
+function isoDate(value: unknown, where: string): asserts value is string {
+  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) fail(where, 'YYYY-MM-DD biçiminde tarih')
+  const parsed = new Date(`${value}T00:00:00Z`)
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) fail(where, 'geçerli bir takvim tarihi')
+}
+
+function parseTable(value: unknown, where: string): GuideTable {
+  const r = record(value, where)
+  nonEmpty(r.caption, `${where}.caption`)
+  textList(r.columns, `${where}.columns`)
+  const columns = r.columns
+  if (columns.length < 2) fail(`${where}.columns`, 'en az iki sütun')
+  // Aynı başlıklı iki sütun ekran okuyucuda (th scope="col") hücreleri ayırt edilemez kılar
+  if (new Set(columns.map((column) => column.trim())).size !== columns.length) {
+    fail(`${where}.columns`, 'birbirinden farklı sütun başlıkları')
+  }
+  if (!Array.isArray(r.rows) || r.rows.length === 0) fail(`${where}.rows`, 'en az bir satırlı dizi')
+  const rows = r.rows.map((row: unknown, index: number): string[] => {
+    const at = `${where}.rows[${index}]`
+    textList(row, at)
+    if (row.length !== columns.length) fail(at, `${columns.length} hücre (sütun sayısı kadar)`)
+    return [...row]
+  })
+  return { caption: r.caption, columns: [...columns], rows }
+}
+
+function parseLink(value: unknown, where: string): GuideLink {
+  const r = record(value, where)
+  nonEmpty(r.label, `${where}.label`)
+  nonEmpty(r.to, `${where}.to`)
+  // Yalnız site içi yol: "/" ile başlar, "//" (protokolsüz dış adres) ile başlamaz
+  if (!r.to.startsWith('/') || r.to.startsWith('//')) fail(`${where}.to`, '"/" ile başlayan site içi yol')
+  return { label: r.label, to: r.to }
+}
+
+function parseSection(value: unknown, where: string): GuideSection {
+  const r = record(value, where)
+  slugLike(r.id, `${where}.id`)
+  if (GUIDE_RESERVED_IDS.includes(r.id)) fail(`${where}.id`, `${GUIDE_RESERVED_IDS.join(', ')} dışında bir kimlik`)
+  const at = `${where} (${r.id})`
+  nonEmpty(r.title, `${at}.title`)
+  textList(r.paragraphs, `${at}.paragraphs`)
+  const section: GuideSection = { id: r.id, title: r.title, paragraphs: [...r.paragraphs] }
+  if (r.tips !== undefined) {
+    textList(r.tips, `${at}.tips`)
+    section.tips = [...r.tips]
+  }
+  if (r.table !== undefined) section.table = parseTable(r.table, `${at}.table`)
+  if (r.links !== undefined) {
+    if (!Array.isArray(r.links) || r.links.length === 0) fail(`${at}.links`, 'en az bir öğeli bağlantı dizisi')
+    section.links = r.links.map((link: unknown, index: number) => parseLink(link, `${at}.links[${index}]`))
+  }
+  return section
+}
+
+function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<string>): BuyingGuide {
+  const r = record(value, where)
+  slugLike(r.slug, `${where}.slug`)
+  const at = `${where} (${r.slug})`
+  nonEmpty(r.title, `${at}.title`)
+  nonEmpty(r.seoTitle, `${at}.seoTitle`)
+  nonEmpty(r.summary, `${at}.summary`)
+  if (r.summary.length > 160) fail(`${at}.summary`, 'en fazla 160 karakterlik özet')
+  nonEmpty(r.categorySlug, `${at}.categorySlug`)
+  if (!categorySlugs.has(r.categorySlug)) fail(`${at}.categorySlug`, 'categories.json içinde bulunan bir kategori')
+  nonEmpty(r.image, `${at}.image`)
+  if (!r.image.startsWith('/images/')) fail(`${at}.image`, '/images/ ile başlayan görsel yolu')
+  nonEmpty(r.imageAlt, `${at}.imageAlt`)
+  positiveInt(r.imageWidth, `${at}.imageWidth`)
+  positiveInt(r.imageHeight, `${at}.imageHeight`)
+  positiveInt(r.readingMinutes, `${at}.readingMinutes`)
+  isoDate(r.updatedAt, `${at}.updatedAt`)
+  positiveInt(r.order, `${at}.order`)
+
+  if (!Array.isArray(r.sections) || r.sections.length === 0) fail(`${at}.sections`, 'en az bir bölümlü dizi')
+  const sections = r.sections.map((section: unknown, index: number) => parseSection(section, `${at}.sections[${index}]`))
+  const ids = new Set<string>()
+  for (const section of sections) {
+    if (ids.has(section.id)) throw new Error(`Veri dosyası hatalı: ${at} içinde yinelenen bölüm kimliği "${section.id}".`)
+    ids.add(section.id)
+  }
+  textList(r.checklist, `${at}.checklist`)
+
+  return {
+    slug: r.slug,
+    title: r.title,
+    seoTitle: r.seoTitle,
+    summary: r.summary,
+    categorySlug: r.categorySlug,
+    image: r.image,
+    imageAlt: r.imageAlt,
+    imageWidth: r.imageWidth,
+    imageHeight: r.imageHeight,
+    readingMinutes: r.readingMinutes,
+    updatedAt: r.updatedAt,
+    order: r.order,
+    sections,
+    checklist: [...r.checklist],
+  }
+}
+
+/**
+ * Ham JSON'u doğrular ve `order`'a göre sıralı rehber listesi döndürür (saf fonksiyon — testlerde bozuk veriyle denenir).
+ * Slug ve sıra (order) değerleri dosya genelinde benzersiz olmalıdır.
+ */
+export function parseGuides(raw: unknown, categorySlugs: ReadonlySet<string>, file = GUIDES_FILE): BuyingGuide[] {
+  if (!Array.isArray(raw)) fail(file, 'dizi (JSON array)')
+  const guides = raw.map((item: unknown, index: number) => parseGuide(item, `${file}[${index}]`, categorySlugs))
+  const slugs = new Set<string>()
+  const orders = new Set<number>()
+  for (const guide of guides) {
+    if (slugs.has(guide.slug)) throw new Error(`Veri dosyası hatalı: ${file} içinde yinelenen slug "${guide.slug}".`)
+    if (orders.has(guide.order)) throw new Error(`Veri dosyası hatalı: ${file} içinde yinelenen sıra (order) ${guide.order}.`)
+    slugs.add(guide.slug)
+    orders.add(guide.order)
+  }
+  return guides.sort((a, b) => a.order - b.order)
+}
+
+/** Liste yanıtı için özet: bölümler ve kontrol listesi çıkarılır (alanlar açıkça seçilir — sözleşme dışı alan sızmaz) */
+export function toGuideSummary(guide: BuyingGuide): BuyingGuideSummary {
+  return {
+    slug: guide.slug,
+    title: guide.title,
+    seoTitle: guide.seoTitle,
+    summary: guide.summary,
+    categorySlug: guide.categorySlug,
+    image: guide.image,
+    imageAlt: guide.imageAlt,
+    imageWidth: guide.imageWidth,
+    imageHeight: guide.imageHeight,
+    readingMinutes: guide.readingMinutes,
+    updatedAt: guide.updatedAt,
+    order: guide.order,
+  }
+}
+
+export interface GuideCatalog {
+  /** order'a göre sıralı */
+  guides: BuyingGuide[]
+  guideBySlug: Map<string, BuyingGuide>
+}
+
+export function loadGuides(dir: URL = DATA_DIR, categorySlugs: ReadonlySet<string> = new Set(catalog.categoryBySlug.keys())): GuideCatalog {
+  let raw: unknown
+  try {
+    raw = JSON.parse(readFileSync(new URL(GUIDES_FILE, dir), 'utf8'))
+  } catch (cause) {
+    throw new Error(`Veri dosyası okunamadı: server-api/data/${GUIDES_FILE}`, { cause })
+  }
+  const guides = parseGuides(raw, categorySlugs)
+  return { guides, guideBySlug: new Map(guides.map((guide) => [guide.slug, guide])) }
+}
+
+export const guideCatalog: GuideCatalog = loadGuides()
