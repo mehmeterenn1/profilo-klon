@@ -1,0 +1,506 @@
+/* ==========================================================================
+   Profilo Klon — Tasarım sistemi (design tokens) ve temel stiller
+   Değerler profilo.com/tr/tr üzerinde ölçülen renk/tipografi/boşluklardan alınmıştır.
+   Kırılımlar: mobil < 720px · tablet ≥ 720px · masaüstü ≥ 1200px (geniş ekranları --container-max sınırlar)
+   ========================================================================== */
+
+/* Web yazı tipi (Source Sans 3, font-display: swap) gelene kadar kullanılan, ölçüleri ona uydurulmuş yerel Arial
+   yedeği: yazı tipi değişiminde satır yüksekliği ve metin/düğme genişlikleri neredeyse aynı kalır (düzen kayması
+   azalır). Değerler iki yazı tipinin dikey ölçülerinden (hhea) ve ortalama karakter genişliğinden hesaplandı.
+   Arial yoksa yüz yüklenmez, yığındaki sonraki aileye geçilir. */
+@font-face {
+  font-family: 'Source Sans 3 Fallback';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 92.2%;
+  ascent-override: 111.06%;
+  descent-override: 43.38%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Sans 3 Fallback';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 89.4%;
+  ascent-override: 114.54%;
+  descent-override: 44.74%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Sans 3 Fallback';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 91.85%;
+  ascent-override: 111.49%;
+  descent-override: 43.55%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* ---- Renkler ---- */
+  --color-text: #2b3345; /* başlık + gövde metni */
+  --color-text-secondary: #5d6474;
+  /* Faz 3 (WCAG 1.4.3): eski #959aa6 beyazda 2.82:1 idi → #666d7c beyazda 5.19:1, --color-surface-alt üzerinde 4.66:1 */
+  --color-text-muted: #666d7c;
+  --color-text-inverse: #ffffff;
+
+  /* Turuncu ölçeği (Faz 3 kontrast düzeltmesi; Profilo'nun #eb6e01 dolgusu beyaz metinle yalnız 3.11:1) */
+  --color-primary: #eb6e01; /* marka turuncusu: ikon, kenarlık, gösterge, ilerleme — beyaz metin zemini olarak kullanılmaz */
+  --color-primary-fill: #ba5700; /* beyaz metinli turuncu dolgu: birincil düğme, rozet, sayaç (beyazla 4.72:1) */
+  --color-primary-strong: #a34c00; /* turuncu metin + çerçeve (beyazda 5.85:1, --color-surface-alt üzerinde 5.25:1) */
+  --color-primary-dark: #964600; /* hover: dolgu ve turuncu metin koyulaşır (beyazla 6.62:1) */
+  --color-primary-soft: #fef4e1; /* turuncu açık zemin */
+  --color-primary-soft-2: #f9e3bf;
+  --color-primary-underline: #f7c599; /* turuncu metin bağlantılarının açık alt çizgisi ("AB Ürün Bilgi Formu", puan) */
+
+  --color-brand: #004a93; /* Profilo mavisi: logo, ürün başlıkları, linkler */
+  --color-brand-dark: #003365;
+  --color-accent: #527cb4; /* ikincil mavi: aktif sekme, ilerleme çubuğu */
+  --color-accent-text: #3e6aa6; /* ikincil mavi METİN (ürün kodu, metin bağlantısı): beyazda 5.5:1, #eff3f9'da 4.9:1 */
+  --color-accent-light: #95b0d3;
+  --color-accent-soft: #cddaeb;
+
+  --color-surface: #ffffff;
+  --color-surface-alt: #eff3f9; /* açık mavi-gri zemin: kategori sayfası, bilgi kartları */
+  --color-surface-muted: #f9f9f9;
+  --color-surface-footer: #f3f3f3;
+  --color-overlay: rgba(43, 51, 69, 0.4);
+
+  --color-border: #e1e4ea;
+  --color-border-strong: #c4cad4;
+  --color-border-blue: #cddaeb;
+  --color-border-blue-strong: #bacbe1; /* pasif slider oku kenarlığı */
+  --color-icon-muted: #aaadb5; /* pasif slider oku ikonu */
+
+  --color-success: #afd23f; /* "Stokta mevcut" noktası */
+  --color-success-text: #3f7d20;
+  --color-warning: #f5a623;
+  --color-danger: #c8102e;
+  --color-danger-soft: #fdecee;
+  --color-info: #527cb4;
+  --color-purple: #662d91; /* İndirim rozeti + indirimli fiyat */
+  --color-star: #eb6e01;
+
+  /* AB enerji etiketi renkleri */
+  --energy-a: #00a651;
+  --energy-b: #50b848;
+  --energy-c: #bed630;
+  --energy-d: #fff200;
+  --energy-e: #fdb913;
+  --energy-f: #f37021;
+  --energy-g: #ed1c24;
+
+  /* ---- Tipografi ---- */
+  --font-sans: 'Source Sans 3', 'Source Sans 3 Fallback', 'Source Sans Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --fs-2xs: 0.6875rem; /* 11px */
+  --fs-xs: 0.75rem; /* 12px */
+  --fs-sm: 0.875rem; /* 14px */
+  --fs-md: 1rem; /* 16px */
+  --fs-lg: 1.25rem; /* 20px */
+  --fs-xl: 1.5rem; /* 24px */
+  --fs-2xl: 1.75rem; /* 28px */
+  --fs-3xl: 2rem; /* 32px */
+  --fs-4xl: 2.25rem; /* 36px */
+  --fs-5xl: 2.625rem; /* 42px */
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.2;
+  --lh-normal: 1.5;
+
+  /* ---- Boşluk ölçeği (4px tabanlı) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* ---- Köşe, gölge, geçiş ---- */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(43, 51, 69, 0.08);
+  --shadow-md: 0 4px 16px rgba(43, 51, 69, 0.1);
+  --shadow-lg: 0 12px 40px rgba(43, 51, 69, 0.18);
+  /* Odak halkası (WCAG 1.4.11 / 2.4.7): içte 2px beyaz ayraç + dışta 2px marka mavisi (beyazda 8.75:1, #eff3f9'da 7.85:1).
+     Beyaz ayraç, halkayı turuncu/mavi dolgulu düğmelerden de ayırır. forced-colors modu için aşağıdaki :focus-visible kurallarına bakın. */
+  --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brand);
+  --transition-fast: 150ms ease;
+  --transition: 250ms ease;
+
+  /* ---- Yerleşim ---- */
+  --gutter: 1rem;
+  --container-content: 50rem; /* Profilo ana içerik sütunu (~742px içerik) */
+  /* Profilo içerik genişliği: 87.5rem kap − 2 × 3rem iç boşluk = 81.5rem (1304px) → 1440'ta içerik x=68–1372 */
+  --container-wide: 81.5rem;
+  --container-wide-pad: var(--gutter); /* .container-wide yatay iç boşluğu; ≥1200 3rem (Profilo) */
+  --container-max: 87.5rem;
+  --header-height: 6.5rem; /* AppHeader tam yüksekliği — mobil 104px (2 satır); referanstan ölçüldü */
+  --header-height-compact: 3.5rem;
+
+  /* ---- Katmanlar ---- */
+  --z-sticky: 40;
+  --z-header: 50;
+  --z-overlay: 90;
+  --z-drawer: 100;
+  --z-modal: 200;
+  --z-toast: 300;
+}
+
+@media (min-width: 720px) {
+  :root {
+    --gutter: 1.5rem;
+    --header-height: 4.5rem; /* tablet 72px (tek satır) */
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --gutter: 1.75rem;
+    --container-wide-pad: var(--space-12); /* 48px: ana sayfa / kampanya kabıyla aynı kenar */
+    --header-height: 10.5rem; /* masaüstü 168px (2 satır) */
+  }
+}
+
+/* ==========================================================================
+   Reset / temel
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height-compact) + var(--space-4));
+  /* WCAG 2.4.11: Tab ile odaklanan öğe alttaki sabit katmanların (çerez bandı, karşılaştırma çubuğu, başa dön düğmesi)
+     altında kalmasın — değişkenleri katmanlar görünürken yayınlar (§17.3), gizliyken 0 */
+  scroll-padding-bottom: calc(
+    var(--cookie-banner-height, 0px) + var(--compare-bar-height, 0px) + var(--back-to-top-offset, 0px) +
+      var(--space-4)
+  );
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
+  color: var(--color-text);
+  background: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--color-text);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Odak göstergesi: --focus-ring halkası + saydam çerçeve. Saydam `outline` Windows Yüksek Karşıtlık (forced-colors)
+   modunda sistem rengine boyanır; bu modda box-shadow hiç çizilmez → gösterge her modda görünür (WCAG 2.4.7). */
+:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+/* forced-colors: bileşenlerdeki `outline: none` + box-shadow halkası bu modda kaybolur → etkileşimli öğelere sistem
+   vurgu renginde çerçeve. Bileşen kurallarını ezmek için !important; programla odaklanan tabindex="-1" kapsayıcılar
+   (main, başlıklar, iletişim kutusu panelleri) hariç. */
+@media (forced-colors: active) {
+  :is(
+      a[href],
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]:not([tabindex='-1']),
+      [role='menuitem'],
+      [role='option'],
+      [role='radio'],
+      [role='tab']
+    ):focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
+::selection {
+  background: var(--color-primary-soft-2);
+}
+
+/* ==========================================================================
+   Yardımcı sınıflar (utility) — bileşenler kendi scoped stillerini kullanır;
+   bunlar yalnızca sayfa iskeletleri için ortak yardımcılardır.
+   ========================================================================== */
+
+/* Ana içerik sütunu (Profilo'daki ~742px ortalanmış sütun) */
+.container {
+  width: 100%;
+  max-width: calc(var(--container-content) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Ürün detayı, liste sayfaları, sepet/ödeme/hesap, footer gibi geniş alanlar (1440'ta içerik x=68–1372) */
+.container-wide {
+  width: 100%;
+  max-width: calc(var(--container-wide) + 2 * var(--container-wide-pad));
+  margin-inline: auto;
+  padding-inline: var(--container-wide-pad);
+}
+
+.container-max {
+  width: 100%;
+  max-width: calc(var(--container-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--space-10);
+}
+
+@media (min-width: 1200px) {
+  .section {
+    padding-block: var(--space-12);
+  }
+}
+
+.section-title {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  margin-bottom: var(--space-6);
+}
+
+@media (min-width: 720px) {
+  .section-title {
+    font-size: var(--fs-2xl);
+  }
+}
+
+.page-title {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+}
+
+@media (min-width: 720px) {
+  .page-title {
+    font-size: var(--fs-4xl);
+  }
+}
+
+.bg-alt {
+  background: var(--color-surface-alt);
+}
+
+.text-muted {
+  color: var(--color-text-secondary);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Statik bilgilendirme sayfaları için metin tipografisi */
+.prose {
+  font-size: var(--fs-md);
+  line-height: 1.65;
+  color: var(--color-text);
+}
+
+.prose h2 {
+  font-size: var(--fs-xl);
+  margin: var(--space-8) 0 var(--space-3);
+}
+
+.prose h3 {
+  font-size: var(--fs-lg);
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.prose p + p {
+  margin-top: var(--space-3);
+}
+
+.prose ul {
+  list-style: disc;
+  padding-left: var(--space-6);
+  margin: var(--space-3) 0;
+}
+
+.prose ol {
+  list-style: decimal;
+  padding-left: var(--space-6);
+  margin: var(--space-3) 0;
+}
+
+.prose li + li {
+  margin-top: var(--space-1);
+}
+
+.prose a {
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   Geçişler (Vue <Transition> isimleri)
+   ========================================================================== */
+
+/* Sayfa geçişi (nuxt.config.ts → app.pageTransition) */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 180ms ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--transition);
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-left-enter-from,
+.slide-left-leave-to {
+  transform: translateX(-100%);
+}
+
+.slide-right-enter-from,
+.slide-right-leave-to {
+  transform: translateX(100%);
+}
+
+.pop-enter-active,
+.pop-leave-active {
+  transition:
+    opacity var(--transition),
+    transform var(--transition);
+}
+
+.pop-enter-from,
+.pop-leave-to {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
