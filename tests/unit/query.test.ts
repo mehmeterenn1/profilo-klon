@@ -416,7 +416,7 @@ describe('commerce yardımcıları', () => {
       ok: true,
       value: { name: 'Ali Veli', email: 'ali@example.com', phone: '', subject: 'Öneri', message: 'Bu bir deneme mesajıdır.', kvkkAccepted: true },
     })
-    const bad = validateContactInput({ name: 42, email: '', phone: 5321234567, subject: 'x', message: 'kısa', kvkkAccepted: 'evet' })
+    const bad = validateContactInput({ name: 42, email: '', phone: 5550004567, subject: 'x', message: 'kısa', kvkkAccepted: 'evet' })
     expect(bad.ok).toBe(false)
     if (!bad.ok) expect(Object.keys(bad.details).sort()).toEqual(['email', 'kvkkAccepted', 'message', 'name', 'phone'])
   })

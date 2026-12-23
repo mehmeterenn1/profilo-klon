@@ -74,7 +74,7 @@ describe('normalizeAddressInput', () => {
     type: 'individual',
     firstName: ' Burak ',
     lastName: ' Demir ',
-    phone: ' 0533 111 22 33 ',
+    phone: ' 0555 000 11 33 ',
     city: ' İzmir ',
     district: ' Konak ',
     neighborhood: ' Alsancak ',

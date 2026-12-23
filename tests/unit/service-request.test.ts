@@ -111,11 +111,11 @@ describe('kayıt numarası ve telefon', () => {
   })
 
   it('telefon normalizasyonu sunucudaki normalizeTrMobile ile aynıdır', () => {
-    const inputs = ['0532 111 22 33', '+90 (532) 111-22-33', '905321112233', '5321112233', '0212 123 45 67', '12345', '']
+    const inputs = ['0555 000 22 33', '+90 (555) 000-22-33', '905550002233', '5550002233', '0212 000 45 67', '12345', '']
     for (const input of inputs) expect(normalizeServicePhone(input)).toBe(normalizeTrMobile(input.trim()))
-    expect(isServiceMobilePhone('+90 532 111 22 33')).toBe(true)
-    expect(isServiceMobilePhone('0212 123 45 67')).toBe(false)
-    expect(getServicePhoneLast4('0532 111 22 33')).toBe('2233')
+    expect(isServiceMobilePhone('+90 555 000 22 33')).toBe(true)
+    expect(isServiceMobilePhone('0212 000 45 67')).toBe(false)
+    expect(getServicePhoneLast4('0555 000 22 33')).toBe('2233')
     expect(getServicePhoneLast4('12345')).toBe('')
   })
 })

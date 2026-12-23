@@ -109,9 +109,9 @@ describe('formatExpiry', () => {
 
 describe('formatPhone', () => {
   it('0 5xx xxx xx xx biçimi', () => {
-    expect(formatPhone('5321234567')).toBe('0532 123 45 67')
-    expect(formatPhone('05321234567')).toBe('0532 123 45 67')
-    expect(formatPhone('0532 123 45 67')).toBe('0532 123 45 67')
+    expect(formatPhone('5550004567')).toBe('0555 000 45 67')
+    expect(formatPhone('05550004567')).toBe('0555 000 45 67')
+    expect(formatPhone('0555 000 45 67')).toBe('0555 000 45 67')
   })
 
   it('eksik numarayı olduğu gibi bırakır', () => {
@@ -119,10 +119,10 @@ describe('formatPhone', () => {
   })
 
   it('ülke kodlu yazımları (+90, 0090, 90) aynı biçime çevirir', () => {
-    expect(formatPhone('+90 532 123 45 67')).toBe('0532 123 45 67')
-    expect(formatPhone('+90 (532) 123-45-67')).toBe('0532 123 45 67')
-    expect(formatPhone('0090 532 123 45 67')).toBe('0532 123 45 67')
-    expect(formatPhone('905321234567')).toBe('0532 123 45 67')
+    expect(formatPhone('+90 555 000 45 67')).toBe('0555 000 45 67')
+    expect(formatPhone('+90 (555) 000-45-67')).toBe('0555 000 45 67')
+    expect(formatPhone('0090 555 000 45 67')).toBe('0555 000 45 67')
+    expect(formatPhone('905550004567')).toBe('0555 000 45 67')
   })
 })
 

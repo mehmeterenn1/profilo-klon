@@ -23,7 +23,7 @@ const NOW = new Date('2026-12-23T09:00:00.000Z')
 
 const valid: ServiceRequestInput = {
   fullName: 'Deniz Kaya',
-  phone: '0532 111 22 33',
+  phone: '0555 000 22 33',
   email: 'deniz@profiloklon.dev',
   city: 'Ankara',
   district: 'Çankaya',
@@ -114,8 +114,8 @@ describe('POST /api/service-requests', () => {
   it('kabul edilen sınır değerler: yarın, 30 gün sonrası, +90/boşluksuz telefon, model no', async () => {
     await create({ ...valid, preferredDate: '2026-12-24' }).expect(201)
     await create({ ...valid, preferredDate: '2027-01-22' }).expect(201)
-    await create({ ...valid, phone: '+90 (532) 111-22-33' }).expect(201)
-    await create({ ...valid, phone: '5321112233' }).expect(201)
+    await create({ ...valid, phone: '+90 (555) 000-22-33' }).expect(201)
+    await create({ ...valid, phone: '5550002233' }).expect(201)
     await create({ ...valid, modelNumber: 'pfx 1234 / 01' }).expect(201)
     const { modelNumber: _omitted, ...withoutModel } = valid
     await create(withoutModel).expect(201)
@@ -148,7 +148,7 @@ describe('POST /api/service-requests', () => {
     ['fullName', 'A', 'en az 2'],
     ['fullName', 'x'.repeat(81), 'en fazla 80'],
     ['phone', '12345', 'cep telefonu'],
-    ['phone', '0212 123 45 67', 'cep telefonu'],
+    ['phone', '0212 000 45 67', 'cep telefonu'],
     ['email', 'gecersiz', 'e-posta'],
     ['city', '', 'il seçin'],
     ['city', 'x'.repeat(41), 'en fazla 40'],
@@ -294,7 +294,7 @@ describe('POST /api/service-requests/lookup', () => {
     })
     expect(view.timeline).toHaveLength(1)
     const raw = JSON.stringify(res.body)
-    for (const secret of [valid.fullName, valid.email, valid.address, valid.description, '5321112233', '0532 111 22 33']) {
+    for (const secret of [valid.fullName, valid.email, valid.address, valid.description, '5550002233', '0555 000 22 33']) {
       expect(raw).not.toContain(secret)
     }
     await lookup({ reference: receipt.reference, phoneLast4: '1122' }).expect(404)
@@ -324,7 +324,7 @@ describe('servis talebi deposu ve tohum verisi', () => {
   it('kişisel veri alanı veya tutarsız zaman çizelgesi içeren kayıt reddedilir', () => {
     const [seed] = loadServiceRequestSeeds()
     expect(() => assertServiceRequestRecord({ ...seed, fullName: 'Ad Soyad' }, 'kayıt')).toThrow(/fullName/)
-    expect(() => assertServiceRequestRecord({ ...seed, phone: '05321112233' }, 'kayıt')).toThrow(/phone/)
+    expect(() => assertServiceRequestRecord({ ...seed, phone: '05550002233' }, 'kayıt')).toThrow(/phone/)
     expect(() => assertServiceRequestRecord({ ...seed, status: 'scheduled' }, 'kayıt')).toThrow(/son olay/)
     expect(() => assertServiceRequestRecord({ ...seed, reference: 'SR-26-1' }, 'kayıt')).toThrow(/SR-YYYY-NNNNNN/)
     expect(() => assertServiceRequestRecord({ ...seed, phoneLast4: '45' }, 'kayıt')).toThrow(/phoneLast4/)

@@ -31,7 +31,7 @@ describe('rules.email', () => {
 
   it('geçerli e-postaları kabul eder', () => {
     expect(rule('ali@example.com', NO_VALUES)).toBe(true)
-    expect(rule('  ayse.yilmaz@profilo.com.tr ', NO_VALUES)).toBe(true)
+    expect(rule('  ayse.yilmaz@profiloklon.dev ', NO_VALUES)).toBe(true)
   })
 
   it('geçersiz e-postaları reddeder', () => {
@@ -67,13 +67,13 @@ describe('rules.phoneTR', () => {
   const message = 'Geçerli bir cep telefonu numarası girin (05xx xxx xx xx).'
 
   it('Türkiye cep telefonlarını kabul eder', () => {
-    expect(rule('0532 123 45 67', NO_VALUES)).toBe(true)
-    expect(rule('5321234567', NO_VALUES)).toBe(true)
-    expect(rule('+90 532 123 45 67', NO_VALUES)).toBe(true)
+    expect(rule('0555 000 45 67', NO_VALUES)).toBe(true)
+    expect(rule('5550004567', NO_VALUES)).toBe(true)
+    expect(rule('+90 555 000 45 67', NO_VALUES)).toBe(true)
   })
 
   it('sabit hat ve eksik numarayı reddeder', () => {
-    expect(rule('0212 123 45 67', NO_VALUES)).toBe(message)
+    expect(rule('0212 000 45 67', NO_VALUES)).toBe(message)
     expect(rule('0532 123 45', NO_VALUES)).toBe(message)
   })
 })
