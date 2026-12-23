@@ -94,7 +94,7 @@ export function formatExpiry(value: string): string {
   return digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits
 }
 
-/** "5550004567" → "0555 000 45 67" (ülke kodlu "+90 532 …" / "0090 532 …" yazımları da; rules.phoneTR ile uyumlu) */
+/** "5550004567" → "0555 000 45 67" (ülke kodlu "+90 555 …" / "0090 555 …" yazımları da; rules.phoneTR ile uyumlu) */
 export function formatPhone(value: string): string {
   const digits = value
     .replace(/\D/g, '')
