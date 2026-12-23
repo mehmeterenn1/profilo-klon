@@ -2,7 +2,7 @@
 /**
  * /terms — Kullanım koşulları + mesafeli satış ön bilgilendirme özeti (info layout; routeRules prerender → SSG).
  * Site eğitim amaçlı bir demodur: gerçek satış yapılmaz, metin hukuki bağlayıcılık taşımaz.
- * Satıcı bilgileri kurgusaldır (adres yok, telefon CUSTOMER_SERVICE_PHONE, e-posta destek@profiloklon.dev).
+ * Satıcı bilgileri kurgusaldır (adres yok, telefon CUSTOMER_SERVICE_PHONE, e-posta destek@profiloklon.example).
  */
 import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
 
@@ -13,7 +13,7 @@ interface TocItem {
   label: string
 }
 
-const SUPPORT_EMAIL = 'destek@profiloklon.dev'
+const SUPPORT_EMAIL = 'destek@profiloklon.example'
 
 const breadcrumb = [{ label: 'Ana Sayfa', to: '/' }, { label: 'Kullanım Koşulları' }]
 

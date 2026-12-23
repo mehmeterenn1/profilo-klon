@@ -37,7 +37,7 @@ interface CookieRow {
   consent: string
 }
 
-const SUPPORT_EMAIL = 'destek@profiloklon.dev'
+const SUPPORT_EMAIL = 'destek@profiloklon.example'
 
 const breadcrumb = [{ label: 'Ana Sayfa', to: '/' }, { label: 'Gizlilik ve KVKK' }]
 

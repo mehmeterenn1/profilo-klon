@@ -5,7 +5,7 @@
  * dekoratif sahne: mavi kapsül + turuncu iletişim küpleri) ve görsel panel / metin dönüşümlü satırlar — çağrı merkezi,
  * kişisel veri başvuruları, yetkili satıcılık. Ardından "Bize yazın" formu (ContactForm; gönderim istemcide
  * POST /api/contact) ve çalışma saatleri. Sayfa sonu bilgi kartlarını info layout'u çizer.
- * Gerçek adres/telefon yoktur: telefon CUSTOMER_SERVICE_PHONE, e-posta örnek (destek@profiloklon.dev) adresidir.
+ * Gerçek adres/telefon yoktur: telefon CUSTOMER_SERVICE_PHONE, e-posta örnek (destek@profiloklon.example) adresidir.
  */
 import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
 
@@ -17,7 +17,7 @@ interface HoursRow {
   service: string
 }
 
-const SUPPORT_EMAIL = 'destek@profiloklon.dev'
+const SUPPORT_EMAIL = 'destek@profiloklon.example'
 const phoneHref = `tel:${CUSTOMER_SERVICE_PHONE.replace(/\s/g, '')}`
 const mailHref = `mailto:${SUPPORT_EMAIL}`
 

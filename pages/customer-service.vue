@@ -23,7 +23,7 @@ interface HubCard {
 
 /** SSS önizlemesinde gösterilecek soru sayısı */
 const FAQ_PREVIEW_COUNT = 4
-const SUPPORT_EMAIL = 'destek@profiloklon.dev'
+const SUPPORT_EMAIL = 'destek@profiloklon.example'
 
 const api = useApi()
 

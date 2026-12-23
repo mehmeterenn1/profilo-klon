@@ -24,7 +24,7 @@ const NOW = new Date('2026-12-23T09:00:00.000Z')
 const valid: ServiceRequestInput = {
   fullName: 'Deniz Kaya',
   phone: '0555 000 22 33',
-  email: 'deniz@profiloklon.dev',
+  email: 'deniz@profiloklon.example',
   city: 'Ankara',
   district: 'Çankaya',
   address: 'Örnek Mahallesi Deneme Sokak No: 1 Daire: 2',

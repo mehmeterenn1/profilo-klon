@@ -64,7 +64,7 @@ function createApp(name: string): { app: FirebaseApp; auth: Auth; db: Firestore 
 
 async function signedInClient(label: string): Promise<Client> {
   const base = createApp(`rules-${label}-${randomUUID()}`)
-  const email = `rules-${label}-${randomUUID().slice(0, 8)}@profiloklon.dev`
+  const email = `rules-${label}-${randomUUID().slice(0, 8)}@profiloklon.example`
   const credential = await createUserWithEmailAndPassword(base.auth, email, randomUUID())
   return { ...base, uid: credential.user.uid }
 }
@@ -102,7 +102,7 @@ describe.skipIf(!available)('firestore.rules — kullanıcı yalnız kendi veris
 
   it('users: sahibi kendi profilini yazıp okur; başkası ve oturumsuz ziyaretçi okuyamaz', async () => {
     const ref = doc(ayse.db, 'users', ayse.uid)
-    await setDoc(ref, { firstName: 'Ayşe', lastName: 'Test', email: 'x@profiloklon.dev' })
+    await setDoc(ref, { firstName: 'Ayşe', lastName: 'Test', email: 'x@profiloklon.example' })
     expect((await getDoc(ref)).exists()).toBe(true)
     await expect(getDoc(doc(burak.db, 'users', ayse.uid))).rejects.toMatchObject(denied)
     await expect(getDoc(doc(guest.db, 'users', ayse.uid))).rejects.toMatchObject(denied)

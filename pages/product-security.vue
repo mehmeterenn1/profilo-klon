@@ -4,7 +4,7 @@
  * Bağlantılı ürünler (Home Connect) ve dijital hizmetler için sorumlu açıklama politikası: kapsam / kapsam dışı, bildirim
  * kanalları, bildirim içeriği, süreç ve hedef süreler (tablo), iyi niyetli araştırmacılara güvence, yapılmaması gerekenler.
  * Numaralı bölümler + "Bu sayfada" çapa listesi (privacy/terms deseni).
- * E-posta adresi açıkça kurgusaldır (`@profiloklon.dev`); telefon CUSTOMER_SERVICE_PHONE.
+ * E-posta adresi açıkça kurgusaldır (`@profiloklon.example`); telefon CUSTOMER_SERVICE_PHONE.
  */
 import type { IconName } from '~/utils/icons'
 import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
@@ -28,7 +28,7 @@ interface ProcessRow {
 }
 
 /** Kurgusal güvenlik bildirimi adresi — eğitim projesi, ileti kabul etmez */
-const SECURITY_EMAIL = 'guvenlik@profiloklon.dev'
+const SECURITY_EMAIL = 'guvenlik@profiloklon.example'
 const securityMailHref = `mailto:${SECURITY_EMAIL}?subject=${encodeURIComponent('Güvenlik açığı bildirimi')}`
 const phoneHref = `tel:${CUSTOMER_SERVICE_PHONE.replace(/\s/g, '')}`
 

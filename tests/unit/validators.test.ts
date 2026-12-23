@@ -31,7 +31,7 @@ describe('rules.email', () => {
 
   it('geçerli e-postaları kabul eder', () => {
     expect(rule('ali@example.com', NO_VALUES)).toBe(true)
-    expect(rule('  ayse.yilmaz@profiloklon.dev ', NO_VALUES)).toBe(true)
+    expect(rule('  ayse.yilmaz@profiloklon.example ', NO_VALUES)).toBe(true)
   })
 
   it('geçersiz e-postaları reddeder', () => {
