@@ -56,7 +56,8 @@ Bağımlılık yönü yalnızca yukarı: atom → molekül → organizma → lay
 - Profilo pazarlama metinleri birebir kopyalanmaz; açıklamalar yeniden yazılır. (Görseller ders yürütücüsünün izniyle kullanılmıştır.)
 - `fetch` ile ham istek, `document`/`window` erişimi SSR sırasında, şablonda `Math.random()`/`Date.now()` (hidrasyon uyumsuzluğu) yok.
 - Doğrulanmamış kod commit edilmez: `npm run typecheck`, `npm run check:any`, `npm test` ve ilgili sayfanın tarayıcıda kontrolü yapılır.
-- Büyük, karışık commit yok — küçük ve anlamlı commit'ler (Conventional Commits: `feat(cart): ...`, `fix(api): ...`).
+- Büyük, karışık commit yok — küçük ve anlamlı commit'ler (Conventional Commits; kapsam katman ya da alan adıdır:
+  `feat(stores): ...`, `feat(molecules): ...`, `fix(api): ...`; konu satırı en çok 72 karakter, ayrıntı gövdeye).
 
 ## 7. Çalışma biçimi
 
