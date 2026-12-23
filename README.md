@@ -56,6 +56,10 @@ npm run dev:full     # API (3001) + site (3000) + Firebase emülatörleri + örn
 
 > İlk `npm run dev:full` (ya da `npm run emulators`) çalıştırmasında `npx`, Firebase CLI'yi (`firebase-tools@15.40.0`; proje bağımlılığı
 > değildir) ve Firestore emülatörünü bir kez indirir; bu adım internet bağlantısı ister.
+>
+> npm 11.19, `npm install` sonunda üç bağımlılığın (esbuild, @firebase/util, protobufjs) kurulum betiğinin onay beklediğini yazar
+> (`install-scripts` uyarısı). Bu projede gerekmezler: kurulum, testler ve derleme onlar çalışmadan geçer (temiz klonda doğrulandı, §13).
+> Aynı çıktıdaki `npm audit` uyarıları için bkz. §15.
 
 | Adres | Ne |
 |---|---|
@@ -103,7 +107,8 @@ ayrı `npm run emulators` + `npm run seed:firebase`. Emülatör verisi bellekted
 2. `firestore.rules` içeriğini yayımlayın (`npx firebase-tools@15.40.0 deploy --only firestore:rules --project <proje-id>` ya da konsoldan).
 3. *Proje ayarları → Web uygulaması* yapılandırmasındaki değerleri `.env` içindeki `NUXT_PUBLIC_FIREBASE_*` alanlarına yazın,
    `NUXT_PUBLIC_FIREBASE_USE_EMULATOR=false` yapın.
-4. `npm run dev:all`, ardından örnek veri için `npm run seed:firebase`.
+4. `npm run dev:all`, ardından örnek veri için `npm run seed:firebase`. Önce `.env`'deki `SEED_USER_PASSWORD`'ü değiştirin:
+   `.env.example`'daki demo şifresi repoda herkese açıktır; emülatör kapalıyken betik bu şifreyle çalışmayı reddeder.
 
 Gizli anahtarlar yalnızca `.env` (git'e girmez) → `runtimeConfig` yoluyla okunur; repoda gerçek anahtar yoktur. Firebase yapılandırılmamışsa
 site çalışmaya devam eder, üyelik formları anlaşılır bir Türkçe uyarı gösterir.
@@ -348,14 +353,17 @@ Kurallar: [`firestore.rules`](firestore.rules). Kart numarası **hiçbir yerde s
   - Dürüst not: ilk üretim duman koşusunda 1 adım, betik sayfa kurulumu bitmeden gezindiği için (uygulama değil test zamanlaması) başarısızdı;
     sonraki 5 koşu 10/10 ve temiz. Bir geçiş koşusu başsız tarayıcının `requestAnimationFrame`'i duraklatması yüzünden (ortam) başarısız oldu; araç
     Edge'i arka plan kısıtlamaları kapalı başlatacak şekilde düzeltildi, yeniden koşu 19/19 temiz.
-- **Depodan temiz kurulum denemesi (son kodla, teslimden önce):** git deposu boş bir klasöre klonlandı (`main`, 573 dosya; Windows'ta
-  `core.autocrlf=true` olmasına rağmen `.gitattributes` sayesinde bütün metin dosyaları LF). Orada `npm install` (Node 24.20, npm 11.19;
-  ~1 dk) `.env`'yi `.env.example`'dan oluşturdu; `npm run typecheck` ve `npm run check:any` temiz; `npm run dev:full` tek komutla API'yi,
-  siteyi, emülatörleri ve örnek veriyi açtı; emülatörler açıkken Vitest 35 dosya / 416 test; geliştirme sunucusunda duman testi 10/10.
-  API kapalıyken `npm run build` (44 prerender rotası) ve `npm run generate` (398 rota) API'yi kendisi açıp kapattı, hata yok (aynı iki
-  uyarı). `npm run emulators` + `npm run seed:firebase` + `npm run preview` ile üretimde duman testi 10/10, geçiş denetimi 19/19, 230 iç
-  bağlantının (32'si sorgulu) hepsi 200 (kırık bağlantı yok), sayfa düzeyi 404'ler doğru. Depo oluşturulmadan önce aynı denetimler
-  `.gitignore` dışı 572 dosyanın kopyasında da yapılmış, 404'ler br / gzip / sıkıştırmasız üç biçimde de doğru çizilmişti.
+- **Depodan temiz kurulum denemesi (teslimden önce, iki kez):** 106 commit'lik depo boş bir klasöre klonlandı (`main`, 573 dosya;
+  Windows'ta `core.autocrlf=true` olmasına rağmen `.gitattributes` sayesinde bütün metin dosyaları LF). Orada `npm install` (Node 24.20,
+  npm 11.19; 1–2 dk) `.env`'yi `.env.example`'dan oluşturdu; `npm run typecheck` ve `npm run check:any` temiz; `npm run dev:full` tek
+  komutla API'yi, siteyi, emülatörleri ve örnek veriyi açtı; emülatörler açıkken Vitest 35 dosya / 416 test; geliştirme sunucusunda duman
+  testi 10/10. API kapalıyken `npm run build` (44 prerender rotası) ve `npm run generate` (398 rota) API'yi kendisi açıp kapattı, hata yok
+  (aynı iki uyarı). `npm run emulators` + `npm run seed:firebase` + `npm run preview` ile üretimde duman testi 10/10, geçiş denetimi 19/19,
+  230 iç bağlantının (32'si sorgulu) hepsi 200 (kırık bağlantı yok), sayfa düzeyi 404'ler br / gzip / sıkıştırmasız doğru çizildi. Tek
+  kusur: `npm install` kilit dosyasındaki fazlalık bir kaydı silip çalışma ağacını değiştirdi. Düzeltme commit'lerinden sonra (`531969c`)
+  depo yeniden klonlandı: `npm install` sonrası `git status` temiz (kilit dosyası değişmedi); typecheck ve `check:any` temiz, Vitest 416
+  test, `build` 44 ve `generate` 398 rota, hata yok (AI-LOG #20, #21). Depo oluşturulmadan önce aynı denetimler `.gitignore` dışı 572
+  dosyanın kopyasında da yapılmıştı (AI-LOG #19).
 - Erişilebilirlik: atlama bağlantısı, anlamlı `alt`, ikon düğmelerinde `aria-label`, form alanlarında `label` + `aria-invalid` +
   `aria-describedby`, modal/çekmecelerde odak tuzağı ve ESC, görünür odak halkası; dokunma alanı ikon düğmelerinde ≥ 44 px, logo ve enerji
   etiketinin bilgi düğmesi gibi küçük hedeflerde ≥ 24 px (WCAG 2.5.8). Sayfayla gelen sabit bilgi notları `AlertBox` `:live="false"` ile
@@ -413,8 +421,8 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 | Doğrulamalı form | giriş, kayıt, adres, ödeme | + iletişim, profil, yorum, şifre sıfırlama, kupon, servis talebi, onarım sorgusu |
 | Örnek veri | 100 ürün · 10 kategori · 8 marka | 124 ürün · 19 kategori · 9 seri (Profilo tek marka olduğundan "marka" boyutu ürün serileriyle karşılandı: `server-api/data/brands.json`, `/api/brands`, `/brand/:slug`) |
 | Test kullanıcısı + örnek sipariş | 1 + 1 | `scripts/seed-firebase.ts`: test kullanıcısı, kargodaki 1 sipariş, 2 adres, favoriler, sepet, yorumlar (`npm run dev:full` otomatik yükler) |
-| AI-LOG kaydı | 10 | 20 kayıt (`AI-LOG.md`) |
-| Git commit | 50 | 106 commit (`main`; Conventional Commits, bağımlılık sırasıyla katman katman). Geçmiş teslimden önce tek oturumda (23.12.2026) oluşturuldu ve bağımsız denetimden sonra yeniden düzenlendi; tarihler gerçektir, geçmişe tarih atılmadı (AI-LOG #20) |
+| AI-LOG kaydı | 10 | 21 kayıt (`AI-LOG.md`) |
+| Git commit | 50 | 114 commit (`main`; Conventional Commits, katman katman bağımlılık sırasıyla: kod bağımlılık grafiğinde 0 ters sıra; ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için sonraki dosyalara ileri başvurur). İlk 106 commit teslimden önce, 23.12.2026'da bir betikle 12 saniyede yazıldı (dosyaların son hâli; ara commit'ler tek başına derlenmeyebilir); son 8 commit yeniden denetimden sonraki düzeltmelerdir. Tarihler gerçektir, geçmişe tarih atılmadı (AI-LOG #20, #21) |
 
 **Bonus maddeleri:**
 
@@ -456,11 +464,16 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
   özellikler için önerilen çalışma biçimi SSR sunucusudur (`npm run build` + `npm run preview`). Sorgu dizgili bağlantılar
   prerender'da atlanır (`nitro.prerender.ignore`; statik barındırmada zaten aynı dosyaya düşerler). Bu ayar önce üst düzey `prerender`
   anahtarına yazılmıştı; Nuxt 3.21'in şeması bu anahtarı tanımadığı için (anahtar Nuxt 4 / `@nuxt/schema` 4.x'e aittir; `@nuxt/test-utils`
-  ve `@nuxt/cli`'nin `node_modules` köküne getirdiği 4.x şeması onu geçerli gösteriyordu) sessizce yok sayılıyordu ve önceki hatasız
-  `generate` şanstı. Son fazın (Faz 4) sorgulu bağlantılarıyla (`/services?type=…`, rehberlerdeki filtreli kategori bağlantıları, `/search?q=…`,
-  `/contact?subject=…`) `nuxt generate` 9 sayfada 500 verdi (Windows'ta `.nuxt/cache/nitro/prerender` içinde `EPERM` yeniden adlandırma
-  yarışı); ayar `nitro.prerender`'a taşınınca 398 rota, 0 hata — rehber detayları, `robots.txt` ve `sitemap.xml` artık `nuxt build`'de de
-  gerçekten prerender ediliyor.
+  ve `@nuxt/cli`'nin isteğe bağlı eş bağımlılığı olarak geliştirme ortamının `node_modules` köküne düşmüş 4.x şeması onu geçerli
+  gösteriyordu; bu fazlalık kopya sonradan kilit dosyasından da çıkarıldı, temiz kurulumda yoktur) sessizce yok sayılıyordu ve önceki
+  hatasız `generate` şanstı. Son fazın (Faz 4) sorgulu bağlantılarıyla (`/services?type=…`, rehberlerdeki filtreli kategori bağlantıları,
+  `/search?q=…`, `/contact?subject=…`) `nuxt generate` 9 sayfada 500 verdi (Windows'ta `.nuxt/cache/nitro/prerender` içinde `EPERM`
+  yeniden adlandırma yarışı); ayar `nitro.prerender`'a taşınınca 398 rota, 0 hata — rehber detayları, `robots.txt` ve `sitemap.xml` artık
+  `nuxt build`'de de gerçekten prerender ediliyor.
+- **Bağımlılık güvenlik uyarıları:** `npm audit` 23.12.2026 itibarıyla 23 uyarı bildiriyor (17 orta, 6 yüksek). Çoğu yalnız Nuxt 4'te
+  giderilmiştir (yığın kuralı gereği Nuxt 3.21'de kalındı); geri kalanlar için `npm audit fix` Nitro'yu 2.14.0'dan 2.13.5'e, unhead'i
+  2.1.19'dan 2.1.17'ye düşürmeyi öneriyor. Doğrulanmış sürümler teslimden önce değiştirilmedi. Proje yalnız yerelde çalışan bir ders
+  projesidir, yayımlanmaz; gerçek bir dağıtımda Nuxt 4'e geçiş ve `npm audit` temizliği gerekir.
 - **Diğer küçük eksikler:** Firebase SDK parçası için Vite'ın "500 kB'tan büyük parça" uyarısı (parça tembel yüklenir; uyarı bilinçli olarak
   bastırılmadı); sayfa düzeyindeki hata sayfaları (ör. `/product/YOK`) sıkıştırma hatasının düzeltmesi gereği sıkıştırmasız gönderilir
   (~190 KB, §13); `/after-sales-terms` 768 px genişlikte CLS 0,067 (yazı tipi değişimi; 0,1 eşiğinin altında); hero görselleri gerçek sitenin
@@ -478,7 +491,7 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
   | MyBenefits (üyelik avantajları) | `/member-benefits` | Klonda gerçekten çalışan üye özelliklerini tanıtır |
   | Satış sonrası hizmetler hüküm ve koşulları | `/after-sales-terms` | Kurgusal özet; hukuki bağlayıcılığı yok |
   | Müşteri memnuniyeti politikası | `/customer-satisfaction` | Taahhüt süreleri diğer bilgi sayfalarıyla tutarlı |
-  | Ürün güvenlik açığı bildirimi | `/product-security` | Kurgusal bildirim adresi (`@profiloklon.dev`) |
+  | Ürün güvenlik açığı bildirimi | `/product-security` | Kurgusal bildirim adresi (`@profiloklon.example`) |
   | Garanti uygulamaları | `/warranty` (mevcut sayfa) | Garanti koşulları ve süreç tek sayfada |
   | Sorumlu firma bilgileri | — (`/about`, `/terms`) | **Bilinçli olarak klonlanmadı:** gerçek şirketin yasal künye bilgileri; klon ticari bir işletmeyi temsil etmez |
   | Katalog ve broşürler | — (ürün detayındaki "Kılavuz ve Dokümanlar" bölümü) | **Bilinçli olarak klonlanmadı:** broşür PDF'leri üreticinin belgeleri; repoya eklenmedi |
@@ -501,7 +514,7 @@ Aşağıdaki alanlar teslimden önce öğrenci tarafından doldurulur.
 
 | Teslim kalemi | Durum |
 |---|---|
-| Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 106 commit). GitHub/GitLab'da boş bir depo açıp `git remote add origin <adres>`, ardından `git push -u origin main` |
+| Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 114 commit). GitHub/GitLab'da **özel** (private) boş bir depo açıp hocaya erişim verin: proje yayımlanmaz ve görsellerin meta verisinde üçüncü kişi bilgileri var (AI-LOG #21). Push'tan önce: commit'lerdeki yazar adı ve e-postası her commit'le birlikte gönderilir; e-postanın görünmesi istenmiyorsa önce barındırma servisinin noreply adresine geçilip henüz gönderilmemiş geçmiş yeniden yazılmalıdır. Ardından `git remote add origin <adres>` ve `git push -u origin main` |
 | Demo videosu (3–5 dk) | _bağlantı eklenecek_ — anlatım planı: [`SUNUM-REHBERI.md`](SUNUM-REHBERI.md) |
 | Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yazılıp PDF'e aktarılacak. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
 | Hedef site onayı | _onay tarihi ve kanalı eklenecek_ (görsellerin kullanım izni: AI-LOG #1) |
