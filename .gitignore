@@ -31,3 +31,7 @@ coverage
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Ders belgesi ve yerel ajan ayarları (repoya girmez)
+/proje_gereksinimleri.pdf
+.claude/
