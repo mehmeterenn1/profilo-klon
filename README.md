@@ -49,6 +49,7 @@ Gereksinimler: **Node.js ≥ 20.19** (Node 24 ile test edildi), npm. Firebase em
 yine çalışır; yalnız giriş/sipariş gibi Firebase özellikleri devre dışı kalır).
 
 ```bash
+git clone <depo-adresi> profilowebsite && cd profilowebsite    # depo bağlantısı: §17
 npm install          # bağımlılıklar + .env (yoksa .env.example'dan otomatik kopyalanır) + nuxt prepare
 npm run dev:full     # API (3001) + site (3000) + Firebase emülatörleri + örnek veri yükleme
 ```
@@ -130,6 +131,7 @@ site çalışmaya devam eder, üyelik formları anlaşılır bir Türkçe uyarı
 ├─ nuxt.config.ts          # routeRules (SSR/SSG/CSR), runtimeConfig, modüller
 ├─ package.json            # Bağımlılıklar ve npm betikleri (§3)
 ├─ .env.example            # Örnek ortam değişkenleri (demo/emülatör değerleri; `npm install` `.env` yoksa kopyalar)
+├─ .gitattributes          # Satır sonları her sistemde LF (Windows'ta core.autocrlf=true olsa da)
 ├─ firebase.json           # Emülatör ayarları (Auth 9099, Firestore 8080, arayüz 4000)
 ├─ firestore.rules         # Firestore güvenlik kuralları (tests/rules ile emülatöre karşı sınanır)
 ├─ vitest.config.ts        # Test yapılandırması
@@ -346,12 +348,14 @@ Kurallar: [`firestore.rules`](firestore.rules). Kart numarası **hiçbir yerde s
   - Dürüst not: ilk üretim duman koşusunda 1 adım, betik sayfa kurulumu bitmeden gezindiği için (uygulama değil test zamanlaması) başarısızdı;
     sonraki 5 koşu 10/10 ve temiz. Bir geçiş koşusu başsız tarayıcının `requestAnimationFrame`'i duraklatması yüzünden (ortam) başarısız oldu; araç
     Edge'i arka plan kısıtlamaları kapalı başlatacak şekilde düzeltildi, yeniden koşu 19/19 temiz.
-- **Temiz kurulum denemesi (son kodla, teslimden önce):** yalnız teslim edilecek 572 dosya (`.gitignore` dışı; `node_modules`, `.nuxt`,
-  `.output`, `.env` olmadan) boş bir klasöre kopyalandı. Orada `npm install` (Node 24.20, npm 11.19; ~1 dk) `.env`'yi `.env.example`'dan
-  oluşturdu; `npm run typecheck` ve `npm run check:any` temiz, Vitest 35 dosya / 416 test, `npm run build` 44 prerender rotası,
-  `npm run generate` 398 rota (hatasız, aynı iki uyarı). Bu derlemede duman testi 10/10, geçiş denetimi 19/19 ve sayfa düzeyi 404'ler
-  br / gzip / sıkıştırmasız doğru çizildi. `npm run dev:full` aynı klasörde tek komutla API'yi, siteyi, emülatörleri ve örnek veriyi açtı;
-  geliştirme sunucusunda duman testi yine 10/10. Üretim önizlemesindeki 230 iç bağlantının (32'si sorgulu) hepsi 200 döndü (kırık bağlantı yok).
+- **Depodan temiz kurulum denemesi (son kodla, teslimden önce):** git deposu boş bir klasöre klonlandı (`main`, 573 dosya; Windows'ta
+  `core.autocrlf=true` olmasına rağmen `.gitattributes` sayesinde bütün metin dosyaları LF). Orada `npm install` (Node 24.20, npm 11.19;
+  ~1 dk) `.env`'yi `.env.example`'dan oluşturdu; `npm run typecheck` ve `npm run check:any` temiz; `npm run dev:full` tek komutla API'yi,
+  siteyi, emülatörleri ve örnek veriyi açtı; emülatörler açıkken Vitest 35 dosya / 416 test; geliştirme sunucusunda duman testi 10/10.
+  API kapalıyken `npm run build` (44 prerender rotası) ve `npm run generate` (398 rota) API'yi kendisi açıp kapattı, hata yok (aynı iki
+  uyarı). `npm run emulators` + `npm run seed:firebase` + `npm run preview` ile üretimde duman testi 10/10, geçiş denetimi 19/19, 230 iç
+  bağlantının (32'si sorgulu) hepsi 200 (kırık bağlantı yok), sayfa düzeyi 404'ler doğru. Depo oluşturulmadan önce aynı denetimler
+  `.gitignore` dışı 572 dosyanın kopyasında da yapılmış, 404'ler br / gzip / sıkıştırmasız üç biçimde de doğru çizilmişti.
 - Erişilebilirlik: atlama bağlantısı, anlamlı `alt`, ikon düğmelerinde `aria-label`, form alanlarında `label` + `aria-invalid` +
   `aria-describedby`, modal/çekmecelerde odak tuzağı ve ESC, görünür odak halkası; dokunma alanı ikon düğmelerinde ≥ 44 px, logo ve enerji
   etiketinin bilgi düğmesi gibi küçük hedeflerde ≥ 24 px (WCAG 2.5.8). Sayfayla gelen sabit bilgi notları `AlertBox` `:live="false"` ile
@@ -409,8 +413,8 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 | Doğrulamalı form | giriş, kayıt, adres, ödeme | + iletişim, profil, yorum, şifre sıfırlama, kupon, servis talebi, onarım sorgusu |
 | Örnek veri | 100 ürün · 10 kategori · 8 marka | 124 ürün · 19 kategori · 9 seri (Profilo tek marka olduğundan "marka" boyutu ürün serileriyle karşılandı: `server-api/data/brands.json`, `/api/brands`, `/brand/:slug`) |
 | Test kullanıcısı + örnek sipariş | 1 + 1 | `scripts/seed-firebase.ts`: test kullanıcısı, kargodaki 1 sipariş, 2 adres, favoriler, sepet, yorumlar (`npm run dev:full` otomatik yükler) |
-| AI-LOG kaydı | 10 | 19 kayıt (`AI-LOG.md`) |
-| Git commit | 50 | Klasör henüz git deposu değil; geçmiş teslimden önce küçük, anlamlı Conventional Commits ile oluşturulacak (§17) |
+| AI-LOG kaydı | 10 | 20 kayıt (`AI-LOG.md`) |
+| Git commit | 50 | 106 commit (`main`; Conventional Commits, bağımlılık sırasıyla katman katman). Geçmiş teslimden önce tek oturumda (23.12.2026) oluşturuldu ve bağımsız denetimden sonra yeniden düzenlendi; tarihler gerçektir, geçmişe tarih atılmadı (AI-LOG #20) |
 
 **Bonus maddeleri:**
 
@@ -497,7 +501,7 @@ Aşağıdaki alanlar teslimden önce öğrenci tarafından doldurulur.
 
 | Teslim kalemi | Durum |
 |---|---|
-| Git deposu (GitHub/GitLab, hocaya erişim) | _bağlantı eklenecek_ — klasör henüz git deposu değil; geçmiş küçük ve anlamlı commit'lerle (Conventional Commits, en az 50) oluşturulacak |
+| Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 106 commit). GitHub/GitLab'da boş bir depo açıp `git remote add origin <adres>`, ardından `git push -u origin main` |
 | Demo videosu (3–5 dk) | _bağlantı eklenecek_ — anlatım planı: [`SUNUM-REHBERI.md`](SUNUM-REHBERI.md) |
 | Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yazılıp PDF'e aktarılacak. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
 | Hedef site onayı | _onay tarihi ve kanalı eklenecek_ (görsellerin kullanım izni: AI-LOG #1) |

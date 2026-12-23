@@ -414,3 +414,42 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
 - **Yapay zekânın yanıldığı yer:** Belgelerdeki bazı iddialar zamanla koddan sapmıştı (olmayan KDV getter'ı, global sanılan filtre paneli,
   kullanılmayan kırılım); bunları yazan da yapay zekâydı ve ancak bağımsız bir değerlendiricinin satır satır karşılaştırmasıyla
   fark edildi.
+
+### 20. Git geçmişinin oluşturulması, bağımsız denetim ve yeniden oluşturma
+- **Araç:** Claude Code (repo dışı yardımcı betikler: dosyaları plana göre sırayla `git add` + `git commit` eden betik ve commit planını
+  içe aktarma grafiğine — açık import, bileşen etiketi, composable/store kullanımı — karşı denetleyen betik); 2 ajanlı, salt okunur
+  bağımsız depo denetimi (gizli bilgi ve depo temizliği / değerlendirici gözüyle commit kalitesi).
+- **İstem (özet):** Öğrencinin onayıyla: "Proje klasöründe git deposu aç; dosyaları katman sırasıyla küçük, anlamlı Conventional Commits
+  gruplarına ayırıp commit'le; geçmişe tarih atma, uzak depoya gönderme."
+- **İlk çıktı:** `main` dalında 73 commit. Windows'ta `core.autocrlf=true` iken klonlanan dosyalar CRLF olacağı için ilk commit'e
+  `.gitattributes` (`* text=auto eol=lf`, görseller ikili) eklendi: bu makinedeki Node 24'te üç `.env` okuyucusu (`process.loadEnvFile`,
+  `--env-file`, dotenv) CRLF'yi de doğru okuyordu, ama desteklenen en eski sürüm (Node 20.19) burada denenemediği için satır sonu
+  sabitlendi. Depo boş bir klasöre klonlanıp sıfırdan kurulum denendi; her adım geçti.
+- **Değerlendirme (denetim bulguları):** README'nin iki satırı hâlâ "klasör git deposu değil" diyordu; 73 commit 12 saniye içinde
+  oluşturulmuştu ve bu, AI-LOG'da yazmıyordu. Commit sırası 29 yerde bağımlılığa aykırıydı (ör. Firebase servisleri onları kullanan
+  store ve composable'lardan, arayüz composable'ları onları kullanan moleküllerden sonra geliyordu). Bazı mesajlar içerikle uyuşmuyordu
+  (kupon kodu içermeyen "kupon ve taksit hesapları"; ürün detayı organizmasının bilgi sayfaları commit'inde olması); birkaç commit çok
+  büyük ve karışıktı (12 sayfa / 4.937 satır tek commit'te); konu satırlarının bir kısmı 72 karakter sınırını aşıyordu ve hiçbir commit'in
+  açıklama gövdesi yoktu. Düşük önemde: ders PDF'i yalnız yerel `.git/info/exclude` ile dışarıdaydı, `.claude/` yoksayılmıyordu; testlerde
+  ve yer tutucularda gerçek biçimli cep numaraları (0532 …) ve marka alan adlı bir e-posta vardı; 47 görselde kaynak sitenin tasarım
+  yazılımından kalma EXIF/XMP meta verisi vardı; commit'lerdeki git kimliği depo herkese açık yayımlanırsa görünür olur. Gizli anahtar,
+  kişisel veri, yerel yol ve izlenmemesi gereken dosya bulunmadı.
+- **Elle düzeltme / karar:** Geçmiş henüz hiçbir yere gönderilmediği için yeniden oluşturuldu (önceki 73 commit'lik depo repo dışına
+  yedeklendi). Yeni plandaki her grup içe aktarma grafiğine karşı denetlendi (eski planda 29 ters sıra bulan betik yenide 0 buldu):
+  iskelet ve kurallar → tipler → saf yardımcılar (birim testleriyle) → görseller → katalog API'si ve testleri → Firebase servisleri,
+  kuralları ve testleri → store'lar → composable'lar → eklentiler ve yönlendirme → tasarım token'ları → atomlar → moleküller →
+  organizmalar → layout'lar → sayfalar → sunucu eklentileri → belgeler. Mesajlar içerikle eşleştirildi, büyük commit'ler bölündü, konu
+  satırları en çok 72 karakter oldu, büyük commit'lere açıklama gövdesi eklendi. Denetimden sonra yapılan düzeltmeler en üste ayrı
+  commit'ler olarak eklendi: örnek telefon ve e-postalar kurgusal değerlere taşındı (`0555 000 …`, `@example.com`, `@profiloklon.dev`;
+  kaynak kod ve testler iki ayrı commit), `.gitignore`'a ders PDF'i ve `.claude/` eklendi, AGENTS.md'deki commit kapsamı kuralı
+  netleştirildi, bu kayıt ve README güncellendi. Görsellerin meta verisi bilerek değiştirilmedi (kaynak sitenin görselleri hocanın izniyle
+  olduğu gibi kullanılıyor; öğrenciye ait bilgi içermiyor). Commit kimliğindeki e-posta, push'tan önce öğrencinin kararına bırakıldı.
+- **Dürüst not:** Geliştirme boyunca klasör git deposu değildi; AGENTS.md §7'deki "her adımda doğrula, sonra commit et" kuralının doğrulama
+  kısmı uygulandı, commit kısmı uygulanamadı. Commit'ler teslimden önce 23.12.2026'da tek oturumda, gerçek tarihleriyle oluşturuldu
+  (geçmişe tarih atılmadı). İlk 101 commit dosyaların denetim öncesindeki son hâlini içerir; ara sürümler yeniden üretilmedi, bu yüzden
+  ara commit'ler tek başına kurulup derlenemeyebilir — eksiksiz ve doğrulanmış proje son commit'tir. Son 5 commit ise denetimden sonra
+  gerçekten yapılan değişikliklerdir.
+- **Doğrulama:** `main`'de 106 commit, 573 izlenen dosya, `git status` temiz; `.env` ve ders PDF'i izlenmiyor. Son depo da boş bir klasöre
+  klonlandı: metin dosyalarının hepsi LF; `npm install` → `npm run typecheck` ve `check:any` temiz → `npm run dev:full` tek komutla açıldı
+  → Vitest 35 dosya / 416 test → duman testi 10/10 → API kapalıyken `npm run build` (44 rota) ve `npm run generate` (398 rota) hatasız →
+  `npm run emulators` + `npm run seed:firebase` + `npm run preview` ile duman testi 10/10, geçiş denetimi 19/19, 230/230 iç bağlantı.
