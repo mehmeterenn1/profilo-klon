@@ -1,0 +1,171 @@
+[
+  {
+    "slug": "home-connect",
+    "name": "Home Connect",
+    "tagline": "Evinizdeki cihazlar artık cebinizde",
+    "description": "Home Connect serisindeki cihazlar Wi-Fi ile uygulamaya bağlanarak uzaktan kontrol, program indirme ve akıllı bildirimler sunar. Çamaşırınızın ne zaman biteceğini ya da buzdolabı kapağının açık kalıp kalmadığını nerede olursanız olun görebilirsiniz. Uzaktan teşhis desteği sayesinde olası sorunlar da daha hızlı çözülür.",
+    "heroImage": "/images/banners/hero-homeconnect.webp",
+    "logoText": "Home Connect",
+    "highlights": [
+      "Uygulamadan uzaktan kontrol ve takip",
+      "İhtiyaca göre indirilebilen yeni programlar",
+      "Akıllı bildirimler ve uzaktan servis desteği",
+      "Bağlantılı cihazlar arasında uyumlu çalışma"
+    ],
+    "productCount": 33,
+    "features": [
+      {
+        "title": "Bulaşık makinenizi telefonunuzdan yönetin",
+        "text": "Home Connect uygulaması, bulaşığın miktarına ve kirlilik derecesine göre size uygun programı önerir. Yıkama başladıktan sonra bile programı uzaktan hızlandırabilir, gece kullanımında makinenizi daha sessiz çalışacak şekilde ayarlayabilirsiniz. Tablet sayacı sayesinde deterjanınızın ne zaman biteceğini de önceden görürsünüz.",
+        "image": "/images/lifestyle/homeconnect-1.webp",
+        "imageAlt": "Mutfakta kapağı açık bulaşık makinesine tabak yerleştiren kadın",
+        "linkLabel": "Home Connect özellikli bulaşık makinelerini inceleyin",
+        "link": "/category/bulasik-makinesi?feature=home-connect"
+      },
+      {
+        "title": "Dondurucu bölmeyi ihtiyacınıza göre soğutucuya çevirin",
+        "text": "Esnek soğutma özelliğiyle buzdolabınızın bölmelerini farklı kullanım senaryolarına göre ayarlayabilirsiniz: dondurucu bölmeyi soğutucu olarak kullanabilir ya da iki bölmeyi de aynı moda alabilirsiniz. Uygulama üzerinden sıcaklıkları uzaktan değiştirebilir, alışveriş dönüşü hızlı soğutmayı başlatabilir, gece için sessiz çalışma modunu açabilirsiniz.",
+        "image": "/images/lifestyle/homeconnect-2.webp",
+        "imageAlt": "Çekmeceleri dondurulmuş gıdalarla dolu, kapağı açık dondurucu bölmesi",
+        "linkLabel": "Home Connect özellikli buzdolaplarını inceleyin",
+        "link": "/category/buzdolabi?feature=home-connect"
+      },
+      {
+        "title": "Sevdiğiniz tarifler bir dokunuş uzağınızda",
+        "text": "Uygulamadaki tariflerden birini seçtiğinizde pişirme ayarları doğrudan ankastre fırınınıza gönderilir. Sık hazırladığınız yemekleri favorilerinize ekleyerek bir sonraki seferde aynı ayarlarla başlatabilir, eve varmadan fırını önceden ısıtabilir ve çocuk kilidini uzaktan açıp kapatabilirsiniz.",
+        "image": "/images/lifestyle/homeconnect-3.webp",
+        "imageAlt": "Mutfak dolabına yerleştirilmiş, kapağı açık ankastre fırın ve üstünde mikrodalga",
+        "linkLabel": "Home Connect özellikli ankastre fırınları inceleyin",
+        "link": "/category/ankastre-firin?feature=home-connect"
+      },
+      {
+        "title": "Eve dönerken evinizin sıcaklığını ayarlayın",
+        "text": "Home Connect'e bağlı klimanızı yoldayken çalıştırıp eve geldiğinizde istediğiniz sıcaklığı bulabilirsiniz. Isıtma, soğutma, nem alma ve fan modları arasında uygulamadan geçiş yapabilir, fan hızını ve hava akış yönünü dilediğiniz gibi değiştirebilir, hızlı sonuç için turbo modunu kullanabilirsiniz.",
+        "image": "/images/lifestyle/homeconnect-4.webp",
+        "imageAlt": "Duvarda Profilo klima, altında koltukta oturan gülümseyen kadın",
+        "linkLabel": "Home Connect özellikli klimaları inceleyin",
+        "link": "/category/klima?feature=home-connect"
+      }
+    ]
+  },
+  {
+    "slug": "xxl-seri",
+    "name": "XXL Seri",
+    "tagline": "Geniş hacim, uzun süren tazelik",
+    "description": "XXL Seri buzdolapları ve derin dondurucular, kalabalık aileler ve toplu alışveriş yapanlar için geniş saklama alanı sunar. Nem kontrollü çekmeceler ve No Frost soğutma yiyeceklerin tazeliğini günlerce korur.",
+    "heroImage": "/images/lifestyle/buzdolabi-xxl.webp",
+    "logoText": "XXL",
+    "highlights": [
+      "Geniş iç hacim ve esnek raf düzeni",
+      "Total No Frost ile buzlanmaya son",
+      "Nem kontrollü sebzelik çekmeceleri",
+      "Büyük paketler için BigBox çekmece"
+    ],
+    "productCount": 12
+  },
+  {
+    "slug": "yikama-kurutma",
+    "name": "Yıkama & Kurutma Serisi",
+    "tagline": "Çamaşır günlerini kısaltan ikili",
+    "description": "Çamaşır ve kurutma makinelerinden oluşan seri, lekeden kırışıklığa kadar çamaşır bakımının her adımını üstlenir. Verimli motorlar ve ısı pompası teknolojisi enerji tüketimini de düşük tutar.",
+    "heroImage": "/images/lifestyle/kurutma-2.webp",
+    "logoText": "Yıkama & Kurutma",
+    "highlights": [
+      "Lekeye özel yıkama programları",
+      "Isı pompalı, kumaş dostu kurutma",
+      "Buharla kırışıklık azaltma",
+      "Ekspres programlarla zaman tasarrufu"
+    ],
+    "productCount": 7
+  },
+  {
+    "slug": "bulasik-serisi",
+    "name": "Bulaşık Serisi",
+    "tagline": "Kalabalık sofraların sessiz kahramanı",
+    "description": "Solo ve ankastre bulaşık makinelerinden oluşan seri, akıllı deterjan dozajı ve esnek sepet sistemleriyle her yükü özenle yıkar. Hijyen odaklı programlar ile düşük su tüketimi bir arada sunulur.",
+    "heroImage": "/images/lifestyle/homeconnect-1.webp",
+    "logoText": "Bulaşık",
+    "highlights": [
+      "Yüksek ısıda hijyenik yıkama",
+      "Üç kademeli ayarlanabilir üst sepet",
+      "Düşük su ve enerji tüketimi",
+      "Sessiz çalışma"
+    ],
+    "productCount": 3
+  },
+  {
+    "slug": "ankastre-serisi",
+    "name": "Ankastre Serisi",
+    "tagline": "Mutfağınızla bütünleşen tasarım",
+    "description": "Ankastre fırın ve ocaklardan oluşan seri, uyumlu renkleri ve ölçüleriyle mutfakta bütünlüklü bir görünüm sağlar. Buhar destekli pişirme ve 3D sıcak hava gibi teknolojiler her tarifte dengeli sonuç verir.",
+    "heroImage": "/images/lifestyle/ankastre-1.webp",
+    "logoText": "Ankastre",
+    "highlights": [
+      "Buhar destekli pişirme seçenekleri",
+      "3D sıcak hava ile çoklu tepsi pişirme",
+      "Kolay temizlenen iç yüzeyler",
+      "Uyumlu renk ve ölçü seçenekleri"
+    ],
+    "productCount": 14
+  },
+  {
+    "slug": "pisirme-serisi",
+    "name": "Pişirme Serisi",
+    "tagline": "Ocak ve fırın tek çatı altında",
+    "description": "Solo fırınlar ve set üstü ocaklardan oluşan seri, kurulumu kolay ve kullanımı pratik pişirme çözümleri sunar. Güçlü brülörler ve geniş fırın hacmi günlük yemeklerden özel davetlere kadar her ihtiyaca yanıt verir.",
+    "heroImage": "/images/lifestyle/ankastre-firin-1.webp",
+    "logoText": "Pişirme",
+    "highlights": [
+      "Gazlı ve elektrikli pişirme bir arada",
+      "Sağlam çelik ızgaralar",
+      "Geniş fırın hacmi",
+      "Kolay kurulum"
+    ],
+    "productCount": 10
+  },
+  {
+    "slug": "keyif-serisi",
+    "name": "Keyif Serisi",
+    "tagline": "Kahve, çay ve tost keyfi bir arada",
+    "description": "Türk kahve makineleri, çay makineleri ve tost makinelerinden oluşan Keyif Serisi, sohbetlere eşlik eden lezzetleri zahmetsizce hazırlar. Renkli tasarımlar mutfağınıza neşe katar.",
+    "heroImage": "/images/lifestyle/turk-kahvesi-1.webp",
+    "logoText": "Keyif",
+    "highlights": [
+      "Tek dokunuşla köpüklü Türk kahvesi",
+      "Geniş kapasiteli çay demleme",
+      "180° açılan tost ve ızgara",
+      "Renkli ve kompakt tasarımlar"
+    ],
+    "productCount": 15
+  },
+  {
+    "slug": "temiz-ev-serisi",
+    "name": "Temiz Ev Serisi",
+    "tagline": "Daha temiz bir ev, daha uzun ömürlü cihazlar",
+    "description": "Elektrikli süpürgeler ile cihaz temizlik ve bakım ürünlerinden oluşan seri, evinizi ve ev aletlerinizi her gün ilk günkü gibi tutmanıza yardımcı olur.",
+    "heroImage": "/images/categories/elektrikli-supurge.webp",
+    "logoText": "Temiz Ev",
+    "highlights": [
+      "Kablosuz ve torbasız süpürme seçenekleri",
+      "Hijyenik filtre sistemleri",
+      "Cihazlarla uyumlu orijinal bakım ürünleri",
+      "Kireç ve kötü kokuya karşı koruma"
+    ],
+    "productCount": 22
+  },
+  {
+    "slug": "iklimlendirme",
+    "name": "İklimlendirme Serisi",
+    "tagline": "Dört mevsim ideal sıcaklık",
+    "description": "Duvar tipi klimalardan oluşan İklimlendirme Serisi, farklı oda büyüklüklerine uygun kapasitelerde sessiz ve verimli çalışır. Uygulama desteği sayesinde eve gelmeden önce odanızı istediğiniz sıcaklığa getirebilirsiniz.",
+    "heroImage": "/images/lifestyle/homeconnect-4.webp",
+    "logoText": "İklimlendirme",
+    "highlights": [
+      "Home Connect ile uzaktan kontrol",
+      "Çevre dostu R-32 soğutucu gaz",
+      "1 W bekleme modu",
+      "3 boyutlu hava akışı"
+    ],
+    "productCount": 8
+  }
+]

@@ -1,0 +1,338 @@
+[
+  {
+    "slug": "beyaz-esya",
+    "name": "Beyaz Eşya",
+    "parentSlug": null,
+    "description": "Buzdolabından çamaşır makinesine, evin temel ihtiyaçlarını karşılayan büyük ev aletlerini tek sayfada inceleyin. Enerji verimliliği yüksek, geniş kapasiteli ve kullanımı kolay modeller arasından yaşam tarzınıza uygun olanı seçebilirsiniz.",
+    "seoTitle": "Beyaz Eşya Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Buzdolabı, çamaşır, kurutma ve bulaşık makinesi gibi beyaz eşya modellerini karşılaştırın; ihtiyacınıza uygun cihazı avantajlı fiyatlarla seçin.",
+    "image": "/images/subcategories/buzdolabi.webp",
+    "order": 1,
+    "showOnHome": false,
+    "productCount": 60,
+    "facetKeys": [
+      "type",
+      "energyClass",
+      "color"
+    ]
+  },
+  {
+    "slug": "buzdolabi",
+    "name": "Buzdolabı",
+    "parentSlug": "beyaz-esya",
+    "description": "Alttan ve üstten donduruculu buzdolapları, geniş iç hacimleri ve gelişmiş soğutma sistemleriyle yiyeceklerinizi günlerce taze tutar. Total No Frost teknolojisi buzlanmayı önlerken nem kontrollü sebzelikler meyve ve sebzelerin tazeliğini korur. Home Connect destekli modelleri uygulama üzerinden uzaktan da takip edebilirsiniz.",
+    "seoTitle": "Buzdolabı Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "XL ve XXL hacimli, No Frost teknolojili Profilo buzdolabı modellerini inceleyin; yiyeceklerinizi daha uzun süre taze tutun.",
+    "image": "/images/categories/buzdolabi.webp",
+    "tileImage": "/images/subcategories/buzdolabi.webp",
+    "order": 2,
+    "showOnHome": true,
+    "productCount": 12,
+    "facetKeys": [
+      "type",
+      "size",
+      "energyClass",
+      "color"
+    ]
+  },
+  {
+    "slug": "camasir-makinesi",
+    "name": "Çamaşır Makinesi",
+    "parentSlug": "beyaz-esya",
+    "description": "Farklı kapasite ve devir seçeneklerine sahip çamaşır makineleri, günlük yıkamalarda da büyük yüklerde de güçlü performans sunar. Leke programları, buhar desteği ve enerji tasarruflu motorlar çamaşırlarınızı özenle temizler. İndirilebilir programlarla makinenizi zamanla ihtiyaçlarınıza göre genişletebilirsiniz.",
+    "seoTitle": "Çamaşır Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "9, 10 ve 11 kg kapasiteli, A enerji sınıfı Profilo çamaşır makinesi modellerini ve güncel fiyatlarını keşfedin.",
+    "image": "/images/categories/camasir-makinesi.webp",
+    "tileImage": "/images/subcategories/camasir-makinesi.webp",
+    "order": 3,
+    "showOnHome": true,
+    "productCount": 12,
+    "facetKeys": [
+      "capacity",
+      "spinSpeed",
+      "energyClass",
+      "feature"
+    ]
+  },
+  {
+    "slug": "kurutma-makinesi",
+    "name": "Kurutma Makinesi",
+    "parentSlug": "beyaz-esya",
+    "description": "Isı pompalı kurutma makineleri çamaşırlarınızı düşük sıcaklıkta nazikçe kurutarak hem kumaşları hem de enerji bütçenizi korur. Nem sensörleri kurutmayı doğru anda sonlandırır, kırışık azaltma seçenekleri ütü ihtiyacını hafifletir.",
+    "seoTitle": "Kurutma Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Isı pompalı Profilo kurutma makinelerini kapasite ve özelliklerine göre karşılaştırın, size uygun modeli seçin.",
+    "image": "/images/categories/kurutma-makinesi.webp",
+    "tileImage": "/images/subcategories/kurutma-makinesi.webp",
+    "order": 4,
+    "showOnHome": true,
+    "productCount": 8,
+    "facetKeys": [
+      "capacity",
+      "energyClass",
+      "feature"
+    ]
+  },
+  {
+    "slug": "bulasik-makinesi",
+    "name": "Bulaşık Makinesi",
+    "parentSlug": "beyaz-esya",
+    "description": "Solo bulaşık makineleri akıllı programları ve esnek sepet düzenleriyle kalabalık sofraların ardından bile bulaşıkları pırıl pırıl yıkar. Düşük su tüketimi ve sessiz çalışma, günlük kullanımda konforu artırır.",
+    "seoTitle": "Bulaşık Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Kapasite, renk ve enerji sınıfı seçenekleriyle Profilo solo bulaşık makinesi modellerini ve fiyatlarını inceleyin.",
+    "image": "/images/categories/bulasik-makinesi.webp",
+    "tileImage": "/images/products/BMS613V5.webp",
+    "order": 5,
+    "showOnHome": true,
+    "productCount": 12,
+    "facetKeys": [
+      "capacity",
+      "energyClass",
+      "color",
+      "feature"
+    ]
+  },
+  {
+    "slug": "derin-dondurucu",
+    "name": "Derin Dondurucu",
+    "parentSlug": "beyaz-esya",
+    "description": "Solo derin dondurucular farklı hacim seçenekleri ve geniş çekmeceleriyle dondurulmuş gıdalarınızı düzenli şekilde saklamanızı sağlar. Elektronik sıcaklık kontrolü ve büyük hacimli BigBox çekmecesi toplu alışverişler için ideal bir depolama alanı sunar.",
+    "seoTitle": "Derin Dondurucu Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Farklı yükseklik ve hacimlerdeki Profilo solo derin dondurucu modellerini karşılaştırın, evinize en uygun olanı seçin.",
+    "image": "/images/categories/derin-dondurucu.webp",
+    "tileImage": "/images/products/DF1136WEVV.webp",
+    "order": 6,
+    "showOnHome": true,
+    "productCount": 6,
+    "facetKeys": [
+      "capacity",
+      "size",
+      "energyClass"
+    ]
+  },
+  {
+    "slug": "firin",
+    "name": "Fırın",
+    "parentSlug": "beyaz-esya",
+    "description": "Gazlı ve elektrikli pişirmeyi tek gövdede birleştiren solo fırınlar, ocak ve fırın ihtiyacınızı aynı cihazla karşılar. Geniş fırın hacmi ve dengeli ısı dağılımı günlük yemeklerden kalabalık sofralara kadar her tarife uyum sağlar.",
+    "seoTitle": "Fırın Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Gazlı/elektrikli solo fırın ve midi fırın modellerini inceleyin; mutfağınıza uygun fırını avantajlı fiyatlarla seçin.",
+    "image": "/images/subcategories/solo-firin.webp",
+    "order": 7,
+    "showOnHome": false,
+    "productCount": 6,
+    "facetKeys": [
+      "type",
+      "color",
+      "energyClass"
+    ]
+  },
+  {
+    "slug": "set-ustu-ocak",
+    "name": "Set Üstü Ocak",
+    "parentSlug": "beyaz-esya",
+    "description": "Tezgâh üzerine kolayca yerleştirilen set üstü gazlı ocaklar, pratik kullanımı ve güçlü brülörleriyle mutfakta hız kazandırır. Dayanıklı ızgaralar ve kolay temizlenen yüzeyler günlük kullanımı kolaylaştırır.",
+    "seoTitle": "Set Üstü Ocak Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Beyaz ve paslanmaz çelik renk seçenekleriyle Profilo set üstü gazlı ocak modellerini ve fiyatlarını keşfedin.",
+    "image": "/images/subcategories/set-ustu-ocak.webp",
+    "order": 8,
+    "showOnHome": false,
+    "productCount": 4,
+    "facetKeys": [
+      "color",
+      "size",
+      "type"
+    ]
+  },
+  {
+    "slug": "ankastre",
+    "name": "Ankastre",
+    "parentSlug": null,
+    "description": "Fırın, ocak ve bulaşık makinesinden oluşan ankastre ürünlerle mutfağınızda bütünlüklü ve modern bir tasarım oluşturun. Birbiriyle uyumlu renk ve ölçü seçenekleri kombin kurmayı kolaylaştırır.",
+    "seoTitle": "Ankastre Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Ankastre fırın, ocak ve bulaşık makinesi modelleriyle mutfağınız için uyumlu bir set oluşturun.",
+    "image": "/images/categories/ankastre-setler.webp",
+    "tileImage": "/images/subcategories/ankastre-firin.webp",
+    "order": 10,
+    "showOnHome": true,
+    "productCount": 19,
+    "facetKeys": [
+      "type",
+      "color",
+      "energyClass"
+    ]
+  },
+  {
+    "slug": "ankastre-firin",
+    "name": "Ankastre Fırın",
+    "parentSlug": "ankastre",
+    "description": "Ankastre fırınlar mutfak dolaplarınızla bütünleşerek şık ve düzenli bir görünüm sağlar. Buhar destekli pişirme, 3D sıcak hava ve kolay temizlik özellikleri her tarifte dengeli sonuçlar almanıza yardımcı olur.",
+    "seoTitle": "Ankastre Fırın Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Buhar destekli ve multifonksiyonel Profilo ankastre fırın modellerini renk ve özelliklerine göre karşılaştırın.",
+    "image": "/images/categories/ankastre-firin.webp",
+    "tileImage": "/images/subcategories/ankastre-firin.webp",
+    "order": 9,
+    "showOnHome": true,
+    "productCount": 12,
+    "facetKeys": [
+      "type",
+      "color",
+      "feature",
+      "energyClass"
+    ]
+  },
+  {
+    "slug": "ankastre-ocak",
+    "name": "Ankastre Ocak",
+    "parentSlug": "ankastre",
+    "description": "Gazlı, elektrikli ve indüksiyonlu ankastre ocaklar tezgâhınızla aynı hizada konumlanarak sade bir görünüm sunar. Wok gözü, dokunmatik kontrol ve çocuk kilidi gibi özellikler pişirmeyi hızlı ve güvenli hâle getirir.",
+    "seoTitle": "Ankastre Ocak Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Gazlı, elektrikli ve indüksiyonlu Profilo ankastre ocak modellerini ölçü ve renk seçenekleriyle inceleyin.",
+    "image": "/images/subcategories/ankastre-ocak.webp",
+    "order": 11,
+    "showOnHome": false,
+    "productCount": 5,
+    "facetKeys": [
+      "type",
+      "size",
+      "color"
+    ]
+  },
+  {
+    "slug": "ankastre-bulasik",
+    "name": "Ankastre Bulaşık Makinesi",
+    "parentSlug": "ankastre",
+    "description": "Tam ve yarı ankastre bulaşık makineleri mutfak dolaplarınızın arasına yerleşerek göze batmadan çalışır. Esnek sepet sistemleri ve hijyen odaklı programlar her yükte temiz sonuç verir.",
+    "seoTitle": "Ankastre Bulaşık Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Tam ve yarı ankastre Profilo bulaşık makinesi modellerini kapasite ve özelliklerine göre karşılaştırın.",
+    "image": "/images/subcategories/ankastre-bulasik.webp",
+    "order": 12,
+    "showOnHome": false,
+    "productCount": 2,
+    "facetKeys": [
+      "type",
+      "capacity",
+      "energyClass"
+    ]
+  },
+  {
+    "slug": "kucuk-ev-aletleri",
+    "name": "Küçük Ev Aletleri",
+    "parentSlug": null,
+    "description": "Türk kahvesi, çay ve tost makinelerinden elektrikli süpürgelere kadar günlük işleri kolaylaştıran küçük ev aletlerini keşfedin. Kompakt tasarımları ve pratik kullanımlarıyla evde zaman kazandırırlar.",
+    "seoTitle": "Küçük Ev Aletleri Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Türk kahve makinesi, çay makinesi, tost makinesi ve elektrikli süpürge modellerini tek sayfada inceleyin.",
+    "image": "/images/subcategories/kucuk-ev-aletleri.webp",
+    "order": 13,
+    "showOnHome": false,
+    "productCount": 25,
+    "facetKeys": [
+      "type",
+      "color",
+      "capacity"
+    ]
+  },
+  {
+    "slug": "turk-kahve-makinesi",
+    "name": "Türk Kahve Makinesi",
+    "parentSlug": "kucuk-ev-aletleri",
+    "description": "Türk kahve makineleri köpüklü ve kıvamında kahveyi tek dokunuşla hazırlar. Taşma önleyici sensörler ve farklı fincan kapasiteleri sayesinde misafirlerinize zahmetsizce ikram edebilirsiniz.",
+    "seoTitle": "Türk Kahve Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Renkli ve geniş kapasiteli Profilo Türk kahve makinesi modellerini keşfedin, köpüklü kahve keyfini yakalayın.",
+    "image": "/images/categories/turk-kahve-makinesi.webp",
+    "tileImage": "/images/products/TKP2002.webp",
+    "order": 14,
+    "showOnHome": true,
+    "productCount": 7,
+    "facetKeys": [
+      "capacity",
+      "color",
+      "type"
+    ]
+  },
+  {
+    "slug": "cay-makinesi",
+    "name": "Çay Makinesi",
+    "parentSlug": "kucuk-ev-aletleri",
+    "description": "Çay makineleri geniş demlikleri ve sıcak tutma özellikleriyle demli çay keyfini saatlerce sürdürmenizi sağlar. Su ısıtıcısı olarak da kullanılabilen modeller mutfakta çok yönlü bir yardımcıdır.",
+    "seoTitle": "Çay Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Cam ve çelik gövdeli, geniş kapasiteli Profilo çay makinesi modellerini ve fiyatlarını inceleyin.",
+    "image": "/images/products/TTP4803.webp",
+    "order": 15,
+    "showOnHome": false,
+    "productCount": 5,
+    "facetKeys": [
+      "capacity",
+      "type"
+    ]
+  },
+  {
+    "slug": "tost-makinesi",
+    "name": "Tost Makinesi",
+    "parentSlug": "kucuk-ev-aletleri",
+    "description": "Tost makineleri döküm ya da yapışmaz plakaları ve ayarlanabilir ısı seviyeleriyle kahvaltıların vazgeçilmezidir. 180 derece açılabilen tasarım sayesinde ızgara olarak da kullanılabilirler.",
+    "seoTitle": "Tost Makinesi Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Döküm ve çıkarılabilir plakalı Profilo tost makinesi modellerini karşılaştırın, kahvaltılarınıza lezzet katın.",
+    "image": "/images/products/TGC410I.webp",
+    "order": 16,
+    "showOnHome": false,
+    "productCount": 3,
+    "facetKeys": [
+      "type",
+      "color"
+    ]
+  },
+  {
+    "slug": "elektrikli-supurge",
+    "name": "Elektrikli Süpürge",
+    "parentSlug": "kucuk-ev-aletleri",
+    "description": "Şarjlı dikey, toz torbalı ve toz torbasız elektrikli süpürgeler farklı zemin ve ev tiplerine uygun çözümler sunar. Güçlü motorlar, hijyenik filtreler ve kullanışlı başlıklar sayesinde evinizi daha kısa sürede temizlersiniz.",
+    "seoTitle": "Elektrikli Süpürge Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "Şarjlı, toz torbalı ve toz torbasız Profilo elektrikli süpürge modellerini inceleyin; evinize uygun süpürgeyi seçin.",
+    "image": "/images/categories/elektrikli-supurge.webp",
+    "tileImage": "/images/subcategories/elektrikli-supurge.webp",
+    "order": 17,
+    "showOnHome": true,
+    "productCount": 10,
+    "facetKeys": [
+      "type",
+      "color",
+      "feature"
+    ]
+  },
+  {
+    "slug": "klima",
+    "name": "Klima",
+    "parentSlug": null,
+    "description": "Duvar tipi klimalar farklı BTU seçenekleriyle odanızın büyüklüğüne uygun serinlik ve sıcaklık sağlar. Home Connect ile uzaktan yönetilebilen modeller, enerji tasarruflu bekleme moduyla da fark yaratır.",
+    "seoTitle": "Klima Modelleri ve Fiyatları | Profilo",
+    "seoDescription": "9.000 ile 24.000 BTU/h arasındaki Profilo duvar tipi klima modellerini renk ve kapasiteye göre karşılaştırın.",
+    "image": "/images/categories/klima.webp",
+    "tileImage": "/images/products/KSX24XB32N.webp",
+    "order": 18,
+    "showOnHome": true,
+    "productCount": 8,
+    "facetKeys": [
+      "capacity",
+      "color",
+      "type"
+    ]
+  },
+  {
+    "slug": "temizlik-bakim",
+    "name": "Temizlik ve Bakım Ürünleri",
+    "parentSlug": null,
+    "description": "Cihazlarınızın ömrünü uzatan ve performansını koruyan orijinal temizlik ve bakım ürünlerini inceleyin. Kireç çözücülerden yüzey bakım setlerine kadar her ürün cihazlarla uyumlu olacak şekilde geliştirilmiştir.",
+    "seoTitle": "Temizlik ve Bakım Ürünleri ve Fiyatları | Profilo",
+    "seoDescription": "Çamaşır, bulaşık ve kurutma makineleri ile buzdolapları için orijinal temizlik ve bakım ürünlerini keşfedin.",
+    "image": "/images/categories/temizlik-bakim.webp",
+    "tileImage": "/images/products/00312527.webp",
+    "order": 19,
+    "showOnHome": true,
+    "productCount": 12,
+    "facetKeys": [
+      "type",
+      "feature",
+      "capacity"
+    ]
+  }
+]

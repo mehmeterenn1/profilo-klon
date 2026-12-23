@@ -1,0 +1,338 @@
+[
+  {
+    "label": "Ürünler",
+    "to": "/products",
+    "icon": "grid",
+    "children": [
+      {
+        "label": "Kampanyalar",
+        "to": "/campaigns",
+        "icon": "percent"
+      },
+      {
+        "label": "Beyaz Eşya",
+        "to": "/category/beyaz-esya",
+        "icon": "snowflake",
+        "children": [
+          {
+            "label": "Buzdolabı",
+            "to": "/category/buzdolabi"
+          },
+          {
+            "label": "Derin Dondurucu",
+            "to": "/category/derin-dondurucu"
+          },
+          {
+            "label": "Çamaşır Makinesi",
+            "to": "/category/camasir-makinesi"
+          },
+          {
+            "label": "Kurutma Makinesi",
+            "to": "/category/kurutma-makinesi"
+          },
+          {
+            "label": "Bulaşık Makinesi",
+            "to": "/category/bulasik-makinesi"
+          },
+          {
+            "label": "Fırın",
+            "to": "/category/firin"
+          },
+          {
+            "label": "Set Üstü Ocak",
+            "to": "/category/set-ustu-ocak"
+          }
+        ]
+      },
+      {
+        "label": "Ankastre",
+        "to": "/category/ankastre",
+        "icon": "flame",
+        "children": [
+          {
+            "label": "Ankastre Fırın",
+            "to": "/category/ankastre-firin"
+          },
+          {
+            "label": "Ankastre Ocak",
+            "to": "/category/ankastre-ocak"
+          },
+          {
+            "label": "Ankastre Bulaşık Makinesi",
+            "to": "/category/ankastre-bulasik"
+          }
+        ]
+      },
+      {
+        "label": "Küçük Ev Aletleri",
+        "to": "/category/kucuk-ev-aletleri",
+        "icon": "bolt",
+        "children": [
+          {
+            "label": "Türk Kahve Makinesi",
+            "to": "/category/turk-kahve-makinesi"
+          },
+          {
+            "label": "Çay Makinesi",
+            "to": "/category/cay-makinesi"
+          },
+          {
+            "label": "Tost Makinesi",
+            "to": "/category/tost-makinesi"
+          }
+        ]
+      },
+      {
+        "label": "Elektrikli Süpürge",
+        "to": "/category/elektrikli-supurge",
+        "icon": "home"
+      },
+      {
+        "label": "Klima",
+        "to": "/category/klima",
+        "icon": "sun"
+      },
+      {
+        "label": "Temizlik ve Bakım Ürünleri",
+        "to": "/category/temizlik-bakim",
+        "icon": "droplet"
+      },
+      {
+        "label": "Tüm Ürünler",
+        "to": "/products",
+        "icon": "list"
+      }
+    ]
+  },
+  {
+    "label": "Kampanyalar",
+    "to": "/campaigns",
+    "icon": "percent",
+    "children": [
+      {
+        "label": "Tüm Kampanyalar",
+        "to": "/campaigns",
+        "icon": "tag"
+      },
+      {
+        "label": "Aralık Ayına Özel Beyaz Eşya Fırsatları",
+        "to": "/campaigns/aralik-beyaz-esya"
+      },
+      {
+        "label": "Aralık Kahve ve Çay Keyfi",
+        "to": "/campaigns/aralik-kahve-cay"
+      },
+      {
+        "label": "Aralık Süpürge Günleri",
+        "to": "/campaigns/aralik-supurge"
+      },
+      {
+        "label": "Seçili 2'li Alımlarda 5.000 TL İndirim",
+        "to": "/campaigns/secili-2li-5000"
+      },
+      {
+        "label": "Ankastre Setlerde 5.000 TL İndirim",
+        "to": "/campaigns/ankastre-set-5000"
+      },
+      {
+        "label": "Çamaşır ve Kurutma Setinde 15.000 TL'ye Varan İndirim",
+        "to": "/campaigns/camasir-kurutma-15000"
+      },
+      {
+        "label": "Klimada Kapasiteye Göre Peşin Fiyatına Taksit",
+        "to": "/campaigns/klima-btu"
+      },
+      {
+        "label": "Aile ve Gençlik Fonu ile Yeni Evlere Avantaj",
+        "to": "/campaigns/aile-genclik-fonu"
+      },
+      {
+        "label": "Kadın Girişimcilere Özel Ayrıcalıklar",
+        "to": "/campaigns/kadin-isi-girisim"
+      },
+      {
+        "label": "\"Oh be Profilo Yapmış!\" Fırsatları",
+        "to": "/campaigns/oh-be-profilo"
+      }
+    ]
+  },
+  {
+    "label": "Müşteri Hizmetleri",
+    "to": "/customer-service",
+    "icon": "headset",
+    "children": [
+      {
+        "label": "Müşteri Hizmetleri",
+        "to": "/customer-service",
+        "icon": "headset"
+      },
+      {
+        "label": "Bize Ulaşın",
+        "to": "/contact",
+        "icon": "mail"
+      },
+      {
+        "label": "Servis Hizmetlerimiz",
+        "to": "/services",
+        "icon": "wrench"
+      },
+      {
+        "label": "Onarım Takibi",
+        "to": "/repair",
+        "icon": "clock"
+      },
+      {
+        "label": "Satın Alma Rehberleri",
+        "to": "/buying-guides",
+        "icon": "file-text"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/faq",
+        "icon": "help-circle"
+      },
+      {
+        "label": "Kargo ve Teslimat",
+        "to": "/shipping",
+        "icon": "truck"
+      },
+      {
+        "label": "İade ve Değişim",
+        "to": "/returns",
+        "icon": "refresh"
+      },
+      {
+        "label": "Garanti Koşulları",
+        "to": "/warranty",
+        "icon": "shield"
+      },
+      {
+        "label": "Ödeme Seçenekleri",
+        "to": "/payment-options",
+        "icon": "credit-card"
+      },
+      {
+        "label": "Yetkili Satıcılar",
+        "to": "/stores",
+        "icon": "store"
+      },
+      {
+        "label": "Satış Sonrası Hizmet Koşulları",
+        "to": "/after-sales-terms",
+        "icon": "file-text"
+      }
+    ]
+  },
+  {
+    "label": "Profilo Dünyası",
+    "to": "/about",
+    "icon": "award",
+    "children": [
+      {
+        "label": "Hakkımızda",
+        "to": "/about",
+        "icon": "info"
+      },
+      {
+        "label": "Müşteri Memnuniyeti Politikası",
+        "to": "/customer-satisfaction",
+        "icon": "thumbs-up"
+      },
+      {
+        "label": "Ürün Güvenlik Açığı Bildirimi",
+        "to": "/product-security",
+        "icon": "shield"
+      },
+      {
+        "label": "Gizlilik ve KVKK",
+        "to": "/privacy",
+        "icon": "lock"
+      },
+      {
+        "label": "Kullanım Koşulları",
+        "to": "/terms",
+        "icon": "file-text"
+      }
+    ]
+  },
+  {
+    "label": "Öne Çıkanlar",
+    "to": "/brand/home-connect",
+    "icon": "star",
+    "children": [
+      {
+        "label": "Home Connect",
+        "to": "/brand/home-connect"
+      },
+      {
+        "label": "XXL Seri",
+        "to": "/brand/xxl-seri"
+      },
+      {
+        "label": "Yıkama & Kurutma Serisi",
+        "to": "/brand/yikama-kurutma"
+      },
+      {
+        "label": "Bulaşık Serisi",
+        "to": "/brand/bulasik-serisi"
+      },
+      {
+        "label": "Ankastre Serisi",
+        "to": "/brand/ankastre-serisi"
+      },
+      {
+        "label": "Pişirme Serisi",
+        "to": "/brand/pisirme-serisi"
+      },
+      {
+        "label": "Keyif Serisi",
+        "to": "/brand/keyif-serisi"
+      },
+      {
+        "label": "Temiz Ev Serisi",
+        "to": "/brand/temiz-ev-serisi"
+      },
+      {
+        "label": "İklimlendirme Serisi",
+        "to": "/brand/iklimlendirme"
+      }
+    ]
+  },
+  {
+    "label": "BenimProfilom",
+    "to": "/account",
+    "icon": "user",
+    "children": [
+      {
+        "label": "Üyelik Avantajları",
+        "to": "/member-benefits",
+        "icon": "gift"
+      },
+      {
+        "label": "Profilim",
+        "to": "/account",
+        "icon": "user"
+      },
+      {
+        "label": "Siparişlerim",
+        "to": "/account/orders",
+        "icon": "package"
+      },
+      {
+        "label": "Adreslerim",
+        "to": "/account/addresses",
+        "icon": "map-pin"
+      },
+      {
+        "label": "Favorilerim",
+        "to": "/account/favorites",
+        "icon": "heart"
+      },
+      {
+        "label": "Değerlendirmelerim",
+        "to": "/account/reviews",
+        "icon": "star"
+      }
+    ]
+  }
+]
