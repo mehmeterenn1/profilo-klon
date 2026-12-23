@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Profilo Klon — Firestore güvenlik kuralları
+// İlke: Kullanıcı yalnızca kendi verisine erişir. Yorumlar herkese açık okunur.
+// Koleksiyonlar: users, carts, favorites, addresses, orders, reviews
+// Testler: tests/rules/firestore-rules.test.ts (emülatör açıkken `npm test` bu kuralları uçtan uca dener).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Güncellemede belgenin sahibi (userId) değiştirilemez — sahiplik başka kullanıcıya devredilemez.
+    function keepsOwner() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // Yorum içeriği: puan 1-5 arası tam sayı, yorum ≤ 2000, başlık (varsa) ≤ 100 karakter.
+    // Oluşturma ve güncelleme aynı doğrulamadan geçer.
+    function validReview(data) {
+      return data.productId is string
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() <= 2000
+        && (!('title' in data) || (data.title is string && data.title.size() <= 100));
+    }
+
+    // users/{uid} — profil bilgileri (belge kimliği = Auth uid)
+    match /users/{uid} {
+      allow read, create, update: if isOwner(uid);
+      allow delete: if false;
+    }
+
+    // carts/{uid} — kullanıcının sepeti (tek belge, items dizisi)
+    match /carts/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && request.resource.data.items is list;
+    }
+
+    // favorites/{uid} — favori ürün kimlikleri (tek belge, productIds dizisi)
+    match /favorites/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && request.resource.data.productIds is list;
+    }
+
+    // addresses/{addressId} — userId alanı sahibi belirler
+    match /addresses/{addressId} {
+      allow read, delete: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && keepsOwner();
+    }
+
+    // orders/{orderId} — sipariş oluşturulur ve okunur; istemciden güncellenemez/silinemez
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId)
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0;
+      allow update, delete: if false;
+    }
+
+    // reviews/{reviewId} — herkes okur; yalnızca giriş yapmış kullanıcı kendi adına yazar
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isOwner(request.resource.data.userId) && validReview(request.resource.data);
+      allow update: if isOwner(resource.data.userId)
+        && keepsOwner()
+        && request.resource.data.productId == resource.data.productId
+        && validReview(request.resource.data);
+      allow delete: if isOwner(resource.data.userId);
+    }
+  }
+}
