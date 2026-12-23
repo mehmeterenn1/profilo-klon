@@ -1,0 +1,203 @@
+/**
+ * Kategori, marka (seri), kampanya, banner, navigasyon, mağaza ve içerik tipleri
+ * — veri kaynağı: Express API
+ */
+import type { FacetKey, ProductSummary } from './product'
+
+export interface BreadcrumbItem {
+  label: string
+  /** Son eleman (aktif sayfa) için tanımsız bırakılır */
+  to?: string
+}
+
+export interface Category {
+  slug: string
+  name: string
+  /** Üst kategori; ana kategorilerde null */
+  parentSlug: string | null
+  description: string
+  seoTitle: string
+  seoDescription: string
+  /** "Hangi ürünü arıyorsunuz?" kutucuğu / alt kategori görseli */
+  image: string
+  /**
+   * Kategori sayfasındaki "Kategoriler" kutucuğu için beyaz zeminli ürün görseli (Profilo: dekupe ürün fotoğrafı).
+   * Yoksa `image` kullanılır.
+   */
+  tileImage?: string
+  order: number
+  /** Ana sayfa vitrininde gösterilsin mi */
+  showOnHome: boolean
+  /** Bu kategoride (alt kategoriler dahil) ürün sayısı */
+  productCount: number
+  /** Listeleme sayfasında gösterilecek filtreler */
+  facetKeys: FacetKey[]
+}
+
+export interface CategoryNode extends Category {
+  children: CategoryNode[]
+}
+
+/** GET /api/categories/:slug */
+export interface CategoryDetail extends Category {
+  children: Category[]
+  breadcrumb: BreadcrumbItem[]
+}
+
+/**
+ * Marka = Profilo'nun "Öne Çıkanlar" serileri (Home Connect, XXL, SilentPlus ...).
+ * Profilo tek markalı bir üretici sitesi olduğundan gereksinimdeki "marka/mağaza" sayfası
+ * bu seri sayfalarıyla karşılanır (bkz. README).
+ */
+/** Seri sayfasında görsel + metin satırı (Profilo "spotlight" bölümleri; satırlar sırayla sol/sağ dönüşümlü dizilir) */
+export interface BrandFeature {
+  title: string
+  text: string
+  /** `/images/...` altında yatay (16:9) görsel */
+  image: string
+  /** Görselin alternatif metni; verilmezse görsel dekoratif sayılır (alt="") */
+  imageAlt?: string
+  /** Satırın altındaki bağlantı metni ve hedefi (ikisi birlikte verilirse çizilir) */
+  linkLabel?: string
+  link?: string
+}
+
+export interface Brand {
+  slug: string
+  name: string
+  tagline: string
+  description: string
+  heroImage: string
+  logoText: string
+  highlights: string[]
+  productCount: number
+  /** İsteğe bağlı tanıtım satırları (BrandHero ile ürün listesi arasında gösterilir) */
+  features?: BrandFeature[]
+}
+
+export type CampaignChannel = 'online' | 'store' | 'all'
+
+export interface Campaign {
+  slug: string
+  title: string
+  summary: string
+  description: string
+  terms: string[]
+  image: string
+  heroImage: string
+  /** ISO tarih (YYYY-MM-DD) */
+  startDate: string
+  endDate: string
+  channel: CampaignChannel
+  /** "Online'a Özel", "5.000 TL İndirim" ... */
+  badge: string | null
+  ctaLabel: string
+  productIds: string[]
+  isActive: boolean
+}
+
+/** GET /api/campaigns/:slug */
+export interface CampaignDetail extends Campaign {
+  products: ProductSummary[]
+}
+
+export type BannerPlacement = 'home-hero' | 'home-feature' | 'home-promo' | 'campaigns-hero'
+
+export interface Banner {
+  id: string
+  placement: BannerPlacement
+  title: string
+  text: string
+  image: string
+  mobileImage: string | null
+  ctaLabel: string | null
+  link: string
+  order: number
+}
+
+/** Header çekmece menüsünün (3 seviyeli) düğümü */
+export interface NavItem {
+  label: string
+  to?: string
+  icon?: string
+  children?: NavItem[]
+}
+
+/** Yetkili satıcı (mağaza) */
+export interface DealerStore {
+  slug: string
+  name: string
+  city: string
+  district: string
+  address: string
+  phone: string
+  hours: string
+  services: string[]
+}
+
+export interface FaqItem {
+  question: string
+  answer: string
+}
+
+export interface FaqGroup {
+  slug: string
+  title: string
+  items: FaqItem[]
+}
+
+/** Yetkili satıcı filtreleri (URL: /stores?city=&q=) — StoreLocator `update:filters` olayının yükü */
+export interface StoreFilters {
+  city: string
+  q: string
+}
+
+/** SSS sayfasında gösterilen soru: API'deki soru/cevap + derin bağlantı kimliği (#kimlik) — utils/faq.ts */
+export interface FaqEntry {
+  id: string
+  question: string
+  answer: string
+}
+
+/** Başlıklı soru grubu (bölüm kimliği `sss-<grup-slug>`) — utils/faq.ts */
+export interface FaqSection {
+  id: string
+  slug: string
+  title: string
+  items: FaqEntry[]
+}
+
+/** Vurgulama için metin parçası (FaqAccordion `<mark>` çizimi) — utils/faq.ts */
+export interface FaqTextSegment {
+  text: string
+  match: boolean
+}
+
+/** GET /api/search/suggestions?q= */
+export interface SearchSuggestions {
+  query: string
+  products: Pick<ProductSummary, 'id' | 'name' | 'image' | 'price' | 'categorySlug'>[]
+  categories: Pick<Category, 'slug' | 'name'>[]
+  keywords: string[]
+}
+
+/** GET /api/search yanıtındaki ek meta */
+export interface SearchMeta {
+  query: string
+  matchedCategories: Pick<Category, 'slug' | 'name'>[]
+}
+
+/** POST /api/contact */
+export interface ContactInput {
+  name: string
+  email: string
+  phone: string
+  subject: string
+  message: string
+  kvkkAccepted: boolean
+}
+
+export interface ContactResult {
+  ticketNumber: string
+  receivedAt: string
+}
