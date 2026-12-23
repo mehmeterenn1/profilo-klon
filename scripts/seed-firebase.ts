@@ -14,6 +14,7 @@
  * Not: Bu betik yalnızca TEST verisi üretir; gerçek kişisel veri veya gerçek şifre kullanmayın.
  */
 import { readFile } from 'node:fs/promises'
+import { parseEnv } from 'node:util'
 import { getApps, initializeApp } from 'firebase/app'
 import {
   connectAuthEmulator,
@@ -219,6 +220,19 @@ function snapshotOf(address: Address): AddressSnapshot {
 }
 
 // ── ana akış ───────────────────────────────────────────────────────────────
+/**
+ * .env.example'daki demo şifresi (dosya yoksa null). Bu şifre repoda herkese açıktır; emülatör kapalıyken
+ * (gerçek Firebase projesi) bununla hesap açılmasın diye main() karşılaştırır. Ayrıştırma --env-file ile aynıdır.
+ */
+async function readExampleSeedPassword(): Promise<string | null> {
+  try {
+    const text = await readFile(new URL('../.env.example', import.meta.url), 'utf8')
+    return parseEnv(text).SEED_USER_PASSWORD ?? null
+  } catch {
+    return null
+  }
+}
+
 async function main(): Promise<void> {
   if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
     throw new SeedError(
@@ -230,6 +244,12 @@ async function main(): Promise<void> {
   }
   if (seedPassword.length < 8) {
     throw new SeedError('SEED_USER_PASSWORD en az 8 karakter olmalı.')
+  }
+  if (!useEmulator && seedPassword === (await readExampleSeedPassword())) {
+    throw new SeedError(
+      'Emülatör kapalıyken .env.example\'daki herkese açık demo şifresi kullanılamaz: gerçek projede şifresi bilinen bir hesap ' +
+        'oluşurdu. .env dosyasında SEED_USER_PASSWORD değerini değiştirin.',
+    )
   }
 
   const app = getApps()[0] ?? initializeApp(firebaseConfig)
