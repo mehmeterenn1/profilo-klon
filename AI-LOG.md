@@ -417,8 +417,9 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
 
 ### 20. Git geçmişinin oluşturulması, bağımsız denetim ve yeniden oluşturma
 - **Araç:** Claude Code (repo dışı yardımcı betikler: dosyaları plana göre sırayla `git add` + `git commit` eden betik ve commit planını
-  içe aktarma grafiğine — açık import, bileşen etiketi, composable/store kullanımı — karşı denetleyen betik); 2 ajanlı, salt okunur
-  bağımsız depo denetimi (gizli bilgi ve depo temizliği / değerlendirici gözüyle commit kalitesi).
+  kod bağımlılık grafiğine — açık ve dinamik import, bileşen etiketi, auto-import edilen composable/store/utils kullanımı,
+  `definePageMeta` layout/middleware — karşı denetleyen betik); 2 ajanlı, salt okunur bağımsız depo denetimi (gizli bilgi ve depo
+  temizliği / değerlendirici gözüyle commit kalitesi).
 - **İstem (özet):** Öğrencinin onayıyla: "Proje klasöründe git deposu aç; dosyaları katman sırasıyla küçük, anlamlı Conventional Commits
   gruplarına ayırıp commit'le; geçmişe tarih atma, uzak depoya gönderme."
 - **İlk çıktı:** `main` dalında 73 commit. Windows'ta `core.autocrlf=true` iken klonlanan dosyalar CRLF olacağı için ilk commit'e
@@ -431,25 +432,77 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
   (kupon kodu içermeyen "kupon ve taksit hesapları"; ürün detayı organizmasının bilgi sayfaları commit'inde olması); birkaç commit çok
   büyük ve karışıktı (12 sayfa / 4.937 satır tek commit'te); konu satırlarının bir kısmı 72 karakter sınırını aşıyordu ve hiçbir commit'in
   açıklama gövdesi yoktu. Düşük önemde: ders PDF'i yalnız yerel `.git/info/exclude` ile dışarıdaydı, `.claude/` yoksayılmıyordu; testlerde
-  ve yer tutucularda gerçek biçimli cep numaraları (0532 …) ve marka alan adlı bir e-posta vardı; 47 görselde kaynak sitenin tasarım
-  yazılımından kalma EXIF/XMP meta verisi vardı; commit'lerdeki git kimliği depo herkese açık yayımlanırsa görünür olur. Gizli anahtar,
-  kişisel veri, yerel yol ve izlenmemesi gereken dosya bulunmadı.
+  ve yer tutucularda gerçek biçimli cep numaraları (0532 …) ve marka alan adlı bir e-posta vardı; 47 görselde (yeniden denetimin
+  sayımıyla 49, #21) kaynak sitenin tasarım yazılımından kalma EXIF/XMP meta verisi vardı; commit'lerdeki git kimliği depo herkese açık
+  yayımlanırsa görünür olur. Bu denetim gizli anahtar, kişisel veri, yerel yol ve izlenmemesi gereken dosya bulmadı (görsel meta
+  verisindeki üçüncü kişi bilgileri yeniden denetimde çıktı, #21).
 - **Elle düzeltme / karar:** Geçmiş henüz hiçbir yere gönderilmediği için yeniden oluşturuldu (önceki 73 commit'lik depo repo dışına
-  yedeklendi). Yeni plandaki her grup içe aktarma grafiğine karşı denetlendi (eski planda 29 ters sıra bulan betik yenide 0 buldu):
-  iskelet ve kurallar → tipler → saf yardımcılar (birim testleriyle) → görseller → katalog API'si ve testleri → Firebase servisleri,
-  kuralları ve testleri → store'lar → composable'lar → eklentiler ve yönlendirme → tasarım token'ları → atomlar → moleküller →
-  organizmalar → layout'lar → sayfalar → sunucu eklentileri → belgeler. Mesajlar içerikle eşleştirildi, büyük commit'ler bölündü, konu
-  satırları en çok 72 karakter oldu, büyük commit'lere açıklama gövdesi eklendi. Denetimden sonra yapılan düzeltmeler en üste ayrı
-  commit'ler olarak eklendi: örnek telefon ve e-postalar kurgusal değerlere taşındı (`0555 000 …`, `@example.com`, `@profiloklon.dev`;
-  kaynak kod ve testler iki ayrı commit), `.gitignore`'a ders PDF'i ve `.claude/` eklendi, AGENTS.md'deki commit kapsamı kuralı
-  netleştirildi, bu kayıt ve README güncellendi. Görsellerin meta verisi bilerek değiştirilmedi (kaynak sitenin görselleri hocanın izniyle
-  olduğu gibi kullanılıyor; öğrenciye ait bilgi içermiyor). Commit kimliğindeki e-posta, push'tan önce öğrencinin kararına bırakıldı.
+  yedeklendi). Yeni plandaki her grup kod bağımlılık grafiğine karşı denetlendi (eski planda 29 ters sıra bulan betik yenide 0 buldu;
+  bu sayım yalnız koddaki bağımlılıkları kapsar — ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için CSS, betikler ve
+  sunucu rotaları gibi sonraki 13 dosyaya ileri başvurur): iskelet ve kurallar → tipler → saf yardımcılar (birim testleriyle) → görseller
+  → katalog API'si ve testleri → Firebase servisleri, kuralları ve testleri → store'lar → composable'lar → eklentiler ve yönlendirme →
+  tasarım token'ları → atomlar → moleküller → organizmalar → layout'lar → sayfalar → sunucu eklentileri → belgeler (bağımlılık gereği üç
+  istisna: `utils/icons.ts` tiplerden önce, `utils/service-request.ts` API bloğunun içinde, sayfa geçişi eklentisi sayfalardan sonra).
+  Saf modüllerin testleri kodlarıyla, API uçlarının ve güvenlik kurallarının testleri ayrı test commit'leriyle geldi. Mesajlar içerikle
+  eşleştirildi (yeniden denetim birkaç konu satırında küçük adlandırma eksikleri buldu, #21), büyük commit'ler bölündü (12 kod commit'i
+  yine de 1.500–2.700 satır), konu satırları en çok 72 karakter oldu, 29 commit'e açıklama gövdesi eklendi (1.000 satırı aşan 28
+  commit'in yalnız 11'ine). Denetimden sonra yapılan düzeltmeler en üste ayrı commit'ler olarak eklendi: gerçek biçimli örnek numaralar
+  (0532 123 45 67, 0532/0533 111 22 33) `0555 000 …` kalıbına, sabit hat örneği (0212 123 45 67) `0212 000 45 67`'ye, e-postalar
+  `@example.com` ve `@profiloklon.dev`'e taşındı (kaynak kod ve testler iki ayrı commit; testlerde kalan `0532 000 …` örnekleri ve alan
+  adı için #21), `.gitignore`'a ders PDF'i ve `.claude/` eklendi, AGENTS.md §6'daki commit kuralı oluşturulan geçmişe uyduruldu
+  (kapsamın katman ya da alan adı olduğu yazıldı; 72 karakter ve gövde kuralı eklendi), bu kayıt ve README güncellendi. Görsellerin meta
+  verisi bilerek değiştirilmedi (kaynak sitenin görselleri hocanın izniyle olduğu gibi kullanılıyor; öğrenciye ait bilgi içermiyor;
+  üçüncü kişi bilgileri için #21). Commit kimliğindeki e-posta, push'tan önce öğrencinin kararına bırakıldı.
 - **Dürüst not:** Geliştirme boyunca klasör git deposu değildi; AGENTS.md §7'deki "her adımda doğrula, sonra commit et" kuralının doğrulama
-  kısmı uygulandı, commit kısmı uygulanamadı. Commit'ler teslimden önce 23.12.2026'da tek oturumda, gerçek tarihleriyle oluşturuldu
-  (geçmişe tarih atılmadı). İlk 101 commit dosyaların denetim öncesindeki son hâlini içerir; ara sürümler yeniden üretilmedi, bu yüzden
-  ara commit'ler tek başına kurulup derlenemeyebilir — eksiksiz ve doğrulanmış proje son commit'tir. Son 5 commit ise denetimden sonra
-  gerçekten yapılan değişikliklerdir.
-- **Doğrulama:** `main`'de 106 commit, 573 izlenen dosya, `git status` temiz; `.env` ve ders PDF'i izlenmiyor. Son depo da boş bir klasöre
-  klonlandı: metin dosyalarının hepsi LF; `npm install` → `npm run typecheck` ve `check:any` temiz → `npm run dev:full` tek komutla açıldı
-  → Vitest 35 dosya / 416 test → duman testi 10/10 → API kapalıyken `npm run build` (44 rota) ve `npm run generate` (398 rota) hatasız →
-  `npm run emulators` + `npm run seed:firebase` + `npm run preview` ile duman testi 10/10, geçiş denetimi 19/19, 230/230 iç bağlantı.
+  kısmı uygulandı, commit kısmı uygulanamadı. Commit'ler teslimden önce 23.12.2026'da gerçek tarihleriyle oluşturuldu (geçmişe tarih
+  atılmadı): yeniden oluşturulan 106 commit'in hepsi bir betikle 16:03:34–16:03:46 arasında (12 saniyede) yazıldı. İlk 101 commit
+  dosyaların denetim öncesindeki son hâlini yalnızca ekler; ara sürümler yeniden üretilmedi, bu yüzden ara commit'ler tek başına kurulup
+  derlenemeyebilir — eksiksiz ve doğrulanmış proje son commit'tir. `AGENTS.md` ve `docs/ARCHITECTURE.md` de ilk commit'lerde son
+  hâlleriyle (Faz 3–4 eklemeleriyle) yer alır; kod yazılmadan önceki ilk sözleşme geçmişte görünmez. Son 5 commit denetimden sonra
+  gerçekten yapılan değişikliklerdir, ama aynı çalıştırmada commit'lendi.
+- **Doğrulama:** `main`'de 106 commit, 573 izlenen dosya, `git status` temiz; `.env` ve ders PDF'i izlenmiyor. Bu paragrafın ilk sürümü,
+  106 commit'lik depo henüz klonlanmadan önceki denemelerin sonuçlarıyla yazılmıştı; deneme commit'lerden sonra yapıldı: depo boş bir
+  klasöre klonlandı, metin dosyalarının hepsi LF; `npm install` → `npm run typecheck` ve `check:any` temiz → `npm run dev:full` tek
+  komutla açıldı → Vitest 35 dosya / 416 test → duman testi 10/10 → API kapalıyken `npm run build` (44 rota) ve `npm run generate` (398
+  rota) hatasız → `npm run emulators` + `npm run seed:firebase` + `npm run preview` ile duman testi 10/10, geçiş denetimi 19/19, 230/230
+  iç bağlantı. Tek fark: `npm install` kilit dosyasındaki fazlalık bir kaydı silip çalışma ağacını değiştirdi (düzeltmesi #21).
+
+### 21. Yeniden denetim ve düzeltme commit'leri
+- **Araç:** Claude Code; 2 ajanlı, salt okunur yeniden denetim (değerlendirici gözüyle commit geçmişi; gizli bilgi, kişisel veri ve depo
+  temizliği), ardından temiz klonda kurulum denemesi.
+- **İstem (özet):** "Yeniden oluşturulan 106 commit'lik geçmişi bağımsız olarak denetle: mesaj–içerik uyumu, bağımlılık sırası, commit
+  boyutu, belgelerin doğruluğu, bütün geçmişte gizli ve kişisel veri; ilk denetimin 24 bulgusunun durumu."
+- **Çıktı / değerlendirme:** Bütün geçmişte (589 dosya sürümü, 106 mesaj) gizli anahtar, yerel yol ya da izlenmemesi gereken dosya yok;
+  `.env` hiç izlenmemiş; bağımsız taramada da kod bağımlılık grafiğinde 0 ters sıra (1.879 kenar). İlk denetimin 24 bulgusundan 17'si
+  çözülmüş, 5'i kısmen çözülmüş, 1'i bilinçli olarak kabul edilmiş (görsel meta verisi), 1'i açık (git kimliği). Yeni bulgular:
+  (a) #20'de yanlış ya da eksik ifadeler — yeni geçmişin de 12 saniyede yazıldığı söylenmemişti; "bağımlılık sırası" ilk commit'in ileri
+  başvurularını kapsamıyordu; büyük commit'lerin çoğunda gövde yoktu; testlerde 8 satır `0532 000 …` kalmıştı ve sabit hat değişikliği
+  yazılmamıştı; AGENTS kuralı yalnız netleştirilmemiş, genişletilmişti; görsel sayısı 49'du ve meta veride üçüncü kişi bilgileri vardı
+  (6 görselde bir tasarımcının adı, Canva ve Meta hesap/reklam kimlikleri, 3 görselde kamera seri numarası, 1 görselde ajansın dosya
+  sunucusu yolları; GPS konumu yok); doğrulama paragrafı denemeden önce yazılmıştı. (b) Kod ve temizlik — temiz klonda `npm install` kilit
+  dosyasını değiştiriyordu; `profiloklon.dev` herkesin alabileceği bir alan adıydı; örnek veri betiği emülatör kapalıyken
+  `.env.example`'daki herkese açık şifreyle gerçek projede hesap açabiliyordu; `.gitignore`'da `.firebase/`, `desktop.ini` ve
+  `*.tsbuildinfo` yoktu. (c) Commit mesajlarında küçük eksikler — birkaç konu satırı bir dosyayı adlandırmıyor (ör. `BaseDivider`,
+  `useCompare`, arama composable'ları, `utils/constants.ts`), 9 commit kapsamsız, kapsam adları karışık.
+- **Elle düzeltme / karar:** Geçmiş üçüncü kez yeniden yazılmadı; kronoloji gerçek kalsın diye düzeltmeler üstüne 8 commit olarak
+  eklendi: kilit dosyasındaki fazlalık `@nuxt/schema` kaydı silindi (`npm prune`; dosya temiz kurulumun ürettiğiyle bayt bayt aynı),
+  kalan `0532` örnekleri ve `formatPhone` yorumu düzeltildi, kurgusal e-postalar RFC 2606'nın ayrılmış `.example` uzantısına taşındı
+  (yerel `.env` de aynı biçimde güncellendi), örnek veri betiği emülatör kapalıyken demo şifresiyle çalışmayı reddediyor, `.gitignore`
+  tamamlandı; #20 düzeltildi, README güncellendi (kurulum notları, `npm audit`, geçmişin zamanlaması, özel depo önerisi). Commit
+  mesajlarındaki küçük eksikler ve büyük commit'ler olduğu gibi kaldı (düzeltmek geçmişi yeniden yazmayı gerektirirdi); burada kayda
+  geçti. Görsel meta verisi yine değiştirilmedi: dosyalar kaynak sitede yayımlanan dosyalarla aynı ve telif alanları (Artist, Copyright,
+  dc:rights) silinmemeli; buna karşılık depo herkese açık değil, hocaya erişim verilen özel depo olarak paylaşılmalı (PDF de projenin
+  yayımlanmayacağını söyler; README §17). `0555` gerçek bir operatör önekidir ve Türkiye'de kurgusal numara aralığı yoktur; `0555 000 …`
+  kalıbı kurgusal örnek olarak kabul edildi. `RAPOR.pdf` bilerek yoksayılmadı: teslim belgesidir, öğrenci adı ve numarasını içereceği
+  için commit'lenip commit'lenmeyeceğine öğrenci karar verir.
+- **Dürüst not:** Bu 8 commit yeniden denetimden sonra gerçek zamanlarıyla yapıldı, ama tek tek değil: altı kod ve yapılandırma commit'i
+  doğrulamalardan sonra, önceden hazırlanmış mesajlarla 16:50:23–16:50:27 arasında art arda; bu kayıt ve README güncellemesi temiz klon
+  denemesinden sonra birlikte commit'lendi. İlk 106 commit'in 12 saniyelik zamanlaması değişmedi.
+  Commit'lerdeki git kimliğinin e-postası kişisel bir adrestir ve push'ta yayımlanır; değiştirilip değiştirilmeyeceği öğrencinin
+  kararıdır (README §17).
+- **Doğrulama:** Commit'lerden önce ana projede `npm run typecheck` ve `check:any` temiz, Vitest 35 dosya / 416 test; emülatörler yeniden
+  başlatılıp örnek veri yeni alan adıyla yüklendi; örnek veri betiği emülatör kapalıyken demo şifresiyle denendi ve hiçbir yere
+  bağlanmadan durdu; `npm run build` (44 rota) → `preview`'da yeni adresler sayfalarda, duman testi 10/10, geçiş denetimi 19/19. Altı kod
+  ve yapılandırma commit'inden sonra (`531969c`) depo boş bir klasöre klonlandı: `npm install` (43 sn) sonrası `git status` temiz (kilit
+  dosyası değişmedi) ve `.env` oluştu; typecheck ve `check:any` temiz; Vitest 35 dosya / 416 test; `build` 44 ve `generate` 398 rota,
+  hata yok; sonrasında da `git status` temiz. Son iki commit yalnız `AI-LOG.md` ve `README.md`'yi değiştirir; `main`'de 114 commit.
