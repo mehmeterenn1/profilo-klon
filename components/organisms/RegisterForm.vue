@@ -2,7 +2,7 @@
 /**
  * RegisterForm — yeni üyelik formu (types/user.ts → RegisterInput alanlarının tamamı).
  *
- * - Ad, soyad (yalnız harf), e-posta, cep telefonu (zorunlu; rules.phoneTR, blur'da "0532 123 45 67" biçimi),
+ * - Ad, soyad (yalnız harf), e-posta, cep telefonu (zorunlu; rules.phoneTR, blur'da "0555 000 45 67" biçimi),
  *   şifre (rules.password + PasswordStrength), şifre tekrar (rules.sameAs), KVKK aydınlatma onayı (zorunlu;
  *   /privacy yeni sekmede) ve ticari elektronik ileti izni (isteğe bağlı) → auth.register.
  * - Alan hataları blur ve gönderimde alanın altında; sunucu hatası (ör. e-posta kullanımda) formun üstünde AlertBox.
@@ -181,7 +181,7 @@ async function onSubmit(): Promise<void> {
         name="email"
         autocomplete="email"
         inputmode="email"
-        placeholder="ornek@eposta.com"
+        placeholder="ornek@example.com"
         :maxlength="254"
         :describedby="describedby"
         :invalid="invalid"

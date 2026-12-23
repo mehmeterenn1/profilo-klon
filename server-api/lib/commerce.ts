@@ -30,7 +30,7 @@ export function calculateInstallments(amount: number): InstallmentOption[] {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const MOBILE_PATTERN = /^05\d{9}$/
 
-/** "+90 (532) 123-45-67", "0532 123 45 67", "5321234567" → "05321234567" (biçim tanınmazsa sadeleştirilmiş hali) */
+/** "+90 (555) 000-45-67", "0555 000 45 67", "5550004567" → "05550004567" (biçim tanınmazsa sadeleştirilmiş hali) */
 export function normalizeTrMobile(input: string): string {
   let digits = input.replace(/[\s().-]/g, '')
   if (digits.startsWith('+90')) digits = `0${digits.slice(3)}`

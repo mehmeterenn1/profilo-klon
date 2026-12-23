@@ -249,7 +249,7 @@ function revealAndFocus(element: HTMLElement | null): void {
   element.focus({ preventScroll: true })
 }
 
-/** Telefon geçerliyse blur'da okunur biçime getirilir (0532 111 22 33) */
+/** Telefon geçerliyse blur'da okunur biçime getirilir (0555 000 22 33) */
 function onPhoneBlur(): void {
   if (isServiceMobilePhone(values.phone)) values.phone = formatPhone(normalizeServicePhone(values.phone))
   touch('phone')
@@ -775,7 +775,7 @@ onBeforeUnmount(() => {
               name="email"
               autocomplete="email"
               inputmode="email"
-              placeholder="ornek@eposta.com"
+              placeholder="ornek@example.com"
               required
               :invalid="invalid"
               :describedby="describedby"

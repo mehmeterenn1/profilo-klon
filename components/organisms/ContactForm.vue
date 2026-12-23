@@ -258,7 +258,7 @@ watch(
             name="email"
             autocomplete="email"
             inputmode="email"
-            placeholder="ornek@eposta.com"
+            placeholder="ornek@example.com"
             required
             :invalid="invalid"
             :describedby="describedby"

@@ -6,7 +6,7 @@
  *   açık adres, posta kodu, (kurumsal) firma adı / vergi dairesi / vergi no, varsayılan adres.
  * - Doğrulama `useFormValidation` + `rules` (utils/validators.ts); hata mesajı alanın altında, blur'da ve gönderimde görünür.
  *   Kurumsal alanlar yalnız "Kurumsal" seçiliyken zorunludur. Geçersiz gönderimde odak ilk hatalı alana taşınır.
- * - Telefon blur'da "0532 123 45 67" biçimine getirilir; gönderilen veride metinler kırpılmıştır, bireysel adreste
+ * - Telefon blur'da "0555 000 45 67" biçimine getirilir; gönderilen veride metinler kırpılmıştır, bireysel adreste
  *   kurumsal alanlar boştur.
  * - Olaylar: `submit(input: AddressInput)`, `cancel` ("Vazgeç" düğmesi yalnız `@cancel` dinleniyorsa çizilir).
  * - `initial` değişirse form o değerlerle sıfırlanır (aynı form başka bir adres için yeniden kullanılabilir).

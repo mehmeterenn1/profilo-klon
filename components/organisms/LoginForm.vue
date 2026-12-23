@@ -138,7 +138,7 @@ async function onGoogle(): Promise<void> {
         name="email"
         autocomplete="email"
         inputmode="email"
-        placeholder="ornek@eposta.com"
+        placeholder="ornek@example.com"
         :maxlength="254"
         :describedby="describedby"
         :invalid="invalid"

@@ -302,7 +302,7 @@ onMounted(() => {
           :id="fieldId('phoneLast4')"
           label="Telefonunuzun son 4 hanesi"
           required
-          hint="Örn. 0532 111 22 33 için 2233"
+          hint="Örn. 0555 000 22 33 için 2233"
           :error="errors.phoneLast4"
         >
           <BaseInput
