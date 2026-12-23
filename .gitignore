@@ -1,0 +1,33 @@
+# Nuxt / build çıktıları
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Bağımlılıklar
+node_modules
+
+# Loglar
+logs
+*.log
+npm-debug.log*
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Ortam değişkenleri (gizli anahtarlar) — yalnızca .env.example repoya girer
+.env
+.env.*
+!.env.example
+
+# Test / kapsama
+coverage
+
+# IDE / OS
+.idea
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

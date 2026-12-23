@@ -1,0 +1,15 @@
+# Satır sonları: depoda ve her işletim sisteminde LF (Windows'ta core.autocrlf=true olsa bile).
+# Böylece .env.example'dan kopyalanan .env, tüm okuyucularda (Node process.loadEnvFile / --env-file, dotenv) aynı çözülür.
+* text=auto eol=lf
+
+# İkili dosyalar (dönüştürülmez)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

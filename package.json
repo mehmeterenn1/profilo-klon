@@ -1,0 +1,54 @@
+{
+  "name": "profilo-klon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Profilo (profilo.com/tr/tr) e-ticaret ön yüz klonu — Web Programlama dönem projesi (Nuxt 3 · Vue 3 · TypeScript · Pinia · Express · Firebase · Atomic Design). Yalnızca eğitim amaçlıdır.",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "api": "tsx watch server-api/index.ts",
+    "api:start": "tsx server-api/index.ts",
+    "dev:all": "concurrently -k -n api,web -c blue,magenta \"npm:api\" \"npm:dev\"",
+    "dev:full": "concurrently -n api,web,firebase,seed -c blue,magenta,yellow,green \"npm:api\" \"npm:dev\" \"npm:emulators\" \"node scripts/seed-when-ready.mjs\"",
+    "build": "node scripts/with-api.mjs nuxt build",
+    "generate": "node scripts/with-api.mjs nuxt generate",
+    "preview": "concurrently -k -n api,web -c blue,magenta \"npm:api:start\" \"nuxt preview\"",
+    "typecheck": "nuxt typecheck && tsc -p server-api/tsconfig.json",
+    "check:any": "node scripts/check-no-any.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "emulators": "npx -y firebase-tools@15.40.0 emulators:start --only auth,firestore --project demo-profilo",
+    "seed:firebase": "tsx --env-file=.env scripts/seed-firebase.ts",
+    "docs:usage": "node scripts/usage-map.mjs",
+    "postinstall": "node scripts/ensure-env.mjs && nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource/source-sans-3": "^5.3.2",
+    "@pinia/nuxt": "^0.11.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "firebase": "^13.5.1",
+    "nuxt": "~3.21.11",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.40",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@nuxt/test-utils": "^4.5.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "@types/supertest": "^7.2.1",
+    "@vue/test-utils": "^2.6.0",
+    "concurrently": "^9.2.5",
+    "happy-dom": "^21.0.4",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.4.4"
+  }
+}
