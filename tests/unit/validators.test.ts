@@ -74,7 +74,7 @@ describe('rules.phoneTR', () => {
 
   it('sabit hat ve eksik numarayı reddeder', () => {
     expect(rule('0212 000 45 67', NO_VALUES)).toBe(message)
-    expect(rule('0532 123 45', NO_VALUES)).toBe(message)
+    expect(rule('0555 000 45', NO_VALUES)).toBe(message)
   })
 })
 

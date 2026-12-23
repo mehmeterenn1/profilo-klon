@@ -16,7 +16,7 @@ const ADDRESS: Address = {
   type: 'individual',
   firstName: 'Ayşe',
   lastName: 'Yılmaz',
-  phone: '0532 000 00 00',
+  phone: '0555 000 00 00',
   city: 'İstanbul',
   district: 'Kadıköy',
   neighborhood: 'Moda',
@@ -128,7 +128,7 @@ describe('isSameAddress', () => {
 
   it('herhangi bir içerik alanı farklıysa false döner', () => {
     expect(isSameAddress(ADDRESS, { ...ADDRESS, addressLine: 'Örnek Sk. No: 3' })).toBe(false)
-    expect(isSameAddress(ADDRESS, { ...ADDRESS, phone: '0532 000 00 01' })).toBe(false)
+    expect(isSameAddress(ADDRESS, { ...ADDRESS, phone: '0555 000 00 01' })).toBe(false)
     expect(isSameAddress(ADDRESS, { ...ADDRESS, type: 'corporate', companyName: 'Yılmaz AŞ' })).toBe(false)
   })
 

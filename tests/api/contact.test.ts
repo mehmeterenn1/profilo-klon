@@ -5,7 +5,7 @@ import { dataOf, errorOf, get, post } from './helpers'
 const valid: ContactInput = {
   name: 'Deniz Kaya',
   email: 'deniz@example.com',
-  phone: '0532 000 00 00',
+  phone: '0555 000 00 00',
   subject: 'Ürün bilgisi',
   message: 'Merhaba, kurutma makineleri hakkında bilgi almak istiyorum.',
   kvkkAccepted: true,
@@ -33,7 +33,7 @@ describe('POST /api/contact', () => {
     await post('/api/contact').send({ ...valid, phone: '' }).expect(201)
     const { phone: _omitted, ...withoutPhone } = valid
     await post('/api/contact').send(withoutPhone).expect(201)
-    await post('/api/contact').send({ ...valid, phone: '+90 (532) 000-00-00' }).expect(201)
+    await post('/api/contact').send({ ...valid, phone: '+90 (555) 000-00-00' }).expect(201)
   })
 
   it('hatalı alanlar → 422 VALIDATION_ERROR + alan bazlı Türkçe mesajlar', async () => {

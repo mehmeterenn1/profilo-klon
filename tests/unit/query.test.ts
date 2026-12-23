@@ -399,9 +399,9 @@ describe('commerce yardımcıları', () => {
   })
 
   it('normalizeTrMobile', () => {
-    expect(normalizeTrMobile('+90 (532) 000-00-00')).toBe('05320000000')
-    expect(normalizeTrMobile('905320000000')).toBe('05320000000')
-    expect(normalizeTrMobile('532 000 00 00')).toBe('05320000000')
+    expect(normalizeTrMobile('+90 (555) 000-00-00')).toBe('05550000000')
+    expect(normalizeTrMobile('905550000000')).toBe('05550000000')
+    expect(normalizeTrMobile('555 000 00 00')).toBe('05550000000')
   })
 
   it('validateContactInput', () => {
