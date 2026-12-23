@@ -1,0 +1,118 @@
+[
+  {
+    "reference": "SR-2026-100001",
+    "phoneLast4": "4521",
+    "productGroup": "washing-machine",
+    "requestType": "repair",
+    "createdAt": "2026-12-01T07:12:00.000Z",
+    "appointment": { "date": "2026-12-03", "timeSlot": "morning" },
+    "status": "completed",
+    "timeline": [
+      {
+        "status": "received",
+        "at": "2026-12-01T07:12:00.000Z",
+        "note": "Servis talebiniz alındı ve kayıt numaranız oluşturuldu."
+      },
+      {
+        "status": "scheduled",
+        "at": "2026-12-01T10:40:00.000Z",
+        "note": "Randevunuz 3 Aralık Perşembe sabah saatleri için planlandı."
+      },
+      {
+        "status": "technician-assigned",
+        "at": "2026-12-02T14:05:00.000Z",
+        "note": "Bölgenizdeki yetkili servis teknisyeni görevlendirildi; randevu günü yola çıkmadan önce sizi arayacak."
+      },
+      {
+        "status": "in-repair",
+        "at": "2026-12-03T07:20:00.000Z",
+        "note": "Teknisyen arızayı tespit etti; tahliye pompası değiştiriliyor."
+      },
+      {
+        "status": "completed",
+        "at": "2026-12-03T08:35:00.000Z",
+        "note": "Onarım tamamlandı; makine kısa bir test programıyla denenerek teslim edildi."
+      }
+    ],
+    "technicianNote": "Tahliye pompası filtresine sıkışan bir madeni para pompayı zorlamıştı. Pompa orijinal yedek parçayla değiştirildi; işlem garanti kapsamında ücretsiz yapıldı. Pompa filtresini ayda bir temizlemenizi öneririz."
+  },
+  {
+    "reference": "SR-2026-100002",
+    "phoneLast4": "7380",
+    "productGroup": "refrigerator",
+    "requestType": "repair",
+    "createdAt": "2026-12-18T09:30:00.000Z",
+    "appointment": { "date": "2026-12-21", "timeSlot": "afternoon" },
+    "status": "in-repair",
+    "timeline": [
+      {
+        "status": "received",
+        "at": "2026-12-18T09:30:00.000Z",
+        "note": "Servis talebiniz alındı ve kayıt numaranız oluşturuldu."
+      },
+      {
+        "status": "scheduled",
+        "at": "2026-12-18T13:15:00.000Z",
+        "note": "Randevunuz 21 Aralık Pazartesi öğleden sonra için planlandı."
+      },
+      {
+        "status": "technician-assigned",
+        "at": "2026-12-19T15:40:00.000Z",
+        "note": "Soğutma sistemleri konusunda uzman bir teknisyen görevlendirildi."
+      },
+      {
+        "status": "in-repair",
+        "at": "2026-12-21T11:50:00.000Z",
+        "note": "Arıza tespit edildi; kompresör başlatma rölesi için orijinal yedek parça sipariş edildi."
+      }
+    ],
+    "technicianNote": "Buzdolabı soğutuyor ancak kompresör çok sık devreye girip çıkıyor. Başlatma rölesi orijinal parçayla değiştirilecek; parça 2–3 iş günü içinde servise ulaştığında ikinci ziyaret için sizi arayacağız. Bu sürede kapağı gereğinden sık açmamanızı öneririz."
+  },
+  {
+    "reference": "SR-2026-100003",
+    "phoneLast4": "1906",
+    "productGroup": "dishwasher",
+    "requestType": "installation",
+    "createdAt": "2026-12-21T17:05:00.000Z",
+    "appointment": { "date": "2026-12-28", "timeSlot": "morning" },
+    "status": "scheduled",
+    "timeline": [
+      {
+        "status": "received",
+        "at": "2026-12-21T17:05:00.000Z",
+        "note": "Kurulum talebiniz alındı ve kayıt numaranız oluşturuldu."
+      },
+      {
+        "status": "scheduled",
+        "at": "2026-12-22T08:20:00.000Z",
+        "note": "Kurulum randevunuz 28 Aralık Pazartesi sabah saatleri için planlandı. Teknisyen ataması randevudan bir gün önce yapılır."
+      }
+    ]
+  },
+  {
+    "reference": "SR-2026-100004",
+    "phoneLast4": "2468",
+    "productGroup": "air-conditioner",
+    "requestType": "maintenance",
+    "createdAt": "2026-12-10T08:00:00.000Z",
+    "appointment": null,
+    "status": "cancelled",
+    "timeline": [
+      {
+        "status": "received",
+        "at": "2026-12-10T08:00:00.000Z",
+        "note": "Periyodik bakım talebiniz alındı ve kayıt numaranız oluşturuldu."
+      },
+      {
+        "status": "scheduled",
+        "at": "2026-12-10T12:30:00.000Z",
+        "note": "Bakım randevunuz 15 Aralık Salı sabah saatleri için planlandı."
+      },
+      {
+        "status": "cancelled",
+        "at": "2026-12-12T09:15:00.000Z",
+        "note": "Talep, müşterimizin isteği üzerine iptal edildi. Dilediğiniz zaman yeni bir bakım talebi oluşturabilirsiniz."
+      }
+    ]
+  }
+]
