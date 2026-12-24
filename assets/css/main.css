@@ -1,7 +1,9 @@
 /* ==========================================================================
    Profilo Klon — Tasarım sistemi (design tokens) ve temel stiller
    Değerler profilo.com/tr/tr üzerinde ölçülen renk/tipografi/boşluklardan alınmıştır.
-   Kırılımlar: mobil < 720px · tablet ≥ 720px · masaüstü ≥ 1200px (geniş ekranları --container-max sınırlar)
+   Kırılımlar (Profilo ile aynı, mobile-first): mobil < 720px · tablet ≥ 720px · masaüstü ≥ 1200px · geniş ≥ 1600px.
+   Header ve footer her genişlikte akışkandır; içerik kapları (.container-wide) 87.5rem'de ortalanır.
+   ≥1600px kuralları ilgili bileşende 1200px kurallarından SONRA yazılır.
    ========================================================================== */
 
 /* Web yazı tipi (Source Sans 3, font-display: swap) gelene kadar kullanılan, ölçüleri ona uydurulmuş yerel Arial
@@ -49,17 +51,32 @@
   --color-text-muted: #666d7c;
   --color-text-inverse: #ffffff;
 
-  /* Turuncu ölçeği (Faz 3 kontrast düzeltmesi; Profilo'nun #eb6e01 dolgusu beyaz metinle yalnız 3.11:1) */
-  --color-primary: #eb6e01; /* marka turuncusu: ikon, kenarlık, gösterge, ilerleme — beyaz metin zemini olarak kullanılmaz */
-  --color-primary-fill: #ba5700; /* beyaz metinli turuncu dolgu: birincil düğme, rozet, sayaç (beyazla 4.72:1) */
-  --color-primary-strong: #a34c00; /* turuncu metin + çerçeve (beyazda 5.85:1, --color-surface-alt üzerinde 5.25:1) */
-  --color-primary-dark: #964600; /* hover: dolgu ve turuncu metin koyulaşır (beyazla 6.62:1) */
-  --color-primary-soft: #fef4e1; /* turuncu açık zemin */
-  --color-primary-soft-2: #f9e3bf;
+  /* Turuncu ölçeği — profilo.com'daki düğme/bağlantı durumlarından ölçülen gerçek değerler:
+     dolgu ve çerçeve #eb6e01, hover #d36200, basılı (:active) #ba5700, hover zemini #fef4e1, basılı zemin #f9e3bf.
+     Not: Faz 3'te WCAG 1.4.3 için koyulaştırılan tonlar (#ba5700 dolgu, #a34c00 metin, #964600 hover) kullanıcının
+     isteğiyle geri alındı — ders PDF'indeki görsel benzerlik ölçütü rengi de kapsıyor. Beyaz metin + #eb6e01 dolgu
+     3.11:1'dir (büyük/kalın metin için 3:1 eşiğini geçer); bu, referansla birebir görünüm için bilinçli bir tercihtir. */
+  --color-primary: #eb6e01; /* marka turuncusu: ikon, kenarlık, gösterge, ilerleme */
+  --color-primary-fill: #eb6e01; /* beyaz metinli turuncu dolgu: birincil düğme, rozet, sayaç (Profilo dolgusu) */
+  --color-primary-strong: #eb6e01; /* turuncu metin + çerçeve: çerçeveli düğme etiketi/kenarlığı (Profilo) */
+  --color-primary-dark: #d36200; /* hover: dolgu, kenarlık ve turuncu metin bu tona döner (Profilo hover) */
+  --color-primary-pressed: #ba5700; /* :active (basılı) dolgu/kenarlık/metin tonu (Profilo) */
+  --color-primary-soft: #fef4e1; /* turuncu açık zemin (çerçeveli düğme hover zemini) */
+  --color-primary-soft-2: #f9e3bf; /* çerçeveli düğme basılı zemini */
   --color-primary-underline: #f7c599; /* turuncu metin bağlantılarının açık alt çizgisi ("AB Ürün Bilgi Formu", puan) */
+  --color-link-underline: rgba(235, 110, 1, 0.4); /* footer/yasal bağlantı alt çizgisi: %40 marka turuncusu (Profilo) */
+  --color-cta-card: #de6805; /* ürün kartı "Sepete Ekle" dolgusu (Profilo listeleme kartında ölçülen ton) */
+  --color-cta-card-hover: #c85d03; /* kart "Sepete Ekle" üzerine gelince */
+  --color-cta-card-pressed: #b05303; /* kart "Sepete Ekle" basılıyken */
+  --color-cta-card-text: #f1f1f1; /* kart "Sepete Ekle" etiketi ve ikonu (Profilo saf beyaz değil) */
+  --color-card-line-hover: rgba(196, 208, 224, 0.7); /* ürün kartı kenarlığı: üzerine gelince / odakta */
+  --color-card-line-active: rgba(187, 199, 214, 0.7); /* ürün kartı kenarlığı: basılıyken */
+  --color-notice-stripe: #ed9a46; /* sepet bilgi notunun sol şeridi (açık marka turuncusu) */
 
   --color-brand: #004a93; /* Profilo mavisi: logo, ürün başlıkları, linkler */
   --color-brand-dark: #003365;
+  --color-navy: #0f1b46; /* giriş/kayıt ekranı başlık ve alt çubuk lacivert (Profilo'nun SingleKey ID giriş sayfası) */
+  --color-navy-light: #124579; /* giriş ekranı mobil şeridinin degrade bitişi */
   --color-accent: #527cb4; /* ikincil mavi: aktif sekme, ilerleme çubuğu */
   --color-accent-text: #3e6aa6; /* ikincil mavi METİN (ürün kodu, metin bağlantısı): beyazda 5.5:1, #eff3f9'da 4.9:1 */
   --color-accent-light: #95b0d3;
@@ -70,11 +87,20 @@
   --color-surface-muted: #f9f9f9;
   --color-surface-footer: #f3f3f3;
   --color-overlay: rgba(43, 51, 69, 0.4);
+  --color-overlay-light: rgba(43, 51, 69, 0.1); /* Profilo menü çekmecesi karartması */
+  --color-overlay-search: rgba(43, 51, 69, 0.3); /* Profilo arama katmanı karartması (+ 16px bulanıklık) */
+  --color-overlay-soft: rgba(43, 51, 69, 0.2); /* Profilo hesap çekmecesi karartması (+ 2px bulanıklık, <1200) */
+  --color-overlay-media: rgba(43, 51, 69, 0.3); /* Profilo görsel (ödül) penceresi karartması (+ --blur-overlay) */
+  --blur-overlay: 16px; /* Profilo görsel penceresi / arama katmanı arka plan bulanıklığı */
+  --color-surface-veil: rgba(255, 255, 255, 0.7); /* Profilo 404 sahnesindeki yarı saydam beyaz kutu */
 
   --color-border: #e1e4ea;
   --color-border-strong: #c4cad4;
   --color-border-blue: #cddaeb;
   --color-border-blue-strong: #bacbe1; /* pasif slider oku kenarlığı */
+  --color-border-header: rgba(149, 176, 211, 0.7); /* header alt çizgisi: %70 --color-accent-light (Profilo, her genişlikte) */
+  --color-border-soft: rgba(205, 218, 235, 0.7); /* ödeme logosu / arama kartı çerçevesi: %70 --color-accent-soft */
+  --color-divider: rgba(43, 51, 69, 0.2); /* kompakt header'da logo ile menü arasındaki dikey ayraç */
   --color-icon-muted: #aaadb5; /* pasif slider oku ikonu */
 
   --color-success: #afd23f; /* "Stokta mevcut" noktası */
@@ -133,21 +159,38 @@
   --shadow-sm: 0 1px 2px rgba(43, 51, 69, 0.08);
   --shadow-md: 0 4px 16px rgba(43, 51, 69, 0.1);
   --shadow-lg: 0 12px 40px rgba(43, 51, 69, 0.18);
+  /* Profilo "Başa dön" düğmesinin katmanlı gölgesi; hover'da alttan bir katman daha eklenir */
+  --shadow-float:
+    0 0 2px rgba(43, 51, 69, 0.08), 0 2px 4px rgba(43, 51, 69, 0.08), 0 4px 8px rgba(43, 51, 69, 0.08),
+    0 -2px 8px rgba(43, 51, 69, 0.04);
+  --shadow-float-hover: var(--shadow-float), 0 8px 16px rgba(43, 51, 69, 0.08);
   /* Odak halkası (WCAG 1.4.11 / 2.4.7): içte 2px beyaz ayraç + dışta 2px marka mavisi (beyazda 8.75:1, #eff3f9'da 7.85:1).
      Beyaz ayraç, halkayı turuncu/mavi dolgulu düğmelerden de ayırır. forced-colors modu için aşağıdaki :focus-visible kurallarına bakın. */
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-brand);
   --transition-fast: 150ms ease;
   --transition: 250ms ease;
+  /* Profilo bileşenlerinin ortak geçişi (düğme, menü bağlantısı, çekmece satırı): 600ms cubic-bezier(0.25, 0.1, 0, 1) */
+  --ease-profilo: cubic-bezier(0.25, 0.1, 0, 1);
+  --transition-profilo: 600ms var(--ease-profilo);
 
   /* ---- Yerleşim ---- */
   --gutter: 1rem;
   --container-content: 50rem; /* Profilo ana içerik sütunu (~742px içerik) */
   /* Profilo içerik genişliği: 87.5rem kap − 2 × 3rem iç boşluk = 81.5rem (1304px) → 1440'ta içerik x=68–1372 */
   --container-wide: 81.5rem;
-  --container-wide-pad: var(--gutter); /* .container-wide yatay iç boşluğu; ≥1200 3rem (Profilo) */
+  /* .container-wide yatay iç boşluğu (Profilo içerik kenarı): mobil --gutter (16px), 720–1199 2rem, ≥1200 3rem */
+  --container-wide-pad: var(--gutter);
   --container-max: 87.5rem;
   --header-height: 6.5rem; /* AppHeader tam yüksekliği — mobil 104px (2 satır); referanstan ölçüldü */
-  --header-height-compact: 3.5rem;
+  /* Kompakt (kaydırınca yapışan) header: mobil 64px, ≥720 96px (Profilo). Yapışkan çubuklar bunun altına oturur. */
+  --header-height-compact: 4rem;
+  /* Menü çekmecesi (NavDrawer) sütun genişliği — Profilo: mobil 21.5rem (sağdan), ≥720 26rem, ≥1200 28rem (soldan);
+     hesap çekmecesi (UserMenu, <1200) aynı genişlikte sağdan açılır */
+  --drawer-width-nav: 21.5rem;
+  /* <720 tüm yan çekmecelerin üst sınırı (DrawerShell) — Profilo filtre / menü çekmecesi 375'te 344px */
+  --drawer-width-mobile: 21.5rem;
+  /* "Tüm filtreler" çekmecesi (FilterPanel) — Profilo: mobil 21.5rem, 720–1199 23.5rem (376px), ≥1200 26rem (416px) */
+  --drawer-width-filter: 21.5rem;
 
   /* ---- Katmanlar ---- */
   --z-sticky: 40;
@@ -161,7 +204,11 @@
 @media (min-width: 720px) {
   :root {
     --gutter: 1.5rem;
-    --header-height: 4.5rem; /* tablet 72px (tek satır) */
+    --container-wide-pad: 2rem; /* 1024'te içerik x=32 (Profilo listeleme, sepet, içerik ve servis sayfaları) */
+    --header-height: 9.25rem; /* tablet 148px (2 satır: logo + slogan / hamburger + menü + ikonlar) */
+    --header-height-compact: 6rem; /* kompakt header 96px */
+    --drawer-width-nav: 26rem;
+    --drawer-width-filter: 23.5rem;
   }
 }
 
@@ -170,6 +217,8 @@
     --gutter: 1.75rem;
     --container-wide-pad: var(--space-12); /* 48px: ana sayfa / kampanya kabıyla aynı kenar */
     --header-height: 10.5rem; /* masaüstü 168px (2 satır) */
+    --drawer-width-nav: 28rem; /* menü çekmecesi 448px */
+    --drawer-width-filter: 26rem;
   }
 }
 
@@ -183,7 +232,14 @@
   box-sizing: border-box;
 }
 
+/* Profilo kök yazı boyutu: 375px altında her sayfada 4.27vw, üstünde 16px. Ana sayfa, kampanyalar, sepet / ödeme ve içerik
+   sayfaları (SSS, iletişim, yasal metinler, rehberler, servis, onarım) ek olarak akışkandır: 720–833px'te 1.92vw,
+   1200–1279px'te 1.25vw, 1600–1791px'te 0.9vw (768px'te kök 14.75px → bütün rem ölçüleri aynı oranda küçülür). Kategori,
+   ürün, kampanya listesi, bayi, Benim Profilom, hesap ve 404 sayfaları 16px'te kalır (2026-12-24 ölçümü). Akışkan sayfalar
+   `definePageMeta({ fluidRoot: true })` ile seçer; app.vue <html>'e `root-fluid` sınıfını ekler. min(100%, …) kullanıcının
+   tarayıcı yazı boyutu tercihini aşmaz. */
 html {
+  font-size: min(100%, 4.27vw);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -194,6 +250,24 @@ html {
     var(--cookie-banner-height, 0px) + var(--compare-bar-height, 0px) + var(--back-to-top-offset, 0px) +
       var(--space-4)
   );
+}
+
+@media (min-width: 720px) {
+  html.root-fluid {
+    font-size: min(100%, 1.92vw);
+  }
+}
+
+@media (min-width: 1200px) {
+  html.root-fluid {
+    font-size: min(100%, 1.25vw);
+  }
+}
+
+@media (min-width: 1600px) {
+  html.root-fluid {
+    font-size: min(100%, 0.9vw);
+  }
 }
 
 body {
@@ -348,6 +422,14 @@ fieldset {
 @media (min-width: 720px) {
   .section-title {
     font-size: var(--fs-2xl);
+  }
+}
+
+/* Profilo ana sayfa bölüm başlıkları ≥1200: 32px / 40px, 600, --color-text */
+@media (min-width: 1200px) {
+  .section-title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 
