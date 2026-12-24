@@ -1,24 +1,378 @@
 [
   {
+    "slug": "buzdolabi-secimi",
+    "title": "Buzdolabı Satın Alma Rehberi",
+    "seoTitle": "Buzdolabı Nasıl Seçilir? Hacim, NoFrost ve Enerji",
+    "summary": "Hacim, ölçüler, NoFrost soğutma, enerji sınıfı ve sessizlik: mutfağınıza ve alışveriş düzeninize uygun buzdolabını seçmenin yolları.",
+    "cardTitle": "Buzdolapları",
+    "intro": "Buzdolabı evin günün her saati çalışan tek cihazıdır; doğru hacim, uygun ölçüler ve verimli bir soğutma sistemi hem gıdalarınızı daha uzun süre taze tutar hem de enerji faturanızı düşürür. Dondurucu konumundan enerji etiketine kadar seçim yaparken bakmanız gerekenleri adım adım anlatıyoruz.",
+    "cardCta": "Buzdolabı rehberi için tıklayın",
+    "categorySlug": "buzdolabi",
+    "image": "/images/guides/buzdolabi.webp",
+    "imageAlt": "Paslanmaz çelik görünümlü, alttan donduruculu iki kapılı buzdolabı",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "readingMinutes": 5,
+    "updatedAt": "2026-12-24",
+    "order": 1,
+    "sections": [
+      {
+        "id": "dondurucu-konumu",
+        "title": "Alttan mı, üstten mi donduruculu?",
+        "paragraphs": [
+          "Alttan donduruculu modellerde en sık kullanılan soğutucu bölme göz hizasındadır; eğilmeden ürünlere ulaşırsınız, çekmeceli dondurucu da düzenli saklama sağlar. Katalogdaki modellerin büyük çoğunluğu bu tiptedir.",
+          "Üstten donduruculu modeller daha büyük bir soğutucu bölmesi sunar ve dondurucuyu daha az kullanan haneler için uygundur. Katalogdaki 86 cm genişlikteki üstten donduruculu modelde soğutucu bölmesi 453 litreye ulaşır."
+        ],
+        "links": [
+          { "label": "Üstten donduruculu buzdolapları", "to": "/category/buzdolabi?type=ustten-donduruculu" },
+          { "label": "Alttan donduruculu buzdolapları", "to": "/category/buzdolabi?type=alttan-donduruculu" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/buzdolabi-alttan.webp",
+            "alt": "Alttan donduruculu, iki kapılı paslanmaz çelik görünümlü buzdolabı",
+            "width": 414,
+            "height": 245
+          },
+          {
+            "src": "/images/lifestyle/buzdolabi-ustten.webp",
+            "alt": "Üstten donduruculu, iki kapılı paslanmaz çelik görünümlü buzdolabı",
+            "width": 414,
+            "height": 245
+          }
+        ]
+      },
+      {
+        "id": "hacim",
+        "title": "Hacim: soğutucu ve dondurucu dengesi",
+        "paragraphs": [
+          "Buzdolabı hacmi litre cinsinden verilir ve soğutucu ile dondurucu bölmelerinin toplamıdır. Toplam hacim kadar bu iki bölmenin oranı da önemlidir: Taze ürünleri sık alıyorsanız geniş soğutucu, toplu alışveriş yapıp donduruyorsanız geniş dondurucu işinizi kolaylaştırır.",
+          "Katalogdaki alttan donduruculu modeller 75 cm genişlikte 476 litre (344 L soğutucu ve 132 L dondurucu), 86 cm genişlikte 631 litre (438 L soğutucu ve 193 L dondurucu) toplam hacim sunar. Bazı modellerde dondurucu bölmesi gerektiğinde soğutucu olarak da kullanılabilir."
+        ],
+        "tips": [
+          "Dondurucu ihtiyacınız çok büyükse ayrı bir derin dondurucu, buzdolabını gereğinden büyük seçmekten daha esnek bir çözüm olabilir."
+        ],
+        "table": {
+          "caption": "Hane büyüklüğüne göre önerilen buzdolabı hacmi",
+          "columns": ["Hane", "Önerilen toplam hacim", "Katalogdaki seçenek"],
+          "rows": [
+            ["1–2 kişi", "350–450 L", "75 cm genişlik, 476 L (en küçük seçenek)"],
+            ["3–4 kişi", "450–550 L", "75 cm genişlik, 476 L"],
+            ["5 kişi ve üzeri", "550 L ve üzeri", "86 cm genişlik, 588–631 L"],
+            ["Toplu alışveriş yapan hane", "Geniş dondurucu bölmesi", "86 cm genişlik, 193 L dondurucu"]
+          ]
+        },
+        "links": [
+          { "label": "XXL Seri", "to": "/brand/xxl-seri" },
+          { "label": "Derin dondurucular", "to": "/category/derin-dondurucu" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/buzdolabi-xxl.webp",
+            "alt": "Geniş iç hacimli buzdolabına market alışverişini yerleştiren çift",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "olculer",
+        "title": "Ölçüler ve yerleştirme",
+        "paragraphs": [
+          "Satın almadan önce buzdolabının konacağı alanın yüksekliğini, genişliğini ve derinliğini ölçün. Katalogdaki modellerin tamamı 186 cm yüksekliktedir; 75 cm genişlikteki modeller 67 cm, 86 cm genişlikteki modeller 79–81 cm derinliğe sahiptir.",
+          "Kompresörün ısıyı atabilmesi için cihazın arkasında ve üstünde hava dolaşımına yer bırakılmalıdır; kesin mesafeler kullanım kılavuzunda yer alır. Fırın, kalorifer peteği gibi ısı kaynaklarının yanından ve doğrudan güneş alan noktalardan kaçının. Kapıların tam açılabilmesi, çekmece ve rafların rahatça çıkarılabilmesi için yan duvara olan mesafeyi de hesaba katın.",
+          "İklim sınıfı, cihazın hangi ortam sıcaklıklarında doğru çalıştığını gösterir. Katalogdaki modellerin SN-T sınıfı, yaklaşık 10 °C ile 43 °C arasındaki ortamlar için uygundur; bu sayede ısıtılmayan serin bir mutfakta da yazın çok ısınan bir odada da cihaz doğru çalışır."
+        ],
+        "tips": [
+          "Teslimattan önce giriş kapısı, koridor ve asansör genişliğini ölçün; ambalajlı cihaz, ürün ölçülerinden biraz daha büyüktür."
+        ],
+        "table": {
+          "caption": "Katalogdaki buzdolaplarının dış ölçüleri ve hacimleri",
+          "columns": ["Model tipi", "Yükseklik", "Genişlik", "Derinlik", "Toplam hacim"],
+          "rows": [
+            ["Alttan donduruculu", "186 cm", "75 cm", "67 cm", "476 L"],
+            ["Alttan donduruculu", "186 cm", "86 cm", "81 cm", "631 L"],
+            ["Üstten donduruculu", "186 cm", "86 cm", "79 cm", "588 L"]
+          ]
+        },
+        "links": [
+          { "label": "186 x 75 cm buzdolapları", "to": "/category/buzdolabi?size=186-x-75-cm" },
+          { "label": "186 x 86 cm buzdolapları", "to": "/category/buzdolabi?size=186-x-86-cm" }
+        ]
+      },
+      {
+        "id": "sogutma-ve-tazelik",
+        "title": "NoFrost soğutma ve tazelik bölmeleri",
+        "paragraphs": [
+          "NoFrost sistemlerde soğuk hava fan yardımıyla bölmelere dağıtılır ve nem dışarı alınır; böylece dondurucuda buzlanma oluşmaz, elle buz çözme ihtiyacı ortadan kalkar. Hava dolaşımı sayesinde raflar arasındaki sıcaklık farkı da azalır. Katalogdaki tüm buzdolapları Total No Frost soğutma sistemine sahiptir.",
+          "Nem kontrollü sebzelikler, meyve ve sebzelerin ihtiyaç duyduğu nemi ayarlayarak tazeliklerini daha uzun korur. Bazı modellerde et ve balığı donma noktasına yakın sıcaklıkta saklayan 0 °C bölmesi, bazılarında ise buz hazırlamayı kolaylaştıran buzmatik bulunur.",
+          "Günlük kullanımı kolaylaştıran ayrıntılara da bakın: LED iç aydınlatma, yüksekliği ayarlanabilen cam raflar, kapı açık kaldığında ve sıcaklık yükseldiğinde uyaran alarmlar. Home Connect özellikli modellerde ayarları uygulamadan değiştirebilir, akıllı bildirimler alabilirsiniz."
+        ],
+        "tips": [
+          "Sıcak yemeği buzdolabına koymadan önce oda sıcaklığına gelmesini bekleyin; bu, kompresörün gereksiz yere uzun çalışmasını önler.",
+          "Sebzelikte yapraklı sebzeler için yüksek, meyveler için düşük nem ayarını tercih edin."
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/buzdolabi-extrafresh.webp",
+            "alt": "Buzdolabının alt bölümünde meyve ve sebzeyle dolu iki tazelik çekmecesi",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "enerji-ve-sessizlik",
+        "title": "Enerji sınıfı ve sessizlik",
+        "paragraphs": [
+          "Buzdolabı günün her saati çalışan bir cihaz olduğu için enerji sınıfı uzun vadede belirgin bir fark yaratır. Yenilenen A–G ölçeğindeki etikette yıllık tüketim kWh olarak gösterilir. Katalogdaki C sınıfı modeller yılda 250–270 kWh, E sınıfı modeller ise 360–385 kWh tüketir.",
+          "Aynı 631 litrelik hacimde C sınıfı bir model ile E sınıfı bir model arasında yılda 115 kWh fark vardır; on yıllık kullanımda bu fark 1.150 kWh'e ulaşır. Fiyat karşılaştırması yaparken etiketteki yıllık tüketimi kendi elektrik birim fiyatınızla çarpmak en sağlıklı yöntemdir.",
+          "Gürültü de etikette dB(A) olarak yer alır. Katalogdaki C sınıfı modeller 36 dB(A), E sınıfı modeller 39 dB(A) seviyesindedir. Açık mutfaklı ya da stüdyo tipi evlerde birkaç desibellik fark gece sessizliğinde kolayca fark edilir."
+        ],
+        "table": {
+          "caption": "Katalogdaki buzdolaplarında enerji sınıfına göre tüketim ve gürültü",
+          "columns": ["Enerji sınıfı", "Yıllık tüketim", "Gürültü"],
+          "rows": [
+            ["C", "250–270 kWh", "36 dB(A)"],
+            ["E", "360–385 kWh", "39 dB(A)"]
+          ]
+        },
+        "links": [
+          { "label": "C enerji sınıfı buzdolapları", "to": "/category/buzdolabi?energyClass=C" },
+          { "label": "Home Connect serisi", "to": "/brand/home-connect" }
+        ]
+      },
+      {
+        "id": "kullanim-ve-bakim",
+        "title": "Kullanım ve bakım ipuçları",
+        "paragraphs": [
+          "Soğutucu bölmesi için 4 °C, dondurucu için −18 °C çoğu ev için uygun başlangıç ayarlarıdır. Kapıyı gereğinden uzun açık tutmamak ve rafları hava dolaşımını engellemeyecek şekilde doldurmak hem tazeliği hem de enerji tüketimini olumlu etkiler.",
+          "Kapı contalarını ılık ve sabunlu suyla düzenli olarak silin; yıpranan ya da yerinden çıkan conta soğuk kaybına yol açar. Taşıma sonrasında cihazı hemen çalıştırmak yerine kullanım kılavuzunda önerilen süre kadar dik konumda bekletin."
+        ],
+        "tips": [
+          "Uzun süre evden uzak kalacak ve buzdolabını kapatacaksanız içini boşaltıp kapısını aralık bırakın; böylece koku ve küf oluşmaz."
+        ]
+      }
+    ],
+    "checklist": [
+      "Hanenizin büyüklüğüne ve alışveriş düzeninize uygun toplam hacmi belirlediniz mi?",
+      "Soğutucu ve dondurucu bölmelerinin oranını kendi kullanımınıza göre değerlendirdiniz mi?",
+      "Cihazın konacağı alanı, havalandırma payıyla birlikte ölçtünüz mü?",
+      "Kapıların açılma yönünü ve yan duvara olan mesafeyi kontrol ettiniz mi?",
+      "Enerji etiketindeki yıllık tüketimi (kWh) diğer modellerle karşılaştırdınız mı?",
+      "Gürültü değerini (dB) açık mutfak ya da yatak odasına yakınlık açısından değerlendirdiniz mi?",
+      "Sebzelik, 0 °C bölmesi veya buzmatik gibi ihtiyaç duyduğunuz özellikleri listelediniz mi?",
+      "Teslimat için giriş kapısı, koridor ve asansör ölçülerini kontrol ettiniz mi?"
+    ]
+  },
+  {
+    "slug": "derin-dondurucu-secimi",
+    "title": "Derin Dondurucu Satın Alma Rehberi",
+    "seoTitle": "Derin Dondurucu Nasıl Seçilir? Hacim ve Çekmeceler",
+    "summary": "Hacim, ölçüler, çekmece düzeni, dondurma kapasitesi, NoFrost ya da statik soğutma ve enerji tüketimi: ihtiyacınıza uygun derin dondurucuyu seçin.",
+    "cardTitle": "Derin Dondurucular",
+    "intro": "Toplu alışveriş yapıyor, mevsiminde sebze ve meyve donduruyor ya da hazırladığınız yemekleri saklıyorsanız buzdolabının dondurucusu yetmeyebilir. Hacmi, çekmece düzenini, dondurma kapasitesini ve enerji tüketimini birlikte değerlendirmenizi kolaylaştıran bir rehber.",
+    "cardCta": "Derin dondurucu rehberi için tıklayın",
+    "categorySlug": "derin-dondurucu",
+    "image": "/images/guides/derin-dondurucu.webp",
+    "imageAlt": "Paslanmaz çelik görünümlü, tek kapılı dikey derin dondurucu",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "readingMinutes": 4,
+    "updatedAt": "2026-12-24",
+    "order": 2,
+    "sections": [
+      {
+        "id": "hacim-ve-olculer",
+        "title": "Hacim ve ölçüler: ne kadar yere ihtiyacınız var?",
+        "paragraphs": [
+          "Dikey derin dondurucular buzdolabına benzeyen bir gövdede yalnızca dondurucu bölmesi sunar; gıdalar üst üste yığılmaz, çekmecelerde sıralanır ve kolayca görülür. Katalogdaki modellerin tamamı 60 cm genişliğinde dikey tiptedir; yükseklik arttıkça hacim de büyür.",
+          "İhtiyacınız olan hacmi belirlerken neyi, ne kadar süreyle saklayacağınızı düşünün. Ara sıra dondurulan ekmek ve hazır gıdalar için kompakt bir model yeterliyken et, sebze ve meyveyi mevsiminde toplu olarak donduran haneler için 255 litre ve üzeri daha rahat bir seçimdir."
+        ],
+        "tips": [
+          "Derin dondurucuyu buzdolabının yanına koyacaksanız iki cihazın yüksekliğini eşitlemek düzenli bir görünüm sağlar; katalogdaki 186 cm'lik model, 186 cm yüksekliğindeki buzdolaplarıyla aynı hizadadır."
+        ],
+        "table": {
+          "caption": "Katalogdaki derin dondurucuların ölçü, hacim ve dondurma kapasiteleri",
+          "columns": ["Boyut (Y x G)", "Hacim", "Çekmece", "Dondurma kapasitesi"],
+          "rows": [
+            ["146 x 60 cm", "195 L", "4", "16 kg/24 saat"],
+            ["161 x 60 cm", "220 L", "5", "18 kg/24 saat"],
+            ["176 x 60 cm", "255 L", "6", "20 kg/24 saat"],
+            ["186 x 60 cm", "280 L", "7", "22 kg/24 saat"]
+          ]
+        },
+        "links": [
+          { "label": "195 litre derin dondurucular", "to": "/category/derin-dondurucu?capacity=195-l" },
+          { "label": "255 litre derin dondurucular", "to": "/category/derin-dondurucu?capacity=255-l" },
+          { "label": "280 litre derin dondurucular", "to": "/category/derin-dondurucu?capacity=280-l" }
+        ],
+        "images": [
+          { "src": "/images/lifestyle/derin-dondurucu-1.webp", "alt": "Beyaz renkli, tek kapılı dikey derin dondurucu", "width": 416, "height": 246 }
+        ]
+      },
+      {
+        "id": "cekmece-ve-saklama",
+        "title": "Çekmece düzeni ve gıda saklama",
+        "paragraphs": [
+          "Çekmece sayısı, dondurucuyu ne kadar düzenli kullanabileceğinizi belirler. Et, sebze, hamur işi ve hazır yemekleri ayrı çekmecelerde saklamak, aradığınızı kapıyı uzun süre açık tutmadan bulmanızı sağlar. Katalogdaki modellerde çekmece sayısı 4 ile 7 arasındadır.",
+          "BigBox gibi yüksek ve geniş çekmeceler; hindi, büyük et parçaları ya da pasta kutusu gibi hacimli ürünleri yerleştirmeyi kolaylaştırır. Şeffaf çekmeceler içeriği kapıyı açar açmaz görmenize yardımcı olur.",
+          "Gıdaları hava almayan kaplarda ya da dondurucu poşetlerinde, üzerine tarih yazarak saklayın. Porsiyonlara ayırarak dondurmak çözme süresini kısaltır ve çözülen gıdanın yeniden dondurulması gibi istenmeyen durumların önüne geçer."
+        ],
+        "tips": [
+          "Dondurucuyu tıka basa doldurmayın; çekmeceler arasında hava dolaşabilmesi dondurma performansını korur."
+        ],
+        "links": [
+          { "label": "BigBox çekmeceli derin dondurucular", "to": "/category/derin-dondurucu?feature=bigbox-cekmece" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-2.webp",
+            "alt": "Kapağı açık dondurucuda et, sebze ve hamur işleriyle dolu şeffaf çekmeceler",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "dondurma-ve-sogutma",
+        "title": "Dondurma kapasitesi, NoFrost ve statik soğutma",
+        "paragraphs": [
+          "Dondurma kapasitesi, cihazın 24 saat içinde oda sıcaklığındaki kaç kilogram gıdayı tamamen dondurabildiğini gösterir. Bir seferde büyük miktarda taze ürün dondurmayı planlıyorsanız bu değere bakın; katalogdaki modellerde 16 ile 22 kg arasında değişir.",
+          "NoFrost soğutmada fan, soğuk havayı bölmeye eşit dağıtır ve nemi uzaklaştırır; böylece buzlanma oluşmaz, elle buz çözmeye gerek kalmaz. Statik soğutmalı modellerde soğuk, çekmecelerin arasındaki soğutucu raflardan doğal yolla yayılır; bu modellerde biriken buzu yılda bir ya da iki kez çözmek gerekir.",
+          "Süper dondurma işlevi, yeni gıdaları koymadan birkaç saat önce açıldığında bölme sıcaklığını geçici olarak düşürür; böylece içerideki gıdalar ısınmadan yeni ürünler hızla donar."
+        ],
+        "table": {
+          "caption": "NoFrost ve statik soğutmanın karşılaştırması",
+          "columns": ["Özellik", "NoFrost", "Statik"],
+          "rows": [
+            ["Buzlanma", "Oluşmaz", "Zamanla oluşur"],
+            ["Buz çözme", "Gerekmez", "Yılda 1–2 kez"],
+            ["Soğuk hava dağılımı", "Fanla, eşit", "Doğal, raflardan"],
+            ["Katalogdaki örnek", "255 L, 39 dB(A)", "255 L, 41 dB(A)"]
+          ]
+        },
+        "links": [
+          { "label": "NoFrost derin dondurucular", "to": "/category/derin-dondurucu?feature=no-frost" }
+        ]
+      },
+      {
+        "id": "enerji-ve-gurultu",
+        "title": "Enerji tüketimi ve gürültü",
+        "paragraphs": [
+          "Derin dondurucu da buzdolabı gibi günün her saati çalışır; bu yüzden etiketteki yıllık enerji tüketimine mutlaka bakın. Katalogdaki modellerin tamamı E enerji sınıfındadır ve yıllık tüketim hacme göre 235 ile 290 kWh arasında değişir.",
+          "Gürültü seviyesi katalogdaki statik modellerde 41 dB(A), NoFrost modelde 39 dB(A)'dır. Cihazı mutfak yerine kiler, balkon ya da garaj gibi bir alana koyacaksanız o alanın sıcaklığının cihazın iklim sınıfına uyduğundan emin olun; çok soğuk ya da çok sıcak ortamlar performansı düşürür."
+        ],
+        "tips": [
+          "Kapı açık kaldığında ya da bölme sıcaklığı yükseldiğinde uyaran alarm, fark edilmeyen bir sorunda gıdalarınızı korumanıza yardımcı olur."
+        ],
+        "table": {
+          "caption": "Katalogdaki derin dondurucularda hacme göre yıllık enerji tüketimi",
+          "columns": ["Hacim", "Enerji sınıfı", "Yıllık tüketim"],
+          "rows": [
+            ["195 L", "E", "235 kWh"],
+            ["220 L", "E", "255 kWh"],
+            ["255 L", "E", "275 kWh"],
+            ["280 L", "E", "290 kWh"]
+          ]
+        }
+      },
+      {
+        "id": "kurulum-ve-bakim",
+        "title": "Kurulum, kullanım ve bakım",
+        "paragraphs": [
+          "Yeni dondurucuyu taşındıktan hemen sonra çalıştırmayın; soğutma sistemindeki yağın yerine oturması için kullanım kılavuzunda belirtilen süre kadar dik konumda bekletin. Gıdaları, bölme ayarlanan sıcaklığa ulaştıktan sonra yerleştirin.",
+          "Çoğu kullanım için −18 °C uygun ayardır. Statik modellerde buz tabakası birkaç milimetreyi geçtiğinde cihazı kapatıp buzun kendiliğinden erimesini bekleyin; buzu sivri bir cisimle kazımak soğutucu yüzeylere zarar verebilir. Kapı contasını düzenli olarak ılık, sabunlu suyla silin."
+        ],
+        "tips": [
+          "Elektrik kesintisinde kapıyı açmayın; dolu ve kapalı bir dondurucu gıdaları uzun süre donmuş halde tutar."
+        ],
+        "links": [
+          { "label": "Buzdolabı ve dondurucu bakım ürünleri", "to": "/category/temizlik-bakim?feature=buzdolabi" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Saklamak istediğiniz gıda miktarına uygun hacmi belirlediniz mi?",
+      "Cihazın konacağı alanın yüksekliğini ve kapı açılma payını ölçtünüz mü?",
+      "Çekmece sayısını ve büyük çekmece ihtiyacınızı değerlendirdiniz mi?",
+      "Bir seferde ne kadar taze gıda donduracağınızı düşünüp dondurma kapasitesine baktınız mı?",
+      "NoFrost mu, statik soğutma mı istediğinize karar verdiniz mi?",
+      "Etiketteki yıllık enerji tüketimini ve gürültü değerini karşılaştırdınız mı?",
+      "Cihazın kurulacağı ortamın sıcaklığının iklim sınıfına uygun olduğunu kontrol ettiniz mi?"
+    ]
+  },
+  {
     "slug": "camasir-makinesi-secimi",
     "title": "Çamaşır Makinesi Satın Alma Rehberi",
     "seoTitle": "Çamaşır Makinesi Nasıl Seçilir? Kapasite ve Enerji",
     "summary": "Kapasite, enerji etiketi, sıkma devri, gürültü ve programlar: evinize ve alışkanlıklarınıza uygun çamaşır makinesini seçmek için pratik bilgiler.",
+    "cardTitle": "Çamaşır Makineleri",
+    "intro": "Haftada kaç kez yıkama yaptığınız, makinenin yerleşeceği alan ve çamaşırlarınızın türü doğru çamaşır makinesini belirler. Ölçülerden kapasiteye, sıkma devrinden programlara ve enerji etiketine kadar karşılaştırmanız gereken özellikleri bu rehberde bir araya getirdik.",
+    "cardCta": "Çamaşır makinesi rehberi için tıklayın",
     "categorySlug": "camasir-makinesi",
-    "image": "/images/lifestyle/camasir-1.webp",
-    "imageAlt": "Ahşap tezgâh altındaki önden yüklemeli çamaşır makinesinin kontrol panelinden program seçen kadın",
-    "imageWidth": 800,
-    "imageHeight": 450,
+    "image": "/images/guides/camasir-makinesi.webp",
+    "imageAlt": "Gümüş renkli, önden yüklemeli çamaşır makinesi",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "banner": {
+      "src": "/images/guides/camasir-makinesi-banner.webp",
+      "alt": "Çamaşır makinelerinin başında çocuklarıyla birlikte çamaşır yıkayan iki anne ve “Oh be Profilo varmış!” yazısı",
+      "width": 1200,
+      "height": 465
+    },
+    "firstMediaSide": "start",
     "readingMinutes": 5,
-    "updatedAt": "2026-11-18",
-    "order": 1,
+    "updatedAt": "2026-12-24",
+    "order": 3,
     "sections": [
+      {
+        "id": "olculer-ve-kurulum",
+        "title": "Ölçüler, yerleştirme ve kurulum",
+        "paragraphs": [
+          "Önden yüklemeli makinelerin yüksekliği ve genişliği büyük ölçüde standarttır; katalogdaki modeller 84,8 cm yükseklik ve 59,8 cm genişliktedir. Asıl fark derinlikte ortaya çıkar: kapasite arttıkça gövde derinleşir. Ölçü alırken hortum ve kablo için arkada birkaç santimetre bırakın. Kapak payını da unutmayın; çizimdeki örnek modelde gövde derinliği 588 mm iken kapak tam açıldığında toplam derinlik 1049 mm'ye ulaşır, yani makinenin önünde yaklaşık 46 cm boş alan gerekir.",
+          "Makineyi topraklı bir prize doğrudan bağlayın; 2300 W bağlantı gücündeki bir cihaz için uzatma kablosu ya da çoklu priz kullanılmamalıdır. İlk çalıştırmadan önce taşıma emniyet cıvataları sökülmeli ve ayaklar su terazisiyle dengelenmelidir; dengesiz duran makine sıkmada daha gürültülü çalışır."
+        ],
+        "tips": [
+          "Kurutma makinesini çamaşır makinesinin üzerine yerleştirecekseniz üreticinin onayladığı birleştirme kitini kullanın."
+        ],
+        "table": {
+          "caption": "Katalogdaki çamaşır makinelerinin kapasiteye göre dış ölçüleri",
+          "columns": ["Kapasite", "Yükseklik", "Genişlik", "Derinlik", "Ağırlık"],
+          "rows": [
+            ["9 kg", "84,8 cm", "59,8 cm", "59 cm", "71 kg"],
+            ["10 kg", "84,8 cm", "59,8 cm", "61,3 cm", "73 kg"],
+            ["11 kg", "84,8 cm", "59,8 cm", "63,5 cm", "76 kg"]
+          ]
+        },
+        "links": [
+          { "label": "Kurutma makineleri", "to": "/category/kurutma-makinesi" }
+        ],
+        "images": [
+          {
+            "src": "/images/guides/camasir-makinesi-olcu-1.webp",
+            "alt": "Çamaşır makinesinin ölçü çizimi: 598 mm genişlik (ölçüler mm cinsindendir)",
+            "width": 600,
+            "height": 338
+          },
+          {
+            "src": "/images/guides/camasir-makinesi-olcu-2.webp",
+            "alt": "Çamaşır makinesinin yandan ölçü çizimi: 845 mm yükseklik, 588 mm gövde derinliği, kapak açıkken 1049 mm toplam derinlik",
+            "width": 600,
+            "height": 337
+          }
+        ]
+      },
       {
         "id": "kapasite",
         "title": "Kapasite: kaç kilogram yeterli?",
         "paragraphs": [
           "Çamaşır makinesinde kapasite, pamuklu programında tek seferde yıkanabilecek en fazla kuru çamaşır ağırlığıdır. Sentetik, karışık ve yünlü programlarında makine daha az yük kabul eder; etiketteki kilogram değeri pamuklu yıkamalar içindir.",
           "Doğru kapasiteyi belirlerken hanedeki kişi sayısının yanında haftada kaç kez yıkama yaptığınıza ve nevresim, yorgan ya da perde gibi hacimli parçaları ne sıklıkla yıkadığınıza bakın. Katalogdaki modeller 9, 10 ve 11 kg seçenekleriyle sunulur."
+        ],
+        "tips": [
+          "Tamburu ağzına kadar doldurmayın; çamaşırların üstünde bir el sığacak kadar boşluk kalması temizlik ve durulama için yeterlidir.",
+          "Az sayıda çamaşırı sık sık yıkamak yerine yükü biriktirip programın önerdiği miktarda yıkamak su ve enerjiden tasarruf sağlar."
         ],
         "table": {
           "caption": "Hane büyüklüğüne göre önerilen çamaşır makinesi kapasitesi",
@@ -29,35 +383,18 @@
             ["5 kişi ve üzeri", "6 kez ve üzeri", "10–11 kg"]
           ]
         },
-        "tips": [
-          "Tamburu ağzına kadar doldurmayın; çamaşırların üstünde bir el sığacak kadar boşluk kalması temizlik ve durulama için yeterlidir.",
-          "Az sayıda çamaşırı sık sık yıkamak yerine yükü biriktirip programın önerdiği miktarda yıkamak su ve enerjiden tasarruf sağlar."
-        ],
         "links": [
           { "label": "9 kg çamaşır makineleri", "to": "/category/camasir-makinesi?capacity=9-kg" },
           { "label": "10 kg çamaşır makineleri", "to": "/category/camasir-makinesi?capacity=10-kg" },
           { "label": "11 kg çamaşır makineleri", "to": "/category/camasir-makinesi?capacity=11-kg" }
-        ]
-      },
-      {
-        "id": "enerji-etiketi",
-        "title": "Enerji etiketi ve tüketim değerleri",
-        "paragraphs": [
-          "Yenilenen enerji etiketinde sınıflar A'dan G'ye uzanır ve A en verimli sınıftır. Etiketteki enerji değeri 100 yıkama çevrimi, su değeri ise tek çevrim için verilir. Bu değerler, 40 °C ve 60 °C'de yıkanabilen karışık pamukluları birlikte temizlemek için tasarlanan Eko 40-60 programında ölçülür.",
-          "Etiket ayrıca kapasiteyi, Eko 40-60 programının süresini, sıkma gürültüsünü ve sıkma verimliliği sınıfını gösterir. Katalogdaki tüm çamaşır makineleri A enerji sınıfındadır; kapasite büyüdükçe 100 çevrimlik tüketim de bir miktar artar.",
-          "Basit bir hesap yapalım: Haftada dört yıkama yılda yaklaşık 208 çevrim eder. 100 çevrimde 49 kWh harcayan 9 kg'lık bir model bu kullanımda yılda yaklaşık 102 kWh enerji ve çevrim başına 46 litreden toplam 9,6 ton kadar su tüketir."
         ],
-        "table": {
-          "caption": "Katalogdaki çamaşır makinelerinde kapasiteye göre etiket değerleri (Eko 40-60)",
-          "columns": ["Kapasite", "Enerji sınıfı", "Enerji (100 çevrim)", "Su (çevrim başına)"],
-          "rows": [
-            ["9 kg", "A", "49 kWh", "46 L"],
-            ["10 kg", "A", "52 kWh", "49 L"],
-            ["11 kg", "A", "55 kWh", "52 L"]
-          ]
-        },
-        "tips": [
-          "Etiketteki değerler Eko 40-60 programına aittir; 60 °C üzerindeki ve uzun programlar daha fazla enerji harcar."
+        "images": [
+          {
+            "src": "/images/lifestyle/camasir-2.webp",
+            "alt": "Renkli havlu ve giysi yığınının yanında önden yüklemeli çamaşır makinesi ve hasır sepet",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
@@ -94,30 +431,36 @@
         "links": [
           { "label": "Home Connect serisi", "to": "/brand/home-connect" },
           { "label": "Yıkama & Kurutma Serisi", "to": "/brand/yikama-kurutma" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/camasir-1.webp",
+            "alt": "Ahşap tezgâh altındaki önden yüklemeli çamaşır makinesinin kontrol panelinden program seçen kadın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
-        "id": "olculer-ve-kurulum",
-        "title": "Ölçüler, yerleştirme ve kurulum",
+        "id": "enerji-etiketi",
+        "title": "Enerji etiketi ve tüketim değerleri",
         "paragraphs": [
-          "Önden yüklemeli makinelerin yüksekliği ve genişliği büyük ölçüde standarttır; katalogdaki modeller 84,8 cm yükseklik ve 59,8 cm genişliktedir. Asıl fark derinlikte ortaya çıkar: kapasite arttıkça gövde derinleşir. Ölçü alırken hortum ve kablo için arkada birkaç santimetre, kapağın tam açılabilmesi için önde de yeterli boş alan bırakın.",
-          "Makineyi topraklı bir prize doğrudan bağlayın; 2300 W bağlantı gücündeki bir cihaz için uzatma kablosu ya da çoklu priz kullanılmamalıdır. İlk çalıştırmadan önce taşıma emniyet cıvataları sökülmeli ve ayaklar su terazisiyle dengelenmelidir; dengesiz duran makine sıkmada daha gürültülü çalışır."
+          "Yenilenen enerji etiketinde sınıflar A'dan G'ye uzanır ve A en verimli sınıftır. Etiketteki enerji değeri 100 yıkama çevrimi, su değeri ise tek çevrim için verilir. Bu değerler, 40 °C ve 60 °C'de yıkanabilen karışık pamukluları birlikte temizlemek için tasarlanan Eko 40-60 programında ölçülür.",
+          "Etiket ayrıca kapasiteyi, Eko 40-60 programının süresini, sıkma gürültüsünü ve sıkma verimliliği sınıfını gösterir. Katalogdaki tüm çamaşır makineleri A enerji sınıfındadır; kapasite büyüdükçe 100 çevrimlik tüketim de bir miktar artar.",
+          "Basit bir hesap yapalım: Haftada dört yıkama yılda yaklaşık 208 çevrim eder. 100 çevrimde 49 kWh harcayan 9 kg'lık bir model bu kullanımda yılda yaklaşık 102 kWh enerji ve çevrim başına 46 litreden toplam 9,6 ton kadar su tüketir."
+        ],
+        "tips": [
+          "Etiketteki değerler Eko 40-60 programına aittir; 60 °C üzerindeki ve uzun programlar daha fazla enerji harcar."
         ],
         "table": {
-          "caption": "Katalogdaki çamaşır makinelerinin kapasiteye göre dış ölçüleri",
-          "columns": ["Kapasite", "Yükseklik", "Genişlik", "Derinlik", "Ağırlık"],
+          "caption": "Katalogdaki çamaşır makinelerinde kapasiteye göre etiket değerleri (Eko 40-60)",
+          "columns": ["Kapasite", "Enerji sınıfı", "Enerji (100 çevrim)", "Su (çevrim başına)"],
           "rows": [
-            ["9 kg", "84,8 cm", "59,8 cm", "59 cm", "71 kg"],
-            ["10 kg", "84,8 cm", "59,8 cm", "61,3 cm", "73 kg"],
-            ["11 kg", "84,8 cm", "59,8 cm", "63,5 cm", "76 kg"]
+            ["9 kg", "A", "49 kWh", "46 L"],
+            ["10 kg", "A", "52 kWh", "49 L"],
+            ["11 kg", "A", "55 kWh", "52 L"]
           ]
-        },
-        "tips": [
-          "Kurutma makinesini çamaşır makinesinin üzerine yerleştirecekseniz üreticinin onayladığı birleştirme kitini kullanın."
-        ],
-        "links": [
-          { "label": "Kurutma makineleri", "to": "/category/kurutma-makinesi" }
-        ]
+        }
       },
       {
         "id": "bakim",
@@ -143,136 +486,143 @@
     ]
   },
   {
-    "slug": "buzdolabi-secimi",
-    "title": "Buzdolabı Satın Alma Rehberi",
-    "seoTitle": "Buzdolabı Nasıl Seçilir? Hacim, NoFrost ve Enerji",
-    "summary": "Hacim, ölçüler, NoFrost soğutma, enerji sınıfı ve sessizlik: mutfağınıza ve alışveriş düzeninize uygun buzdolabını seçmenin yolları.",
-    "categorySlug": "buzdolabi",
-    "image": "/images/lifestyle/buzdolabi-1.webp",
-    "imageAlt": "Yeşil dolaplı mutfakta alttan donduruculu buzdolabına meyve yerleştiren çift",
-    "imageWidth": 799,
-    "imageHeight": 393,
-    "readingMinutes": 5,
-    "updatedAt": "2026-12-02",
-    "order": 2,
+    "slug": "kurutma-makinesi-secimi",
+    "title": "Kurutma Makinesi Satın Alma Rehberi",
+    "seoTitle": "Kurutma Makinesi Nasıl Seçilir? Kapasite ve Enerji",
+    "summary": "Isı pompası teknolojisi, kapasite, ölçüler, programlar ve enerji tüketimi: çamaşırlarınızı nazikçe ve verimli kurutacak makineyi seçmenin yolları.",
+    "cardTitle": "Kurutma Makineleri",
+    "intro": "Balkonda yer yoksa, kış aylarında çamaşırlar kurumak bilmiyorsa ya da ütü yükünü azaltmak istiyorsanız kurutma makinesi gündelik hayatı kolaylaştırır. Isı pompalı kurutmanın nasıl çalıştığını, hangi kapasiteyi seçmeniz gerektiğini ve kurulumda nelere dikkat edeceğinizi anlatıyoruz.",
+    "cardCta": "Kurutma makinesi rehberi için tıklayın",
+    "categorySlug": "kurutma-makinesi",
+    "image": "/images/guides/kurutma-makinesi.webp",
+    "imageAlt": "Beyaz renkli, önden yüklemeli ısı pompalı kurutma makinesi",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "readingMinutes": 4,
+    "updatedAt": "2026-12-24",
+    "order": 4,
     "sections": [
       {
-        "id": "hacim",
-        "title": "Hacim: soğutucu ve dondurucu dengesi",
+        "id": "olculer-ve-kurulum",
+        "title": "Ölçüler ve kurulum seçenekleri",
         "paragraphs": [
-          "Buzdolabı hacmi litre cinsinden verilir ve soğutucu ile dondurucu bölmelerinin toplamıdır. Toplam hacim kadar bu iki bölmenin oranı da önemlidir: Taze ürünleri sık alıyorsanız geniş soğutucu, toplu alışveriş yapıp donduruyorsanız geniş dondurucu işinizi kolaylaştırır.",
-          "Katalogdaki alttan donduruculu modeller 75 cm genişlikte 476 litre (344 L soğutucu ve 132 L dondurucu), 86 cm genişlikte 631 litre (438 L soğutucu ve 193 L dondurucu) toplam hacim sunar. Bazı modellerde dondurucu bölmesi gerektiğinde soğutucu olarak da kullanılabilir."
+          "Kurutma makineleri çamaşır makineleriyle aynı yükseklik ve genişlik sınıfındadır; katalogdaki modeller 84,2 cm yükseklik ve 59,8 cm genişliğe sahiptir. Derinlik kapasiteyle birlikte artar: 8 ve 9 kg modeller 61,3 cm, 10 kg modeller 65,2 cm derinliktedir.",
+          "Yer darlığı yaşıyorsanız kurutma makinesini çamaşır makinesinin üzerine yerleştirebilirsiniz. Bunun için üreticinin onayladığı birleştirme kitini kullanın; kit, üstteki makinenin titreşimle kaymasını önler. Yan yana kurulumda ise iki makinenin üst yüzeyi çamaşır katlamak için ek bir tezgâh gibi kullanılabilir.",
+          "Isı pompalı makineler nemi yoğuşturup bir hazneye topladığı için dışarıya hava tahliye borusu gerektirmez. Makineyi bir gidere yakın kuruyorsanız yoğuşan suyu tahliye hortumuyla doğrudan gidere vererek hazneyi boşaltma zahmetinden kurtulabilirsiniz."
         ],
         "table": {
-          "caption": "Hane büyüklüğüne göre önerilen buzdolabı hacmi",
-          "columns": ["Hane", "Önerilen toplam hacim", "Katalogdaki seçenek"],
+          "caption": "Katalogdaki kurutma makinelerinin kapasiteye göre dış ölçüleri",
+          "columns": ["Kapasite", "Yükseklik", "Genişlik", "Derinlik"],
           "rows": [
-            ["1–2 kişi", "350–450 L", "75 cm genişlik, 476 L (en küçük seçenek)"],
-            ["3–4 kişi", "450–550 L", "75 cm genişlik, 476 L"],
-            ["5 kişi ve üzeri", "550 L ve üzeri", "86 cm genişlik, 588–631 L"],
-            ["Toplu alışveriş yapan hane", "Geniş dondurucu bölmesi", "86 cm genişlik, 193 L dondurucu"]
-          ]
-        },
-        "tips": [
-          "Dondurucu ihtiyacınız çok büyükse ayrı bir derin dondurucu, buzdolabını gereğinden büyük seçmekten daha esnek bir çözüm olabilir."
-        ],
-        "links": [
-          { "label": "XXL Seri", "to": "/brand/xxl-seri" },
-          { "label": "Derin dondurucular", "to": "/category/derin-dondurucu" }
-        ]
-      },
-      {
-        "id": "olculer",
-        "title": "Ölçüler ve yerleştirme",
-        "paragraphs": [
-          "Satın almadan önce buzdolabının konacağı alanın yüksekliğini, genişliğini ve derinliğini ölçün. Katalogdaki modellerin tamamı 186 cm yüksekliktedir; 75 cm genişlikteki modeller 67 cm, 86 cm genişlikteki modeller 79–81 cm derinliğe sahiptir.",
-          "Kompresörün ısıyı atabilmesi için cihazın arkasında ve üstünde hava dolaşımına yer bırakılmalıdır; kesin mesafeler kullanım kılavuzunda yer alır. Fırın, kalorifer peteği gibi ısı kaynaklarının yanından ve doğrudan güneş alan noktalardan kaçının. Kapıların tam açılabilmesi, çekmece ve rafların rahatça çıkarılabilmesi için yan duvara olan mesafeyi de hesaba katın.",
-          "İklim sınıfı, cihazın hangi ortam sıcaklıklarında doğru çalıştığını gösterir. Katalogdaki modellerin SN-T sınıfı, yaklaşık 10 °C ile 43 °C arasındaki ortamlar için uygundur; bu sayede ısıtılmayan serin bir mutfakta da yazın çok ısınan bir odada da cihaz doğru çalışır."
-        ],
-        "table": {
-          "caption": "Katalogdaki buzdolaplarının dış ölçüleri ve hacimleri",
-          "columns": ["Model tipi", "Yükseklik", "Genişlik", "Derinlik", "Toplam hacim"],
-          "rows": [
-            ["Alttan donduruculu", "186 cm", "75 cm", "67 cm", "476 L"],
-            ["Alttan donduruculu", "186 cm", "86 cm", "81 cm", "631 L"],
-            ["Üstten donduruculu", "186 cm", "86 cm", "79 cm", "588 L"]
-          ]
-        },
-        "tips": [
-          "Teslimattan önce giriş kapısı, koridor ve asansör genişliğini ölçün; ambalajlı cihaz, ürün ölçülerinden biraz daha büyüktür."
-        ],
-        "links": [
-          { "label": "186 x 75 cm buzdolapları", "to": "/category/buzdolabi?size=186-x-75-cm" },
-          { "label": "186 x 86 cm buzdolapları", "to": "/category/buzdolabi?size=186-x-86-cm" }
-        ]
-      },
-      {
-        "id": "sogutma-ve-tazelik",
-        "title": "NoFrost soğutma ve tazelik bölmeleri",
-        "paragraphs": [
-          "NoFrost sistemlerde soğuk hava fan yardımıyla bölmelere dağıtılır ve nem dışarı alınır; böylece dondurucuda buzlanma oluşmaz, elle buz çözme ihtiyacı ortadan kalkar. Hava dolaşımı sayesinde raflar arasındaki sıcaklık farkı da azalır. Katalogdaki tüm buzdolapları Total No Frost soğutma sistemine sahiptir.",
-          "Nem kontrollü sebzelikler, meyve ve sebzelerin ihtiyaç duyduğu nemi ayarlayarak tazeliklerini daha uzun korur. Bazı modellerde et ve balığı donma noktasına yakın sıcaklıkta saklayan 0 °C bölmesi, bazılarında ise buz hazırlamayı kolaylaştıran buzmatik bulunur.",
-          "Günlük kullanımı kolaylaştıran ayrıntılara da bakın: LED iç aydınlatma, yüksekliği ayarlanabilen cam raflar, kapı açık kaldığında ve sıcaklık yükseldiğinde uyaran alarmlar. Home Connect özellikli modellerde ayarları uygulamadan değiştirebilir, akıllı bildirimler alabilirsiniz."
-        ],
-        "tips": [
-          "Sıcak yemeği buzdolabına koymadan önce oda sıcaklığına gelmesini bekleyin; bu, kompresörün gereksiz yere uzun çalışmasını önler.",
-          "Sebzelikte yapraklı sebzeler için yüksek, meyveler için düşük nem ayarını tercih edin."
-        ]
-      },
-      {
-        "id": "enerji-ve-sessizlik",
-        "title": "Enerji sınıfı ve sessizlik",
-        "paragraphs": [
-          "Buzdolabı günün her saati çalışan bir cihaz olduğu için enerji sınıfı uzun vadede belirgin bir fark yaratır. Yenilenen A–G ölçeğindeki etikette yıllık tüketim kWh olarak gösterilir. Katalogdaki C sınıfı modeller yılda 250–270 kWh, E sınıfı modeller ise 360–385 kWh tüketir.",
-          "Aynı 631 litrelik hacimde C sınıfı bir model ile E sınıfı bir model arasında yılda 115 kWh fark vardır; on yıllık kullanımda bu fark 1.150 kWh'e ulaşır. Fiyat karşılaştırması yaparken etiketteki yıllık tüketimi kendi elektrik birim fiyatınızla çarpmak en sağlıklı yöntemdir.",
-          "Gürültü de etikette dB(A) olarak yer alır. Katalogdaki C sınıfı modeller 36 dB(A), E sınıfı modeller 39 dB(A) seviyesindedir. Açık mutfaklı ya da stüdyo tipi evlerde birkaç desibellik fark gece sessizliğinde kolayca fark edilir."
-        ],
-        "table": {
-          "caption": "Katalogdaki buzdolaplarında enerji sınıfına göre tüketim ve gürültü",
-          "columns": ["Enerji sınıfı", "Yıllık tüketim", "Gürültü"],
-          "rows": [
-            ["C", "250–270 kWh", "36 dB(A)"],
-            ["E", "360–385 kWh", "39 dB(A)"]
+            ["8 kg", "84,2 cm", "59,8 cm", "61,3 cm"],
+            ["9 kg", "84,2 cm", "59,8 cm", "61,3 cm"],
+            ["10 kg", "84,2 cm", "59,8 cm", "65,2 cm"]
           ]
         },
         "links": [
-          { "label": "C enerji sınıfı buzdolapları", "to": "/category/buzdolabi?energyClass=C" },
-          { "label": "Home Connect serisi", "to": "/brand/home-connect" }
-        ]
-      },
-      {
-        "id": "dondurucu-konumu",
-        "title": "Alttan mı, üstten mi donduruculu?",
-        "paragraphs": [
-          "Alttan donduruculu modellerde en sık kullanılan soğutucu bölme göz hizasındadır; eğilmeden ürünlere ulaşırsınız, çekmeceli dondurucu da düzenli saklama sağlar. Katalogdaki modellerin büyük çoğunluğu bu tiptedir.",
-          "Üstten donduruculu modeller daha büyük bir soğutucu bölmesi sunar ve dondurucuyu daha az kullanan haneler için uygundur. Katalogdaki 86 cm genişlikteki üstten donduruculu modelde soğutucu bölmesi 453 litreye ulaşır."
+          { "label": "Çamaşır makineleri", "to": "/category/camasir-makinesi" },
+          { "label": "Yıkama & Kurutma Serisi", "to": "/brand/yikama-kurutma" }
         ],
-        "links": [
-          { "label": "Üstten donduruculu buzdolapları", "to": "/category/buzdolabi?type=ustten-donduruculu" },
-          { "label": "Alttan donduruculu buzdolapları", "to": "/category/buzdolabi?type=alttan-donduruculu" }
+        "images": [
+          {
+            "src": "/images/lifestyle/kurutma-2.webp",
+            "alt": "Yan yana duran çamaşır ve kurutma makinesinin önünde kurumuş beyaz tişörtü inceleyen kadın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
-        "id": "kullanim-ve-bakim",
-        "title": "Kullanım ve bakım ipuçları",
+        "id": "isi-pompasi",
+        "title": "Isı pompalı kurutma nasıl çalışır?",
         "paragraphs": [
-          "Soğutucu bölmesi için 4 °C, dondurucu için −18 °C çoğu ev için uygun başlangıç ayarlarıdır. Kapıyı gereğinden uzun açık tutmamak ve rafları hava dolaşımını engellemeyecek şekilde doldurmak hem tazeliği hem de enerji tüketimini olumlu etkiler.",
-          "Kapı contalarını ılık ve sabunlu suyla düzenli olarak silin; yıpranan ya da yerinden çıkan conta soğuk kaybına yol açar. Taşıma sonrasında cihazı hemen çalıştırmak yerine kullanım kılavuzunda önerilen süre kadar dik konumda bekletin."
+          "Isı pompalı makinelerde tamburdan çıkan nemli hava bir buharlaştırıcıda soğutulur; nem su olarak yoğuşur ve hazneye akar. Nemi alınan hava yeniden ısıtılarak tambura gönderilir. Isı aynı döngü içinde tekrar tekrar kullanıldığı için enerji tüketimi rezistanslı klasik modellere göre belirgin şekilde düşüktür.",
+          "Bu yöntemde kurutma daha düşük sıcaklıkta yapılır: çamaşırlar daha az yıpranır, çekme riski azalır ve hassas kumaşlar daha nazik kurutulur. Katalogdaki modellerin tamamı ısı pompalıdır.",
+          "Etiketteki yoğuşma verimliliği sınıfı, çamaşırdan alınan nemin ne kadarının hazneye toplandığını gösterir; geri kalan nem odaya yayılır. Katalogdaki modellerin tamamı B yoğuşma verimliliği sınıfındadır."
         ],
         "tips": [
-          "Uzun süre evden uzak kalacak ve buzdolabını kapatacaksanız içini boşaltıp kapısını aralık bırakın; böylece koku ve küf oluşmaz."
+          "Çamaşırları kurutmadan önce yüksek devirde sıkın: çamaşır makinesinde ne kadar az nem kalırsa kurutma o kadar kısa sürer ve o kadar az enerji harcar."
+        ],
+        "links": [
+          { "label": "Isı pompalı kurutma makineleri", "to": "/category/kurutma-makinesi?type=isi-pompali" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/kurutma-1.webp",
+            "alt": "Çamaşır odasında, havlu dolu rafların yanında duran beyaz kurutma makinesi",
+            "width": 800,
+            "height": 601
+          }
+        ]
+      },
+      {
+        "id": "kapasite",
+        "title": "Kapasite: kaç kilogram seçmeli?",
+        "paragraphs": [
+          "Kurutma makinesinin kapasitesi, bir seferde kurutabileceği en fazla kuru çamaşır ağırlığıdır. Çamaşır makinenizle aynı ya da bir kademe yüksek kapasite seçmek, yıkanan yükün tamamını tek seferde kurutmanızı sağlar. Katalogda 8, 9 ve 10 kg seçenekleri bulunur.",
+          "Tamburda çamaşırların serbestçe dönebilmesi kırışıklığı azaltır. Makineyi aşırı doldurmak kurutma süresini uzatır ve kurumayı eşitsizleştirir; nevresim ve yorgan gibi hacimli parçaları ayrı ya da daha küçük yüklerle kurutun."
+        ],
+        "table": {
+          "caption": "Çamaşır makinesi kapasitesine göre kurutma makinesi seçimi",
+          "columns": ["Çamaşır makinesi", "Önerilen kurutma kapasitesi", "Kimler için"],
+          "rows": [
+            ["7–8 kg", "8 kg", "1–3 kişilik haneler"],
+            ["9 kg", "9 kg", "3–4 kişilik haneler"],
+            ["10 kg ve üzeri", "10 kg", "Kalabalık ve sık yıkama yapan haneler"]
+          ]
+        },
+        "links": [
+          { "label": "8 kg kurutma makineleri", "to": "/category/kurutma-makinesi?capacity=8-kg" },
+          { "label": "9 kg kurutma makineleri", "to": "/category/kurutma-makinesi?capacity=9-kg" },
+          { "label": "10 kg kurutma makineleri", "to": "/category/kurutma-makinesi?capacity=10-kg" }
+        ]
+      },
+      {
+        "id": "programlar",
+        "title": "Programlar ve kullanışlı özellikler",
+        "paragraphs": [
+          "Nem sensörlü otomatik programlar çamaşırdaki nemi sürekli ölçer ve seçtiğiniz kuruluk seviyesine (dolaba kaldırma, ütüye hazır gibi) ulaşıldığında programı kendiliğinden bitirir. Böylece çamaşırlar gereğinden fazla kurutulmaz, enerji de boşa harcanmaz. Katalogdaki modellerde 14 ya da 15'ten fazla program bulunur.",
+          "Kırışık azaltma özelliği, program bittikten sonra tamburu aralıklarla döndürerek çamaşırların sıkışıp kırışmasını önler; makineyi hemen boşaltamadığınızda işe yarar. Yünlü, karma, hassas ve hızlı programlar farklı kumaşlar için ayrı ayarlar sunar. Home Connect özellikli modellerde programın bitişini telefonunuzdan takip edebilirsiniz."
+        ],
+        "tips": [
+          "Pamuklu ve sentetik çamaşırları ayrı kurutun; farklı kumaşlar farklı hızda kuruduğu için karışık yüklerde bazı parçalar nemli kalabilir."
+        ],
+        "links": [
+          { "label": "Kırışık azaltma özellikli modeller", "to": "/category/kurutma-makinesi?feature=kirisik-azaltma" },
+          { "label": "Home Connect özellikli kurutma makineleri", "to": "/category/kurutma-makinesi?feature=home-connect" }
+        ]
+      },
+      {
+        "id": "enerji-ve-bakim",
+        "title": "Enerji tüketimi, gürültü ve bakım",
+        "paragraphs": [
+          "Etiketteki tüketim değeri, pamuklu programla yapılan standart kurutma çevrimlerine göre hesaplanır. Katalogdaki 8 kg modeller yılda 176 kWh, 9 kg modeller 193 kWh ve 10 kg modeller 212 kWh tüketir; gürültü seviyesi 64–65 dB(A) aralığındadır.",
+          "Her kurutmadan sonra kapaktaki tüy filtresini temizleyin; tıkalı filtre hava akışını azaltır ve kurutma süresini uzatır. Isı pompalı modellerde ısı değiştiricinin önündeki filtreyi de kullanım kılavuzunda belirtilen aralıklarla yıkayın ve su haznesini dolmadan boşaltın."
+        ],
+        "tips": [
+          "Makineyi sıcaklığı 5 °C'nin altına düşen kapalı balkon ya da garaj gibi alanlara kurmayın; ısı pompalı sistemler çok soğuk ortamda verimli çalışmaz."
+        ],
+        "table": {
+          "caption": "Katalogdaki kurutma makinelerinde kapasiteye göre enerji ve gürültü",
+          "columns": ["Kapasite", "Enerji sınıfı", "Yıllık tüketim", "Gürültü"],
+          "rows": [
+            ["8 kg", "E", "176 kWh", "64 dB(A)"],
+            ["9 kg", "D", "193 kWh", "64 dB(A)"],
+            ["10 kg", "E", "212 kWh", "65 dB(A)"]
+          ]
+        },
+        "links": [
+          { "label": "Kurutma makinesi bakım ürünleri", "to": "/category/temizlik-bakim?feature=kurutma-makinesi" }
         ]
       }
     ],
     "checklist": [
-      "Hanenizin büyüklüğüne ve alışveriş düzeninize uygun toplam hacmi belirlediniz mi?",
-      "Soğutucu ve dondurucu bölmelerinin oranını kendi kullanımınıza göre değerlendirdiniz mi?",
-      "Cihazın konacağı alanı, havalandırma payıyla birlikte ölçtünüz mü?",
-      "Kapıların açılma yönünü ve yan duvara olan mesafeyi kontrol ettiniz mi?",
-      "Enerji etiketindeki yıllık tüketimi (kWh) diğer modellerle karşılaştırdınız mı?",
-      "Gürültü değerini (dB) açık mutfak ya da yatak odasına yakınlık açısından değerlendirdiniz mi?",
-      "Sebzelik, 0 °C bölmesi veya buzmatik gibi ihtiyaç duyduğunuz özellikleri listelediniz mi?",
-      "Teslimat için giriş kapısı, koridor ve asansör ölçülerini kontrol ettiniz mi?"
+      "Çamaşır makinenizin kapasitesine uygun kurutma kapasitesini belirlediniz mi?",
+      "Makineyi yan yana mı, üst üste mi kuracağınıza karar verip ölçüleri aldınız mı?",
+      "Üst üste kurulum için uygun birleştirme kitini planladınız mı?",
+      "Yoğuşan suyu hazneye mi, tahliye hortumuyla gidere mi vereceğinizi belirlediniz mi?",
+      "Nem sensörlü programları ve kırışık azaltma gibi ihtiyaç duyduğunuz özellikleri kontrol ettiniz mi?",
+      "Etiketteki enerji tüketimini, yoğuşma verimliliği sınıfını ve gürültü değerini karşılaştırdınız mı?"
     ]
   },
   {
@@ -280,39 +630,19 @@
     "title": "Bulaşık Makinesi Satın Alma Rehberi",
     "seoTitle": "Bulaşık Makinesi Nasıl Seçilir? Kapasite ve Sessizlik",
     "summary": "Kişilik kapasite, solo ya da ankastre montaj, enerji ve su tüketimi, gürültü, kurutma ve programlar: doğru bulaşık makinesini seçmek için rehber.",
+    "cardTitle": "Bulaşık Makineleri",
+    "intro": "Bulaşık makinesi hem zamandan hem de sudan tasarruf etmenizi sağlar. Mutfağınıza uygun montaj tipini, hanenize yetecek kapasiteyi ve sessiz, verimli çalışan bir modeli seçebilmeniz için dikkat etmeniz gereken noktaları programlardan bakıma kadar sıraladık.",
+    "cardCta": "Bulaşık makinesi rehberi için tıklayın",
     "categorySlug": "bulasik-makinesi",
-    "image": "/images/lifestyle/bulasik-2.webp",
-    "imageAlt": "Mutfak dolapları arasına yerleştirilmiş paslanmaz çelik görünümlü solo bulaşık makinesi",
-    "imageWidth": 800,
-    "imageHeight": 450,
+    "image": "/images/guides/bulasik-makinesi.webp",
+    "imageAlt": "Paslanmaz çelik görünümlü solo bulaşık makinesi",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "tocTitle": "Bulaşık makinesi seçiminde öne çıkan konular",
     "readingMinutes": 4,
-    "updatedAt": "2026-12-09",
-    "order": 3,
+    "updatedAt": "2026-12-24",
+    "order": 5,
     "sections": [
-      {
-        "id": "kapasite",
-        "title": "Kapasite: kaç kişilik olmalı?",
-        "paragraphs": [
-          "Bulaşık makinesi kapasitesi kişilik olarak ifade edilir. Bir kişilik takım; düz, çukur ve tatlı tabağı, bardak, fincan, fincan tabağı ve çatal bıçaktan oluşan standart bir settir. Katalogdaki modellerin tamamı 60 cm genişlik sınıfındadır ve 13 ya da 14 kişilik kapasite sunar.",
-          "Kapasiteyi seçerken yalnızca kişi sayısına değil, tencere ve tava gibi büyük parçaları da makinede yıkayıp yıkamayacağınıza bakın. Ayarlanabilir üst sepet ve çatal bıçaklar için üçüncü çekmece, aynı hacme daha fazla parça yerleştirmenizi sağlar."
-        ],
-        "table": {
-          "caption": "Hane büyüklüğüne göre önerilen bulaşık makinesi kapasitesi",
-          "columns": ["Hane", "Kullanım sıklığı", "Önerilen kapasite"],
-          "rows": [
-            ["1–2 kişi", "İki günde bir", "13 kişilik"],
-            ["3–4 kişi", "Günde bir", "13–14 kişilik"],
-            ["5 kişi ve üzeri", "Günde bir ya da iki", "14 kişilik"]
-          ]
-        },
-        "tips": [
-          "Bulaşık az biriktiğinde yarım yük seçeneği su ve enerji tüketimini azaltır; katalogdaki solo modellerin tamamında bu seçenek bulunur."
-        ],
-        "links": [
-          { "label": "13 kişilik bulaşık makineleri", "to": "/category/bulasik-makinesi?capacity=13-kisilik" },
-          { "label": "14 kişilik bulaşık makineleri", "to": "/category/bulasik-makinesi?capacity=14-kisilik" }
-        ]
-      },
       {
         "id": "montaj-tipi",
         "title": "Solo mu, ankastre mi?",
@@ -331,6 +661,38 @@
         "links": [
           { "label": "Ankastre bulaşık makineleri", "to": "/category/ankastre-bulasik" },
           { "label": "Bulaşık Serisi", "to": "/brand/bulasik-serisi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/bulasik-2.webp",
+            "alt": "Mutfak dolapları arasına yerleştirilmiş paslanmaz çelik görünümlü solo bulaşık makinesi",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "kapasite",
+        "title": "Kapasite: kaç kişilik olmalı?",
+        "paragraphs": [
+          "Bulaşık makinesi kapasitesi kişilik olarak ifade edilir. Bir kişilik takım; düz, çukur ve tatlı tabağı, bardak, fincan, fincan tabağı ve çatal bıçaktan oluşan standart bir settir. Katalogdaki modellerin tamamı 60 cm genişlik sınıfındadır ve 13 ya da 14 kişilik kapasite sunar.",
+          "Kapasiteyi seçerken yalnızca kişi sayısına değil, tencere ve tava gibi büyük parçaları da makinede yıkayıp yıkamayacağınıza bakın. Ayarlanabilir üst sepet ve çatal bıçaklar için üçüncü çekmece, aynı hacme daha fazla parça yerleştirmenizi sağlar."
+        ],
+        "tips": [
+          "Bulaşık az biriktiğinde yarım yük seçeneği su ve enerji tüketimini azaltır; katalogdaki solo modellerin tamamında bu seçenek bulunur."
+        ],
+        "table": {
+          "caption": "Hane büyüklüğüne göre önerilen bulaşık makinesi kapasitesi",
+          "columns": ["Hane", "Kullanım sıklığı", "Önerilen kapasite"],
+          "rows": [
+            ["1–2 kişi", "İki günde bir", "13 kişilik"],
+            ["3–4 kişi", "Günde bir", "13–14 kişilik"],
+            ["5 kişi ve üzeri", "Günde bir ya da iki", "14 kişilik"]
+          ]
+        },
+        "links": [
+          { "label": "13 kişilik bulaşık makineleri", "to": "/category/bulasik-makinesi?capacity=13-kisilik" },
+          { "label": "14 kişilik bulaşık makineleri", "to": "/category/bulasik-makinesi?capacity=14-kisilik" }
         ]
       },
       {
@@ -367,6 +729,14 @@
         ],
         "links": [
           { "label": "Home Connect serisi", "to": "/brand/home-connect" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-1.webp",
+            "alt": "Mutfakta kapağı açık bulaşık makinesinden temiz tabakları çıkaran kadın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
@@ -394,35 +764,55 @@
   },
   {
     "slug": "ankastre-firin-ocak-secimi",
-    "title": "Ankastre Fırın ve Ocak Satın Alma Rehberi",
-    "seoTitle": "Ankastre Fırın ve Ocak Nasıl Seçilir? Tür ve Ölçüler",
-    "summary": "Fırın fonksiyonları, buhar desteği, temizlik sistemleri, ocak türleri ve montaj ölçüleri: ankastre pişirme setinizi seçerken bilmeniz gerekenler.",
-    "categorySlug": "ankastre",
-    "image": "/images/lifestyle/ankastre-firin-1.webp",
-    "imageAlt": "Yeşil mutfak dolabına yerleştirilmiş, içinde patates ve tavuk pişen ankastre fırın",
-    "imageWidth": 800,
-    "imageHeight": 500,
+    "title": "Fırın Satın Alma Rehberi",
+    "seoTitle": "Fırın Nasıl Seçilir? Ankastre, Solo ve Fonksiyonlar",
+    "summary": "Ankastre ya da solo fırın, pişirme fonksiyonları, buhar desteği, temizlik sistemleri ve montaj ölçüleri: mutfağınıza uygun fırını seçmek için rehber.",
+    "cardTitle": "Fırınlar",
+    "intro": "Fırın seçimi mutfağınızın düzenine ve pişirme alışkanlıklarınıza göre değişir. Ankastre ve solo fırınlar arasındaki farkları, pişirme fonksiyonlarını, temizlik sistemlerini ve montaj ölçülerini karşılaştırarak size en uygun fırını bulmanıza yardımcı oluyoruz.",
+    "cardCta": "Fırın rehberi için tıklayın",
+    "categorySlug": "ankastre-firin",
+    "image": "/images/guides/firin.webp",
+    "imageAlt": "Siyah cam kapaklı ankastre fırın",
+    "imageWidth": 1920,
+    "imageHeight": 1080,
     "readingMinutes": 5,
-    "updatedAt": "2026-12-16",
-    "order": 4,
+    "updatedAt": "2026-12-24",
+    "order": 6,
     "sections": [
       {
         "id": "firin-turu",
-        "title": "Fırın türü ve pişirme fonksiyonları",
+        "title": "Fırın türü: ankastre, solo ya da midi",
         "paragraphs": [
-          "Ankastre fırınlar arasındaki temel fark, sundukları pişirme fonksiyonlarındadır. Multifonksiyonel fırınlar alt-üst ısıtma, sıcak hava ile pişirme ve ızgara gibi fonksiyonları bir arada sunar. Katalogdaki fırınlar 71 litre hacme, beş raf seviyesine ve 5 ile 8 arasında pişirme fonksiyonuna sahiptir.",
-          "3D sıcak hava, ısıtılmış havayı fırının içinde eşit biçimde dolaştırır; böylece aynı anda birden fazla rafta pişirme yapabilirsiniz. Bazı modellerde bulunan 3D Fry tepsisi, sıcak havayla çok az yağ kullanarak çıtır sonuçlar almanıza yardımcı olur.",
-          "Buhar destekli fırınlar pişirme sırasında hazneye buhar vererek etlerin suyunu korumasına, ekmek ve hamur işlerinin daha iyi kabarmasına katkıda bulunur. Katalogdaki fırınların yarısı buhar destekli, diğer yarısı multifonksiyonel tiptedir."
+          "Ankastre fırınlar mutfak dolabının içine yerleşir ve mutfakla bütünleşik bir görünüm sağlar; ocaktan bağımsız olduğu için tezgâh altına da göz hizasındaki bir dolap kolonuna da monte edilebilir. Katalogdaki ankastre fırınlar 71 litre hacme ve beş raf seviyesine sahiptir.",
+          "Solo fırınlar, üzerindeki ocakla birlikte tek gövdede gelir ve montaj gerektirmez; kirada oturanlar ya da mutfağını yenilemeden fırın değiştirmek isteyenler için pratik bir seçenektir. Katalogdaki solo fırınlar 66 litrelik elektrikli fırını dört gözlü gazlı ocakla bir arada sunar. Az yer kaplayan bir çözüm arıyorsanız 42 litrelik midi fırın tezgâh üzerinde kullanılabilir.",
+          "Pişirme fonksiyonları fırınlar arasındaki asıl farkı oluşturur. Multifonksiyonel fırınlar alt-üst ısıtma, sıcak hava ve ızgara gibi fonksiyonları bir arada sunar; buhar destekli fırınlar ise pişirme sırasında hazneye buhar vererek etlerin suyunu korumasına, ekmek ve hamur işlerinin daha iyi kabarmasına yardımcı olur. Katalogdaki ankastre fırınların yarısı buhar destekli, diğer yarısı multifonksiyonel tiptedir."
         ],
         "links": [
           { "label": "Buhar destekli ankastre fırınlar", "to": "/category/ankastre-firin?type=buhar-destekli" },
-          { "label": "Multifonksiyonel ankastre fırınlar", "to": "/category/ankastre-firin?type=multifonksiyonel" }
+          { "label": "Multifonksiyonel ankastre fırınlar", "to": "/category/ankastre-firin?type=multifonksiyonel" },
+          { "label": "Solo fırınlar", "to": "/category/firin?type=gazli-elektrikli" },
+          { "label": "Midi fırınlar", "to": "/category/firin?type=midi-firin" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/ankastre-firin-1.webp",
+            "alt": "Yeşil mutfak dolabına yerleştirilmiş, içinde patates ve tavuk pişen ankastre fırın",
+            "width": 800,
+            "height": 500
+          },
+          {
+            "src": "/images/lifestyle/firin-1.webp",
+            "alt": "Dört gözlü gazlı ocağı olan paslanmaz çelik görünümlü solo fırın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
         "id": "firin-enerji-ve-temizlik",
-        "title": "Fırında enerji, temizlik ve güvenlik",
+        "title": "Isıtma, enerji ve temizlik",
         "paragraphs": [
+          "3D sıcak hava, ısıtılmış havayı fırının içinde eşit biçimde dolaştırır; böylece aynı anda birden fazla rafta pişirme yapabilirsiniz. Bazı modellerde bulunan 3D Fry tepsisi, sıcak havayla çok az yağ kullanarak çıtır sonuçlar almanıza yardımcı olur.",
           "Fırınların enerji etiketi çamaşır ve bulaşık makinelerinden farklı bir ölçek kullanır; bu yüzden karşılaştırmada çevrim başına tüketim değerine bakmak daha açıklayıcıdır. Katalogdaki A sınıfı fırınlarda bir pişirme çevrimi sıcak hava modunda 0,69 kWh, alt-üst ısıtmada 0,99 kWh enerji harcar. Sıcak hava, aynı sonucu daha düşük sıcaklıkta verdiği için tasarruf sağlar.",
           "Temizlik sistemi günlük kullanımı doğrudan etkiler. Su destekli temizlikte az miktarda su ve deterjan ısıtılarak kirleri yumuşatır, ardından iç yüzey bezle kolayca silinir. KolayTemizlik arka panel, yağ sıçramalarını tutan özel kaplamasıyla temizliği hafifletir; emaye iç yüzey ise dayanıklı ve kolay silinen klasik çözümdür.",
           "Üçlü camlı soğuk kapak, kapağın dış yüzeyinin pişirme sırasında aşırı ısınmasını önler. Katalogdaki tüm fırınlarda üçlü cam ve otomatik kapanma bulunur; çocuklu evlerde çocuk kilidi olan modelleri tercih edebilirsiniz."
@@ -432,49 +822,36 @@
         ]
       },
       {
-        "id": "ocak-turu",
-        "title": "Gazlı, elektrikli ya da indüksiyonlu ocak",
-        "paragraphs": [
-          "Ankastre ocak seçimi, evinizdeki enerji altyapısıyla başlar. Gazlı ocaklar doğalgaz ya da LPG ile çalışır ve alevi doğrudan gördüğünüz için ısıyı sezgisel olarak ayarlamanızı sağlar. Katalogdaki 75 cm gazlı ocaklarda beş göz, wok gözü, döküm ızgara ve alev söndüğünde gazı kesen alev kesme emniyeti bulunur.",
-          "Elektrikli cam seramik ocaklar düz yüzeyleri sayesinde kolay temizlenir ve düz tabanlı tencerelerle en iyi sonucu verir. İndüksiyonlu ocaklar ısıyı manyetik alanla doğrudan tencerenin tabanında oluşturur; bu yüzden çok hızlı ısınır, sıcaklığı hassas biçimde ayarlar ve yüzey daha az ısınır. İndüksiyon için tabanı mıknatıs tutan tencereler gerekir."
-        ],
-        "table": {
-          "caption": "Ankastre ocak türlerinin karşılaştırması",
-          "columns": ["Özellik", "Gazlı", "Elektrikli (cam seramik)", "İndüksiyonlu"],
-          "rows": [
-            ["Enerji kaynağı", "Doğalgaz veya LPG", "Elektrik", "Elektrik"],
-            ["Isınma hızı", "Hızlı", "Orta", "Çok hızlı"],
-            ["Isı kontrolü", "Alevle sezgisel", "Kademeli, gecikmeli tepki", "Anında ve hassas"],
-            ["Tencere uyumu", "Tüm tencereler", "Düz tabanlı tencereler", "Mıknatıs tutan tabanlar"],
-            ["Temizlik", "Izgara ve başlıklar sökülerek", "Düz yüzey, kolay", "Düz yüzey, en kolay"],
-            ["Katalogdaki örnek", "75 cm, 5 göz, 11 kW", "60 cm, 4 alan, 6,6 kW", "60 cm, 4 alan, 7,4 kW"]
-          ]
-        },
-        "links": [
-          { "label": "Gazlı ankastre ocaklar", "to": "/category/ankastre-ocak?type=gazli" },
-          { "label": "İndüksiyonlu ankastre ocaklar", "to": "/category/ankastre-ocak?type=induksiyonlu" }
-        ]
-      },
-      {
         "id": "olculer-ve-montaj",
         "title": "Ölçüler, montaj ve elektrik altyapısı",
         "paragraphs": [
           "Ankastre fırınlar standart 60 cm genişliğindeki dolap modülüne yerleşir. Katalogdaki fırınların montaj ölçüleri 60 x 56 x 55 cm'dir (yükseklik x genişlik x derinlik); dolap boşluğunun bu ölçülere uyduğunu ve arkada havalandırma payı bulunduğunu kontrol edin.",
-          "Ocaklar tezgâha açılan bir kesim boşluğuna oturur. Katalogdaki 60 ve 75 cm ocakların tezgâh kesim ölçüsü 56 x 49 cm'dir; bu sayede farklı genişlikteki ocaklar aynı kesime uyum sağlayabilir. Mevcut bir ocağı değiştiriyorsanız eski kesimin ölçüsünü mutlaka alın.",
+          "Solo fırınlar 85 cm yükseklik ve 60 cm genişlikleriyle standart tezgâh hizasına oturur; yanlarda kapağın ve rafların rahatça açılabilmesi için birkaç santimetre boşluk bırakın. Midi fırını tezgâh üzerinde kullanacaksanız arkasında ve üstünde havalandırma için boş alan kalmasına dikkat edin.",
           "Elektrik altyapısı en çok gözden kaçan noktadır. Fırın ile elektrikli ya da indüksiyonlu ocağın birlikte çalışması yüksek akım çeker; tesisatın, sigortanın ve kablo kesitinin uygunluğunu kurulumdan önce yetkili bir elektrikçiye kontrol ettirin. Gazlı ocak bağlantısı da yalnızca yetkili kişilerce yapılmalıdır."
         ],
-        "table": {
-          "caption": "Katalogdaki ankastre fırın ve ocakların montaj değerleri",
-          "columns": ["Ürün", "Montaj veya kesim ölçüsü", "Güç"],
-          "rows": [
-            ["Ankastre fırın", "60 x 56 x 55 cm", "3,4 kW"],
-            ["Gazlı ocak (75 cm)", "56 x 49 cm", "11 kW gaz gücü"],
-            ["Elektrikli ocak (60 cm)", "56 x 49 cm", "6,6 kW"],
-            ["İndüksiyonlu ocak (60 cm)", "56 x 49 cm", "7,4 kW"]
-          ]
-        },
         "tips": [
           "Fırını tezgâh altına mı yoksa göz hizasındaki bir dolap kolonuna mı yerleştireceğinize mutfak planı aşamasında karar verin; kolon montajı eğilmeden kullanım sağlar."
+        ],
+        "table": {
+          "caption": "Katalogdaki fırınların türe göre ölçü ve hacimleri",
+          "columns": ["Fırın türü", "Ölçü (Y x G x D)", "Hacim", "Güç veya enerji"],
+          "rows": [
+            ["Ankastre fırın (montaj ölçüsü)", "60 x 56 x 55 cm", "71 L", "3,4 kW"],
+            ["Solo fırın (ocak dahil)", "85 x 60 x 60 cm", "66 L", "A enerji sınıfı"],
+            ["Midi fırın", "37 x 55 x 45 cm", "42 L", "1800 W"]
+          ]
+        }
+      },
+      {
+        "id": "ocak-turu",
+        "title": "Fırınla uyumlu ocak seçimi",
+        "paragraphs": [
+          "Ankastre fırın ocaktan bağımsız çalıştığı için ocağı ayrıca seçersiniz: tezgâha gömülen bir ankastre ocak, fırınla aynı renk ve tasarım çizgisinde seçildiğinde bütünlüklü bir pişirme seti oluşturur. Solo fırınlarda ise ocak gövdenin üstündedir; katalogdaki solo fırınların tamamında alev kesme emniyetli dört gazlı göz bulunur.",
+          "Fırınla ocağı aynı anda alıyorsanız ikisinin enerji kaynağını birlikte düşünün: elektrikli fırının yanında indüksiyonlu ya da elektrikli bir ocak tesisattan yüksek güç çeker. Ocak türlerini, göz sayısını ve tezgâh kesimlerini Ocak Satın Alma Rehberi'nde ayrıntılı olarak bulabilirsiniz."
+        ],
+        "links": [
+          { "label": "Ocak Satın Alma Rehberi", "to": "/buying-guides/ocak-secimi" },
+          { "label": "Ankastre ocaklar", "to": "/category/ankastre-ocak" }
         ]
       },
       {
@@ -487,6 +864,14 @@
         "links": [
           { "label": "Ankastre Serisi", "to": "/brand/ankastre-serisi" },
           { "label": "Home Connect serisi", "to": "/brand/home-connect" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-3.webp",
+            "alt": "Ahşap dolap kolonuna üst üste yerleştirilmiş ankastre mikrodalga ve kapağı açık ankastre fırın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
@@ -494,21 +879,842 @@
         "title": "Bakım ve güvenli kullanım",
         "paragraphs": [
           "Fırının içini kullanımdan sonra, yüzey ılıkken nemli bir bezle silmek kirlerin yanıp yapışmasını önler. Aşındırıcı süngerler ve sert kimyasallar emaye yüzeye ve cama zarar verebilir.",
-          "Cam seramik ve indüksiyonlu ocaklarda taşan şekerli sıvıları, cam kazıyıcıyla dikkatlice hemen almak kalıcı lekeleri önler. Gazlı ocaklarda alev başlıklarının deliklerini temiz tutmak düzgün bir yanma sağlar. Gaz kokusu hissederseniz vanayı kapatın, ortamı havalandırın ve elektrik düğmelerine dokunmayın."
+          "Kapak camını ve contayı her kullanımdan sonra kontrol edin; contaya yapışan yemek artıkları kapağın tam kapanmasını engelleyerek ısı kaybına yol açar. Solo fırınların gazlı ocağında alev başlıklarının deliklerini temiz tutmak düzgün bir yanma sağlar. Gaz kokusu hissederseniz vanayı kapatın, ortamı havalandırın ve elektrik düğmelerine dokunmayın."
         ],
         "tips": [
-          "Kalan ısı göstergesi yanarken ocak yüzeyine dokunmayın; katalogdaki elektrikli ve indüksiyonlu ocaklarda bu gösterge bulunur."
+          "Fırını çalışırken ya da yeni kapattıktan sonra kapak camına soğuk bir bezle dokunmayın; ani sıcaklık farkı camı zorlar."
         ]
       }
     ],
     "checklist": [
-      "Fırının yerleşeceği dolap boşluğunun ve ocak için tezgâh kesiminin ölçülerini aldınız mı?",
-      "Evinizde doğalgaz bağlantısı mı, yoksa yeterli elektrik kapasitesi mi olduğunu kontrol ettiniz mi?",
-      "Ocak türünü pişirme alışkanlığınıza ve tencerelerinize göre seçtiniz mi?",
-      "İhtiyaç duyduğunuz fırın fonksiyonlarını (3D sıcak hava, buhar, ızgara) belirlediniz mi?",
-      "Temizlik sistemini ve soğuk kapak gibi güvenlik özelliklerini karşılaştırdınız mı?",
+      "Fırını ankastre mi, solo mu, yoksa tezgâh üstü midi fırın olarak mı kullanacağınıza karar verdiniz mi?",
+      "Ankastre fırın için dolap boşluğunun ölçülerini ve havalandırma payını kontrol ettiniz mi?",
+      "İhtiyaç duyduğunuz pişirme fonksiyonlarını (3D sıcak hava, buhar, ızgara) belirlediniz mi?",
+      "Temizlik sistemini ve üçlü cam kapak gibi güvenlik özelliklerini karşılaştırdınız mı?",
+      "Fırınla birlikte kullanacağınız ocağın türünü ve tesisatınızın güç kapasitesini değerlendirdiniz mi?",
       "Fırın ve ocağın renk ve tasarım uyumunu kontrol ettiniz mi?",
-      "Gaz ve elektrik bağlantısını yetkili kişilerin yapacağı bir kurulum planladınız mı?"
+      "Elektrik ve gaz bağlantısını yetkili kişilerin yapacağı bir kurulum planladınız mı?"
+    ]
+  },
+  {
+    "slug": "ocak-secimi",
+    "title": "Ocak Satın Alma Rehberi",
+    "seoTitle": "Ocak Nasıl Seçilir? Gazlı, Elektrikli ve İndüksiyon",
+    "summary": "Gazlı, elektrikli ya da indüksiyonlu ocak, göz sayısı ve tezgâh kesimi, yüzey seçenekleri ve güvenlik: mutfağınıza uygun ocağı seçmenin yolları.",
+    "cardTitle": "Ocaklar",
+    "intro": "Pişirme alışkanlıklarınız, evinizdeki doğalgaz ya da elektrik altyapısı ve kullandığınız tencereler doğru ocağı belirleyen üç temel konudur. Ocak türlerini, göz sayısını ve ölçüleri karşılaştırarak seçim yapmanız için hazırladığımız rehber.",
+    "cardCta": "Ocak rehberi için tıklayın",
+    "categorySlug": "ankastre-ocak",
+    "image": "/images/guides/ocak.webp",
+    "imageAlt": "Dört gözlü, siyah cam yüzeyli ankastre gazlı ocak",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "tocTitle": "Ocak seçiminde öne çıkan konular",
+    "readingMinutes": 4,
+    "updatedAt": "2026-12-24",
+    "order": 7,
+    "sections": [
+      {
+        "id": "ocak-turleri",
+        "title": "Ocak türleri: gazlı, elektrikli ve indüksiyonlu",
+        "paragraphs": [
+          "Ocak seçimi, evinizdeki enerji altyapısıyla başlar. Gazlı ocaklar doğalgaz ya da LPG ile çalışır; alevi görerek ısıyı sezgisel biçimde ayarlarsınız ve her türlü tencereyi kullanabilirsiniz. Katalogdaki gazlı ocakların tamamında, alev söndüğünde gazı kesen alev kesme emniyeti bulunur.",
+          "Elektrikli cam seramik ocaklar düz yüzeyleri sayesinde kolay temizlenir ve düz tabanlı tencerelerle en iyi sonucu verir. İndüksiyonlu ocaklar ısıyı manyetik alan yardımıyla doğrudan tencerenin tabanında oluşturur; çok hızlı ısınır, sıcaklığı anında ve hassas biçimde değiştirir. İndüksiyon için tabanı mıknatıs tutan tencereler gerekir."
+        ],
+        "tips": [
+          "Tencerelerinizin indüksiyona uygun olup olmadığını anlamak için tabanına bir mıknatıs tutun; mıknatıs yapışıyorsa tencere indüksiyonlu ocakta çalışır."
+        ],
+        "table": {
+          "caption": "Ocak türlerinin karşılaştırması",
+          "columns": ["Özellik", "Gazlı", "Elektrikli (cam seramik)", "İndüksiyonlu"],
+          "rows": [
+            ["Enerji kaynağı", "Doğalgaz veya LPG", "Elektrik", "Elektrik"],
+            ["Isınma hızı", "Hızlı", "Orta", "Çok hızlı"],
+            ["Isı kontrolü", "Alevle sezgisel", "Kademeli, gecikmeli tepki", "Anında ve hassas"],
+            ["Tencere uyumu", "Tüm tencereler", "Düz tabanlı tencereler", "Mıknatıs tutan tabanlar"],
+            ["Temizlik", "Izgara ve başlıklar sökülerek", "Düz yüzey, kolay", "Düz yüzey, en kolay"],
+            ["Katalogdaki örnek", "75 cm, 5 göz, 11 kW", "60 cm, 4 alan, 6,6 kW", "60 cm, 4 alan, 7,4 kW"]
+          ]
+        },
+        "links": [
+          { "label": "Gazlı ankastre ocaklar", "to": "/category/ankastre-ocak?type=gazli" },
+          { "label": "Elektrikli ankastre ocaklar", "to": "/category/ankastre-ocak?type=elektrikli" },
+          { "label": "İndüksiyonlu ankastre ocaklar", "to": "/category/ankastre-ocak?type=induksiyonlu" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/ankastre-1.webp",
+            "alt": "Açık renkli mutfakta ahşap tezgâha yerleştirilmiş ankastre gazlı ocak ve tezgâh altındaki bulaşık makinesi",
+            "width": 800,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "id": "ankastre-ve-set-ustu",
+        "title": "Ankastre mi, set üstü mü?",
+        "paragraphs": [
+          "Ankastre ocaklar tezgâha açılan bir kesime gömülür; yüzey tezgâhla neredeyse aynı hizada kalır ve ocağın altındaki dolap fırın ya da çekmece için kullanılabilir. Set üstü ocaklar ise tezgâhın üzerine konur, montaj gerektirmez ve taşınırken kolayca sökülür.",
+          "Katalogdaki set üstü ocaklar 60 cm genişliğinde, dört gözlüdür ve hem doğalgaza hem LPG'ye uygundur; emaye ve paslanmaz çelik yüzey seçenekleri vardır. Kirada oturuyorsanız ya da mutfak dolaplarınızı değiştirmeden pratik bir çözüm arıyorsanız set üstü ocak, tezgâh kesimi gerektirmediği için iyi bir seçenektir."
+        ],
+        "links": [
+          { "label": "Set üstü ocaklar", "to": "/category/set-ustu-ocak" },
+          { "label": "Ankastre ocaklar", "to": "/category/ankastre-ocak" }
+        ]
+      },
+      {
+        "id": "goz-sayisi-ve-olculer",
+        "title": "Göz sayısı, genişlik ve tezgâh kesimi",
+        "paragraphs": [
+          "Standart ocaklar 60 cm genişliğinde ve dört gözlüdür; kalabalık ailelerde ya da aynı anda çok sayıda yemek pişirenlerde 75 cm genişlikteki beş gözlü modeller daha fazla alan sunar. Katalogdaki 75 cm gazlı ocaklarda bulunan wok gözü, yüksek alevle hızlı kavurma ve büyük tencereler için uygundur.",
+          "Ankastre ocak, tezgâhta açılan kesim boşluğuna oturur. Katalogdaki 60 ve 75 cm ankastre ocakların tezgâh kesim ölçüsü 56 x 49 cm'dir; bu sayede farklı genişlikteki ocaklar aynı kesime uyum sağlayabilir. Mevcut bir ocağı değiştiriyorsanız eski kesimin ölçüsünü mutlaka alın."
+        ],
+        "tips": [
+          "Ocağın üzerine takılacak davlumbazın, ocakla aynı genişlikte ya da ondan biraz daha geniş olmasına dikkat edin."
+        ],
+        "table": {
+          "caption": "Katalogdaki ankastre ocakların ölçü ve güç değerleri",
+          "columns": ["Ocak", "Genişlik", "Göz veya alan", "Kesim ölçüsü", "Güç"],
+          "rows": [
+            ["Gazlı", "75 cm", "5 göz (wok dahil)", "56 x 49 cm", "11 kW gaz gücü"],
+            ["Elektrikli", "60 cm", "4 alan", "56 x 49 cm", "6,6 kW"],
+            ["İndüksiyonlu", "60 cm", "4 alan", "56 x 49 cm", "7,4 kW"]
+          ]
+        },
+        "links": [
+          { "label": "75 cm ankastre ocaklar", "to": "/category/ankastre-ocak?size=75-cm" },
+          { "label": "Wok gözlü ocaklar", "to": "/category/ankastre-ocak?feature=wok-gozu" },
+          { "label": "Davlumbaz Satın Alma Rehberi", "to": "/buying-guides/davlumbaz-secimi" }
+        ]
+      },
+      {
+        "id": "yuzey-ve-temizlik",
+        "title": "Yüzey, ızgara ve temizlik",
+        "paragraphs": [
+          "Ocak yüzeyi hem görünümü hem de temizlik kolaylığını belirler. Sert cam yüzeyler şık görünür ve nemli bir bezle kolayca silinir; emaye yüzeyler dayanıklı ve ekonomiktir. Paslanmaz çelik yüzeyler profesyonel bir görünüm sunar ancak parmak izi ve su lekesini daha çok gösterir.",
+          "Gazlı ocaklarda ızgaranın malzemesi de önemlidir: döküm ızgaralar ağır tencereleri sarsılmadan taşır ve uzun ömürlüdür; emaye ve çelik ızgaralar daha hafiftir ve kolay yıkanır. Alev başlıklarını ve ızgaraları düzenli temizlemek düzgün bir yanma sağlar.",
+          "Cam seramik ve indüksiyonlu ocaklarda taşan şekerli sıvıları cam kazıyıcıyla hemen almak kalıcı lekeleri önler; aşındırıcı sünger ve tozlar ise yüzeyi çizebilir."
+        ],
+        "tips": [
+          "Izgaraları ve başlıkları tamamen soğuduktan sonra sökün; sıcak döküm ızgarayı soğuk suya koymak çatlamasına yol açabilir."
+        ],
+        "links": [
+          { "label": "Ocak temizlik ürünleri", "to": "/category/temizlik-bakim?feature=ocak" }
+        ]
+      },
+      {
+        "id": "guvenlik",
+        "title": "Güvenlik ve kullanım kolaylığı",
+        "paragraphs": [
+          "Alev kesme emniyeti, alev herhangi bir nedenle söndüğünde gaz akışını otomatik olarak keser; gazlı bir ocakta aranması gereken en önemli güvenlik özelliğidir. Düğmeden otomatik ateşleme ise çakmak ya da kibrit ihtiyacını ortadan kaldırır.",
+          "Elektrikli ve indüksiyonlu ocaklarda kalan ısı göstergesi, kapattığınız pişirme alanının hâlâ sıcak olduğunu bildirir. Dokunmatik kontrollü modellerde çocuk kilidi panelin yanlışlıkla çalıştırılmasını önler; katalogdaki indüksiyonlu ocakta bu özellik bulunur.",
+          "Gazlı ocağın bağlantısı ve gaz tipine (doğalgaz ya da LPG) göre meme değişimi yalnızca yetkili servis tarafından yapılmalıdır. Gaz kokusu hissederseniz vanayı kapatın, ortamı havalandırın ve elektrik düğmelerine dokunmayın."
+        ],
+        "links": [
+          { "label": "Servis hizmetlerimiz", "to": "/services" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Evinizde doğalgaz bağlantısı mı, yeterli elektrik kapasitesi mi olduğunu kontrol ettiniz mi?",
+      "Ankastre mi, set üstü mü kullanacağınıza karar verdiniz mi?",
+      "Tezgâh kesim ölçüsünü ya da set üstü ocak için tezgâh alanını ölçtünüz mü?",
+      "Göz sayısını ve wok gözü ihtiyacınızı pişirme alışkanlığınıza göre belirlediniz mi?",
+      "Tencerelerinizin seçtiğiniz ocak türüne uygun olduğunu kontrol ettiniz mi?",
+      "Alev kesme emniyeti, kalan ısı göstergesi ve çocuk kilidi gibi güvenlik özelliklerini karşılaştırdınız mı?",
+      "Gaz bağlantısını yetkili servisin yapacağı bir kurulum planladınız mı?"
+    ]
+  },
+  {
+    "slug": "davlumbaz-secimi",
+    "title": "Davlumbaz Satın Alma Rehberi",
+    "seoTitle": "Davlumbaz Nasıl Seçilir? Çekiş Gücü ve Ölçüler",
+    "summary": "Davlumbaz ile aspiratör farkı, genişlik ve montaj yüksekliği, çekiş gücü, ses seviyesi ve filtre bakımı: mutfağınızın havasını temiz tutacak seçim için rehber.",
+    "cardTitle": "Davlumbazlar",
+    "intro": "Pişirme sırasında oluşan buhar, koku ve yağ zerrecikleri mutfak dolaplarına, duvarlara ve evin diğer odalarına yayılır. Doğru seçilmiş bir davlumbaz bu havayı kaynağında yakalar. Mutfağınızın büyüklüğüne ve ocağınıza uygun modeli bulmanız için çekiş gücünü, ölçüleri ve kullanım ipuçlarını derledik.",
+    "cardCta": "Davlumbaz rehberi için tıklayın",
+    "categorySlug": null,
+    "image": "/images/guides/davlumbaz.webp",
+    "imageAlt": "Siyah cam panelli, eğimli duvar tipi davlumbaz",
+    "imageWidth": 800,
+    "imageHeight": 450,
+    "readingMinutes": 4,
+    "updatedAt": "2026-12-24",
+    "order": 8,
+    "sections": [
+      {
+        "id": "davlumbaz-ve-aspirator",
+        "title": "Davlumbaz mı, aspiratör mü?",
+        "paragraphs": [
+          "Davlumbaz ocağın tam üzerine monte edilir ve pişirme sırasında yükselen buharı, kokuyu ve yağ zerreciklerini oluştukları anda emer. Emilen hava ya bacaya bağlanan bir kanalla dışarı atılır ya da karbon filtreden geçirilerek temizlendikten sonra mutfağa geri verilir; bu nedenle bacası olmayan mutfaklarda da kullanılabilir.",
+          "Aspiratör ise genellikle pencereye ya da dış duvara açılan bir deliğe takılan bir fandır; ortamdaki havayı dışarı atarak mutfağın genel havalandırmasına yardımcı olur. Ocağın üzerinde olmadığı için buharı kaynağında yakalayamaz ve yağ filtresi bulunmaz. Yoğun pişirme yapılan mutfaklarda davlumbaz daha etkili bir çözümdür."
+        ],
+        "table": {
+          "caption": "Davlumbaz ve aspiratörün karşılaştırması",
+          "columns": ["Özellik", "Davlumbaz", "Aspiratör"],
+          "rows": [
+            ["Konumu", "Ocağın üzerinde", "Pencere ya da dış duvarda"],
+            ["Çalışma şekli", "Bacaya verir ya da karbon filtreyle temizler", "Havayı doğrudan dışarı atar"],
+            ["Yağ filtresi", "Var", "Yok"],
+            ["Uygun olduğu kullanım", "Düzenli ve yoğun pişirme", "Genel havalandırma"]
+          ]
+        },
+        "images": [
+          {
+            "src": "/images/lifestyle/derin-dondurucu-2.webp",
+            "alt": "Mavi dolaplı mutfakta ankastre ocağın üzerine monte edilmiş siyah eğimli davlumbaz",
+            "width": 800,
+            "height": 450
+          },
+          {
+            "src": "/images/lifestyle/ankastre-1.webp",
+            "alt": "Açık renkli mutfakta ahşap tezgâhtaki ankastre ocağın üzerinde duvara monte siyah davlumbaz",
+            "width": 800,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "id": "olculer-ve-montaj",
+        "title": "Genişlik ve montaj yüksekliği",
+        "paragraphs": [
+          "Davlumbazın genişliği ocağın genişliğiyle aynı ya da ondan biraz fazla olmalıdır; böylece ocağın kenarlarından yükselen buhar da emiş alanının içinde kalır. 60 cm genişliğindeki dört gözlü bir ocak için 60 cm, 75 cm genişliğindeki beş gözlü bir ocak için 80 ya da 90 cm genişliğinde bir davlumbaz uygun bir seçimdir.",
+          "Montaj yüksekliği hem emiş verimini hem de güvenliği etkiler. Davlumbaz ocağa çok yakın monte edilirse ısıdan etkilenir ve kullanım zorlaşır; çok yükseğe monte edilirse buharı yeterince yakalayamaz. Genel bir yaklaşım olarak elektrikli ocakların üzerinde 55–65 cm, gazlı ocakların üzerinde 65–75 cm mesafe bırakılır; kesin değer için ürünün kullanım kılavuzunu esas alın."
+        ],
+        "tips": [
+          "Eğimli (açılı) cam panelli davlumbazlar ön kısımda daha fazla baş boşluğu bırakır; uzun boylu kullanıcılar için rahat bir seçenektir."
+        ],
+        "table": {
+          "caption": "Ocak genişliğine göre önerilen davlumbaz genişliği",
+          "columns": ["Ocak", "Önerilen davlumbaz genişliği", "Ocakla arasındaki mesafe"],
+          "rows": [
+            ["60 cm elektrikli veya indüksiyonlu", "60 cm", "Yaklaşık 55–65 cm"],
+            ["60 cm gazlı", "60 cm", "Yaklaşık 65–75 cm"],
+            ["75 cm gazlı (5 göz)", "80–90 cm", "Yaklaşık 65–75 cm"]
+          ]
+        },
+        "links": [
+          { "label": "Ocak Satın Alma Rehberi", "to": "/buying-guides/ocak-secimi" },
+          { "label": "Ankastre ocaklar", "to": "/category/ankastre-ocak" }
+        ]
+      },
+      {
+        "id": "cekis-gucu",
+        "title": "Çekiş gücü: mutfağınıza kaç m³/saat yeter?",
+        "paragraphs": [
+          "Çekiş gücü, davlumbazın bir saatte kaç metreküp havayı emebildiğini gösterir. Pratik bir hesap için mutfağınızın hacmini (en x boy x tavan yüksekliği) bulun ve bu değeri 10 ile çarpın: mutfaktaki havanın saatte yaklaşık on kez yenilenmesi, pişirme kokularının dağılmasına yetecek bir değişim sağlar.",
+          "Örneğin 3 x 4 metrelik ve 2,6 metre tavan yüksekliğindeki bir mutfağın hacmi yaklaşık 31 m³'tür; bu mutfak için en az 310 m³/saat çekiş gücü gerekir. Salonla birleşik açık mutfaklarda hacim büyüdüğü ve koku diğer alanlara kolayca yayıldığı için daha yüksek bir çekiş gücü seçmek gerekir."
+        ],
+        "tips": [
+          "Bacaya bağlanan kanalın çapı ve dirsek sayısı da emişi etkiler: kanal ne kadar kısa ve düz olursa davlumbaz o kadar verimli çalışır."
+        ],
+        "table": {
+          "caption": "Mutfak büyüklüğüne göre yaklaşık çekiş gücü ihtiyacı (tavan yüksekliği 2,6 m)",
+          "columns": ["Mutfak alanı", "Yaklaşık hacim", "Önerilen çekiş gücü"],
+          "rows": [
+            ["8 m²", "21 m³", "En az 210–300 m³/saat"],
+            ["12 m²", "31 m³", "En az 310–450 m³/saat"],
+            ["16 m² ve açık mutfak", "42 m³ ve üzeri", "500–700 m³/saat ve üzeri"]
+          ]
+        }
+      },
+      {
+        "id": "ses-seviyesi",
+        "title": "Ses seviyesi ve fan kademeleri",
+        "paragraphs": [
+          "Davlumbaz pişirme boyunca çalıştığı için ses seviyesi gündelik konforu doğrudan etkiler. Ses değerleri desibel, yani dB(A) cinsinden verilir; ölçek logaritmik olduğu için yaklaşık 10 dB(A) artış, kulağın algıladığı sesi iki katına çıkarır. Karşılaştırma yaparken en yüksek kademedeki ses değerine bakın.",
+          "Kademeli fan, emişi pişirme yoğunluğuna göre ayarlamanızı sağlar: kızartma ve kavurmada yüksek kademe, haşlama ve kısık ateşte düşük kademe yeterlidir. Bazı modellerdeki yoğun kademe kısa bir süre için en yüksek emişi sunar ve ardından otomatik olarak normal kademeye döner."
+        ]
+      },
+      {
+        "id": "one-cikan-ozellikler",
+        "title": "Öne çıkan özellikler",
+        "paragraphs": [
+          "Alüminyum yağ filtreleri yağ zerreciklerini tutar ve çoğu modelde bulaşık makinesinde yıkanabilir. Filtre doygunluk göstergesi, filtrelerin temizlenme ya da değiştirilme zamanı geldiğinde sizi uyarır; böylece emiş performansı düşmeden bakım yapabilirsiniz.",
+          "LED aydınlatma ocağın üzerini az enerji harcayarak aydınlatır. Dokunmatik ya da elektronik kontrol paneli düz yüzeyi sayesinde kolay silinir. Gecikmeli kapanma özelliği, pişirme bittikten sonra davlumbazın belirlediğiniz süre boyunca çalışıp kendiliğinden kapanmasını sağlar; mutfakta kalan koku da böylece temizlenir."
+        ],
+        "tips": [
+          "Bacasız kullanımda karbon filtreler zamanla doyar ve yıkanamaz; kullanım kılavuzunda belirtilen aralıklarla yenilerini takın."
+        ]
+      },
+      {
+        "id": "enerji-ve-bakim",
+        "title": "Enerji tüketimi, kullanım ve bakım",
+        "paragraphs": [
+          "Davlumbazların enerji etiketi motorun verimliliğini, aydınlatmanın ve yağ filtresinin performansını birlikte gösterir. Günlük kullanımda tasarruf için davlumbazı pişirmeye başlamadan birkaç dakika önce açın; böylece buhar yükselmeden düzenli bir hava akışı oluşur. Pişirme bittikten sonra 10–15 dakika daha çalıştırmak kalan kokuyu uzaklaştırır.",
+          "Yağ filtrelerini düzenli olarak, yoğun kullanımda yaklaşık ayda bir yıkayın; yağla dolan filtre emişi azaltır ve sesi artırır. Davlumbazın dış yüzeyini yumuşak bir bez ve uygun bir temizleyiciyle silin; paslanmaz çelik yüzeylerde aşındırıcı ürün kullanmayın."
+        ],
+        "links": [
+          { "label": "Paslanmaz yüzey temizlik ürünleri", "to": "/category/temizlik-bakim?feature=paslanmaz-yuzeyler" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Mutfağınızda baca bağlantısı olup olmadığını, yoksa karbon filtreli kullanımı planladınız mı?",
+      "Ocağınızın genişliğini ölçüp uygun davlumbaz genişliğini belirlediniz mi?",
+      "Ocakla davlumbaz arasındaki montaj mesafesini kontrol ettiniz mi?",
+      "Mutfak hacminize göre gereken çekiş gücünü hesapladınız mı?",
+      "En yüksek kademedeki ses seviyesini karşılaştırdınız mı?",
+      "Filtre türünü, filtre doygunluk göstergesini ve bakım kolaylığını değerlendirdiniz mi?"
+    ]
+  },
+  {
+    "slug": "su-sebili-secimi",
+    "title": "Su Sebili Satın Alma Rehberi",
+    "seoTitle": "Su Sebili Nasıl Seçilir? Damacana ve Su Tankı",
+    "summary": "Alttan ya da üstten damacanalı su sebili, su tankı, sıcak ve soğuk su seçenekleri, güvenlik ve temizlik: eviniz ya da ofisiniz için doğru seçim.",
+    "cardTitle": "Su Sebilleri",
+    "intro": "Gün boyu yeterli su içmeyi kolaylaştıran su sebilleri; soğuk, sıcak ve oda sıcaklığında suyu tek dokunuşla sunar. Damacananın nereye yerleştirildiğinden su tankının malzemesine, çocuk kilidinden temizlik aralıklarına kadar seçim yaparken dikkat etmeniz gereken noktaları bu rehberde bulabilirsiniz.",
+    "cardCta": "Su sebili rehberi için tıklayın",
+    "categorySlug": null,
+    "image": "/images/guides/su-sebili.webp",
+    "imageAlt": "Siyah renkli, ayaklı ve alt dolaplı su sebili",
+    "imageWidth": 1920,
+    "imageHeight": 1080,
+    "readingMinutes": 3,
+    "updatedAt": "2026-12-24",
+    "order": 9,
+    "sections": [
+      {
+        "id": "damacana-yerlesimi",
+        "title": "Damacana yerleşimi: alttan mı, üstten mi?",
+        "paragraphs": [
+          "Üstten yüklemeli sebillerde damacana ters çevrilerek cihazın üstüne oturtulur. Bu modeller sade bir yapıya sahiptir ve damacananın ne kadar boşaldığını bir bakışta görebilirsiniz; ancak dolu bir damacanayı bel hizasının üzerine kaldırmak zahmetli olabilir.",
+          "Alttan yüklemeli, yani gizli damacanalı sebillerde damacana cihazın alt bölmesine yerleştirilir ve su bir pompa yardımıyla yukarı taşınır. Damacanayı kaldırmanız gerekmez, şişe kapağın arkasında görünmez kalır ve cihaz daha düzenli bir görünüm sunar. Boş damacana uyarısı olan modellerde suyun bittiğini ışıklı bir göstergeden anlarsınız."
+        ],
+        "table": {
+          "caption": "Üstten ve alttan yüklemeli su sebillerinin karşılaştırması",
+          "columns": ["Özellik", "Üstten yüklemeli", "Alttan yüklemeli"],
+          "rows": [
+            ["Damacana takma", "Kaldırılıp ters çevrilir", "Alt bölmeye itilir"],
+            ["Görünüm", "Damacana açıkta", "Damacana gizli"],
+            ["Su seviyesi", "Damacanadan görülür", "Boş damacana uyarısıyla izlenir"],
+            ["Su aktarımı", "Yerçekimiyle", "Pompa ile"]
+          ]
+        },
+        "images": [
+          { "src": "/images/guides/su-sebili.webp", "alt": "Siyah renkli, ayaklı ve alt dolaplı su sebili", "width": 1920, "height": 1080 }
+        ]
+      },
+      {
+        "id": "su-tanki",
+        "title": "Su tankı ve hijyen",
+        "paragraphs": [
+          "Sebilin içinde soğuk ve sıcak su için ayrı tanklar bulunur; damacanadan gelen su bu tanklarda soğutulur ya da ısıtılır. Tank hacmi, arka arkaya kaç bardak suyu beklemeden alabileceğinizi belirler. Kalabalık bir aile ya da ofis için daha büyük tanklı bir model, suyun sıcaklığı düşmeden kesintisiz kullanım sağlar.",
+          "Tank malzemesi hijyen açısından önemlidir. Paslanmaz çelik tanklar koku ve tat yapmaz, tortu tutmaz ve uzun yıllar dayanır. Plastik tanklar daha ekonomiktir ancak düzenli temizlik gerektirir. Damacana bağlantısındaki iğne ve contanın kolayca çıkarılıp temizlenebilmesi de su kalitesini korur."
+        ],
+        "tips": [
+          "Damacanaları doğrudan güneş ışığı almayan, serin bir yerde saklayın; açılmış bir damacanayı birkaç hafta içinde tüketmeye özen gösterin."
+        ]
+      },
+      {
+        "id": "sicaklik-ve-guvenlik",
+        "title": "Sıcak, soğuk ve oda sıcaklığında su",
+        "paragraphs": [
+          "Çoğu sebil soğuk ve sıcak su musluğu sunar; bazı modellerde üçüncü bir musluktan oda sıcaklığında su alabilirsiniz. Sıcak su çay, bitki çayı ya da hazır çorba için hızlı bir çözümdür; ısıtıcıyı yalnız ihtiyaç duyduğunuzda açabilmek enerji tasarrufu sağlar.",
+          "Sıcak su musluğundaki çocuk kilidi, küçük çocukların yanlışlıkla sıcak su almasını önler; çocuklu evlerde mutlaka bu özelliğe sahip bir model seçin. Bazı modellerdeki gece modu, kimsenin su kullanmadığı saatlerde soğutma ve ısıtmayı azaltarak tüketimi düşürür."
+        ],
+        "tips": [
+          "Sebili ilk kez çalıştırdığınızda ya da uzun süre kullanmadıktan sonra, tanklar suyla dolmadan ısıtıcı düğmesini açmayın."
+        ]
+      },
+      {
+        "id": "kullanisli-ozellikler",
+        "title": "Kullanışlı özellikler",
+        "paragraphs": [
+          "Musluk ile damla tepsisi arasındaki yükseklik, bardak dışında sürahi ya da termos doldurmak isteyenler için önemlidir. Çıkarılabilir damla tepsisi taşan suyu toplar ve kolayca yıkanır. Işıklı göstergeler ısıtma ve soğutmanın çalışıp çalışmadığını gösterir.",
+          "Alt bölmesi dolap olarak kullanılan üstten yüklemeli modellerde bardak ve yedek malzeme saklayabilirsiniz. Cihazın rengi ve tasarımı, özellikle salon ya da ofis gibi göz önündeki alanlarda tercih nedeni olabilir."
+        ]
+      },
+      {
+        "id": "kurulum-ve-temizlik",
+        "title": "Kurulum, kullanım ve temizlik",
+        "paragraphs": [
+          "Sebili düz ve sağlam bir zemine yerleştirin; arkasında ve yanlarında havalandırma için birkaç santimetre boşluk bırakın. Soğutma sistemi taşıma sırasında etkilenebileceği için yeni cihazı çalıştırmadan önce kullanım kılavuzunda belirtilen süre kadar dik bekletin.",
+          "Su yollarının ve tankların yılda birkaç kez temizlenmesi, biyofilm ve kireç oluşumunu önler. Temizlik sırasında cihazın fişini çekin, kalan suyu tahliye tapasından boşaltın ve yalnızca gıdaya uygun temizlik ürünleri kullanın. Musluk ağızlarını ve damla tepsisini haftalık olarak silmek yeterlidir."
+        ],
+        "links": [
+          { "label": "Sıkça sorulan sorular", "to": "/buying-guides/sikca-sorulan-sorular" },
+          { "label": "Servis hizmetlerimiz", "to": "/services" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Damacanayı alttan mı, üstten mi yerleştirmek istediğinize karar verdiniz mi?",
+      "Günlük su tüketiminize uygun tank hacmini değerlendirdiniz mi?",
+      "Su tankının malzemesini ve temizlik kolaylığını kontrol ettiniz mi?",
+      "Çocuklu bir evde sıcak su musluğunda çocuk kilidi olduğundan emin oldunuz mu?",
+      "Musluk yüksekliğinin kullanacağınız bardak ve sürahilere uygun olduğunu kontrol ettiniz mi?",
+      "Cihazın yerleşeceği alanda priz ve havalandırma boşluğu olduğunu doğruladınız mı?"
+    ]
+  },
+  {
+    "slug": "klima-secimi",
+    "title": "Klima Satın Alma Rehberi",
+    "seoTitle": "Klima Nasıl Seçilir? BTU Hesabı ve Verimlilik",
+    "summary": "Oda büyüklüğüne göre BTU hesabı, kapasiteyi etkileyen etkenler, SEER değeri, sessizlik ve akıllı kontrol: ihtiyacınıza uygun klimayı seçmenin yolları.",
+    "cardTitle": "Klimalar",
+    "intro": "Doğru kapasitede bir klima odayı hızla serinletir ya da ısıtır, gereğinden fazla enerji harcamaz ve sessiz çalışır. Kapasitesi küçük bir cihaz sürekli zorlanırken gereğinden büyük bir cihaz sık sık açılıp kapanır. Odanız için kaç BTU gerektiğini hesaplamanıza ve verimliliği karşılaştırmanıza yardımcı olacak bir rehber hazırladık.",
+    "cardCta": "Klima rehberi için tıklayın",
+    "categorySlug": "klima",
+    "image": "/images/guides/klima.webp",
+    "imageAlt": "Beyaz renkli duvar tipi klima iç ünitesi",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "readingMinutes": 4,
+    "updatedAt": "2026-12-24",
+    "order": 10,
+    "sections": [
+      {
+        "id": "btu-ve-kapasite",
+        "title": "BTU nedir, kaç BTU klima almalısınız?",
+        "paragraphs": [
+          "BTU/h, klimanın bir saatte ortamdan uzaklaştırabildiği ısı miktarını, yani soğutma kapasitesini gösterir. Kapasite seçiminin çıkış noktası odanın büyüklüğüdür: katalogdaki duvar tipi klimalar 9.000, 12.000, 18.000 ve 24.000 BTU/h seçenekleriyle sunulur ve her birinin önerilen oda büyüklüğü teknik özelliklerde belirtilir.",
+          "Isıtma kapasitesi soğutma kapasitesinden biraz yüksektir; örneğin 12.000 BTU/h soğutma kapasiteli model 13.000 BTU/h ısıtma kapasitesine sahiptir. Klimayı kışın da ısıtma amacıyla kullanacaksanız bu değeri ve cihazın düşük dış sıcaklıklarda nasıl çalıştığını da göz önünde bulundurun."
+        ],
+        "table": {
+          "caption": "Katalogdaki klimaların kapasitesine göre önerilen oda büyüklüğü",
+          "columns": ["Soğutma kapasitesi", "Isıtma kapasitesi", "Önerilen oda büyüklüğü"],
+          "rows": [
+            ["9.000 BTU/h", "10.000 BTU/h", "15–20 m²"],
+            ["12.000 BTU/h", "13.000 BTU/h", "20–25 m²"],
+            ["18.000 BTU/h", "19.000 BTU/h", "30–40 m²"],
+            ["24.000 BTU/h", "25.000 BTU/h", "40–50 m²"]
+          ]
+        },
+        "links": [
+          { "label": "9.000 BTU klimalar", "to": "/category/klima?capacity=9000-btu" },
+          { "label": "12.000 BTU klimalar", "to": "/category/klima?capacity=12000-btu" },
+          { "label": "18.000 BTU klimalar", "to": "/category/klima?capacity=18000-btu" },
+          { "label": "24.000 BTU klimalar", "to": "/category/klima?capacity=24000-btu" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-4.webp",
+            "alt": "Duvarında klima bulunan oturma odasında koltukta dinlenen kadın",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "kapasiteyi-etkileyenler",
+        "title": "Kapasiteyi etkileyen etkenler",
+        "paragraphs": [
+          "Oda büyüklüğü tek başına yeterli değildir. Güney ya da batı cephesindeki odalar gün boyu daha fazla güneş alır; çatı katları, geniş camlı salonlar ve yalıtımı zayıf binalar da daha fazla ısı kazanır. Bu tür odalarda tablodaki aralığın üst sınırına göre seçim yapmak ya da bir üst kapasiteye geçmek daha doğru olur.",
+          "Tavan yüksekliği 2,7 metreyi aşan odalarda hacim büyüdüğü için ihtiyaç artar. Odada sürekli bulunan kişi sayısı, mutfak gibi ısı üreten alanlarla bağlantı ve çok sayıda elektronik cihaz da hesaba katılmalıdır. Kesin bir hesap için bayi ya da yetkili servisten keşif desteği alabilirsiniz."
+        ],
+        "tips": [
+          "Salon ve mutfağın birleştiği açık planlı alanlarda iki alanın toplam büyüklüğünü esas alın.",
+          "Gereğinden büyük kapasite seçmek, klimanın sık açılıp kapanmasına, nem dengesinin bozulmasına ve konforun azalmasına yol açar."
+        ]
+      },
+      {
+        "id": "verimlilik",
+        "title": "Enerji verimliliği: SEER değeri ve inverter",
+        "paragraphs": [
+          "SEER, yani mevsimsel enerji verimlilik oranı, klimanın soğutma sezonu boyunca harcadığı her birim enerjiye karşılık ne kadar soğutma yaptığını gösterir; değer ne kadar yüksekse işletme maliyeti o kadar düşüktür. Katalogdaki 9.000 ve 12.000 BTU/h modellerde SEER 7,0, 18.000 BTU/h modellerde 6,4, 24.000 BTU/h modellerde 6,1'dir.",
+          "İnverter kompresörler hedef sıcaklığa ulaşıldığında durup yeniden kalkmak yerine devrini düşürerek çalışmaya devam eder. Bu sayede oda sıcaklığı daha dengeli kalır ve enerji tüketimi azalır. Katalogdaki tüm modellerin bekleme modundaki tüketimi 1 W'tır."
+        ],
+        "tips": [
+          "Yazın termostatı 24–26 °C aralığında tutmak konforu korurken tüketimi azaltır; her bir derece daha düşük ayar enerji ihtiyacını artırır."
+        ],
+        "table": {
+          "caption": "Katalogdaki klimaların kapasiteye göre verimlilik ve ses değerleri",
+          "columns": ["Kapasite", "SEER", "İç ünite ses seviyesi"],
+          "rows": [
+            ["9.000 BTU/h", "7,0", "21 dB(A)"],
+            ["12.000 BTU/h", "7,0", "22 dB(A)"],
+            ["18.000 BTU/h", "6,4", "26 dB(A)"],
+            ["24.000 BTU/h", "6,1", "29 dB(A)"]
+          ]
+        }
+      },
+      {
+        "id": "konfor-ve-akilli-kontrol",
+        "title": "Sessizlik, akıllı kontrol ve tasarım",
+        "paragraphs": [
+          "Yatak odasında kullanılacak bir klimada iç ünite ses seviyesi öncelikli ölçüttür. Katalogdaki modellerin iç ünitesi kapasiteye göre 21 ile 29 dB(A) arasında ses çıkarır. Uyku ya da gece modu bulunan klimalarda fan hızı ve sıcaklık gece boyunca kademeli olarak ayarlanır.",
+          "Katalogdaki klimaların tamamında dahili Wi-Fi ile Home Connect desteği bulunur: eve dönmeden odayı serinletebilir, sıcaklığı ve çalışma modunu telefonunuzdan değiştirebilirsiniz. Tüm modeller çevreye daha duyarlı R-32 soğutucu gaz kullanır ve antrasit ya da beyaz renk seçenekleriyle sunulur."
+        ],
+        "links": [
+          { "label": "Antrasit klimalar", "to": "/category/klima?color=antrasit" },
+          { "label": "Beyaz klimalar", "to": "/category/klima?color=beyaz" },
+          { "label": "İklimlendirme serisi", "to": "/brand/iklimlendirme" }
+        ],
+        "images": [
+          { "src": "/images/lifestyle/klima-1.webp", "alt": "Antrasit renkli duvar tipi klima iç ünitesi", "width": 800, "height": 450 },
+          { "src": "/images/lifestyle/klima-2.webp", "alt": "Beyaz renkli duvar tipi klima iç ünitesi", "width": 600, "height": 338 }
+        ]
+      },
+      {
+        "id": "montaj-ve-bakim",
+        "title": "Montaj, kullanım ve bakım",
+        "paragraphs": [
+          "İç ünite, havayı odaya eşit dağıtabileceği bir duvara ve tavana yakın bir yüksekliğe monte edilmelidir; soğuk havanın doğrudan yatağa ya da oturma alanına üflenmesi rahatsızlık verir. Dış ünite ise gölgede, hava dolaşımı iyi bir yerde olmalı ve önü kapatılmamalıdır. Montajın yetkili servis tarafından yapılması hem verimli çalışma hem de garanti açısından önemlidir.",
+          "İç ünitedeki toz filtrelerini yoğun kullanım dönemlerinde iki ila dört haftada bir yıkayın; tıkalı filtre hem soğutma performansını hem de hava kalitesini düşürür. Yılda bir kez yaptırılan periyodik bakımda iç ve dış ünite temizlenir, gaz basıncı ve drenaj kontrol edilir."
+        ],
+        "links": [
+          { "label": "Servis hizmetlerimiz", "to": "/services" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Odanızın büyüklüğünü ölçüp gereken BTU kapasitesini belirlediniz mi?",
+      "Cephe, kat, tavan yüksekliği ve cam alanı gibi kapasiteyi artıran etkenleri hesaba kattınız mı?",
+      "Modellerin SEER değerlerini ve iç ünite ses seviyelerini karşılaştırdınız mı?",
+      "Klimayı ısıtma için de kullanacaksanız ısıtma kapasitesini kontrol ettiniz mi?",
+      "İç ve dış ünitenin yerleşeceği yerleri ve aradaki boru mesafesini planladınız mı?",
+      "Uzaktan kontrol için Wi-Fi ve Home Connect desteğinin işinize yarayıp yaramayacağını düşündünüz mü?",
+      "Montajı yetkili servisin yapacağı bir kurulum planladınız mı?"
+    ]
+  },
+  {
+    "slug": "televizyon-secimi",
+    "title": "Televizyon Satın Alma Rehberi",
+    "seoTitle": "Televizyon Nasıl Seçilir? Ekran, Çözünürlük ve Ses",
+    "summary": "Panel teknolojisi, ekran boyutu ve izleme mesafesi, çözünürlük ve HDR, ses ve akıllı TV özellikleri: salonunuza uygun televizyonu seçmek için rehber.",
+    "cardTitle": "Televizyonlar",
+    "intro": "Film, dizi, spor ya da oyun: televizyonu nasıl kullandığınız, hangi ekran teknolojisinin ve boyutun size uygun olduğunu belirler. Panel türlerinden izleme mesafesine, çözünürlükten ses sistemine kadar karşılaştırmanız gereken özellikleri sade bir dille anlatıyoruz.",
+    "cardCta": "Televizyon rehberi için tıklayın",
+    "categorySlug": null,
+    "image": "/images/guides/televizyon.webp",
+    "imageAlt": "Ekranında göl kıyısında gün batımı manzarası görünen ince çerçeveli televizyon",
+    "imageWidth": 1920,
+    "imageHeight": 1080,
+    "readingMinutes": 4,
+    "updatedAt": "2026-12-24",
+    "order": 11,
+    "sections": [
+      {
+        "id": "panel-teknolojileri",
+        "title": "Panel teknolojileri: LED, QLED ve Mini LED",
+        "paragraphs": [
+          "LED televizyonlarda görüntü bir sıvı kristal panelde oluşur ve panel arkadan LED'lerle aydınlatılır. Bu teknoloji ekonomik, dayanıklı ve aydınlık odalarda yeterince parlak bir görüntü sunar; günlük yayın ve dizi izleyenler için dengeli bir seçimdir.",
+          "QLED televizyonlar, aydınlatmanın önüne yerleştirilen kuantum nokta katmanı sayesinde daha canlı ve doygun renkler üretir. Mini LED televizyonlarda ise arka aydınlatma binlerce küçük LED'den oluşur ve bölgesel olarak karartılabilir; koyu sahnelerde siyahlar daha derin, parlak sahnelerde vurgular daha güçlü görünür."
+        ],
+        "table": {
+          "caption": "Televizyon panel teknolojilerinin karşılaştırması",
+          "columns": ["Özellik", "LED", "QLED", "Mini LED"],
+          "rows": [
+            ["Arka aydınlatma", "Standart LED", "LED ve kuantum nokta katmanı", "Çok sayıda küçük LED, bölgesel karartma"],
+            ["Renk canlılığı", "İyi", "Çok iyi", "Çok iyi"],
+            ["Kontrast", "Orta", "İyi", "Çok iyi"],
+            ["Uygun kullanım", "Günlük yayın", "Film ve dizi", "Film, spor ve oyun"]
+          ]
+        }
+      },
+      {
+        "id": "ekran-boyutu",
+        "title": "Ekran boyutu ve izleme mesafesi",
+        "paragraphs": [
+          "Ekran boyutu inç cinsinden, ekranın köşegen uzunluğu olarak belirtilir; 1 inç 2,54 santimetreye eşittir. Doğru boyut, koltuğunuz ile televizyon arasındaki mesafeye bağlıdır: çok büyük bir ekrana yakından bakmak gözü yorar, uzak bir mesafeden küçük bir ekran ise ayrıntıları kaybettirir.",
+          "4K çözünürlüklü televizyonlarda piksel yoğunluğu yüksek olduğu için ekrana daha yakından bakabilirsiniz. Pratik bir kural olarak izleme mesafesi, ekran köşegeninin yaklaşık 1 ila 1,5 katı olmalıdır. Televizyonu yerleştireceğiniz duvarın ya da ünitenin genişliğini de ölçmeyi unutmayın."
+        ],
+        "table": {
+          "caption": "4K televizyonlarda ekran boyutuna göre yaklaşık izleme mesafesi",
+          "columns": ["Ekran boyutu", "Köşegen", "Önerilen izleme mesafesi"],
+          "rows": [
+            ["43 inç", "109 cm", "1,1–1,6 m"],
+            ["50 inç", "127 cm", "1,3–1,9 m"],
+            ["55 inç", "140 cm", "1,4–2,1 m"],
+            ["65 inç", "165 cm", "1,7–2,5 m"]
+          ]
+        },
+        "images": [
+          {
+            "src": "/images/guides/televizyon.webp",
+            "alt": "Ekranında göl kıyısında gün batımı manzarası görünen ince çerçeveli televizyon",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      {
+        "id": "cozunurluk-ve-hdr",
+        "title": "Çözünürlük, HDR ve yenileme hızı",
+        "paragraphs": [
+          "Çözünürlük, ekrandaki piksel sayısını gösterir. HD ve Full HD küçük ekranlar için yeterliyken 43 inç ve üzerindeki ekranlarda 4K Ultra HD çözünürlük, yaklaşık 8,3 milyon pikselle çok daha keskin bir görüntü sunar. Yayın platformlarındaki içeriklerin büyük kısmı artık 4K olarak da sunulmaktadır.",
+          "HDR, yani yüksek dinamik aralık, aynı karede çok parlak ve çok karanlık alanların ayrıntılarını birlikte gösterir. HDR10, HLG ve Dolby Vision gibi formatları destekleyen televizyonlar bu içeriklerden tam olarak yararlanır. Spor ve oyun için 100 ya da 120 Hz yenileme hızı, hızlı hareketlerin daha akıcı görünmesini sağlar."
+        ],
+        "table": {
+          "caption": "Yaygın çözünürlük standartları",
+          "columns": ["Standart", "Piksel", "Uygun ekran boyutu"],
+          "rows": [
+            ["HD", "1280 x 720", "32 inç ve altı"],
+            ["Full HD", "1920 x 1080", "32–43 inç"],
+            ["4K Ultra HD", "3840 x 2160", "43 inç ve üzeri"]
+          ]
+        }
+      },
+      {
+        "id": "ses",
+        "title": "Ses: Dolby Audio ve Dolby Atmos",
+        "paragraphs": [
+          "İnce kasalı televizyonlarda hoparlörlere ayrılan alan sınırlıdır; bu yüzden ses sisteminin gücü ve desteklediği formatlar önemlidir. Hoparlör çıkış gücü watt cinsinden belirtilir. Dolby Audio, diyalogları netleştirir ve sesi dengeler; Dolby Atmos ise yukarıdan ve yanlardan gelen sesleri canlandırarak daha sarmalayıcı bir deneyim sunar.",
+          "Daha güçlü bir ses için televizyonu bir ses sistemine ya da soundbar'a bağlayabilirsiniz. HDMI eARC bağlantısı, yüksek kaliteli ses formatlarını tek bir kabloyla aktarır ve televizyonun kumandasıyla ses sisteminin seviyesini ayarlamanıza olanak tanır."
+        ]
+      },
+      {
+        "id": "akilli-ozellikler",
+        "title": "Akıllı TV özellikleri ve bağlantılar",
+        "paragraphs": [
+          "Akıllı televizyonlar internete Wi-Fi ya da kabloyla bağlanır; film ve dizi platformlarını, müzik ve video uygulamalarını ayrı bir cihaza ihtiyaç duymadan açar. İşletim sisteminin hızlı ve güncel olması, uygulama mağazasının zenginliği ve sesli komut desteği günlük kullanımı kolaylaştırır.",
+          "Bağlantı noktalarını da kontrol edin: oyun konsolu, ses sistemi ve uydu alıcısı gibi cihazlar için yeterli sayıda HDMI girişi, harici bellek için USB girişi gerekir. Bluetooth kulaklık bağlantısı ve telefondan ekran yansıtma da tercih edilen özellikler arasındadır."
+        ],
+        "tips": [
+          "Televizyonu duvara asacaksanız arka paneldeki VESA montaj ölçüsünü kontrol edip uygun bir duvar aparatı seçin."
+        ]
+      },
+      {
+        "id": "kurulum-ve-kullanim",
+        "title": "Kurulum ve kullanım",
+        "paragraphs": [
+          "Ekranın ortası, oturduğunuzda göz hizanıza gelmelidir; çok yükseğe asılan bir televizyon boyun ağrısına yol açabilir. Pencereden gelen ışığın ekrana doğrudan vurmaması yansımaları azaltır.",
+          "Ekranı yalnızca kuru ve yumuşak bir mikrofiber bezle silin; alkol ya da cam temizleyici panelin kaplamasına zarar verebilir. Enerji tasarrufu modu ve ortam ışığı sensörü, ekran parlaklığını odanın aydınlığına göre ayarlayarak tüketimi azaltır."
+        ],
+        "links": [
+          { "label": "Sıkça sorulan sorular", "to": "/buying-guides/sikca-sorulan-sorular" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Koltuğunuz ile televizyon arasındaki mesafeyi ölçüp uygun ekran boyutunu belirlediniz mi?",
+      "Televizyonu yerleştireceğiniz ünitenin ya da duvarın genişliğini kontrol ettiniz mi?",
+      "Kullanımınıza uygun panel teknolojisini (LED, QLED, Mini LED) seçtiniz mi?",
+      "4K çözünürlük ve desteklenen HDR formatlarını karşılaştırdınız mı?",
+      "Ses gücünü ve soundbar bağlantısı için HDMI eARC desteğini kontrol ettiniz mi?",
+      "Bağlayacağınız cihazlar için yeterli HDMI ve USB girişi olduğundan emin oldunuz mu?"
+    ]
+  },
+  {
+    "slug": "ankastre-ve-solo-farki",
+    "title": "Ankastre ve Solo Ürünler Arasındaki Fark",
+    "seoTitle": "Ankastre ve Solo Ürün Farkı: Hangisi Size Uygun?",
+    "summary": "Kurulum, görünüm, taşınma ve montaj açısından ankastre ve solo beyaz eşyaları karşılaştırın; tam ve yarı ankastre bulaşık makinesi farkını öğrenin.",
+    "cardTitle": "Ankastre ve Solo ürünler arasındaki fark",
+    "intro": "Mutfağınızı yeniden mi kuruyorsunuz, yoksa mevcut düzene yeni bir cihaz mı ekliyorsunuz? Ankastre ve solo ürünler arasındaki farkları öğrenerek mutfağınıza en uygun seçimi yapın.",
+    "cardCta": "Ankastre ve solo farkını keşfedin",
+    "categorySlug": "ankastre",
+    "image": "/images/guides/ankastre-solo.webp",
+    "imageAlt": "Yan yana iki mutfak: solda tezgâh altında solo bulaşık makinesi, sağda dolaba yerleştirilmiş ankastre fırın ve ocak",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "readingMinutes": 3,
+    "updatedAt": "2026-12-24",
+    "order": 12,
+    "sections": [
+      {
+        "id": "temel-fark",
+        "title": "Ankastre ve solo: temel fark",
+        "paragraphs": [
+          "Ankastre ürünler mutfak dolabının ya da tezgâhın içine yerleştirilmek üzere tasarlanır; montajdan sonra mobilyanın bir parçası gibi görünürler. Fırın dolap kolonuna, ocak tezgâha açılan kesime, bulaşık makinesi ise tezgâh altındaki boşluğa monte edilir.",
+          "Solo ürünler kendi gövdesine sahiptir ve montaj gerektirmez; uygun bir yere yerleştirip bağlantılarını yaptıktan sonra kullanmaya başlayabilirsiniz. Solo fırın, üzerindeki ocakla birlikte tek parça olarak gelir; solo bulaşık makinesi ise tezgâh altına ya da tezgâhın yanına konabilir."
+        ],
+        "table": {
+          "caption": "Ankastre ve solo ürünlerin karşılaştırması",
+          "columns": ["Özellik", "Ankastre", "Solo"],
+          "rows": [
+            ["Kurulum", "Dolaba ya da tezgâha montaj", "Montaj gerektirmez"],
+            ["Görünüm", "Mobilyayla bütünleşik", "Bağımsız, cihaz görünür"],
+            ["Taşınma", "Dolap ölçüsüne bağlı", "Kolayca taşınır"],
+            ["Uygun olduğu durum", "Yeni ya da yenilenen mutfak", "Kiralık ev, mevcut düzen"]
+          ]
+        },
+        "links": [
+          { "label": "Ankastre ürünler", "to": "/category/ankastre" },
+          { "label": "Beyaz eşya", "to": "/category/beyaz-esya" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-3.webp",
+            "alt": "Ahşap dolap kolonuna üst üste yerleştirilmiş ankastre mikrodalga ve kapağı açık ankastre fırın",
+            "width": 800,
+            "height": 450
+          },
+          {
+            "src": "/images/lifestyle/firin-1.webp",
+            "alt": "Dört gözlü gazlı ocağı olan paslanmaz çelik görünümlü solo fırın",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "gorunum-ve-mutfak-plani",
+        "title": "Görünüm ve mutfak planı",
+        "paragraphs": [
+          "Ankastre ürünler dolap kapakları ve tezgâhla aynı hizada durduğu için mutfakta sade ve bütünlüklü bir görünüm oluşturur. Fırın, ocak ve davlumbazı aynı seriden seçmek renk ve tasarım uyumunu güçlendirir. Fırının göz hizasındaki bir kolona yerleştirilmesi, eğilmeden kullanım sağlar.",
+          "Solo ürünler ise mutfak planına bağlı kalmadan istediğiniz yere yerleştirilebilir. Mutfak dolaplarınızı değiştirmeden cihaz yenilemek, beklenmedik bir arızada hızlıca yeni bir ürüne geçmek ya da farklı bir renk tercih etmek istediğinizde solo ürünler daha esnek bir seçenektir."
+        ],
+        "links": [
+          { "label": "Ankastre Serisi", "to": "/brand/ankastre-serisi" },
+          { "label": "Fırın Satın Alma Rehberi", "to": "/buying-guides/ankastre-firin-ocak-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/ankastre-1.webp",
+            "alt": "Açık renkli mutfakta ahşap tezgâha yerleştirilmiş ankastre ocak ve tezgâh altındaki bulaşık makinesi",
+            "width": 800,
+            "height": 343
+          }
+        ]
+      },
+      {
+        "id": "bulasik-makinesi",
+        "title": "Bulaşık makinesinde tam ve yarı ankastre",
+        "paragraphs": [
+          "Tam ankastre bulaşık makinelerinde kontrol paneli kapağın üst kenarındadır ve makinenin ön yüzüne mutfak dolabınızla aynı kapak monte edilir; kapak kapalıyken makine tamamen gizlenir. Yarı ankastre modellerde ise kontrol paneli önde görünür kalır, dolap kapağı panelin altına takılır.",
+          "Katalogdaki yarı ankastre model 13, tam ankastre model 14 kişilik kapasitededir; her ikisi de 81,5 x 59,8 x 55 cm ölçülerinde, D enerji sınıfında ve 46 dB(A) ses seviyesindedir. Solo bulaşık makineleri ise kendi kapağı ve üst tablasıyla gelir; tezgâh altına yerleştirilecekse üst tablanın sökülebilir olup olmadığını kontrol edin."
+        ],
+        "table": {
+          "caption": "Katalogdaki ankastre bulaşık makinelerinin karşılaştırması",
+          "columns": ["Özellik", "Yarı ankastre", "Tam ankastre"],
+          "rows": [
+            ["Kontrol paneli", "Önde, görünür", "Kapağın üst kenarında"],
+            ["Dolap kapağı", "Panelin altına takılır", "Ön yüzün tamamını kaplar"],
+            ["Kapasite", "13 kişilik", "14 kişilik"],
+            ["Ölçüler (Y x G x D)", "81,5 x 59,8 x 55 cm", "81,5 x 59,8 x 55 cm"]
+          ]
+        },
+        "links": [
+          { "label": "Yarı ankastre bulaşık makineleri", "to": "/category/ankastre-bulasik?type=yari-ankastre" },
+          { "label": "Tam ankastre bulaşık makineleri", "to": "/category/ankastre-bulasik?type=tam-ankastre" },
+          { "label": "Bulaşık Makinesi Satın Alma Rehberi", "to": "/buying-guides/bulasik-makinesi-secimi" }
+        ]
+      },
+      {
+        "id": "tasinma-ve-yer-degistirme",
+        "title": "Taşınma ve yer değiştirme",
+        "paragraphs": [
+          "Sık taşınıyorsanız ya da kirada oturuyorsanız solo ürünler büyük kolaylık sağlar: cihazlarınızı yeni evinize götürür, bağlantılarını yaptırıp kullanmaya devam edersiniz. Ankastre ürünlerde ise yeni mutfaktaki dolap ve tezgâh ölçülerinin cihazlarınıza uyması gerekir.",
+          "Ankastre fırınların büyük bölümü standart 60 cm'lik dolap modülüne göre üretildiği için yeni bir mutfakta da çoğu zaman uygun bir yer bulunur. Ocaklarda ise tezgâh kesim ölçüsünün aynı olması gerekir; farklıysa tezgâhın yeniden kesilmesi ya da yeni bir ocak alınması gerekebilir."
+        ]
+      },
+      {
+        "id": "montaj-ve-olculer",
+        "title": "Montaj ve ölçüler",
+        "paragraphs": [
+          "Ankastre fırının yerleşeceği dolap boşluğu üreticinin belirttiği ölçülere uygun olmalı ve arkada havalandırma payı bulunmalıdır. Katalogdaki ankastre fırınların montaj ölçüsü 60 x 56 x 55 cm, ankastre ocakların tezgâh kesim ölçüsü 56 x 49 cm'dir. Elektrik ve gaz bağlantılarını yetkili servisin yapması güvenlik ve garanti açısından önemlidir.",
+          "Solo ürünlerde montaj gerekmese de yerleşim alanını ölçmek gerekir. Katalogdaki solo fırınlar 85 x 60 x 60 cm ölçülerindedir; yanlarda kapak ve çekmecelerin rahatça açılabileceği bir boşluk bırakın. Zeminin düz olması ve ayarlanabilir ayakların dengelenmesi cihazın sarsılmadan çalışmasını sağlar."
+        ],
+        "tips": [
+          "Mutfak projesini hazırlatırken seçtiğiniz ankastre ürünlerin montaj ölçülerini mobilya ustasıyla paylaşın; dolaplar cihazlara göre üretilsin."
+        ],
+        "links": [
+          { "label": "Servis hizmetlerimiz", "to": "/services" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Mutfağınızı yeniden mi kuruyorsunuz, yoksa mevcut düzene mi cihaz ekliyorsunuz?",
+      "Yakın bir zamanda taşınma ihtimalinizi değerlendirdiniz mi?",
+      "Ankastre ürünler için dolap boşluklarının ve tezgâh kesiminin ölçülerini aldınız mı?",
+      "Bulaşık makinesinde tam ankastre mi, yarı ankastre mi istediğinize karar verdiniz mi?",
+      "Solo ürünler için yerleşim alanının genişliğini ve kapak açılma payını kontrol ettiniz mi?",
+      "Elektrik ve gaz bağlantılarını yetkili servisin yapacağı bir kurulum planladınız mı?"
+    ]
+  },
+  {
+    "slug": "sikca-sorulan-sorular",
+    "title": "Beyaz Eşya Hakkında Sıkça Sorulan Sorular",
+    "seoTitle": "Beyaz Eşya Hakkında Sıkça Sorulan Sorular",
+    "summary": "Buzdolabı, çamaşır ve kurutma makinesi, bulaşık makinesi, fırın, klima ve su sebili kullanımında en sık karşılaşılan sorular ve kısa yanıtları.",
+    "cardTitle": "Sıkça Sorulan Sorular",
+    "intro": "Ürün seçerken ya da kullanırken aklınıza takılan soruların yanıtlarını ürün gruplarına göre derledik.",
+    "cardCta": "Sıkça sorulanları keşfedin",
+    "categorySlug": null,
+    "image": "/images/guides/sss.webp",
+    "imageAlt": "Açık mavi zemin üzerinde soru işaretli iki konuşma balonu",
+    "imageWidth": 600,
+    "imageHeight": 338,
+    "readingMinutes": 3,
+    "updatedAt": "2026-12-24",
+    "order": 13,
+    "sections": [
+      {
+        "id": "buzdolabi-ve-dondurucu",
+        "title": "Buzdolapları ve derin dondurucular",
+        "paragraphs": [
+          "Yeni buzdolabını ne zaman çalıştırabilirim? Taşıma sırasında kompresördeki yağ yer değiştirebilir; cihazı yerine koyduktan sonra kullanım kılavuzunda belirtilen süre kadar dik bekletip ardından fişe takın. Gıdaları, iç sıcaklık ayarlanan değere ulaştıktan sonra yerleştirin.",
+          "Buzdolabının arka duvarında neden su damlacıkları oluşuyor? Statik soğutmalı bölmelerde arka duvardaki buzlanma ve erime döngüsü normaldir; su, kanal aracılığıyla tahliye deliğinden akar. Tahliye deliğini düzenli temizlemek suyun raflara birikmesini önler.",
+          "Derin dondurucu ve buzdolabı hangi sıcaklıkta çalışmalı? Buzdolabı bölmesi için 4 °C, dondurucu için −18 °C çoğu kullanım için uygun ayardır. Sık kapı açılan yaz aylarında kısa süreli süper soğutma ya da süper dondurma işlevlerinden yararlanabilirsiniz."
+        ],
+        "links": [
+          { "label": "Buzdolabı Satın Alma Rehberi", "to": "/buying-guides/buzdolabi-secimi" },
+          { "label": "Derin Dondurucu Satın Alma Rehberi", "to": "/buying-guides/derin-dondurucu-secimi" }
+        ]
+      },
+      {
+        "id": "camasir-ve-kurutma",
+        "title": "Çamaşır ve kurutma makineleri",
+        "paragraphs": [
+          "Çamaşır makinesi sıkma sırasında neden çok titriyor? En sık neden, taşıma cıvatalarının sökülmemiş olması ya da makinenin düz durmamasıdır. Cıvataları kılavuza göre çıkarın ve ayakları ayarlayarak makineyi terazileyin; çok az çamaşırla yapılan sıkma da dengesizliğe yol açabilir.",
+          "Deterjanı ne kadar kullanmalıyım? Fazla deterjan daha temiz çamaşır anlamına gelmez; köpük birikir, durulama zorlaşır ve makinede koku oluşabilir. Ambalajdaki dozu su sertliğine ve kirlilik derecesine göre uygulayın.",
+          "Kurutma makinesi çamaşırları neden geç kurutuyor? Tüy filtresinin ve ısı değiştirici filtresinin tıkalı olması kurutma süresini uzatır. Çamaşırları kurutmadan önce yüksek devirde sıkmak ve makineyi aşırı doldurmamak da süreyi kısaltır."
+        ],
+        "links": [
+          { "label": "Çamaşır Makinesi Satın Alma Rehberi", "to": "/buying-guides/camasir-makinesi-secimi" },
+          { "label": "Kurutma Makinesi Satın Alma Rehberi", "to": "/buying-guides/kurutma-makinesi-secimi" }
+        ]
+      },
+      {
+        "id": "bulasik-makineleri",
+        "title": "Bulaşık makineleri",
+        "paragraphs": [
+          "Bulaşıklar neden tam temizlenmiyor? Püskürtme kollarının deliklerinin ve filtrenin tıkanması, yanlış yerleştirilen büyük kapların su akışını engellemesi ve yetersiz deterjan en sık nedenlerdir. Filtreyi haftada bir temizleyin ve kolların serbestçe döndüğünden emin olun.",
+          "Bulaşık makinesinde tuz ve parlatıcı neden gerekir? Tuz, su yumuşatma sistemini yenileyerek kireç lekelerini önler; parlatıcı ise bardakların lekesiz kurumasına yardımcı olur. Hepsi bir arada tabletler kullansanız bile sert sulu bölgelerde tuz eklemek faydalıdır."
+        ],
+        "links": [
+          { "label": "Bulaşık Makinesi Satın Alma Rehberi", "to": "/buying-guides/bulasik-makinesi-secimi" }
+        ]
+      },
+      {
+        "id": "pisirme-grubu",
+        "title": "Pişirme grubu",
+        "paragraphs": [
+          "Yeni fırın ilk kullanımda neden koku yapıyor? Isıtıcıların ve iç yüzeylerin üzerindeki koruyucu kalıntılar ilk ısıtmada yanar. Fırını ilk kullanımdan önce boşken, en yüksek sıcaklıkta bir süre çalıştırın ve mutfağı havalandırın.",
+          "Gazlı ocağın alevi neden sarı yanıyor? Sarı ve isli bir alev genellikle alev başlıklarının kirli olduğunu ya da yerine tam oturmadığını gösterir. Başlıkları temizleyip doğru yerleştirin; sorun devam ederse gaz ayarının kontrolü için yetkili servise başvurun."
+        ],
+        "links": [
+          { "label": "Fırın Satın Alma Rehberi", "to": "/buying-guides/ankastre-firin-ocak-secimi" },
+          { "label": "Ocak Satın Alma Rehberi", "to": "/buying-guides/ocak-secimi" }
+        ]
+      },
+      {
+        "id": "klima-ve-su-sebili",
+        "title": "Klimalar ve su sebilleri",
+        "paragraphs": [
+          "Klimadan neden su damlıyor? İç ünite havadaki nemi yoğuşturur ve bu su drenaj hortumuyla dışarı atılır. Hortumun tıkanması ya da eğiminin bozulması suyun iç üniteden damlamasına yol açar; filtreleri düzenli temizleyin ve sorun sürerse servis çağırın.",
+          "Su sebilinin sıcak suyu neden ısınmıyor? Isıtıcı düğmesinin kapalı olması ya da sıcak su tankının boş kalması en sık nedendir. Damacana takılıyken soğuk su musluğundan su gelip gelmediğini kontrol edin; tank dolduktan sonra ısıtıcıyı açın."
+        ],
+        "links": [
+          { "label": "Klima Satın Alma Rehberi", "to": "/buying-guides/klima-secimi" },
+          { "label": "Su Sebili Satın Alma Rehberi", "to": "/buying-guides/su-sebili-secimi" }
+        ]
+      },
+      {
+        "id": "garanti-ve-servis",
+        "title": "Garanti, kurulum ve servis",
+        "paragraphs": [
+          "Ürünümün kurulumunu kim yapar? Montaj ve ilk çalıştırma gerektiren ürünlerin kurulumunu yetkili servis yapar; gaz ve elektrik bağlantılarını yetkisiz kişilere yaptırmak hem güvenlik hem de garanti açısından risklidir.",
+          "Arıza durumunda ne yapmalıyım? Önce fişin takılı, sigortanın açık ve su musluğunun açık olduğunu kontrol edin; ardından kullanım kılavuzundaki hata kodu tablosuna bakın. Sorun devam ederse servis kaydı oluşturabilir, garanti koşullarını ve onarım sürecini ilgili sayfalardan inceleyebilirsiniz."
+        ],
+        "links": [
+          { "label": "Garanti koşulları", "to": "/warranty" },
+          { "label": "Onarım ve montaj hizmetleri", "to": "/repair" },
+          { "label": "Servis hizmetlerimiz", "to": "/services" },
+          { "label": "Online satış hakkında sorular", "to": "/faq" }
+        ]
+      }
+    ],
+    "checklist": [
+      "Ürünün yerleşeceği alanın ölçülerini ve kapı, merdiven gibi geçiş genişliklerini kontrol ettiniz mi?",
+      "Enerji etiketindeki yıllık tüketim ve ses değerlerini karşılaştırdınız mı?",
+      "Ürünün gerektirdiği elektrik, su ya da gaz bağlantısının evinizde hazır olduğunu doğruladınız mı?",
+      "Kurulum ve montajı yetkili servisin yapacağı bir randevu planladınız mı?",
+      "Garanti süresini ve koşullarını incelediniz mi?",
+      "Kullanım kılavuzundaki ilk çalıştırma adımlarını okudunuz mu?"
     ]
   }
 ]

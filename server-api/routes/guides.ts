@@ -4,8 +4,10 @@
  * GET /api/guides?category=  → ApiResponse<BuyingGuideSummary[]>
  *   - Özetler `order`'a göre sıralıdır; bölümler ve kontrol listesi liste yanıtında yer almaz.
  *   - `category`: kategori slug'ı. Üst kategori verilirse alt kategorilerin rehberleri de döner
- *     (ör. beyaz-esya → çamaşır, buzdolabı, bulaşık; ankastre → ankastre fırın ve ocak rehberi).
- *     Katalogda olmayan ya da birden çok kez gönderilen değer → 400 BAD_REQUEST. Rehberi olmayan kategori → 200 + [].
+ *     (ör. beyaz-esya → buzdolabı, derin dondurucu, çamaşır, kurutma ve bulaşık makinesi rehberleri; ankastre → fırın,
+ *     ocak ve ankastre-solo rehberleri). Kategorisi `null` olan rehberler (davlumbaz, su sebili, televizyon, SSS) yalnız
+ *     filtresiz listede yer alır. Katalogda olmayan ya da birden çok kez gönderilen değer → 400 BAD_REQUEST.
+ *     Rehberi olmayan kategori → 200 + [].
  *   - /sitemap.xml ve nuxt.config prerender listesi parametresiz yanıttaki `data[].slug` alanlarını kullanır.
  * GET /api/guides/:slug → ApiResponse<BuyingGuide> | 404 NOT_FOUND "Rehber bulunamadı"
  * Diğer yöntemler → 405 METHOD_NOT_ALLOWED (Allow: GET)
@@ -26,7 +28,10 @@ export function guidesRouter(): Router {
     .get(cacheCatalog, (req, res) => {
       const category = parseEnum(readQuery(req).category, 'category', categorySlugs)
       const scope = category === undefined ? undefined : getCategoryScope(category)
-      const guides = scope === undefined ? guideCatalog.guides : guideCatalog.guides.filter((guide) => scope.has(guide.categorySlug))
+      const guides =
+        scope === undefined
+          ? guideCatalog.guides
+          : guideCatalog.guides.filter((guide) => guide.categorySlug !== null && scope.has(guide.categorySlug))
       sendData(res, guides.map(toGuideSummary))
     })
     .all(methodNotAllowed('GET'))

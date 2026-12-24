@@ -1,14 +1,26 @@
 /**
  * Satın alma rehberleri — `server-api/data/guides.json` dosyasını BİR KEZ (modül yüklenirken) okur, yapısını doğrular
  * ve slug dizini oluşturur. Dosya bozuksa (eksik alan, yinelenen slug / sıra / bölüm kimliği, katalogda olmayan
- * kategori, sütun sayısı tutmayan tablo, site dışı bağlantı ...) sunucu açıklayıcı bir hatayla başlamaz
- * (lib/data.ts ile aynı yaklaşım; o dosyaya dokunmadan katalogdaki kategori dizinini kullanır).
+ * kategori, sütun sayısı tutmayan tablo, site dışı bağlantı, /images/ dışı ya da boyutsuz görsel ...) sunucu açıklayıcı
+ * bir hatayla başlamaz (lib/data.ts ile aynı yaklaşım; o dosyaya dokunmadan katalogdaki kategori dizinini kullanır).
+ * - `categorySlug: null`: klonda kategorisi olmayan konu (davlumbaz, su sebili, televizyon, SSS) — ilgili ürün yok.
+ * - İsteğe bağlı alanlar: `cardTitle` / `intro` / `cardCta` (liste satırı), `banner` (detay bannerı), `tocTitle`
+ *   (detayda içindekiler listesinin görünür başlığı), `firstMediaSide` (ilk görselli bölümde görselin tarafı:
+ *   'start' | 'end'), bölüm `images`.
  *
  * Not: nuxt.config.ts prerender listesi ve /sitemap.xml rehber adreslerini bu dosyadaki `slug` alanlarından üretir;
  * dosya bir JSON dizisi olarak kalmalıdır.
  */
 import { readFileSync } from 'node:fs'
-import type { BuyingGuide, BuyingGuideSummary, GuideLink, GuideSection, GuideTable } from '../../types'
+import type {
+  BuyingGuide,
+  BuyingGuideSummary,
+  GuideImage,
+  GuideLink,
+  GuideMediaSide,
+  GuideSection,
+  GuideTable,
+} from '../../types'
 import { catalog, DATA_DIR } from './data'
 import { isRecord } from './http'
 
@@ -21,6 +33,13 @@ export const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export const GUIDE_RESERVED_IDS: readonly string[] = ['main', 'kontrol-listesi', 'ilgili-urunler', 'diger-rehberler']
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+
+/** Liste satırı metinlerinin üst sınırları (Profilo satırlarındaki en uzun metin ~380 karakter) */
+export const GUIDE_CARD_TITLE_MAX = 60
+export const GUIDE_INTRO_MAX = 400
+export const GUIDE_CARD_CTA_MAX = 60
+/** İçindekiler başlığının üst sınırı (Profilo'daki liste başlıkları ~60 karakter) */
+export const GUIDE_TOC_TITLE_MAX = 80
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Yapısal doğrulama (assertion fonksiyonları — `any` / tip zorlaması yok)
@@ -37,6 +56,12 @@ function record(value: unknown, where: string): Record<string, unknown> {
 
 function nonEmpty(value: unknown, where: string): asserts value is string {
   if (typeof value !== 'string' || value.trim() === '') fail(where, 'boş olmayan metin')
+}
+
+/** Boş olmayan ve en fazla `max` karakterlik metin */
+function shortText(value: unknown, where: string, max: number): asserts value is string {
+  nonEmpty(value, where)
+  if (value.length > max) fail(where, `en fazla ${max} karakterlik metin`)
 }
 
 function positiveInt(value: unknown, where: string): asserts value is number {
@@ -89,6 +114,23 @@ function parseLink(value: unknown, where: string): GuideLink {
   return { label: r.label, to: r.to }
 }
 
+/** public/images altındaki görsel + gerçek piksel boyutu; `alt` metin olmalıdır (süs görselinde boş olabilir) */
+function parseImage(value: unknown, where: string): GuideImage {
+  const r = record(value, where)
+  nonEmpty(r.src, `${where}.src`)
+  if (!r.src.startsWith('/images/')) fail(`${where}.src`, '/images/ ile başlayan görsel yolu')
+  if (typeof r.alt !== 'string') fail(`${where}.alt`, 'metin (süs görselinde boş metin)')
+  positiveInt(r.width, `${where}.width`)
+  positiveInt(r.height, `${where}.height`)
+  return { src: r.src, alt: r.alt, width: r.width, height: r.height }
+}
+
+/** İlk görselli bölümde görselin tarafı: yalnız 'start' (sol) ya da 'end' (sağ) */
+function parseMediaSide(value: unknown, where: string): GuideMediaSide {
+  if (value !== 'start' && value !== 'end') fail(where, "'start' ya da 'end'")
+  return value
+}
+
 function parseSection(value: unknown, where: string): GuideSection {
   const r = record(value, where)
   slugLike(r.id, `${where}.id`)
@@ -106,6 +148,10 @@ function parseSection(value: unknown, where: string): GuideSection {
     if (!Array.isArray(r.links) || r.links.length === 0) fail(`${at}.links`, 'en az bir öğeli bağlantı dizisi')
     section.links = r.links.map((link: unknown, index: number) => parseLink(link, `${at}.links[${index}]`))
   }
+  if (r.images !== undefined) {
+    if (!Array.isArray(r.images) || r.images.length === 0) fail(`${at}.images`, 'en az bir öğeli görsel dizisi')
+    section.images = r.images.map((image: unknown, index: number) => parseImage(image, `${at}.images[${index}]`))
+  }
   return section
 }
 
@@ -117,8 +163,17 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
   nonEmpty(r.seoTitle, `${at}.seoTitle`)
   nonEmpty(r.summary, `${at}.summary`)
   if (r.summary.length > 160) fail(`${at}.summary`, 'en fazla 160 karakterlik özet')
-  nonEmpty(r.categorySlug, `${at}.categorySlug`)
-  if (!categorySlugs.has(r.categorySlug)) fail(`${at}.categorySlug`, 'categories.json içinde bulunan bir kategori')
+  if (r.cardTitle !== undefined) shortText(r.cardTitle, `${at}.cardTitle`, GUIDE_CARD_TITLE_MAX)
+  if (r.intro !== undefined) shortText(r.intro, `${at}.intro`, GUIDE_INTRO_MAX)
+  if (r.cardCta !== undefined) shortText(r.cardCta, `${at}.cardCta`, GUIDE_CARD_CTA_MAX)
+  if (r.tocTitle !== undefined) shortText(r.tocTitle, `${at}.tocTitle`, GUIDE_TOC_TITLE_MAX)
+  // null: klonda kategorisi olmayan konu (ilgili ürün listesi yok); aksi halde katalogdaki bir kategori
+  let categorySlug: string | null = null
+  if (r.categorySlug !== null) {
+    nonEmpty(r.categorySlug, `${at}.categorySlug`)
+    if (!categorySlugs.has(r.categorySlug)) fail(`${at}.categorySlug`, 'categories.json içinde bulunan bir kategori ya da null')
+    categorySlug = r.categorySlug
+  }
   nonEmpty(r.image, `${at}.image`)
   if (!r.image.startsWith('/images/')) fail(`${at}.image`, '/images/ ile başlayan görsel yolu')
   nonEmpty(r.imageAlt, `${at}.imageAlt`)
@@ -136,13 +191,16 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
     ids.add(section.id)
   }
   textList(r.checklist, `${at}.checklist`)
+  const banner = r.banner === undefined ? undefined : parseImage(r.banner, `${at}.banner`)
+  const firstMediaSide =
+    r.firstMediaSide === undefined ? undefined : parseMediaSide(r.firstMediaSide, `${at}.firstMediaSide`)
 
-  return {
+  const guide: BuyingGuide = {
     slug: r.slug,
     title: r.title,
     seoTitle: r.seoTitle,
     summary: r.summary,
-    categorySlug: r.categorySlug,
+    categorySlug,
     image: r.image,
     imageAlt: r.imageAlt,
     imageWidth: r.imageWidth,
@@ -153,6 +211,14 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
     sections,
     checklist: [...r.checklist],
   }
+  // İsteğe bağlı alanlar yalnız varsa eklenir (yanıtta `undefined` anahtar oluşmaz)
+  if (r.cardTitle !== undefined) guide.cardTitle = r.cardTitle
+  if (r.intro !== undefined) guide.intro = r.intro
+  if (r.cardCta !== undefined) guide.cardCta = r.cardCta
+  if (banner) guide.banner = banner
+  if (r.tocTitle !== undefined) guide.tocTitle = r.tocTitle
+  if (firstMediaSide) guide.firstMediaSide = firstMediaSide
+  return guide
 }
 
 /**
@@ -173,9 +239,13 @@ export function parseGuides(raw: unknown, categorySlugs: ReadonlySet<string>, fi
   return guides.sort((a, b) => a.order - b.order)
 }
 
-/** Liste yanıtı için özet: bölümler ve kontrol listesi çıkarılır (alanlar açıkça seçilir — sözleşme dışı alan sızmaz) */
+/**
+ * Liste yanıtı için özet: bölümler, kontrol listesi, detay bannerı, içindekiler başlığı ve görsel yerleşimi çıkarılır
+ * (alanlar açıkça seçilir — sözleşme dışı alan sızmaz). Satır metinleri (`cardTitle`, `intro`, `cardCta`) yalnız varsa
+ * eklenir.
+ */
 export function toGuideSummary(guide: BuyingGuide): BuyingGuideSummary {
-  return {
+  const summary: BuyingGuideSummary = {
     slug: guide.slug,
     title: guide.title,
     seoTitle: guide.seoTitle,
@@ -189,6 +259,10 @@ export function toGuideSummary(guide: BuyingGuide): BuyingGuideSummary {
     updatedAt: guide.updatedAt,
     order: guide.order,
   }
+  if (guide.cardTitle !== undefined) summary.cardTitle = guide.cardTitle
+  if (guide.intro !== undefined) summary.intro = guide.intro
+  if (guide.cardCta !== undefined) summary.cardCta = guide.cardCta
+  return summary
 }
 
 export interface GuideCatalog {
