@@ -4,6 +4,7 @@
  *
  * - `role="search"` form; Enter (örtük form gönderimi) veya büyüteç düğmesi → `submit(q)` (boşluklar kırpılır,
  *   boş sorgu gönderilmez). JS yüklenmeden de `/search?q=` adresine GET ile gönderilir (aşamalı geliştirme).
+ * - Kutu en çok 100 karakter alır (`maxlength`, arama API'sinin sınırı): daha uzun terim 400 ile reddedilirdi.
  * - Değer varken "Aramayı temizle" (×) düğmesi → model boşalır, `clear` yayılır, odak kutuya döner.
  * - `loading` → temizle düğmesinin yerinde dönen gösterge (öneriler yüklenirken).
  * - `autofocus` → bağlandığında kutuya odaklanır (arama katmanı açılınca). `focus()` dışa açıktır.
@@ -25,6 +26,12 @@ const props = withDefaults(
   }>(),
   { placeholder: 'Ürün, kategori veya model kodu arayın', size: 'md', variant: 'default' },
 )
+
+/**
+ * Arama teriminin en çok uzunluğu — GET /api/search sınırıyla aynı (server-api/routes/search.ts MAX_QUERY_LENGTH;
+ * dışa açık ortak bir sabit yok). Değişirse ikisi birlikte güncellenir.
+ */
+const MAX_QUERY_LENGTH = 100
 
 const model = defineModel<string>({ required: true })
 
@@ -96,6 +103,7 @@ defineExpose({ focus })
       name="q"
       class="search-bar__input"
       :placeholder="placeholder"
+      :maxlength="MAX_QUERY_LENGTH"
       autocomplete="off"
       inputmode="search"
       enterkeyhint="search"
