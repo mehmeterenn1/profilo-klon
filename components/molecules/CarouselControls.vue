@@ -6,7 +6,7 @@
  * ürün detayı, servisler — bu görünümdedir): uzun ince chevron (`chevron-*-long`), 4px köşe, saydam zemin (renkli
  * bantta bandın rengi görünür), aralarında 16px. Etkin: turuncu kenarlık + ok; hover / klavye odağı #fef4e1 zemin,
  * #d36200 kenarlık/ok ve 0.5px iç çizgi; basılı #f9e3bf, #ba5700, 1px iç çizgi ve %98 ölçek; 600ms geçiş. Sınırda
- * (devre dışı) mavi (--color-accent) kenarlık, koyu ok, %40 opaklık, geçişsiz.
+ * (`aria-disabled`) ya da kullanılamazken (`disabled`) mavi (--color-accent) kenarlık, koyu ok, %40 opaklık, geçişsiz.
  *
  * - `size`: 32px (16px ok, 1px kenarlık) → 48px (20px ok, 1.5px kenarlık; 1x ekranda 1px çizilir) adımı.
  *   `sm-md` (vars.) ≥1200'de büyür (ana sayfa, kategori kutucukları, servisler); `sm-md-wide` ≥1600'de büyür (ürün
@@ -14,7 +14,11 @@
  *   ile 44px dokunma alanı.
  * - `progress` (0-1) verilirse soldaki çubuk görünen içerik oranını gösterir; verilmezse yalnızca oklar çizilir
  *   (ör. bölüm başlığının sağ üstünde, `SectionHeader` → `actions` slot'u).
- * - Oklar sınırdayken devre dışıdır (`canPrev` / `canNext`); `prev` / `next` yayar.
+ * - Oklar sınırdayken (`canPrev` / `canNext` false) yerel `disabled` yerine `aria-disabled="true"` alır: sekme
+ *   sırasında kalır, odaktaki ok sona varınca odak <body>'ye düşmez; görünüm aynıdır, tıklama yok sayılır (olay
+ *   yayılmaz). Etkin ok `prev` / `next` yayar. İkisi birden false ise (kaydırılacak içerik yok; ör. CategoryHeader
+ *   okları yine de çizer) oklar gerçekten kullanılamaz → `aria-disabled` yerine yerel `disabled` alır (sekme sırasına
+ *   girmez, görünüm aynı).
  * - `controls`: kaydırılan alanın id'si → okların `aria-controls` değeri (isteğe bağlı).
  * - Durum genelde `SliderTrack`'in dışa açtığı değerlerden gelir:
  *     <CarouselControls :can-prev="slider?.canPrev ?? false" :can-next="slider?.canNext ?? false"
@@ -45,6 +49,21 @@ const emit = defineEmits<{
 
 const hasProgress = computed(() => typeof props.progress === 'number' && Number.isFinite(props.progress))
 const progressPercent = computed(() => Math.min(Math.max(props.progress ?? 0, 0), 1) * 100)
+
+/**
+ * İki yönde de kaydırılacak yok: sınır değil, kullanılamaz durum. Bir ok tıklamasının sonucu olamaz (sona varınca öbür
+ * ok etkinleşir) → yerel `disabled` odaktaki oku düşürmez.
+ */
+const unavailable = computed(() => !props.canPrev && !props.canNext)
+
+/** Sınırdaki ok (aria-disabled) odakta kalır ama yerel `disabled` gibi olay yaymaz */
+function onPrev(): void {
+  if (props.canPrev) emit('prev')
+}
+
+function onNext(): void {
+  if (props.canNext) emit('next')
+}
 </script>
 
 <template>
@@ -64,18 +83,20 @@ const progressPercent = computed(() => Math.min(Math.max(props.progress ?? 0, 0)
         label="Önceki"
         variant="outline"
         class="carousel-controls__arrow"
-        :disabled="!canPrev"
+        :disabled="unavailable"
+        :aria-disabled="canPrev || unavailable ? undefined : 'true'"
         :aria-controls="controls"
-        @click="emit('prev')"
+        @click="onPrev"
       />
       <BaseIconButton
         icon="chevron-right-long"
         label="Sonraki"
         variant="outline"
         class="carousel-controls__arrow"
-        :disabled="!canNext"
+        :disabled="unavailable"
+        :aria-disabled="canNext || unavailable ? undefined : 'true'"
         :aria-controls="controls"
-        @click="emit('next')"
+        @click="onNext"
       />
     </div>
   </div>
@@ -126,17 +147,22 @@ const progressPercent = computed(() => Math.min(Math.max(props.progress ?? 0, 0)
     transform var(--transition-profilo);
 }
 
-/* Sınırda: mavi kenarlık, metin rengi ok, %40 opaklık (BaseIconButton), geçiş yok */
-.carousel-controls__nav .carousel-controls__arrow:disabled {
+/* Sınırda (aria-disabled; odaklanabilir kalır) ya da kullanılamaz (disabled): mavi kenarlık, metin rengi ok, %40
+   soluk, geçiş yok. disabled'da öğe soluklaşır (BaseIconButton); aria-disabled'da yalnız boya (ok BaseIconButton'da,
+   kenarlık burada) → odak halkası tam renkte kalır */
+.carousel-controls__nav .carousel-controls__arrow:is(:disabled, [aria-disabled='true']) {
   border-color: var(--color-accent);
   background: transparent;
   color: var(--color-text);
-  opacity: 0.4;
   transition: none;
 }
 
+.carousel-controls__nav .carousel-controls__arrow[aria-disabled='true'] {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
 @media (hover: hover) {
-  .carousel-controls__nav .carousel-controls__arrow:not(:disabled):hover {
+  .carousel-controls__nav .carousel-controls__arrow:not(:disabled, [aria-disabled='true']):hover {
     border-color: var(--color-primary-dark);
     background: var(--color-primary-soft);
     box-shadow: inset 0 0 0 0.03125rem var(--color-primary-dark);
@@ -144,7 +170,7 @@ const progressPercent = computed(() => Math.min(Math.max(props.progress ?? 0, 0)
   }
 }
 
-.carousel-controls__nav .carousel-controls__arrow:not(:disabled):focus-visible {
+.carousel-controls__nav .carousel-controls__arrow:not(:disabled, [aria-disabled='true']):focus-visible {
   border-color: var(--color-primary-dark);
   background: var(--color-primary-soft);
   box-shadow:
@@ -153,7 +179,7 @@ const progressPercent = computed(() => Math.min(Math.max(props.progress ?? 0, 0)
   color: var(--color-primary-dark);
 }
 
-.carousel-controls__nav .carousel-controls__arrow:not(:disabled):active {
+.carousel-controls__nav .carousel-controls__arrow:not(:disabled, [aria-disabled='true']):active {
   border-color: var(--color-primary-pressed);
   background: var(--color-primary-soft-2);
   box-shadow: inset 0 0 0 0.0625rem var(--color-primary-pressed);

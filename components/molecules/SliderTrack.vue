@@ -32,6 +32,8 @@ const DEFAULT_PER_VIEW: Readonly<SliderPerView> = { mobile: 2.2, tablet: 4.2, de
  *   slayt konumları + son konum (son kart sağ kenara hizalı); son adım sona kırpılır, geri ok sondan bir önceki
  *   durağa döner. Kaydırma sürerken art arda tıklamalar hedeften devam eder (tıklama kaybolmaz).
  *   Durum scroll olayından rAF ile hesaplanır (kaydırma çubuğu tutamacı ve okların pasif hâli kaydırmayı izler).
+ *   Sınırdaki ok yerel `disabled` yerine `aria-disabled="true"` alır (odaktaki ok sona varınca odak <body>'ye düşmez;
+ *   görünüm aynı); `prev()` / `next()` sınırda (`canPrev` / `canNext` false) hiçbir şey yapmaz.
  * - Swiper `watchOverflow` (Profilo): bütün slaytlar sığıyorsa alt satır (kaydırma çubuğu + oklar) hiç çizilmez ve
  *   yer de ayrılmaz. Eşit genişlikli slaytlarda "sığar" ⇔ slayt sayısı ≤ kırılımdaki perView olduğundan karar slayt
  *   sayısından CSS değişkenleriyle verilir (kırılım başına; SSR çıktısıyla aynı → hidrasyon uyumsuzluğu ve bağlanınca
@@ -322,8 +324,12 @@ function scrollToIndex(index: number): void {
   scrollToLeft(element, target)
 }
 
-/** Bir durak ileri / geri (Swiper slideNext / slidePrev): bulunulan konumdan (sürüyorsa hedeften) sonraki durak */
+/**
+ * Bir durak ileri / geri (Swiper slideNext / slidePrev): bulunulan konumdan (sürüyorsa hedeften) sonraki durak.
+ * Sınırda (ok `aria-disabled`) hiçbir şey yapılmaz — odakta kalan pasif ok yerel `disabled` gibi etkisizdir.
+ */
 function scrollByStep(direction: 1 | -1): void {
+  if (direction > 0 ? !canNext.value : !canPrev.value) return
   const element = viewport.value
   if (!element) return
   const snaps = snapPositions(element)
@@ -408,7 +414,7 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
             label="Önceki slaytlar"
             variant="outline"
             class="slider-track__arrow"
-            :disabled="!canPrev"
+            :aria-disabled="canPrev ? undefined : 'true'"
             :aria-controls="viewportId"
             @click="prev"
           />
@@ -417,7 +423,7 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
             label="Sonraki slaytlar"
             variant="outline"
             class="slider-track__arrow"
-            :disabled="!canNext"
+            :aria-disabled="canNext ? undefined : 'true'"
             :aria-controls="viewportId"
             @click="next"
           />
@@ -528,8 +534,10 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
 }
 
 /* CarouselControls ile aynı Profilo eylem düğmesi okları: saydam zemin, kare (4px köşe), etkin turuncu, 600ms geçiş;
-   hover / odak #fef4e1 zemin + 0.5px iç çizgi, basılı #f9e3bf + %98 ölçek; sınırda mavi kenarlık, metin rengi ok,
-   %40 opaklık. 1200px altında 32px (görünmez genişletme ile 44px dokunma alanı), ≥1200px'te 48px / 1.5px kenarlık */
+   hover / odak #fef4e1 zemin + 0.5px iç çizgi, basılı #f9e3bf + %98 ölçek; sınırda (aria-disabled, odaklanabilir) mavi
+   kenarlık, metin rengi ok, %40 soluk (öğe değil boya: ok BaseIconButton'da, kenarlık burada → odak halkası tam
+   renkte). 1200px altında 32px (görünmez genişletme ile 44px dokunma alanı), ≥1200px'te
+   48px / 1.5px kenarlık */
 .slider-track__nav .slider-track__arrow {
   --ib-size: 2rem;
   --ib-icon: 1rem;
@@ -546,16 +554,15 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
     transform var(--transition-profilo);
 }
 
-.slider-track__nav .slider-track__arrow:disabled {
-  border-color: var(--color-accent);
+.slider-track__nav .slider-track__arrow[aria-disabled='true'] {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
   background: transparent;
   color: var(--color-text);
-  opacity: 0.4;
   transition: none;
 }
 
 @media (hover: hover) {
-  .slider-track__nav .slider-track__arrow:not(:disabled):hover {
+  .slider-track__nav .slider-track__arrow:not([aria-disabled='true']):hover {
     border-color: var(--color-primary-dark);
     background: var(--color-primary-soft);
     box-shadow: inset 0 0 0 0.03125rem var(--color-primary-dark);
@@ -563,7 +570,7 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
   }
 }
 
-.slider-track__nav .slider-track__arrow:not(:disabled):focus-visible {
+.slider-track__nav .slider-track__arrow:not([aria-disabled='true']):focus-visible {
   border-color: var(--color-primary-dark);
   background: var(--color-primary-soft);
   box-shadow:
@@ -572,7 +579,7 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
   color: var(--color-primary-dark);
 }
 
-.slider-track__nav .slider-track__arrow:not(:disabled):active {
+.slider-track__nav .slider-track__arrow:not([aria-disabled='true']):active {
   border-color: var(--color-primary-pressed);
   background: var(--color-primary-soft-2);
   box-shadow: inset 0 0 0 0.0625rem var(--color-primary-pressed);

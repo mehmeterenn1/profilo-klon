@@ -6,7 +6,9 @@
  *   `update:modelValue` yayılır. Geçersiz/boş giriş önceki değere döner.
  * - Alan ARIA `spinbutton`'dır (aria-label "Adet", aria-valuenow/min/max); Yukarı/Aşağı ok tuşları ±1,
  *   Home/End en az/en çok değeri seçer.
- * - Sınırdayken ilgili düğme devre dışıdır; `max < min` verilirse (ör. stok yok) her iki düğme de kapalıdır.
+ * - Sınırdayken ilgili düğme yerel `disabled` yerine `aria-disabled="true"` alır: odakta kalır (odak <body>'ye düşmez),
+ *   görünüm aynıdır ve etkinleştirilince hiçbir şey yapmaz; ↑/↓ da sınırda etkisizdir. `max < min` verilirse (ör. stok
+ *   yok) iki düğme de sınırdadır. `disabled` → tüm denetimler yerel olarak kilitli.
  * - `itemLabel` (isteğe bağlı, ör. ürün adı) düğme ve grup adlarına eklenir: "Adedi artır: <ürün adı>" — aynı sayfada
  *   birden çok seçici olduğunda ekran okuyucu hangi ürünün adedinin değiştiğini söyler. Verilmezse "Adedi artır".
  */
@@ -47,8 +49,9 @@ function withItem(text: string): string {
   return item ? `${text}: ${item}` : text
 }
 
-const canDecrease = computed(() => !props.disabled && current.value > lower.value)
-const canIncrease = computed(() => !props.disabled && current.value < upper.value)
+/** Sınırda (en az / en çok): ilgili düğme aria-disabled olur */
+const atMin = computed(() => current.value <= lower.value)
+const atMax = computed(() => current.value >= upper.value)
 
 function setQuantity(value: number): void {
   const next = clampQuantity(value)
@@ -67,6 +70,8 @@ function commit(): void {
 
 function step(delta: number): void {
   if (props.disabled) return
+  // Sınırda hiçbir şey yapılmaz (aria-disabled düğme ya da ↑/↓): aralık dışı modelValue kırpılıp ters yönde yayılmaz
+  if ((delta < 0 && atMin.value) || (delta > 0 && atMax.value)) return
   setQuantity(current.value + delta)
 }
 
@@ -104,7 +109,8 @@ function onKeydown(event: KeyboardEvent): void {
       icon="minus"
       :label="withItem('Adedi azalt')"
       :size="size === 'sm' ? 'sm' : 'md'"
-      :disabled="!canDecrease"
+      :disabled="disabled"
+      :aria-disabled="!disabled && atMin ? 'true' : undefined"
       class="quantity-selector__button"
       @click="step(-1)"
     />
@@ -129,7 +135,8 @@ function onKeydown(event: KeyboardEvent): void {
       icon="plus"
       :label="withItem('Adedi artır')"
       :size="size === 'sm' ? 'sm' : 'md'"
-      :disabled="!canIncrease"
+      :disabled="disabled"
+      :aria-disabled="!disabled && atMax ? 'true' : undefined"
       class="quantity-selector__button"
       @click="step(1)"
     />

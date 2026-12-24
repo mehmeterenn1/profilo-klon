@@ -6,6 +6,8 @@
  * - Öğe sayısı sabittir (ilk + son sayfa, geçerli sayfanın her iki yanında `siblingCount` sayfa, gerektiğinde "…"):
  *   tek bir sayfayı gizleyen "…" yerine o sayfanın numarası gösterilir. Mobilde komşu sayısı 0'a iner (sığması için).
  * - `totalPages <= 1` ise hiçbir şey çizilmez. Sayfa değişimi `update:page` ile bildirilir (sayfa/rota yönetir).
+ * - Önceki / sonraki okları ilk / son sayfada yerel `disabled` yerine `aria-disabled="true"` alır: odaktaki ok sınıra
+ *   varınca odak <body>'ye düşmez, görünüm aynıdır; tıklama yok sayılır (0 ya da toplam + 1 hiçbir zaman yayılmaz).
  */
 import { computed } from 'vue'
 import { useBreakpoint } from '~/composables/useBreakpoint'
@@ -82,6 +84,7 @@ function itemKey(item: PageItem): string {
   return item.type === 'page' ? `page-${item.page}` : `ellipsis-${item.position}`
 }
 
+/** Sınırdaki (aria-disabled) oklar da buraya gelir: aralık dışı (0 / toplam + 1) ya da geçerli sayfa yayılmaz */
 function goTo(page: number): void {
   if (page < 1 || page > total.value || page === current.value) return
   emit('update:page', page)
@@ -97,7 +100,7 @@ function goTo(page: number): void {
           label="Önceki sayfa"
           variant="outline"
           class="pagination__arrow"
-          :disabled="current <= 1"
+          :aria-disabled="current <= 1 ? 'true' : undefined"
           @click="goTo(current - 1)"
         />
       </li>
@@ -123,7 +126,7 @@ function goTo(page: number): void {
           label="Sonraki sayfa"
           variant="outline"
           class="pagination__arrow"
-          :disabled="current >= total"
+          :aria-disabled="current >= total ? 'true' : undefined"
           @click="goTo(current + 1)"
         />
       </li>

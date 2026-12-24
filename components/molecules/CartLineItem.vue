@@ -5,7 +5,9 @@
  * + kendi −/+ adet düğmeleri (üst sınır `item.maxQuantity`; adları ürün adını içerir: "Adedi artır: <ad>")
  * + satır toplamı + kaldır (çöp kutusu) düğmesi.
  * QuantitySelector molekülü bilinçli olarak kullanılmaz (moleküller birbirine bağımlı olmasın): adet kontrolü atomlarla kurulur.
- * Olaylar: `update-quantity(qty)` yeni adedi, `remove(productId)` ürün kodunu taşır. `disabled` → tüm kontroller kilitli.
+ * Olaylar: `update-quantity(qty)` yeni adedi, `remove(productId)` ürün kodunu taşır. `disabled` → tüm kontroller kilitli
+ * (yerel `disabled`). Sınırdaki −/+ (adet 1 / `maxQuantity`) ise yerel `disabled` yerine `aria-disabled="true"` alır: odakta
+ * kalır (odak <body>'ye düşmez), görünüm aynıdır ve tıklama hiçbir şey yaymaz.
  */
 import { computed, useId } from 'vue'
 import type { CartItem } from '~/types'
@@ -34,6 +36,7 @@ const maxQuantity = computed(() =>
 const quantity = computed(() =>
   Number.isFinite(props.item.quantity) ? Math.max(1, Math.floor(props.item.quantity)) : 1,
 )
+const atMin = computed(() => quantity.value <= 1)
 const atMax = computed(() => quantity.value >= maxQuantity.value)
 const hasDiscount = computed(() => props.item.oldPrice !== null && props.item.oldPrice > props.item.price)
 const oldPrice = computed(() => props.item.oldPrice ?? 0)
@@ -42,6 +45,8 @@ const iconSize = computed(() => (props.compact ? 'sm' : 'md'))
 
 function change(delta: number): void {
   if (props.disabled) return
+  // Sınırdaki (aria-disabled) düğme etkisizdir: adet sınırı aşıyorsa (ör. stok düştü) "+" kırpılıp azaltmaz
+  if ((delta < 0 && atMin.value) || (delta > 0 && atMax.value)) return
   const next = Math.min(Math.max(quantity.value + delta, 1), maxQuantity.value)
   if (next !== quantity.value) emit('update-quantity', next)
 }
@@ -80,7 +85,8 @@ function change(delta: number): void {
               icon="minus"
               :label="`Adedi azalt: ${item.name}`"
               :size="iconSize"
-              :disabled="disabled || quantity <= 1"
+              :disabled="disabled"
+              :aria-disabled="!disabled && atMin ? 'true' : undefined"
               @click="change(-1)"
             />
             <span class="cart-line-item__qty" aria-live="polite" aria-atomic="true">
@@ -90,7 +96,8 @@ function change(delta: number): void {
               icon="plus"
               :label="`Adedi artır: ${item.name}`"
               :size="iconSize"
-              :disabled="disabled || atMax"
+              :disabled="disabled"
+              :aria-disabled="!disabled && atMax ? 'true' : undefined"
               @click="change(1)"
             />
           </div>
