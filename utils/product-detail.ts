@@ -31,6 +31,7 @@ export const PRODUCT_SECTION_IDS = {
   specs: 'ek-urun-bilgileri',
   similar: 'benzer-urunler',
   documents: 'kilavuz-ve-dokumanlar',
+  care: 'temizlik-ve-bakim-urunleri',
   reviews: 'yorumlar',
 } as const
 
@@ -38,19 +39,23 @@ export const PRODUCT_SECTION_IDS = {
 // (types/product.ts, types/user.ts); eski içe aktarmalar kırılmasın diye burada aynı adla yeniden dışa aktarılır.
 export type ProductSectionLink = import('../types').ProductSectionLink
 
-/** Sayfada gerçekten çizilen bölümlerin sekme listesi (boş bölümler atlanır; sıra sayfadaki sırayla aynı) */
+/**
+ * Sayfada gerçekten çizilen bölümlerin sekme listesi (boş bölümler atlanır; sıra sayfadaki sırayla aynı).
+ * Etiketler Profilo sekme çubuğundakilerle aynıdır ("Benzer ürünler", "Temizlik ve Bakım Ürünleri", "Yorumlar").
+ */
 export function buildProductSections(
   product: Pick<Product, 'summarySpecs' | 'highlights' | 'specGroups' | 'documents'>,
-  options: { similar?: boolean; reviews?: boolean } = {},
+  options: { similar?: boolean; care?: boolean; reviews?: boolean } = {},
 ): ProductSectionLink[] {
   const sections: ProductSectionLink[] = []
   if (product.summarySpecs.length) sections.push({ id: PRODUCT_SECTION_IDS.summary, label: 'Özet Teknik Bilgi' })
   if (product.highlights.length) sections.push({ id: PRODUCT_SECTION_IDS.highlights, label: 'Öne Çıkanlar' })
   sections.push({ id: PRODUCT_SECTION_IDS.certificates, label: 'Sertifikalar' })
   if (product.specGroups.length) sections.push({ id: PRODUCT_SECTION_IDS.specs, label: 'Ek Ürün Bilgileri' })
-  if (options.similar) sections.push({ id: PRODUCT_SECTION_IDS.similar, label: 'Benzer Ürünler' })
+  if (options.similar) sections.push({ id: PRODUCT_SECTION_IDS.similar, label: 'Benzer ürünler' })
   if (product.documents.length) sections.push({ id: PRODUCT_SECTION_IDS.documents, label: 'Kılavuz ve Dokümanlar' })
-  if (options.reviews ?? true) sections.push({ id: PRODUCT_SECTION_IDS.reviews, label: 'Değerlendirmeler' })
+  if (options.care) sections.push({ id: PRODUCT_SECTION_IDS.care, label: 'Temizlik ve Bakım Ürünleri' })
+  if (options.reviews ?? true) sections.push({ id: PRODUCT_SECTION_IDS.reviews, label: 'Yorumlar' })
   return sections
 }
 

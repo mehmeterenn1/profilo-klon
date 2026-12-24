@@ -78,9 +78,15 @@ function countWords(text: string): number {
   return trimmed === '' ? 0 : trimmed.split(/\s+/).length
 }
 
-/** Rehberde okunan tüm metnin kelime sayısı: başlık, özet, bölüm başlıkları, paragraflar, ipuçları, tablolar, kontrol listesi */
-export function countGuideWords(guide: Pick<BuyingGuide, 'title' | 'summary' | 'sections' | 'checklist'>): number {
-  let total = countWords(guide.title) + countWords(guide.summary)
+/**
+ * Rehber sayfasında okunan veri metninin kelime sayısı: başlık, giriş paragrafı (sayfada gösterilen `intro`; yoksa
+ * `summary`), içindekiler başlığı (varsa), bölüm başlıkları, paragraflar, ipuçları, tablolar, kontrol listesi.
+ * `intro` varken `summary` yalnız meta açıklamasıdır (sayfada görünmez) → sayılmaz.
+ */
+export function countGuideWords(
+  guide: Pick<BuyingGuide, 'title' | 'summary' | 'intro' | 'tocTitle' | 'sections' | 'checklist'>,
+): number {
+  let total = countWords(guide.title) + countWords(guide.intro ?? guide.summary) + countWords(guide.tocTitle ?? '')
   for (const section of guide.sections) {
     total += countWords(section.title)
     for (const text of [...section.paragraphs, ...(section.tips ?? [])]) total += countWords(text)
@@ -133,7 +139,7 @@ function toAbsoluteUrl(siteUrl: string, path: string): string {
   return `${base}${path.startsWith('/') ? path : `/${path}`}`
 }
 
-/** schema.org Article (rehber detay sayfası JSON-LD'si) */
+/** schema.org Article (rehber detay sayfası JSON-LD'si); görsel: sayfadaki banner (varsa), yoksa liste görseli */
 export function buildGuideArticleJsonLd(guide: BuyingGuide, siteUrl: string): Record<string, unknown> {
   const url = toAbsoluteUrl(siteUrl, guidePath(guide.slug))
   const organization = {
@@ -146,7 +152,7 @@ export function buildGuideArticleJsonLd(guide: BuyingGuide, siteUrl: string): Re
     '@type': 'Article',
     headline: guide.title,
     description: guide.summary,
-    image: [toAbsoluteUrl(siteUrl, guide.image)],
+    image: [toAbsoluteUrl(siteUrl, guide.banner?.src ?? guide.image)],
     dateModified: guide.updatedAt,
     inLanguage: 'tr-TR',
     articleSection: GUIDES_TITLE,

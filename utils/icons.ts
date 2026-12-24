@@ -20,7 +20,9 @@
  *     </svg>
  *   Tip (auto-import edilmez): import type { IconName } from '~/utils/icons'
  *
- * Yeni ikon gerekirse bu dosyaya EKLENİR; mevcut ikonlar değiştirilmez.
+ * Yeni ikon gerekirse bu dosyaya EKLENİR; mevcut ikonlar değiştirilmez. Hiçbir yerde kullanılmayan bir ikon ancak
+ * tüm kullanımlar (dinamik `:name` / `:icon` bağları, `icon:` alanlı veri dosyaları, testler) tarandıktan sonra
+ * kaldırılır; docs/ARCHITECTURE.md §7'deki zorunlu adlar listesinden çıkarılacaksa önce o liste güncellenir.
  */
 
 type Point = readonly [number, number]
@@ -197,6 +199,12 @@ export const ICONS = {
   'heart-filled': [heartPath(1.1)],
   'chevron-left': ['M15 18l-6-6 6-6'],
   'chevron-right': ['M9 18l6-6-6-6'],
+  /**
+   * Profilo slider okları (CarouselControls / SliderTrack): genel chevron'dan uzun ince ok — orta çizgisi
+   * 8.25 × 16.5 birim (uçlar y=3.75 ve 20.25, sivri uç x=7.25); 32px düğmede 16px, 48px düğmede 20px çizilir.
+   */
+  'chevron-left-long': ['M15.5 3.75 7.25 12l8.25 8.25'],
+  'chevron-right-long': ['M8.5 3.75 16.75 12 8.5 20.25'],
   'chevron-down': ['M6 9l6 6 6-6'],
   'chevron-up': ['M18 15l-6-6-6 6'],
   /** Seçici (Profilo "Sıralama" düğmesi): üstte yukarı, altta aşağı chevron */
@@ -274,6 +282,29 @@ export const ICONS = {
     'M4.5 4.5c1.5-1 3-1.25 4.5-1.25 3 0 4.5 2 7.5 2 1.25 0 2.5-.3 3.5-.75v9.75c-1 .45-2.25.75-3.5.75-3 0-4.5-2-7.5-2-1.5 0-3 .25-4.5 1.25',
   ],
   message: ['M3.5 5.5a1.75 1.75 0 0 1 1.75-1.75h13.5a1.75 1.75 0 0 1 1.75 1.75v10a1.75 1.75 0 0 1-1.75 1.75H8L3.5 21z'],
+  /**
+   * İki konuşma balonu (canlı destek / sohbet). Bilgi kartlarında (InfoCardsSection) 2 birim çizgiyle çizilir;
+   * Profilo ikonu gibi 24 birimlik alanın 1–23 aralığını doldurur: önde sol üstte kuyruğu sol altta balon, arkada
+   * sağ altta kuyruğu sağ altta balon.
+   */
+  messages: [
+    'M4 2h10a2 2 0 0 1 2 2v5.5a2 2 0 0 1-2 2H6.5L2 15V4a2 2 0 0 1 2-2z',
+    'M18 8.5h2a2 2 0 0 1 2 2V22l-3.5-3.5H10a2 2 0 0 1-2-2V15',
+  ],
+  /** Küre (dünya / web sitesi) — bilgi kartlarında 2 birim çizgiyle 1–23 aralığını doldurur (Profilo oranı) */
+  globe: [circle(12, 12, 10), 'M2 12h20', 'M12 2c2.75 2.75 4 6.25 4 10s-1.25 7.25-4 10c-2.75-2.75-4-6.25-4-10s1.25-7.25 4-10z'],
+  /** Sola bakan silme tuşu (⌫) — arama kutusunu temizle düğmesi (Profilo arama katmanı) */
+  backspace: ['M8.5 5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8.5L3 12z', 'M11.5 9.5l5 5', 'M16.5 9.5l-5 5'],
+  /**
+   * Bilgi kartı kişi ikonu (InfoCardsSection "Kampanyalar"): `user`'dan iri baş ve geniş omuz yayı — 2 birim çizgiyle
+   * Profilo ikonu gibi 3–21 × 2–22 alanını doldurur. (`user` başlık / hesap menülerinde aynen kalır.)
+   */
+  person: [circle(12, 7.5, 4.5), 'M4 21a8 7 0 0 1 16 0'],
+  /**
+   * Bilgi kartı konum ikonu (InfoCardsSection "Yetkili Satıcılar"): `map-pin`'den iri iğne ve iç halka — 2 birim
+   * çizgiyle Profilo ikonu gibi 3–21 × 1–23 alanını doldurur. (`map-pin` diğer kullanımlarda aynen kalır.)
+   */
+  location: ['M12 22.25s-8-6.75-8-12.25a8 8 0 0 1 16 0c0 5.5-8 12.25-8 12.25z', circle(12, 10, 3)],
   image: [rect(3, 3.5, 18, 17, 2), circle(8.75, 9, 1.75), 'M21 15l-3.9-3.9a1.5 1.5 0 0 0-2.12 0L6 20'],
 
   // Ticaret

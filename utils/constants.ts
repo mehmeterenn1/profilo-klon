@@ -1,6 +1,7 @@
 /**
- * Uygulama sabitleri (Nuxt tarafından otomatik import edilir)
+ * Uygulama sabitleri (Nuxt tarafından otomatik import edilir; dosyanın kendisi saf TypeScript, yalnız göreli import)
  */
+import type { PopularSearch } from '../types'
 
 export const SITE_NAME = 'Profilo'
 export const SITE_TAGLINE = 'Profilo Dayanıklı Ev Aletleri'
@@ -26,6 +27,27 @@ export const STORAGE_KEYS = {
   cookieConsent: 'profilo:cookie-consent',
   coupon: 'profilo:coupon',
 } as const
+
+/**
+ * Profilo arama katmanındaki "En çok arananlar" (10 terim, Profilo sırası ve yazımıyla — 24.12.2026'da yeniden
+ * kontrol edildi; Profilo bu listeyi arama kayıtlarından ürettiği için Türkçe karaktersiz yazımlar ve "cga242x3tr/"
+ * olduğu gibi gösterilir). Arama Türkçe karakter, büyük/küçük harf (I/ı/İ/i) ve çoğul / iyelik eki duyarsız olduğundan
+ * terimler Profilo'daki gibi kendi yazımlarıyla aranır (`query` = `label`; "buzdolaplari" = "buzdolabı", "ocaklar" =
+ * "ocak" sonuçları). Tek istisna "ankastre setleri": klonda set ürünü olmadığından sorgusu "ankastre"dir.
+ * SearchOverlay ve /search kısa terim durumu aynı listeyi kullanır (tests/api/search.test.ts her terimi dener).
+ */
+export const POPULAR_SEARCHES: readonly PopularSearch[] = [
+  { label: 'buzdolaplari', query: 'buzdolaplari' },
+  { label: 'camasir makineleri', query: 'camasir makineleri' },
+  { label: 'bulasiklar makinesi', query: 'bulasiklar makinesi' },
+  { label: 'ankastre setleri', query: 'ankastre' },
+  { label: 'kurutma&camasir makinesi', query: 'kurutma&camasir makinesi' },
+  { label: 'km9611ctr', query: 'km9611ctr' },
+  { label: 'bms623v1', query: 'bms623v1' },
+  { label: 'cga242x3tr/', query: 'cga242x3tr/' },
+  { label: 'ocaklar', query: 'ocaklar' },
+  { label: 'firinlar', query: 'firinlar' },
+]
 
 /** Örnek (kurgusal) müşteri hizmetleri numarası — eğitim amaçlı klon */
 export const CUSTOMER_SERVICE_PHONE = '0850 000 00 00'

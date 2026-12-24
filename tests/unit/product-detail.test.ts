@@ -88,6 +88,25 @@ describe('buildProductSections', () => {
       PRODUCT_SECTION_IDS.similar,
     ])
   })
+
+  it('Profilo sırası ve sekme etiketleri: benzer ürünler → dokümanlar → temizlik ve bakım → yorumlar', () => {
+    const product = makeProduct({
+      summarySpecs: [{ label: 'Kapasite', value: '11 kg' }],
+      highlights: [{ title: 'Sessiz motor', description: 'Açıklama', detail: '' }],
+      specGroups: [{ title: 'Genel', specs: [] }],
+      documents: [{ title: 'Kullanım Kılavuzu', kind: 'pdf' }],
+    })
+    expect(buildProductSections(product, { similar: true, care: true })).toEqual([
+      { id: PRODUCT_SECTION_IDS.summary, label: 'Özet Teknik Bilgi' },
+      { id: PRODUCT_SECTION_IDS.highlights, label: 'Öne Çıkanlar' },
+      { id: PRODUCT_SECTION_IDS.certificates, label: 'Sertifikalar' },
+      { id: PRODUCT_SECTION_IDS.specs, label: 'Ek Ürün Bilgileri' },
+      { id: PRODUCT_SECTION_IDS.similar, label: 'Benzer ürünler' },
+      { id: PRODUCT_SECTION_IDS.documents, label: 'Kılavuz ve Dokümanlar' },
+      { id: PRODUCT_SECTION_IDS.care, label: 'Temizlik ve Bakım Ürünleri' },
+      { id: PRODUCT_SECTION_IDS.reviews, label: 'Yorumlar' },
+    ])
+  })
 })
 
 describe('toProductSummary', () => {
