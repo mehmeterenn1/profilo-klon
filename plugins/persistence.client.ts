@@ -10,6 +10,8 @@
  *    Firestore'a kaydedilir. Çıkışta yerel sepet ve favoriler temizlenir.
  *  - Firestore hataları kullanıcıyı engellemez (console.warn); yerel durum her zaman çalışır.
  *  - Sepet/favori servisleri (Firebase SDK'sı) yalnız oturum açıkken, ilk senkronda dinamik yüklenir.
+ *  - Son görüntülenen ürünler (catalog.recentlyViewed, arama katmanında listelenir): ürün detayı her açıldığında
+ *    (`page:finish`; SSR ile gelen ilk sayfada hidrasyondan sonra) kod başa eklenir; 404 hata sayfası sayılmaz.
  *
  * 'profilo:sync-state' = { uid, cartDirty, favoritesDirty }: yerel verinin hangi hesaba ait olduğunu ve
  * henüz Firestore'a yazılmamış değişiklik olup olmadığını tutar (sayfa yenilenince sepetin iki katına
@@ -356,6 +358,7 @@ export default defineNuxtPlugin({
       compare.replaceAll(readIds(STORAGE_KEYS.compare))
       restoreCheckout()
       catalog.loadRecentlyViewed()
+      recordProductView()
 
       favorites.hydrated = true
       compare.hydrated = true
@@ -412,6 +415,24 @@ export default defineNuxtPlugin({
       })
     }
 
+    // ── son görüntülenen ürünler ─────────────────────────────────────────────
+    const router = useRouter()
+
+    /** Ürün detayındaysak (hata sayfası değil) ürün kodunu son görüntülenenlerin başına ekler (katalogdaki gibi büyük harf) */
+    function recordProductView(): void {
+      const current = router.currentRoute.value
+      if (current.name !== 'product-id' || nuxtApp.payload.error) return
+      const raw = current.params.id
+      const id = (Array.isArray(raw) ? raw[0] : raw)?.trim().toUpperCase()
+      if (id) catalog.addRecentlyViewed(id)
+    }
+
+    // İlk (SSR) sayfa hydrate() içinde sayılır; sonraki her sayfa geçişi burada.
+    nuxtApp.hook('page:finish', () => {
+      if (hydrated) recordProductView()
+    })
+
+    // ── başlatma ─────────────────────────────────────────────────────────────
     if (nuxtApp.payload.serverRendered && nuxtApp.isHydrating) {
       // Kök + sayfa + layout Suspense'lerinin hepsi çözülünce (deferHydration sayacı 0) bir kez çağrılır.
       nuxtApp.hooks.hookOnce('app:suspense:resolve', hydrate)

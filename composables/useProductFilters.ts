@@ -4,8 +4,20 @@ import type { ActiveFilterChip, FacetKey, ProductFacet, ProductQuery, ProductSor
 import { formatPrice } from '~/utils/format'
 
 const FACET_KEYS: readonly FacetKey[] = ['energyClass', 'capacity', 'spinSpeed', 'color', 'size', 'type', 'feature']
-const SORT_VALUES: readonly ProductSort[] = ['recommended', 'price-asc', 'price-desc', 'rating', 'newest', 'discount', 'name-asc']
+const SORT_VALUES: readonly ProductSort[] = [
+  'recommended',
+  'price-asc',
+  'price-desc',
+  'best-selling',
+  'most-reviewed',
+  'rating',
+  'newest',
+  'discount',
+  'name-asc',
+]
 const DEFAULT_SORT: ProductSort = 'recommended'
+/** Tek istekte istenebilecek en fazla ürün (API `MAX_LIMIT` ile aynı): "Daha fazla görüntüle" en çok bu kadar yükler */
+const MAX_LOADED_ITEMS = 240
 /** Bu composable'ın yönettiği URL sorgu anahtarları (diğerleri — ör. arama `q` — korunur) */
 const MANAGED_KEYS: ReadonlySet<string> = new Set(['sort', 'page', 'minPrice', 'maxPrice', 'inStock', 'onSale', ...FACET_KEYS])
 
@@ -86,6 +98,11 @@ function buildRouteQuery(current: LocationQuery, next: ProductQuery): LocationQu
   return query
 }
 
+/** Çip etiketi Profilo gibi "Başlık: Değer" (ör. "Renk: Siyah"); başlık bilinmiyorsa yalnız değer */
+function chipLabel(title: string | undefined, value: string): string {
+  return title ? `${title}: ${value}` : value
+}
+
 function priceLabel(min: number | undefined, max: number | undefined): string {
   if (min !== undefined && max !== undefined) return `${formatPrice(min)} - ${formatPrice(max)}`
   if (min !== undefined) return `${formatPrice(min)} ve üzeri`
@@ -98,7 +115,12 @@ function priceLabel(min: number | undefined, max: number | undefined): string {
  * URL anahtarları: sort, page, minPrice, maxPrice, inStock, onSale ve facet anahtarları
  * (energyClass, capacity, spinSpeed, color, size, type, feature — virgülle ayrılmış değerler).
  * Filtre veya sıralama değişince sayfa 1'e döner. Filtre/sıralama `navigateTo({ query }, { replace: true })` ile geçerli
- * geçmiş kaydını günceller; sayfa geçişi (`setPage`) yeni kayıt ekler (push) → geri tuşu önceki sayfaya döner.
+ * geçmiş kaydını günceller.
+ *
+ * Sayfalama Profilo gibi "Daha fazla görüntüle" ile yapılır: `page` YÜKLENEN sayfa sayısıdır (page=3 → ilk 36 ürün).
+ * `listingQuery(pageSize)` API'ye ilk `page × pageSize` ürünü tek istekte (sayfa 1) isteyen sorguyu verir → derin
+ * bağlantı, yenileme ve SSR aynı listeyi çizer. `loadMore()` bir sayfa daha yükler (replace: geçmiş şişmez; Profilo'da
+ * adres hiç değişmez). `setPage` geriye dönük uyum için durur (push).
  *
  * @param facets API'nin döndürdüğü facet listesi (meta.facets) — aktif filtre çiplerinin etiketleri buradan
  *               okunur (ör. '11-kg' → '11 kg'); verilmezse değerin kendisi gösterilir.
@@ -110,7 +132,7 @@ export function useProductFilters(facets?: MaybeRefOrGetter<ProductFacet[] | nul
 
   function facetOptionLabel(key: FacetKey, value: string): string {
     const facet = (toValue(facets) ?? []).find((entry) => entry.key === key)
-    return facet?.options.find((option) => option.value === value)?.label ?? value
+    return chipLabel(facet?.label, facet?.options.find((option) => option.value === value)?.label ?? value)
   }
 
   const activeFilters = computed<ActiveFilterChip[]>(() => {
@@ -125,7 +147,7 @@ export function useProductFilters(facets?: MaybeRefOrGetter<ProductFacet[] | nul
       chips.push({
         key: 'price',
         value: `${current.minPrice ?? ''}-${current.maxPrice ?? ''}`,
-        label: priceLabel(current.minPrice, current.maxPrice),
+        label: chipLabel('Fiyat', priceLabel(current.minPrice, current.maxPrice)),
       })
     }
     if (current.inStock) chips.push({ key: 'inStock', value: 'true', label: 'Stokta olanlar' })
@@ -169,6 +191,25 @@ export function useProductFilters(facets?: MaybeRefOrGetter<ProductFacet[] | nul
   function setPage(page: number): Promise<void> {
     const next = Math.max(1, Math.floor(page) || 1)
     return apply({ ...query.value, page: next }, { push: true })
+  }
+
+  /** Yüklenen sayfa sayısı (URL `page`, en az 1) */
+  const pagesLoaded = computed(() => query.value.page ?? 1)
+
+  /**
+   * "Daha fazla görüntüle" için API sorgusu: filtre + sıralama, `page` yerine ilk `page × pageSize` ürün
+   * (en fazla MAX_LOADED_ITEMS). Sayfa kendi bağlamını (category, brand, campaign, q) ekler.
+   */
+  function listingQuery(pageSize: number): ProductQuery {
+    const size = Math.max(1, Math.floor(pageSize) || 1)
+    const next: ProductQuery = { ...query.value, limit: Math.min(pagesLoaded.value * size, Math.max(size, MAX_LOADED_ITEMS)) }
+    delete next.page
+    return next
+  }
+
+  /** Bir sayfa daha yükler (`page` + 1); geçerli geçmiş kaydının yerine yazılır */
+  function loadMore(): Promise<void> {
+    return apply({ ...query.value, page: pagesLoaded.value + 1 })
   }
 
   function setPriceRange(min?: number, max?: number): Promise<void> {
@@ -223,6 +264,9 @@ export function useProductFilters(facets?: MaybeRefOrGetter<ProductFacet[] | nul
     toggleFilterValue,
     setSort,
     setPage,
+    pagesLoaded,
+    listingQuery,
+    loadMore,
     setPriceRange,
     setInStock,
     setOnSale,

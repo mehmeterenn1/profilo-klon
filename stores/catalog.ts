@@ -6,7 +6,7 @@
 import type { ApiResponse, Brand, Category, NavItem } from '~/types'
 import { getApiErrorMessage } from '~/utils/errors'
 
-/** Son bakılan ürünler (localStorage) */
+/** Son bakılan ürünler (localStorage; arama katmanındaki "En son görüntülenen ürünler", Profilo gibi en çok 12) */
 const RECENT_PRODUCTS_KEY = 'profilo:recent-products'
 const MAX_RECENT_PRODUCTS = 12
 
@@ -119,7 +119,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     recentlyViewed.value = readRecentIds()
   }
 
-  /** Ürünü son bakılanların başına ekler (en fazla 12; yalnızca istemci) */
+  /** Ürünü son bakılanların başına ekler (en fazla 12; yalnızca istemci — persistence eklentisi ürün detayında çağırır) */
   function addRecentlyViewed(id: string): void {
     if (import.meta.server || !id) return
     loadRecentlyViewed()

@@ -24,12 +24,19 @@ export const useUiStore = defineStore('ui', () => {
   const modalPayloads = shallowRef<Partial<ModalPayloads>>({})
   const drawers = ref<Record<DrawerName, boolean>>(closedDrawers())
   const navSection = ref<string | null>(null)
+  /**
+   * Header'ı gizleten sayfa çubukları (Profilo: listelemede filtre çubuğu sabitlenince, ürün sayfasında yapışkan ürün
+   * çubuğu görününce kompakt header yukarı kayar). Her çubuk kendi anahtarıyla bildirir, ayrılırken (unmount) geri alır.
+   */
+  const headerHiders = ref<string[]>([])
 
   // ── getters ──────────────────────────────────────────────────────────────
   /** Aktif modalın verisi (tür daraltması için getModalPayload(name) tercih edilir) */
   const modalPayload = computed(() => (activeModal.value ? (modalPayloads.value[activeModal.value] ?? null) : null))
   const isAnyDrawerOpen = computed(() => Object.values(drawers.value).some(Boolean))
   const isOverlayOpen = computed(() => activeModal.value !== null || isAnyDrawerOpen.value)
+  /** En az bir sayfa çubuğu header'ın gizlenmesini istiyor (AppHeader yalnız kompakt moddayken uygular) */
+  const isHeaderHidden = computed(() => headerHiders.value.length > 0)
 
   // ── toasts ───────────────────────────────────────────────────────────────
   let toastSequence = 0
@@ -145,6 +152,15 @@ export const useUiStore = defineStore('ui', () => {
     navSection.value = section ?? null
   }
 
+  // ── header gizleme ───────────────────────────────────────────────────────
+  function hideHeader(key: string): void {
+    if (!headerHiders.value.includes(key)) headerHiders.value = [...headerHiders.value, key]
+  }
+
+  function showHeader(key: string): void {
+    if (headerHiders.value.includes(key)) headerHiders.value = headerHiders.value.filter((item) => item !== key)
+  }
+
   /** Tüm çekmeceleri ve modalı kapatır (gezinmede ui-reset middleware'i çağırır); toast'lar kalır */
   function closeAll(): void {
     drawers.value = closedDrawers()
@@ -160,6 +176,7 @@ export const useUiStore = defineStore('ui', () => {
     modalPayload,
     isAnyDrawerOpen,
     isOverlayOpen,
+    isHeaderHidden,
     showToast,
     dismissToast,
     openModal,
@@ -171,6 +188,8 @@ export const useUiStore = defineStore('ui', () => {
     closeDrawer,
     toggleDrawer,
     openNav,
+    hideHeader,
+    showHeader,
     closeAll,
   }
 })
