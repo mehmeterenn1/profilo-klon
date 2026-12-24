@@ -5,6 +5,9 @@
  * - `pressed` tanımlıysa aç/kapa butonudur → aria-pressed (ör. favori kalbi).
  * - Dokunma alanı en az 44px (sm boyutunda görünmez genişletme ile).
  * - `to` verilirse NuxtLink çizilir (disabled iken buton).
+ * - `variant="action"`: Profilo eylem düğmesi (header ikonları, çekmece ×) — 4px köşe, saydam çerçeve, hover #fef4e1,
+ *   basılı #f9e3bf + %98 ölçek. Görsel boyut 44px'ten küçükse (ör. mobil header 32px) dokunma alanı görünmez
+ *   `::after` ile 44px'e tamamlanır.
  */
 import { computed } from 'vue'
 import { NuxtLink } from '#components'
@@ -15,7 +18,7 @@ const props = withDefaults(
     icon: IconName
     label: string
     size?: 'sm' | 'md' | 'lg'
-    variant?: 'ghost' | 'solid' | 'outline'
+    variant?: 'ghost' | 'solid' | 'outline' | 'action'
     to?: string
     disabled?: boolean
     pressed?: boolean
@@ -154,5 +157,39 @@ const elementAttrs = computed<Record<string, string | boolean | undefined>>(() =
 .base-icon-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* ---- Profilo eylem düğmesi: çerçeve mobilde 1px, ≥720 1.5px (saydam); boyut --ib-size / --ib-icon ile ---- */
+.base-icon-button--action {
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  transition:
+    background-color var(--transition-profilo),
+    transform var(--transition-profilo),
+    box-shadow var(--transition-fast);
+}
+
+/* Görsel 44px'ten küçükse dokunma alanı 44px'e tamamlanır (büyükse inset 0) */
+.base-icon-button--action::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--ib-size) - 2.75rem) / 2));
+}
+
+@media (hover: hover) {
+  .base-icon-button--action:not(:disabled):hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+.base-icon-button--action:not(:disabled):active {
+  background: var(--color-primary-soft-2);
+  transform: scale(0.98);
+}
+
+@media (min-width: 720px) {
+  .base-icon-button--action {
+    border-width: 0.09375rem;
+  }
 }
 </style>
