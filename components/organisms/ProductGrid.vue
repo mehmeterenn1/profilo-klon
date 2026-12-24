@@ -2,13 +2,16 @@
 /**
  * ProductGrid — ürün kartı ızgarası (kategori, tüm ürünler, arama, seri, kampanya detayı, favorilerim).
  *
- * - Sütunlar (mobile-first): mobil 1 · tablet 2 (columns=4 → 3) · masaüstü `columns` (3 veya 4).
+ * - Sütunlar (mobile-first): mobil 1 · tablet 2 (columns=4 → 3) · masaüstü `columns` (3 veya 4); aralık 16px,
+ *   ≥1200 24px (Profilo). Kartlar listeleme çeşidindedir (`layout="grid"`); kenarlık, köşe ve hover kartın kendisindedir.
  * - Üç durum: `loading` iken (henüz ürün yoksa) `skeletonCount` kadar ProductCardSkeleton; ürün yoksa EmptyState
  *   (ya da `#empty` slotu); aksi halde ProductCard listesi. Önceki liste varken yeniden yükleniyorsa (filtre, sayfa
  *   değişimi) kartlar soluklaşır ve `aria-busy` verilir — iskelet titremesi yaşanmaz.
  * - Kart olayları store'lara bağlanır: sepete ekle → useCart().add (ürün bazında kısa "ekleniyor" durumu),
  *   favori → useFavorites().toggle, karşılaştır → useCompare().toggle (liste doluyken uyarı; dolu listede
- *   işaretsiz kartların kutusu devre dışı), hızlı bakış → ui.openModal('quickView', { productId }).
+ *   işaretsiz kartların kutusu devre dışı). Ödül kutusu (`open-award`) → CE işaretinin büyük görseli (AwardLightbox).
+ * - Listede sıkma devri etiketli (çamaşır makinesi) kart varsa tüm kartlara `spec-row` verilir: etiketsiz kartlar da
+ *   20px etiket satırını boş ayırır (Profilo karışık listeleri).
  * - Kart görselleri varsayılan `lazy`; `eagerCount` ile ilk N kart (en fazla 4) `eager` + `fetchpriority="high"` (LCP).
  * - Favori/karşılaştırma durumu yalnız istemcide bilinir; kalıcılık eklentisi store'ları hidrasyon tamamen bittikten
  *   sonra (`app:suspense:resolve`) doldurduğu için SSR ile hidrasyon çıktısı aynıdır (yükleme sonrası kartlar güncellenir).
@@ -66,7 +69,6 @@ defineSlots<{
 const { add: addToCart } = useCart()
 const { isFavorite, toggle: toggleFavorite } = useFavorites()
 const { isCompared, toggle: toggleCompare, isFull: compareIsFull } = useCompare()
-const ui = useUiStore()
 
 const hasProducts = computed(() => props.products.length > 0)
 const showSkeletons = computed(() => props.loading && !hasProducts.value)
@@ -77,6 +79,14 @@ const safeSkeletonCount = computed(() =>
 /** Öncelikli (eager) yüklenecek kart sayısı: 0–4 arası (fazlası ilk ekranın dışında kalır, bant genişliğini böler) */
 const safeEagerCount = computed(() =>
   Number.isFinite(props.eagerCount) ? Math.min(Math.max(Math.floor(props.eagerCount), 0), 4) : 0,
+)
+/**
+ * Listede sıkma devri etiketli (çamaşır makinesi) bir kart varsa tüm kartlar 20px etiket satırını ayırır — Profilo
+ * karışık listelerde (kampanya) satırları böyle hizalar; buzdolabı gibi etiketsiz listelerde satır hiç yoktur.
+ * Koşul ProductCard'daki etiket koşuluyla aynıdır (spinSpeed facet'i + keySpec).
+ */
+const specRow = computed(() =>
+  props.products.some((product) => product.facets.spinSpeed !== undefined && product.keySpec !== null),
 )
 
 const statusText = computed(() => {
@@ -113,12 +123,19 @@ function onToggleCompare(product: ProductSummary): void {
   toggleCompare(product)
 }
 
-function onQuickView(product: ProductSummary): void {
-  ui.openModal('quickView', { productId: product.id })
-}
-
 function isCompareDisabled(product: ProductSummary): boolean {
   return compareIsFull.value && !isCompared(product.id)
+}
+
+/** Ödül görseli açık olan ürün (null → pencere kapalı) */
+const awardProduct = ref<ProductSummary | null>(null)
+
+function onOpenAward(product: ProductSummary): void {
+  awardProduct.value = product
+}
+
+function onCloseAward(): void {
+  awardProduct.value = null
 }
 
 onBeforeUnmount(() => {
@@ -135,7 +152,7 @@ onBeforeUnmount(() => {
   >
     <ul v-if="showSkeletons" class="product-grid__list" aria-hidden="true">
       <li v-for="index in safeSkeletonCount" :key="`skeleton-${index}`" class="product-grid__item">
-        <ProductCardSkeleton />
+        <ProductCardSkeleton layout="grid" />
       </li>
     </ul>
 
@@ -149,10 +166,12 @@ onBeforeUnmount(() => {
           :adding="isAdding(product.id)"
           :heading-level="headingLevel"
           :priority="index < safeEagerCount"
+          :spec-row="specRow"
+          layout="grid"
           @add-to-cart="onAddToCart"
           @toggle-favorite="onToggleFavorite"
           @toggle-compare="onToggleCompare"
-          @quick-view="onQuickView"
+          @open-award="onOpenAward"
         />
       </li>
     </ul>
@@ -170,6 +189,8 @@ onBeforeUnmount(() => {
     </div>
 
     <p class="visually-hidden" role="status" aria-live="polite">{{ statusText }}</p>
+
+    <AwardLightbox :product="awardProduct" @close="onCloseAward" />
   </div>
 </template>
 
@@ -195,23 +216,6 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-/* Profilo kartları açık mavi-gri zemin üzerinde ince kenarlıklı beyaz kutulardır */
-.product-grid__item :deep(.product-card),
-.product-grid__item :deep(.product-card-skeleton) {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-/*
- * Izgarada ürün görseli kart genişliğini doldurmaz: Profilo kategori sayfasındaki gibi ortalı, sınırlı bir kare
- * (tek sütunlu mobilde kartlar çok uzamaz). Kart ve iskelet aynı ölçüyü kullanır.
- */
-.product-grid__item :deep(.product-card__image-link),
-.product-grid__item :deep(.product-card-skeleton__media) {
-  width: min(100%, 13.5rem);
-  margin-inline: auto;
-}
-
 /* Yeniden yükleme: önceki liste görünür kalır, soluklaşır */
 .product-grid__list {
   transition: opacity var(--transition);
@@ -229,7 +233,6 @@ onBeforeUnmount(() => {
 @media (min-width: 720px) {
   .product-grid__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
   }
 
   .product-grid--cols-4 .product-grid__list {

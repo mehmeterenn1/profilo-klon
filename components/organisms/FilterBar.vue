@@ -1,34 +1,45 @@
 <script setup lang="ts">
 /**
- * FilterBar — listeleme sayfalarının yatay, yapışkan (sticky) filtre çubuğu + aktif filtre çipleri.
+ * FilterBar — listeleme sayfalarının yatay filtre çubuğu + aktif filtre çipleri.
  *
- * - Tablet/masaüstü: Sıralama | kategoriye özgü ilk facet'ler için açılır filtre menüleri (FilterDropdown, en fazla
- *   `maxInline`) | "Tüm filtreler" (huni ikonu → ui.openDrawer('filter') → FilterPanel) | sağda "N ürün".
+ * - Sıralama | kategoriye özgü ilk facet'ler için açılır filtre menüleri (FilterDropdown, en fazla `maxInline`;
+ *   yalnız ≥720) | "Tüm filtreler" (huni ikonu → ui.openDrawer('filter') → FilterPanel). Profilo gibi çubukta ürün
+ *   sayısı ve seçim rozeti yoktur (toplam başlıkta: "Toplam N Ürün"); `total` geriye dönük uyum için kabul edilir.
  *   Kaç açılır menünün sığdığı tek satıra göre ölçülür (ResizeObserver; sığmayanlar yalnız çekmecede kalır).
- *   SSR/ilk çizim için güvenli varsayılan: tablet 1, masaüstü 3 menü. Mobil: yalnız "Sıralama" + "Filtrele (N)".
- * - Durum URL'dedir: useProductFilters(facets) — seçim/sıralama değişince sayfa 1'e döner (navigateTo replace;
- *   sayfa geçişleri ise push → geri tuşu önceki sayfaya döner).
+ *   SSR/ilk çizim için güvenli varsayılan: tablet 1, masaüstü 3, ≥1600 5 menü. Mobil: "Sıralama" + "Tüm filtreler".
+ * - Durum URL'dedir: useProductFilters(facets) — seçim/sıralama değişince sayfa 1'e döner (navigateTo replace).
  *   Tarayıcı geri/ileri tuşları ve yenileme aynı filtreleri geri getirir.
- * - Çubuk kompakt header'ın altında yapışır (`top: --header-height-compact`); yapıştığında alt çizgi belirir.
- *   Kökü `display: contents` olduğundan yapışma alanı, bileşeni içeren liste bölümünün tamamıdır (ızgara boyunca
- *   yapışık kalır); çipler çubuğun altında normal akışta durur. Sayfa, FilterBar'ı ürün ızgarasıyla aynı kapsayıcıya koymalıdır.
+ * - Yapışma (Profilo): çubuğun akıştaki yeri (yuva), kompakt header'ın 16px üstüne gelince çubuk ekranın üstüne
+ *   SABİTLENİR (`position: fixed; top: 0`; tam genişlikte beyaz şerit, 16px dikey iç boşluk + 1px alt çizgi → masaüstü
+ *   81px, mobil 65px; altında yumuşak gölge; içerik sayfa kabıyla hizalı) ve `ui.hideHeader('filter-bar')` ile
+ *   kompakt header yukarı kayar. Yuva yüksekliğini korur (içerik kaymaz). Liste bölümünün (FilterBar'ı içeren öğe)
+ *   altı, çubuğun iki katı yükseklikten yukarı çıkınca çubuk yerine döner ve header geri gelir; bileşen kalkarken de
+ *   (`onBeforeUnmount`) header serbest bırakılır.
+ * - Filtre/sıralama değişince, çubuk sabitken liste başı çubuğun altına getirilir ("Daha fazla görüntüle" ile
+ *   sayfa sayısının artması kaydırma yapmaz).
+ * - Çipler (FilterChips) yuvanın 24px altında normal akışta durur.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ActiveFilterChip, ProductFacet, ProductSort } from '~/types'
 
-/** Ölçüm yapılana kadar (SSR ve ilk çizim) gösterilen açılır filtre sayısı: tablet / masaüstü */
+/** Ölçüm yapılana kadar (SSR ve ilk çizim) gösterilen açılır filtre sayısı: tablet / masaüstü / ≥1600 */
 const BASE_TABLET_FACETS = 1
 const BASE_DESKTOP_FACETS = 3
+const BASE_WIDE_FACETS = 5
+/** ui store'daki header gizleme anahtarı */
+const HEADER_KEY = 'filter-bar'
 
 const props = withDefaults(
   defineProps<{
     facets: ProductFacet[]
+    /** Toplam ürün sayısı (çubukta gösterilmez; Profilo'da toplam başlıktadır) */
     total: number
+    /** Liste yenilenirken denetim grubu `aria-busy` olur */
     loading?: boolean
-    /** Masaüstünde açılır menü olarak gösterilecek en fazla facet sayısı */
+    /** Masaüstünde açılır menü olarak gösterilecek en fazla facet sayısı (Profilo 2560'ta 5 menü) */
     maxInline?: number
   }>(),
-  { loading: false, maxInline: 4 },
+  { loading: false, maxInline: 5 },
 )
 
 const ui = useUiStore()
@@ -40,11 +51,6 @@ const sort = computed<ProductSort>(() => query.value.sort ?? 'recommended')
 const inlineFacets = computed(() => props.facets.slice(0, Math.max(0, Math.floor(props.maxInline))))
 const activeCount = computed(() => activeFilters.value.length)
 const panelOpen = computed(() => ui.drawers.filter)
-
-const totalText = computed(() => {
-  const total = Number.isFinite(props.total) ? Math.max(0, Math.floor(props.total)) : 0
-  return `${total.toLocaleString('tr-TR')} ürün`
-})
 
 function selectedFor(facet: ProductFacet): string[] {
   return query.value.filters?.[facet.key] ?? []
@@ -84,7 +90,6 @@ function openPanel(): void {
 // ---- Tek satıra sığan açılır filtre sayısı ----
 const controls = ref<HTMLElement | null>(null)
 const allButton = ref<HTMLElement | null>(null)
-const totalEl = ref<HTMLElement | null>(null)
 /** null → CSS varsayılanı (ölçülmedi); sayı → ölçülen, tek satıra sığan menü sayısı */
 const fitCount = ref<number | null>(null)
 let fitting = false
@@ -97,17 +102,16 @@ function facetClass(index: number): Record<string, boolean> {
   return {
     'filter-bar__facet--tablet': index < BASE_TABLET_FACETS,
     'filter-bar__facet--desktop': index < BASE_DESKTOP_FACETS,
+    'filter-bar__facet--wide': index < BASE_WIDE_FACETS,
   }
 }
 
-/** "Tüm filtreler" düğmesi ya da ürün sayısı ikinci satıra düştü mü? */
+/** "Tüm filtreler" düğmesi ikinci satıra düştü mü? */
 function rowWraps(): boolean {
   const first = controls.value?.firstElementChild
-  if (!(first instanceof HTMLElement)) return false
-  const firstBottom = first.getBoundingClientRect().bottom
-  return [allButton.value, totalEl.value].some(
-    (element) => element !== null && element.offsetParent !== null && element.getBoundingClientRect().top >= firstBottom - 1,
-  )
+  const element = allButton.value
+  if (!(first instanceof HTMLElement) || !element || element.offsetParent === null) return false
+  return element.getBoundingClientRect().top >= first.getBoundingClientRect().bottom - 1
 }
 
 async function fitFacets(): Promise<void> {
@@ -140,31 +144,74 @@ async function fitFacets(): Promise<void> {
   }
 }
 
-// ---- Liste durumu değişince listenin başına kaydırma ----
+// ---- Yapışma (sabitlenme) ----
 const root = ref<HTMLElement | null>(null)
-const bar = ref<HTMLElement | null>(null)
+const slotEl = ref<HTMLElement | null>(null)
+const stuck = ref(false)
+/** Yuvanın üstü bu değerin (kompakt header − 16px; CSS `scroll-margin-top`) üstüne çıkınca çubuk sabitlenir */
+let stickAt = 0
+/** Sabit çubuğun dikey iç boşluğu (CSS `scroll-padding-top` → 16px) */
+let stuckPadding = 0
+let frame = 0
+
+function readMetrics(): void {
+  const element = slotEl.value
+  if (!element) return
+  const style = window.getComputedStyle(element)
+  stickAt = Number.parseFloat(style.scrollMarginTop) || 0
+  stuckPadding = Number.parseFloat(style.scrollPaddingTop) || 0
+}
+
+function updateStuck(): void {
+  frame = 0
+  const element = slotEl.value
+  if (!element) return
+  const top = element.getBoundingClientRect().top
+  // Liste bölümü bitmek üzereyse (altı, sabit çubuğun iki katı yükseklikten yukarıda) çubuk yerine döner
+  const container = root.value?.parentElement
+  const barHeight = element.offsetHeight + 2 * stuckPadding + 1
+  const listEnded = container ? container.getBoundingClientRect().bottom < 2 * barHeight : false
+  const next = top < stickAt && !listEnded
+  if (next !== stuck.value) stuck.value = next
+}
+
+function scheduleUpdate(): void {
+  if (frame === 0) frame = window.requestAnimationFrame(updateStuck)
+}
+
+function onResize(): void {
+  readMetrics()
+  scheduleUpdate()
+}
+
+watch(stuck, (value) => {
+  if (value) ui.hideHeader(HEADER_KEY)
+  else ui.showHeader(HEADER_KEY)
+})
+
+// ---- Filtre/sıralama değişince liste başına dönüş ----
 let revealOnPanelClose = false
 
-function stickyOffset(): number {
-  const element = bar.value
-  return element ? Number.parseFloat(window.getComputedStyle(element).top) || 0 : 0
-}
-
 /**
- * Kullanıcı listenin içine kaydırmışken filtre/sıralama/sayfa değişirse, listeyi içeren bölümün başını
- * (çubuğun doğal konumu) görünür alana getirir; bölümün başı zaten görünüyorsa kaydırmaz.
+ * Çubuk sabitken (kullanıcı listenin içindeyken) filtre/sıralama değişirse, yuva sabit çubuğun hizasına getirilir:
+ * çubuk sabit kalır ve yeni listenin başı hemen altında görünür. Çubuk akıştaysa kaydırılmaz.
  */
 function revealListStart(): void {
-  if (!import.meta.client) return
-  const container = root.value?.parentElement
-  if (!container || container.getBoundingClientRect().top >= stickyOffset()) return
+  if (!import.meta.client || !stuck.value) return
+  const element = slotEl.value
+  if (!element) return
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  container.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  const top = window.scrollY + element.getBoundingClientRect().top - stuckPadding
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
 }
 
-const listState = computed(() => JSON.stringify(query.value))
+/** Sayfa sayısı (`page`, "Daha fazla görüntüle") liste durumundan sayılmaz: yükleme kaydırma yapmaz */
+const listState = computed(() => {
+  const { page: _page, ...rest } = query.value
+  return JSON.stringify(rest)
+})
 
-/** Menü etiketleri ya da seçim sayıları (düğme genişlikleri) değişince yeniden ölç */
+/** Menü etiketleri (düğme genişlikleri) değişince yeniden ölç */
 const facetSignature = computed(() => inlineFacets.value.map((facet) => `${facet.key}:${facet.label}`).join('|'))
 
 watch([facetSignature, listState], () => void fitFacets(), { flush: 'post' })
@@ -184,10 +231,6 @@ watch(panelOpen, (open) => {
   revealListStart()
 })
 
-// ---- Yapışma durumu (alt çizgi için) ----
-const stuck = ref(false)
-let observer: IntersectionObserver | null = null
-
 onMounted(() => {
   const container = controls.value
   if (container && typeof ResizeObserver !== 'undefined') {
@@ -202,73 +245,63 @@ onMounted(() => {
   // Web yazı tipi yüklenince düğme genişlikleri değişir
   void document.fonts?.ready.then(() => fitFacets())
 
-  const element = bar.value
-  if (!element || typeof IntersectionObserver === 'undefined') return
-  const offset = stickyOffset()
-  observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry) return
-      stuck.value = entry.intersectionRatio < 1 && entry.boundingClientRect.top <= offset + 1
-    },
-    { rootMargin: `-${Math.ceil(offset) + 1}px 0px 0px 0px`, threshold: [1] },
-  )
-  observer.observe(element)
+  readMetrics()
+  updateStuck()
+  window.addEventListener('scroll', scheduleUpdate, { passive: true })
+  window.addEventListener('resize', onResize, { passive: true })
 })
 
 onBeforeUnmount(() => {
-  observer?.disconnect()
-  observer = null
   resizeObserver?.disconnect()
   resizeObserver = null
+  window.removeEventListener('scroll', scheduleUpdate)
+  window.removeEventListener('resize', onResize)
+  if (frame !== 0) window.cancelAnimationFrame(frame)
+  frame = 0
+  ui.showHeader(HEADER_KEY)
 })
 </script>
 
 <template>
   <div ref="root" class="filter-bar">
-    <div ref="bar" class="filter-bar__bar" :class="{ 'filter-bar__bar--stuck': stuck }">
-      <div ref="controls" class="filter-bar__controls" role="group" aria-label="Sıralama ve filtreler">
-        <SortDropdown class="filter-bar__sort" :model-value="sort" @update:model-value="onSortChange" />
+    <div ref="slotEl" class="filter-bar__slot">
+      <div class="filter-bar__bar" :class="{ 'filter-bar__bar--stuck': stuck }" data-testid="filter-bar">
+        <div class="filter-bar__inner" :class="{ 'container-wide': stuck }">
+          <div
+            ref="controls"
+            class="filter-bar__controls"
+            role="group"
+            aria-label="Sıralama ve filtreler"
+            :aria-busy="loading ? 'true' : undefined"
+          >
+            <SortDropdown class="filter-bar__sort" :model-value="sort" @update:model-value="onSortChange" />
 
-        <template v-if="inlineFacets.length > 0">
-          <span
-            class="filter-bar__divider"
-            :class="{ 'filter-bar__divider--hidden': fitCount === 0 }"
-            aria-hidden="true"
-          />
-          <FilterDropdown
-            v-for="(facet, index) in inlineFacets"
-            :key="facet.key"
-            class="filter-bar__facet"
-            :class="facetClass(index)"
-            :facet="facet"
-            :selected="selectedFor(facet)"
-            @update:selected="onFacetChange(facet, $event)"
-          />
-        </template>
+            <span class="filter-bar__divider" aria-hidden="true" />
 
-        <button
-          ref="allButton"
-          type="button"
-          class="filter-bar__all"
-          :class="{ 'filter-bar__all--active': activeCount > 0 }"
-          aria-haspopup="dialog"
-          :aria-expanded="panelOpen ? 'true' : 'false'"
-          @click="openPanel"
-        >
-          <span class="filter-bar__all-label filter-bar__all-label--wide">Tüm filtreler</span>
-          <span class="filter-bar__all-label filter-bar__all-label--narrow">
-            Filtrele<template v-if="activeCount > 0"> ({{ activeCount }})</template>
-          </span>
-          <span v-if="activeCount > 0" class="filter-bar__count">
-            {{ activeCount }}<span class="visually-hidden"> filtre seçili</span>
-          </span>
-          <BaseIcon name="filter" :size="20" class="filter-bar__all-icon" />
-        </button>
+            <FilterDropdown
+              v-for="(facet, index) in inlineFacets"
+              :key="facet.key"
+              class="filter-bar__facet"
+              :class="facetClass(index)"
+              :facet="facet"
+              :selected="selectedFor(facet)"
+              @update:selected="onFacetChange(facet, $event)"
+            />
 
-        <p ref="totalEl" class="filter-bar__total" aria-hidden="true">
-          <BaseSpinner v-if="loading" size="sm" label="Ürünler yükleniyor" class="filter-bar__spinner" />
-          <span>{{ totalText }}</span>
-        </p>
+            <button
+              ref="allButton"
+              type="button"
+              class="filter-bar__all"
+              aria-haspopup="dialog"
+              :aria-expanded="panelOpen ? 'true' : 'false'"
+              @click="openPanel"
+            >
+              <span class="filter-bar__all-label">Tüm filtreler</span>
+              <span v-if="activeCount > 0" class="visually-hidden">, {{ activeCount }} filtre seçili</span>
+              <BaseIcon name="filter" size="var(--filter-bar-icon)" class="filter-bar__all-icon" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -283,49 +316,35 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Kök kutu üretmez: yapışkan çubuk, FilterBar'ı içeren liste bölümü boyunca yapışık kalır */
 .filter-bar {
-  display: contents;
+  /* Huni ikonu (BaseIcon `size` değişkeni okur): mobil 16px, ≥720 24px (Profilo) */
+  --filter-bar-icon: 1rem;
+
+  min-width: 0;
 }
 
-.filter-bar__bar {
-  position: sticky;
-  top: var(--header-height-compact);
-  z-index: var(--z-sticky);
-  padding-block: var(--space-3);
-  background: var(--color-surface-alt);
+/*
+ * Akıştaki yuva: çubuk sabitlenince de yerini korur (mobil 32px, ≥720 48px düğme yüksekliği).
+ * scroll-margin-top → sabitlenme eşiği (kompakt header − 16px), scroll-padding-top → sabit çubuğun iç boşluğu;
+ * ikisi de betik tarafından okunur (rem/kırılım değişse de tek kaynak CSS'tir).
+ */
+.filter-bar__slot {
+  min-height: 2rem;
+  scroll-margin-top: calc(var(--header-height-compact) - var(--space-4));
+  scroll-padding-top: var(--space-4);
 }
 
-/* Yapıştığında tam genişlikte zemin + alt çizgi (gölge ile taşma oluşturmadan kenarlara uzatılır) */
-.filter-bar__bar::before,
-.filter-bar__bar::after {
-  content: '';
-  position: absolute;
+/* Sabit çubuk (Profilo): tam genişlikte beyaz şerit, 16px dikey iç boşluk, 1px beyaz alt çizgi, yumuşak gölge */
+.filter-bar__bar--stuck {
+  position: fixed;
+  top: 0;
   right: 0;
   left: 0;
-  pointer-events: none;
-  clip-path: inset(0 -100vmax);
-}
-
-.filter-bar__bar::before {
-  top: 0;
-  bottom: 0;
-  z-index: -1;
-  background: var(--color-surface-alt);
-  box-shadow: 0 0 0 100vmax var(--color-surface-alt);
-}
-
-.filter-bar__bar::after {
-  bottom: 0;
-  height: 1px;
-  background: var(--color-border-strong);
-  box-shadow: 0 0 0 100vmax var(--color-border-strong);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
-}
-
-.filter-bar__bar--stuck::after {
-  opacity: 1;
+  z-index: var(--z-sticky);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-surface);
+  background: var(--color-surface);
+  box-shadow: 0 0.125rem 0.5rem color-mix(in srgb, var(--color-text) 12%, transparent);
 }
 
 .filter-bar__controls {
@@ -336,41 +355,41 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
+/* Profilo: "Sıralama"dan sonra 16px'lik ince, yuvarlak uçlu açık mavi çizgi */
 .filter-bar__divider {
   display: block;
   align-self: center;
   width: 1px;
-  height: 1.5rem;
-  background: var(--color-border-blue);
+  height: 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-soft);
 }
 
-/* Mobilde açılır filtreler gizli: tümü "Filtrele" çekmecesinde.
+/* Mobilde açılır filtreler gizli: tümü "Tüm filtreler" çekmecesinde.
    Özgüllük (.filter-bar__controls öneki) FilterDropdown kökünün `display: inline-block` kuralından bağımsızdır:
    stil dosyalarının yüklenme sırası değişse de SSR varsayılanı korunur (düzen kayması yok). */
 .filter-bar__controls .filter-bar__facet {
   display: none;
 }
 
-/* ---- "Tüm filtreler / Filtrele (N)" — Profilo: beyaz, kenarlıksız; huni ikonu sağda ---- */
+/* ---- "Tüm filtreler" — Profilo: beyaz, kenarlıksız; huni ikonu sağda. Mobil 101×32 (10/12 etiket, 6px aralık) ---- */
 .filter-bar__all {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.375rem;
   min-height: 2rem;
   padding: 0 var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
-  font-size: var(--fs-xs);
+  font-size: 0.625rem;
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 0.75rem;
   white-space: nowrap;
-  transition:
-    border-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
 
 /* Mobilde 32px düğme, 44px dokunma alanı */
@@ -378,16 +397,6 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: -0.375rem 0;
   content: '';
-}
-
-.filter-bar__all--active {
-  border-color: var(--color-brand);
-  color: var(--color-brand);
-}
-
-.filter-bar__all-label--wide,
-.filter-bar__count {
-  display: none;
 }
 
 .filter-bar__all-icon {
@@ -398,53 +407,24 @@ onBeforeUnmount(() => {
   .filter-bar__all:hover {
     border-color: var(--color-border-blue);
   }
-
-  .filter-bar__all--active:hover {
-    border-color: var(--color-brand);
-  }
 }
 
-.filter-bar__count {
-  align-items: center;
-  justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
-  padding: 0 0.375rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-}
-
-/* ---- Sağdaki ürün sayısı ---- */
-.filter-bar__total {
-  display: none;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-}
-
-/* ---- Aktif filtre çipleri ---- */
+/* ---- Aktif filtre çipleri: yuvanın 24px altında ---- */
 .filter-bar__chips {
-  margin-top: calc(var(--space-1) * -1);
+  margin-top: var(--space-6);
 }
 
 @media (min-width: 720px) {
-  .filter-bar__bar {
-    padding-block: var(--space-4);
+  .filter-bar {
+    --filter-bar-icon: 1.5rem;
+  }
+
+  .filter-bar__slot {
+    min-height: 3rem;
   }
 
   .filter-bar__controls {
     gap: var(--space-4) var(--space-6);
-  }
-
-  .filter-bar__divider--hidden {
-    display: none;
   }
 
   /* Ölçüm öncesi tablet varsayılanı ya da ölçülen sığan menüler */
@@ -453,35 +433,29 @@ onBeforeUnmount(() => {
     display: inline-block;
   }
 
+  /* Profilo ≥720: 153×48, 20px iç boşluk, etiket ile 24px huni arası 12px */
   .filter-bar__all {
+    gap: var(--space-3);
     min-height: 3rem;
     padding: 0 var(--space-5);
     font-size: var(--fs-sm);
+    line-height: 1.25rem;
   }
 
   .filter-bar__all::after {
     content: none;
   }
-
-  .filter-bar__all-label--wide {
-    display: inline;
-  }
-
-  .filter-bar__all-label--narrow {
-    display: none;
-  }
-
-  .filter-bar__count {
-    display: inline-flex;
-  }
-
-  .filter-bar__total {
-    display: inline-flex;
-  }
 }
 
 @media (min-width: 1200px) {
   .filter-bar__controls .filter-bar__facet--desktop {
+    display: inline-block;
+  }
+}
+
+/* ≥1600 içerik 1304px: ölçüm öncesi de Profilo gibi 5 menüye yer var */
+@media (min-width: 1600px) {
+  .filter-bar__controls .filter-bar__facet--wide {
     display: inline-block;
   }
 }

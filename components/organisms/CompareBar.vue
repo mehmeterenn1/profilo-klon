@@ -463,9 +463,8 @@ onBeforeUnmount(() => {
   color: var(--color-text-secondary);
 }
 
+/* BaseButton md (Profilo M, 1.5rem yatay boşluk): 375'te de başlıkla aynı satıra sığar */
 .compare-bar__actions .compare-bar__primary {
-  --btn-padding-x: var(--space-4);
-
   white-space: nowrap;
 }
 

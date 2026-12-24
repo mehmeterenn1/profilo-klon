@@ -170,7 +170,14 @@ async function removeProduct(product: Product): Promise<void> {
                   size="sm"
                 />
                 <div class="compare-table__actions">
-                  <BaseButton size="sm" block icon-left="cart" :disabled="!canBuy(product)" @click="addToCart(product)">
+                  <BaseButton
+                    class="compare-table__cart"
+                    size="sm"
+                    block
+                    icon-left="cart"
+                    :disabled="!canBuy(product)"
+                    @click="addToCart(product)"
+                  >
                     {{ canBuy(product) ? 'Sepete Ekle' : 'Stokta yok' }}
                   </BaseButton>
                   <BaseButton
@@ -278,10 +285,16 @@ async function removeProduct(product: Product): Promise<void> {
   font-weight: var(--fw-semibold);
 }
 
+/* Ürün kartıyla aynı çerçeve: açık mavi yarı saydam çizgi, 8px köşe */
+/*
+ * position: relative → içerideki mutlak konumlu öğeler (ör. rozetlerin .visually-hidden metni) kaydırıcının içinde
+ * kırpılır; aksi halde 375px'te sayfayı ~630px'e taşırıyor ve mobil düzen görünümünü genişletiyordu.
+ */
 .compare-table__scroller {
+  position: relative;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   overscroll-behavior-x: contain;
 }
@@ -353,9 +366,11 @@ async function removeProduct(product: Product): Promise<void> {
   padding: var(--space-2);
 }
 
+/* Kod ve ad ürün kartıyla aynı: kod 12/16 metin rengi %65, ad 14/20 yarı kalın marka mavisi */
 .compare-table__code {
-  color: var(--color-text-secondary);
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
   font-size: var(--fs-xs);
+  line-height: 1rem;
 }
 
 .compare-table__name {
@@ -364,7 +379,7 @@ async function removeProduct(product: Product): Promise<void> {
   color: var(--color-brand);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  line-height: 1.35;
+  line-height: 1.25rem;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -382,6 +397,27 @@ async function removeProduct(product: Product): Promise<void> {
   gap: var(--space-1);
   margin-top: auto;
   padding-top: var(--space-2);
+}
+
+/*
+ * Ürün kartıyla aynı "Sepete Ekle": ölçüler BaseButton size="sm"den gelir (Profilo S, tam 32px); kart turuncusu dolgu
+ * (hover / basılı tonları ve #f1f1f1 etiket dahil), kenarsız. Stokta yoksa sitenin pasif dolgusu.
+ */
+.compare-table .compare-table__cart {
+  --btn-bg: var(--color-cta-card);
+  --btn-border: transparent;
+  --btn-fg: var(--color-cta-card-text);
+  --btn-bg-hover: var(--color-cta-card-hover);
+  --btn-border-hover: transparent;
+  --btn-fg-hover: var(--color-cta-card-text);
+  --btn-bg-active: var(--color-cta-card-pressed);
+  --btn-border-active: transparent;
+  --btn-fg-active: var(--color-cta-card-text);
+}
+
+.compare-table .compare-table__cart.base-button--disabled {
+  --btn-bg: var(--color-accent-light);
+  --btn-fg: var(--color-text);
 }
 
 .compare-table__group th {
