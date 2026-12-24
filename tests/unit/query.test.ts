@@ -15,8 +15,11 @@ import {
   normalizeText,
   paginate,
   searchProducts,
+  searchQueryTokens,
+  searchWordLevel,
   sortProducts,
-  suggestKeywords,
+  splitSearchWords,
+  stemForms,
   toSummary,
   tokenize,
   wordMatchLevel,
@@ -114,7 +117,47 @@ describe('toSummary', () => {
     const summary = toSummary(product({ description: 'uzun açıklama', tags: ['x'] }))
     expect(summary).not.toHaveProperty('description')
     expect(summary).not.toHaveProperty('tags')
-    expect(Object.keys(summary)).toHaveLength(22)
+    expect(summary).not.toHaveProperty('variants')
+    expect(Object.keys(summary)).toHaveLength(24)
+    // Firestore/localStorage anlık görüntüleri undefined kabul etmez: özetin hiçbir alanı undefined değildir
+    expect(Object.values(summary).every((value) => value !== undefined)).toBe(true)
+  })
+
+  it('colorOptions: "Renk" grubundaki geçerli renkler (kartın kendi ürünü dahil), diğer gruplar alınmaz', () => {
+    const summary = toSummary(
+      product({
+        id: 'RENK1',
+        variants: [
+          { name: 'Kapasite', options: [{ productId: 'KAP1', label: '9 kg', inStock: true }] },
+          {
+            name: 'Renk',
+            options: [
+              { productId: 'RENK0', label: 'Beyaz', swatch: '#ffffff', inStock: true },
+              { productId: 'RENK1', label: 'Paslanmaz çelik', swatch: '#A8ACB0', inStock: false },
+              { productId: 'RENK2', label: 'Bozuk', swatch: 'red; background: url(x)', inStock: true },
+              { productId: 'RENK3', label: 'Renksiz', inStock: true },
+            ],
+          },
+        ],
+      }),
+    )
+    expect(summary.colorOptions).toEqual([
+      { productId: 'RENK0', label: 'Beyaz', swatch: '#ffffff' },
+      { productId: 'RENK1', label: 'Paslanmaz çelik', swatch: '#A8ACB0' },
+    ])
+  })
+
+  it('colorOptions: renk grubu yoksa ya da tek geçerli renk varsa boş dizi', () => {
+    expect(toSummary(product()).colorOptions).toEqual([])
+    const single = product({
+      variants: [{ name: 'Renk', options: [{ productId: 'TEK', label: 'Beyaz', swatch: '#fff', inStock: true }] }],
+    })
+    expect(toSummary(single).colorOptions).toEqual([])
+  })
+
+  it('ceMark: elektrikli ürünlerde true, temizlik/bakım ürünlerinde false', () => {
+    expect(toSummary(product()).ceMark).toBe(true)
+    expect(toSummary(product({ categorySlug: 'temizlik-bakim', energyClass: null })).ceMark).toBe(false)
   })
 })
 
@@ -169,6 +212,11 @@ describe('sortProducts', () => {
     expect(ids(sortProducts(items, 'newest'))).toEqual(['P2', 'P4', 'P1', 'P3'])
     expect(ids(sortProducts(items, 'discount'))).toEqual(['P3', 'P1', 'P2', 'P4'])
     expect(ids(sortProducts(items, 'name-asc'))).toEqual(['P3', 'P2', 'P1', 'P4'])
+  })
+
+  it('best-selling → popülerlik azalan; most-reviewed → değerlendirme sayısı azalan (eşitlikte puan)', () => {
+    expect(ids(sortProducts(items, 'best-selling'))).toEqual(ids(sortProducts(items, 'recommended')))
+    expect(ids(sortProducts(items, 'most-reviewed'))).toEqual(['P2', 'P3', 'P1', 'P4'])
   })
 
   it('yeni dizi döndürür, girdiyi değiştirmez', () => {
@@ -355,24 +403,142 @@ describe('searchProducts', () => {
     expect(searchProducts(items, '   ')).toEqual([])
     expect(searchProducts(items, '***')).toEqual([])
   })
+
+  it('çoğul / iyelik ekli sorgu tekil biçimle aynı puanı alır ("ocaklar" = "ocak", "makineleri" = "makinesi")', () => {
+    const scores = (query: string): [string, number][] => searchProducts(items, query).map((hit) => [hit.item.id, hit.score])
+    expect(scores('ocaklar')).toEqual(scores('ocak'))
+    expect(ids(searchProducts(items, 'ocaklar').map((hit) => hit.item))).toEqual(['ON28Q9P11D'])
+    expect(scores('çamaşır makineleri')).toEqual(scores('çamaşır makinesi'))
+    expect(scores('buzdolapları')).toEqual(scores('buzdolabı'))
+  })
+
+  it('I / ı / İ / i tek harftir: "INOX", "Inox", "ınox", "İnox" ve "inox" aynı sonucu aynı puanla verir', () => {
+    const steel = [
+      product({ id: 'BMS682V7', nameParts: ['Bulaşık Makinesi', 'Inox'], categorySlug: 'bulasik-makinesi', tags: ['ınox'] }),
+      product({ id: 'FRMA234G', nameParts: ['Ankastre Fırın', 'Gri'], categorySlug: 'ankastre-firin' }),
+    ]
+    const expected = searchProducts(steel, 'inox').map((hit) => [hit.item.id, hit.score])
+    expect(expected).toHaveLength(1)
+    for (const query of ['INOX', 'Inox', 'ınox', 'İnox', 'İNOX']) {
+      expect(searchProducts(steel, query).map((hit) => [hit.item.id, hit.score]), query).toEqual(expected)
+    }
+  })
+
+  it('"profilo" marka adı yok sayılır (yalnız marka aranırsa kelime korunur)', () => {
+    const scores = (query: string): [string, number][] => searchProducts(items, query).map((hit) => [hit.item.id, hit.score])
+    expect(scores('profilo buzdolabı')).toEqual(scores('buzdolabı'))
+    expect(scores('PROFILO çamaşır')).toEqual(scores('çamaşır'))
+    expect(searchProducts(items, 'profilo')).toEqual([])
+  })
+
+  it('kategori benzeri sorguda sarf ürünü (temizlik / bakım) cihazın altına iner; kendi adıyla arandığında inmez', () => {
+    const fridge = items[2]
+    if (!fridge) throw new Error('buzdolabı test ürünü yok')
+    const cleaner = product({
+      id: 'CLEAN001',
+      nameParts: ['Buzdolabı Temizleyici'],
+      categorySlug: 'temizlik-bakim',
+      categoryPath: ['Aksesuar', 'Temizlik ve Bakım'],
+      tags: ['buzdolabı'],
+      popularity: 99,
+    })
+    const hits = searchProducts([cleaner, fridge], 'buzdolapları')
+    expect(ids(hits.map((hit) => hit.item))).toEqual(['BD3186ICFP', 'CLEAN001'])
+    expect(hits[1]?.score).toBe((hits[0]?.score ?? 0) / 2)
+    // sorgu bir cihaz kategorisi değilse (yalnız sarf ürünü eşleşir) puan yarıya inmez
+    const own = searchProducts([cleaner, fridge], 'temizleyici')
+    expect(ids(own.map((hit) => hit.item))).toEqual(['CLEAN001'])
+    expect(own[0]?.score).toBe(12)
+  })
+
+  it('"X için Y" adında X kelimeleri düşük ağırlıklıdır: asıl ad (Y) öne çıkar', () => {
+    const salt = product({
+      id: 'SALT001',
+      name: 'Bulaşık Makineleri için Tuz',
+      nameParts: ['Bulaşık Makineleri için Tuz'],
+      categorySlug: 'temizlik-bakim',
+      categoryPath: ['Aksesuar', 'Temizlik ve Bakım'],
+      popularity: 99,
+    })
+    const dishwasher = product({
+      id: 'BMS623V1',
+      nameParts: ['Bulaşık Makinesi', '13 kişilik'],
+      categorySlug: 'bulasik-makinesi',
+      categoryPath: ['Beyaz Eşya', 'Bulaşık Makinesi'],
+      popularity: 10,
+    })
+    expect(searchProducts([salt, dishwasher], 'tuz')[0]?.score).toBe(12)
+    const hits = searchProducts([salt, dishwasher], 'bulaşık makinesi')
+    expect(ids(hits.map((hit) => hit.item))).toEqual(['BMS623V1', 'SALT001'])
+    expect(hits[1]?.score ?? 0).toBeLessThan((hits[0]?.score ?? 0) / 2)
+  })
 })
 
-describe('matchCategories / suggestKeywords', () => {
+describe('Türkçe arama kelimeleri (stemForms / searchWordLevel)', () => {
+  it('stemForms: çoğul, ünlüden ve ünsüzden sonra iyelik eki atılır; yumuşama geri alınır', () => {
+    expect(stemForms('ocaklar')).toEqual(['ocaklar', 'ocak'])
+    expect(stemForms('setleri')).toEqual(['setleri', 'set'])
+    expect(stemForms('buzdolaplari')).toEqual(['buzdolaplari', 'buzdolap'])
+    expect(stemForms('makineleri')).toEqual(['makineleri', 'makine'])
+    expect(stemForms('makinesi')).toEqual(['makinesi', 'makine'])
+    expect(stemForms('kahvesi')).toEqual(['kahvesi', 'kahve'])
+    expect(stemForms('buzdolabi')).toEqual(['buzdolabi', 'buzdolab', 'buzdolap'])
+    // kelimeler stemForms'a I / ı / İ → "i" katlanmış gelir (ocağı → ocaği)
+    expect(stemForms('ocaği')).toEqual(['ocaği', 'ocağ', 'ocak'])
+    expect(stemForms('firinlar')).toEqual(['firinlar', 'firin'])
+    // kök en az 3 harf: kısa kelimeler olduğu gibi kalır
+    expect(stemForms('gri')).toEqual(['gri'])
+    expect(stemForms('isi')).toEqual(['isi'])
+    expect(stemForms('set')).toEqual(['set'])
+  })
+
+  it('splitSearchWords: I / ı / İ / i → "i", diğer Türkçe harfler `raw` biçimde korunur, `folded` biçimde katlanır', () => {
+    const [inox, washer] = splitSearchWords('INOX Çamaşır')
+    expect(inox).toMatchObject({ raw: 'inox', folded: 'inox' })
+    expect(washer).toMatchObject({ raw: 'çamaşir', folded: 'camasir' })
+    expect(splitSearchWords('İnox ınox Inox').map((word) => word.raw)).toEqual(['inox'])
+    expect(splitSearchWords('12.000 BTU').map((word) => word.raw)).toEqual(['12000', 'btu'])
+  })
+
+  it('searchWordLevel: kökleri ortak kelimeler tam eşleşir; `raw` yazımda katlanarak eşleşme sayılmaz', () => {
+    const level = (word: string, token: string, spelling: 'raw' | 'folded' = 'folded'): number => {
+      const [w] = splitSearchWords(word)
+      const [t] = searchQueryTokens(token)
+      if (!w || !t) throw new Error('kelime yok')
+      return searchWordLevel(w, t, spelling)
+    }
+    expect(level('buzdolabı', 'buzdolapları')).toBe(3)
+    expect(level('ocak', 'ocaklar')).toBe(3)
+    expect(level('makinesi', 'makineleri')).toBe(3)
+    expect(wordMatchLevel('makinesi', 'makineleri')).toBe(1)
+    expect(level('inox', 'INOX', 'raw')).toBe(3)
+    expect(level('ınox', 'İnox', 'raw')).toBe(3)
+    expect(level('çamaşır', 'camasir')).toBe(3)
+    expect(level('çamaşır', 'camasir', 'raw')).toBe(0)
+    expect(level('çamaşır', 'çam', 'raw')).toBe(2)
+    expect(level('kurutma', 'kurulum')).toBe(0)
+  })
+
+  it('searchQueryTokens: bağlaç ve marka adı atılır (sorgu yalnız onlardansa korunur), katlanmış hale göre tekil', () => {
+    expect(searchQueryTokens('Profilo buzdolabı').map((token) => token.raw)).toEqual(['buzdolabi'])
+    expect(searchQueryTokens('profilo').map((token) => token.raw)).toEqual(['profilo'])
+    expect(searchQueryTokens('çamaşır ve kurutma').map((token) => token.folded)).toEqual(['camasir', 'kurutma'])
+    expect(searchQueryTokens('INOX inox ınox')).toHaveLength(1)
+  })
+})
+
+describe('matchCategories', () => {
   const categories = [category('camasir-makinesi', 'Çamaşır Makinesi', 2), category('buzdolabi', 'Buzdolabı', 1), category('klima', 'Klima', 3)]
 
   it('kategori adını tüm kelimelerle eşleştirir', () => {
     expect(matchCategories(categories, 'camasir').map((item) => item.slug)).toEqual(['camasir-makinesi'])
     expect(matchCategories(categories, 'BUZDOLAPLARI').map((item) => item.slug)).toEqual(['buzdolabi'])
     expect(matchCategories(categories, 'klima buzdolabı')).toEqual([])
-  })
-
-  it('anahtar kelime önerileri: sorguyla başlayanlar önce, en fazla `limit`', () => {
-    const items = [product({ nameParts: ['Çamaşır Makinesi'], tags: ['çamaşır', 'kurutma'] })]
-    const keywords = suggestKeywords(items, categories, 'çam', 5)
-    expect(keywords[0]).toBe('çamaşır makinesi')
-    expect(keywords).toContain('çamaşır')
-    expect(keywords).not.toContain('kurutma')
-    expect(suggestKeywords(items, categories, 'çam', 1)).toHaveLength(1)
+    // çekim eki ve marka adı: "profilo buzdolapları" → Buzdolabı, "çamaşır makineleri" → Çamaşır Makinesi
+    expect(matchCategories(categories, 'profilo buzdolapları').map((item) => item.slug)).toEqual(['buzdolabi'])
+    expect(matchCategories(categories, 'çamaşır makineleri').map((item) => item.slug)).toEqual(['camasir-makinesi'])
+    const hobs = [category('ankastre-ocak', 'Ankastre Ocak', 1), category('set-ustu-ocak', 'Set Üstü Ocak', 2)]
+    expect(matchCategories(hobs, 'ocaklar').map((item) => item.slug)).toEqual(['ankastre-ocak', 'set-ustu-ocak'])
   })
 })
 

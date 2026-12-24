@@ -10,13 +10,25 @@ import type {
   PaginationMeta,
   PriceRange,
   Product,
+  ProductColorOption,
   ProductFacet,
   ProductSort,
   ProductSummary,
 } from '../../types'
 import { getFacetLabel, getFacetValueLabel, sortFacetOptions } from './facets'
 
-export const PRODUCT_SORTS: readonly ProductSort[] = ['recommended', 'price-asc', 'price-desc', 'rating', 'newest', 'discount', 'name-asc']
+/** API'nin kabul ettiği sıralamalar: Profilo menüsündeki yedi seçenek + eski bağlantılar için `discount` ve `name-asc` */
+export const PRODUCT_SORTS: readonly ProductSort[] = [
+  'recommended',
+  'price-asc',
+  'price-desc',
+  'best-selling',
+  'most-reviewed',
+  'rating',
+  'newest',
+  'discount',
+  'name-asc',
+]
 export const ALL_FACET_KEYS: readonly FacetKey[] = ['energyClass', 'capacity', 'spinSpeed', 'color', 'size', 'type', 'feature']
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -75,7 +87,29 @@ export function tokenize(query: string): string[] {
 // Ürün özeti
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Product → ProductSummary (liste uçlarının döndürdüğü hafif model) */
+/** Kart renk satırının kaynağı: ürünün 'Renk' varyant grubu */
+const COLOR_VARIANT_GROUP = 'Renk'
+/** Onaltılık CSS rengi (#rgb, #rgba, #rrggbb, #rrggbbaa) — kartın satır içi stiline yalnız bunlar yazılır */
+const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+/** CE işareti taşımayan sarf ürünü kategorileri (Profilo aksesuar/bakım ürünü kartlarında ödül satırı yoktur) */
+const NO_CE_MARK_CATEGORIES: ReadonlySet<string> = new Set(['temizlik-bakim'])
+
+/** 'Renk' varyant grubundan kart renk seçenekleri; ikiden az geçerli renk varsa seçim yoktur → boş dizi */
+function toColorOptions(product: Product): ProductColorOption[] {
+  const group = product.variants.find((variant) => variant.name === COLOR_VARIANT_GROUP)
+  if (!group) return []
+  const options = group.options.flatMap((option): ProductColorOption[] =>
+    option.swatch !== undefined && HEX_COLOR.test(option.swatch)
+      ? [{ productId: option.productId, label: option.label, swatch: option.swatch }]
+      : [],
+  )
+  return options.length > 1 ? options : []
+}
+
+/**
+ * Product → ProductSummary (liste uçlarının döndürdüğü hafif model). Kart alanları `colorOptions` (her zaman dizi) ve
+ * `ceMark` (her zaman boolean) da burada türetilir — yanıtta `undefined` değer olmaz.
+ */
 export function toSummary(product: Product): ProductSummary {
   return {
     id: product.id,
@@ -100,6 +134,8 @@ export function toSummary(product: Product): ProductSummary {
     facets: product.facets,
     createdAt: product.createdAt,
     popularity: product.popularity,
+    colorOptions: toColorOptions(product),
+    ceMark: !NO_CE_MARK_CATEGORIES.has(product.categorySlug),
   }
 }
 
@@ -165,6 +201,10 @@ const COMPARATORS: Record<ProductSort, Comparator> = {
   recommended: byPopularity,
   'price-asc': (a, b) => a.price - b.price,
   'price-desc': (a, b) => b.price - a.price,
+  // "En çok satanlar": gerçek satış verisi yok — products.json'daki `popularity` sentetik bir satış/ilgi puanıdır
+  'best-selling': byPopularity,
+  // "En çok incelenenler": değerlendirme sayısı azalan, eşitlikte puan
+  'most-reviewed': (a, b) => b.reviewCount - a.reviewCount || b.rating - a.rating,
   rating: (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount,
   newest: (a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0),
   discount: (a, b) => (b.discountRate ?? 0) - (a.discountRate ?? 0),
@@ -173,7 +213,7 @@ const COMPARATORS: Record<ProductSort, Comparator> = {
 
 /**
  * Kararlı sıralama; eşitlikte popülerlik (azalan), sonra ürün kodu.
- * `recommended` → popularity azalan.
+ * `recommended` ve `best-selling` → popularity azalan; `most-reviewed` → reviewCount azalan.
  */
 export function sortProducts<T extends ProductSummary>(products: readonly T[], sort: ProductSort): T[] {
   const compare = COMPARATORS[sort]
@@ -267,10 +307,16 @@ export function computePriceRange(products: readonly Pick<ProductSummary, 'price
 // Arama
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Arama kelimesi: `raw` yazıldığı gibi (Türkçe küçük harf), `folded` Türkçe karakterleri katlanmış hali */
-interface SearchWord {
+/**
+ * Arama kelimesi. `raw`: yazıldığı gibi, Türkçe küçük harf; I / ı / İ / i tek harf "i" sayılır ("INOX", "Inox", "ınox"
+ * ve "inox" aynı kelimedir), diğer Türkçe harfler (ç, ğ, ö, ş, ü) korunur. `folded`: tüm Türkçe harfleri katlanmış hali
+ * (normalizeText). `rawForms` / `foldedForms`: iki biçimin çekim eki atılmış halleri (kelimenin kendisi dahil, stemForms).
+ */
+export interface SearchWord {
   raw: string
   folded: string
+  rawForms: readonly string[]
+  foldedForms: readonly string[]
 }
 
 interface SearchField {
@@ -281,52 +327,134 @@ interface SearchField {
 interface SearchDocument {
   code: string
   phrase: string
+  /** `phrase` kelimelerinin kökleri ("çamaşır makinesi" → "camasir makine") — çoğul / ekli sorgunun ifade bonusu için */
+  stemPhrase: string
   fields: SearchField[]
+  /** Kategori yolu kelimeleri: sorgu bir cihaz kategorisinin adı mı (kategori benzeri sorgu) */
+  categoryWords: SearchWord[]
+  consumable: boolean
 }
 
 const documentCache = new WeakMap<Product, SearchDocument>()
 
-/** Metni (Türkçe harfleri koruyarak) kelimelere böler; her kelimenin katlanmış karşılığıyla birlikte */
+/** Marka adı aramada yok sayılır: katalogdaki her ürün Profilo'dur ("profilo buzdolabı" = "buzdolabı") */
+const BRAND_WORDS: ReadonlySet<string> = new Set(['profilo'])
+/**
+ * Sarf ürünü (temizlik / bakım) kategorileri. Adları cihaz adlarıyla aynı kelimeleri taşır ("Buzdolapları için Özel
+ * Temizleyici"); kategori benzeri sorgularda ("buzdolapları", "ocaklar") puanları yarıya iner → cihazların altında kalır.
+ */
+const CONSUMABLE_CATEGORIES: ReadonlySet<string> = new Set(['temizlik-bakim'])
+const CONSUMABLE_FACTOR = 0.5
+/** "X için Y" adlarında X kelimelerinin (ürünün ne için olduğu) ağırlığı; asıl ad (Y) ×4 kalır */
+const PURPOSE_WEIGHT = 1
+/** Ek atılınca ünsüz yumuşaması geri alınır: buzdolab(ı) → buzdolap, ocağ(ı) → ocak, ağac(ı) → ağaç, kanad(ı) → kanat */
+const UNSOFTENED: Readonly<Record<string, string>> = { b: 'p', c: 'ç', d: 't', ğ: 'k', g: 'k' }
+
+/** Aramada büyük/küçük harf birliği: I, ı, İ ve i tek harf "i"dir; diğer harfler Türkçe kurallarla küçülür */
+function foldCase(text: string): string {
+  return text.replace(/[Iıİ]/g, 'i').toLocaleLowerCase('tr-TR').replace(/\u0307/g, '')
+}
+
+/**
+ * Kelimenin Türkçe çekim eki atılmış biçimleri; ilk eleman kelimenin kendisidir (ham ya da katlanmış biçimde çalışır):
+ * - çoğul (+ iyelik) -lar / -ler / -ları / -leri: ocaklar → ocak, buzdolapları → buzdolap, setleri → set
+ * - ünlüden sonra iyelik -sı / -si / -su / -sü: makinesi → makine, kahvesi → kahve
+ * - ünsüzden sonra iyelik -ı / -i / -u / -ü, yumuşama geri alınarak: buzdolabı → buzdolab, buzdolap; seti → set
+ * Kök en az 3 harftir ("gri", "ısı" olduğu gibi kalır). Biçimlerinden biri ortak iki kelime aynı kelime sayılır.
+ */
+export function stemForms(word: string): string[] {
+  const forms = [word]
+  const plural = /^(.{3,}?)l[ae]ri?$/.exec(word)
+  if (plural?.[1]) {
+    forms.push(plural[1])
+    return forms
+  }
+  const afterVowel = /^(.{2,}[aeiouöüâîû])s[iuü]$/.exec(word)
+  if (afterVowel?.[1]) {
+    forms.push(afterVowel[1])
+    return forms
+  }
+  const afterConsonant = /^(.{2,}[^aeiouöüâîû])[iuü]$/.exec(word)
+  if (afterConsonant?.[1]) {
+    const stem = afterConsonant[1]
+    forms.push(stem)
+    const unsoftened = UNSOFTENED[stem.slice(-1)]
+    if (unsoftened) forms.push(stem.slice(0, -1) + unsoftened)
+  }
+  return forms
+}
+
+/** Kelimenin en kısa kökü (stemForms'un son elemanı) */
+function rootOf(word: string): string {
+  const forms = stemForms(word)
+  return forms[forms.length - 1] ?? word
+}
+
+/** Metni (Türkçe harfleri koruyarak) arama kelimelerine böler; her kelimenin katlanmış hali ve kökleriyle birlikte */
 function splitWords(text: string): SearchWord[] {
   const words: SearchWord[] = []
   const seen = new Set<string>()
-  const lowered = text.toLocaleLowerCase('tr-TR').replace(/(\d)[.](?=\d{3}(?!\d))/g, '$1')
-  for (const raw of lowered.split(/[^0-9a-zçğıöşüâîû]+/)) {
+  const lowered = foldCase(text).replace(/(\d)[.](?=\d{3}(?!\d))/g, '$1')
+  for (const raw of lowered.split(/[^0-9a-zçğöşüâîû]+/)) {
     if (raw === '' || seen.has(raw)) continue
     seen.add(raw)
     const folded = normalizeText(raw)
-    if (folded !== '') words.push({ raw, folded })
+    if (folded !== '') words.push({ raw, folded, rawForms: stemForms(raw), foldedForms: stemForms(folded) })
   }
   return words
+}
+
+/** Arama kelimeleri (searchProducts ile aynı kurallar) — öneri terimlerini sorguyla eşleştirmek için */
+export function splitSearchWords(text: string): SearchWord[] {
+  return splitWords(text)
 }
 
 function field(texts: readonly string[], weight: number): SearchField {
   return { words: splitWords(texts.join(' ')), weight }
 }
 
+/** "X için Y" adı (ör. "Buzdolapları için Özel Temizleyici"): asıl ad Y, X ürünün ne için olduğudur */
+function splitPurpose(texts: readonly string[]): { names: string[]; purposes: string[] } {
+  const names: string[] = []
+  const purposes: string[] = []
+  for (const text of texts) {
+    const parts = foldCase(text).split(/\s+için\s+/)
+    names.push(parts.pop() ?? '')
+    purposes.push(...parts)
+  }
+  return { names, purposes }
+}
+
 function searchDocument(product: Product): SearchDocument {
   const cached = documentCache.get(product)
   if (cached) return cached
+  const { names, purposes } = splitPurpose([product.name, ...product.nameParts])
+  const phrase = normalizeText([product.name, ...product.categoryPath].join(' '))
+  const category = field(product.categoryPath, 3)
   const doc: SearchDocument = {
     code: normalizeText(product.id).replace(/ /g, ''),
-    phrase: normalizeText([product.name, ...product.categoryPath].join(' ')),
-    fields: [
-      field([product.name, ...product.nameParts], 4),
-      field(product.categoryPath, 3),
-      field(product.tags, 2),
-    ],
+    phrase,
+    stemPhrase: phrase.split(' ').map(rootOf).join(' '),
+    fields: [field(names, 4), field(purposes, PURPOSE_WEIGHT), category, field(product.tags, 2)],
+    categoryWords: category.words,
+    consumable: CONSUMABLE_CATEGORIES.has(product.categorySlug),
   }
   documentCache.set(product, doc)
   return doc
 }
 
-/** Sorgu kelimeleri (bağlaçlar atılır; sorgu yalnız bağlaçsa korunur), katlanmış hale göre tekil */
+/** Sorgu kelimeleri: bağlaçlar ve marka adı atılır (sorgu yalnız bunlardansa korunur), katlanmış hale göre tekil */
 function searchTokens(query: string): SearchWord[] {
   const words = splitWords(query)
-  const meaningful = words.filter((word) => !STOP_WORDS.has(word.folded))
+  const meaningful = words.filter((word) => !STOP_WORDS.has(word.folded) && !BRAND_WORDS.has(word.folded))
   const unique = new Map<string, SearchWord>()
   for (const word of meaningful.length > 0 ? meaningful : words) if (!unique.has(word.folded)) unique.set(word.folded, word)
   return [...unique.values()]
+}
+
+/** Arama sorgusunun kelimeleri (searchProducts ile aynı: bağlaç / marka atılmış, tekil) */
+export function searchQueryTokens(query: string): SearchWord[] {
+  return searchTokens(query)
 }
 
 function commonPrefixLength(a: string, b: string): number {
@@ -352,7 +480,21 @@ export function wordMatchLevel(word: string, token: string): number {
 }
 
 /**
- * Kelime puanı = düzey × alan ağırlığı. Eşleşme yalnızca Türkçe karakterler katlanınca oluşuyorsa (ör. "çam" ↔ "cam")
+ * Arama kelimesi eşleşme düzeyi: wordMatchLevel + çekim eki toleransı — kökleri ortak iki kelime tam eşleşir (3):
+ * "makineleri" ↔ "makinesi", "buzdolapları" ↔ "buzdolabı", "ocaklar" ↔ "ocak", "setleri" ↔ "seti".
+ * `raw`: yazıldığı gibi (Türkçe harfler korunur), `folded`: harfler katlanmış.
+ */
+export function searchWordLevel(word: SearchWord, token: SearchWord, spelling: 'raw' | 'folded' = 'folded'): number {
+  const raw = spelling === 'raw'
+  const level = raw ? wordMatchLevel(word.raw, token.raw) : wordMatchLevel(word.folded, token.folded)
+  if (level === 3) return 3
+  const wordForms = raw ? word.rawForms : word.foldedForms
+  const tokenForms = raw ? token.rawForms : token.foldedForms
+  return tokenForms.some((form) => wordForms.includes(form)) ? 3 : level
+}
+
+/**
+ * Kelime puanı = düzey × alan ağırlığı. Eşleşme yalnızca Türkçe harfler katlanınca oluşuyorsa (ör. "çam" ↔ "cam")
  * puan yarıya iner: yazıldığı gibi eşleşen sonuçlar önce gelir, katlanmış eşleşmeler yine de bulunur.
  */
 function tokenScore(doc: SearchDocument, token: SearchWord): number {
@@ -362,9 +504,9 @@ function tokenScore(doc: SearchDocument, token: SearchWord): number {
   let best = folded.length >= 3 && /\d/.test(folded) && doc.code.includes(folded) ? 15 : 0
   for (const entry of doc.fields) {
     for (const word of entry.words) {
-      const level = wordMatchLevel(word.folded, folded)
+      const level = searchWordLevel(word, token)
       if (level === 0) continue
-      const asTyped = wordMatchLevel(word.raw, token.raw) >= level
+      const asTyped = searchWordLevel(word, token, 'raw') >= level
       best = Math.max(best, level * entry.weight * (asTyped ? 1 : 0.5))
     }
   }
@@ -377,16 +519,19 @@ export interface SearchHit<T> {
 }
 
 /**
- * Ürün araması: ad, ad parçaları, ürün kodu, kategori adları ve etiketlerde; Türkçe karakter duyarsız.
- * Her sorgu kelimesi en az bir alanda eşleşmelidir (VE). Puan: kod tam eşleşme 100, kod öneki 40;
- * ad ×4, kategori ×3, etiket ×2 (tam 3 / önek 2 / gevşek 1; yalnız katlanınca eşleşen ×0,5); tüm sorgu adda geçiyorsa +5.
- * Sonuç puana göre azalan, eşitlikte popülerliğe göre sıralıdır.
+ * Ürün araması: ad, ad parçaları, ürün kodu, kategori adları ve etiketlerde; Türkçe karakter ve çekim eki duyarsız
+ * ("ocaklar" = "ocak", "buzdolapları" = "buzdolabı"; I / ı / İ / i aynı harf). Marka adı ("profilo") yok sayılır.
+ * Her sorgu kelimesi en az bir alanda eşleşmelidir (VE). Puan: kod tam eşleşme 100, kod öneki 40; ad ×4, kategori ×3,
+ * etiket ×2, "X için Y" adında X ×1 (tam / aynı kök 3, önek 2, gevşek 1; yalnız katlanınca eşleşen ×0,5); tüm sorgu
+ * (ya da kökleri) adda geçiyorsa +5. Sorgu bir cihaz kategorisinin adıysa (kategori benzeri: "buzdolapları",
+ * "ocaklar") sarf ürünlerinin puanı yarıya iner. Sonuç puana göre azalan, eşitlikte popülerliğe göre sıralıdır.
  */
 export function searchProducts<T extends Product>(products: readonly T[], query: string): SearchHit<T>[] {
   const tokens = searchTokens(query)
   if (tokens.length === 0) return []
   const phrase = tokens.map((token) => token.folded).join(' ')
-  const hits: SearchHit<T>[] = []
+  const stemPhrase = tokens.map((token) => rootOf(token.folded)).join(' ')
+  const matched: { item: T; doc: SearchDocument; score: number }[] = []
   for (const product of products) {
     const doc = searchDocument(product)
     let score = 0
@@ -400,59 +545,27 @@ export function searchProducts<T extends Product>(products: readonly T[], query:
       score += value
     }
     if (!matchedAll) continue
-    if (tokens.length > 1 && doc.phrase.includes(phrase)) score += 5
-    hits.push({ item: product, score })
+    if (tokens.length > 1 && (doc.phrase.includes(phrase) || doc.stemPhrase.includes(stemPhrase))) score += 5
+    matched.push({ item: product, doc, score })
   }
-  return hits.sort(
-    (a, b) => b.score - a.score || b.item.popularity - a.item.popularity || nameCollator.compare(a.item.id, b.item.id),
+  const categoryLike = matched.some(
+    ({ doc }) => !doc.consumable && tokens.every((token) => doc.categoryWords.some((word) => searchWordLevel(word, token) >= 2)),
   )
+  return matched
+    .map(({ item, doc, score }): SearchHit<T> => ({ item, score: categoryLike && doc.consumable ? score * CONSUMABLE_FACTOR : score }))
+    .sort((a, b) => b.score - a.score || b.item.popularity - a.item.popularity || nameCollator.compare(a.item.id, b.item.id))
 }
 
-/** Adı sorgunun tüm kelimeleriyle eşleşen kategoriler (order sırasıyla) */
+/** Adı sorgunun tüm kelimeleriyle eşleşen kategoriler (order sırasıyla; çekim eki duyarsız, marka adı yok sayılır) */
 export function matchCategories(categories: readonly Category[], query: string): Category[] {
-  const tokens = tokenize(query)
+  const tokens = searchTokens(query)
   if (tokens.length === 0) return []
   return categories
     .filter((category) => {
-      const words = normalizeText(category.name).split(' ')
-      return tokens.every((token) => words.some((word) => wordMatchLevel(word, token) > 0))
+      const words = splitWords(category.name)
+      return tokens.every((token) => words.some((word) => searchWordLevel(word, token) > 0))
     })
     .sort((a, b) => a.order - b.order)
-}
-
-/**
- * Arama önerisi anahtar kelimeleri: kategori adları, ürün tipleri (ad ilk parçası) ve etiketler arasından
- * tüm sorgu kelimeleriyle eşleşenler. Sorguyla başlayanlar önce, sonra daha çok ürüne ait olanlar, sonra kısa olanlar.
- */
-export function suggestKeywords(products: readonly Product[], categories: readonly Category[], query: string, limit = 5): string[] {
-  const tokens = tokenize(query)
-  if (tokens.length === 0) return []
-  const phrase = tokens.join(' ')
-  const pool = new Map<string, { text: string; weight: number }>()
-  const add = (raw: string, weight: number): void => {
-    const text = raw.replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr-TR')
-    const key = normalizeText(text)
-    if (key === '' || text.length > 40) return
-    const entry = pool.get(key)
-    if (entry) entry.weight += weight
-    else pool.set(key, { text, weight })
-  }
-  for (const category of categories) add(category.name, 3)
-  for (const product of products) {
-    const [type] = product.nameParts
-    if (type) add(type, 2)
-    for (const tag of product.tags) add(tag, 1)
-  }
-  const candidates: { text: string; weight: number; starts: boolean; length: number }[] = []
-  for (const [key, entry] of pool) {
-    const words = key.split(' ')
-    if (!tokens.every((token) => words.some((word) => wordMatchLevel(word, token) >= 2))) continue
-    candidates.push({ text: entry.text, weight: entry.weight, starts: key.startsWith(phrase), length: key.length })
-  }
-  candidates.sort(
-    (a, b) => Number(b.starts) - Number(a.starts) || b.weight - a.weight || a.length - b.length || nameCollator.compare(a.text, b.text),
-  )
-  return candidates.slice(0, limit).map((candidate) => candidate.text)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
