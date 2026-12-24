@@ -8,11 +8,19 @@
  *
  * - Aynı sayfada yalnız sorgu değişirse (filtre, sıralama, sayfalama) kaydırma yapılmaz — listeleme sayfaları kendi odak
  *   ve kaydırma yönetimini yapar.
- * - Aynı sayfadaki çapa geçişleri (#bolum) CSS'teki yumuşak kaydırmayı kullanır; `scroll-padding-top` + `scroll-margin-top`
- *   kadar boşluk bırakılır (yapışkan header altında kalmasın).
+ * - Aynı sayfadaki çapa geçişleri (#bolum) CSS'teki yumuşak kaydırmayı kullanır; hedefin üstünde html `scroll-padding-top`
+ *   + hedefin `scroll-margin-top` değeri kadar boşluk bırakılır (yapışkan header altında kalmasın).
+ * - `scroll-padding-top` header'ın o anki yüksekliğini izler (main.css): tam boy AppHeader varken tam yükseklik + 1rem,
+ *   kompaktken ve AppHeader'sız düzenlerde kompakt yükseklik + 1rem. `hashOffset` değeri kaydırma anındaki hesaplanmış
+ *   stilden okur. Header kaydırma sırasında küçülürse içerik de o kadar yukarı kayar ve hedef kompakt header'ın altına
+ *   oturur; pay ve hedefin belge konumu birlikte değiştiğinden hedef konum küçülmeden önce ya da sonra hesaplansa aynıdır.
+ * - Anlık atlamalarda (yeni sayfa, geri/ileri, azaltılmış harekette sayfa içi çapa) tarayıcının kaydırma sabitlemesi birkaç
+ *   kare kapatılır (`holdDocumentScrollAnchoring`, `<html>` + `<body>`): atlamadan sonra header küçülünce içerik de yumuşak kaydırmadaki gibi yukarı
+ *   kayar. Çapa hedefi kompakt header'ın altına oturur, geri dönülen sayfa kaydedildiği görünümle açılır.
  */
 import type { RouterConfig } from '@nuxt/schema'
 import { START_LOCATION, type RouteLocationNormalized, type RouterScrollBehavior } from 'vue-router'
+import { holdDocumentScrollAnchoring } from '~/utils/scroll-anchoring'
 
 type ScrollResult = Awaited<ReturnType<RouterScrollBehavior>>
 type SavedPosition = Parameters<RouterScrollBehavior>[2]
@@ -34,6 +42,7 @@ function hashOffset(selector: string): number {
 
 /** Yeni sayfaya geçildiğinde hedef konum: kayıtlı konum → çapa → sayfa başı (hepsi animasyonsuz). */
 function pagePosition(to: RouteLocationNormalized, savedPosition: SavedPosition): ScrollResult {
+  holdDocumentScrollAnchoring()
   if (savedPosition) return { ...savedPosition, behavior: 'instant' }
   if (to.hash) return { el: to.hash, top: hashOffset(to.hash), behavior: 'instant' }
   return { left: 0, top: 0, behavior: 'instant' }
@@ -52,7 +61,11 @@ export default {
 
     if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
       if (from.hash && !to.hash) return { left: 0, top: 0 }
-      if (to.hash) return { el: to.hash, top: hashOffset(to.hash) }
+      if (to.hash) {
+        // Azaltılmış harekette (main.css: scroll-behavior auto) kaydırma anlıktır → yeni sayfadaki gibi sabitleme kapatılır
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) holdDocumentScrollAnchoring()
+        return { el: to.hash, top: hashOffset(to.hash) }
+      }
       return false
     }
 
