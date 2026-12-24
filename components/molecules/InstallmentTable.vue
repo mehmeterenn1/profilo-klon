@@ -112,9 +112,13 @@ function onRowClick(event: MouseEvent, months: number): void {
   line-height: var(--lh-tight);
 }
 
+/*
+ * Hücre boşluğu: 720px altında yatayda 8px — ödeme adımındaki seçilebilir tablo (radyo sütunu + 3 sütun, 6 haneli
+ * tutarlar) 375px'te ~307px'lik kartın içine yan kaydırmadan sığar; ≥720 12px 16px.
+ */
 .installment-table__table th,
 .installment-table__table td {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-2);
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: middle;

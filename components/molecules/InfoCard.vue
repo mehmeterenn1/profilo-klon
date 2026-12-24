@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
  * InfoCard — Profilo bilgi kartı (Müşteri Hizmetleri, Tüm Ürünler, Kampanyalar, Yetkili Satıcılar ...).
- * Beyaz kart: turuncu ikon (32px), yarı kalın başlık, açıklama ve altta mavi "Ayrıntılı Bilgi" + chevron bağlantısı.
+ * Beyaz kart: turuncu ikon (2rem; akışkan köklü sayfalarda kökle ölçeklenir), yarı kalın başlık, açıklama ve altta mavi "Ayrıntılı Bilgi" + chevron bağlantısı.
  * Bağlantı "genişletilmiş bağlantı" olarak kartın tamamını kaplar (tamamı tıklanabilir); klavye odağında halka kartı çevreler.
  * Başlık h3'tür (InfoCardsSection bölüm başlığının altında).
  * `samePage`: bağlantı bulunulan sayfadaki bir bölüme gidiyorsa (yalnız sorgu/çapa farkı) `aria-current` bastırılır —
  * vue-router tam eşleşmede sorguyu ve çapayı yok saydığı için aksi hâlde ekran okuyucu "geçerli sayfa" der.
+ * `iconStrokeWidth`: ikon çizgi kalınlığı (24 birimlik alanda; vars. 1.5). Profilo sayfa sonu bilgi kartları 2 kullanır.
  */
 import { useId } from 'vue'
 import type { IconName } from '~/utils/icons'
@@ -18,8 +19,9 @@ withDefaults(
     to: string
     linkLabel?: string
     samePage?: boolean
+    iconStrokeWidth?: number
   }>(),
-  { linkLabel: 'Ayrıntılı Bilgi', samePage: false },
+  { linkLabel: 'Ayrıntılı Bilgi', samePage: false, iconStrokeWidth: 1.5 },
 )
 
 const titleId = useId()
@@ -27,12 +29,12 @@ const titleId = useId()
 
 <template>
   <article class="info-card" :aria-labelledby="titleId">
-    <BaseIcon class="info-card__icon" :name="icon" :size="32" :stroke-width="1.5" />
+    <BaseIcon class="info-card__icon" :name="icon" size="2rem" :stroke-width="iconStrokeWidth" />
     <h3 :id="titleId" class="info-card__title">{{ title }}</h3>
     <p class="info-card__text">{{ text }}</p>
     <NuxtLink :to="to" class="info-card__link" v-bind="samePage ? { 'aria-current': 'false' } : {}">
       <span>{{ linkLabel }}<span class="visually-hidden">: {{ title }}</span></span>
-      <BaseIcon class="info-card__chevron" name="chevron-right" :size="18" />
+      <BaseIcon class="info-card__chevron" name="chevron-right" size="1.125rem" />
     </NuxtLink>
   </article>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * DrawerShell — yandan / alttan kayan çekmece kabuğu (mini sepet, mobil menü, mobil filtre, arama).
+ * DrawerShell — yandan / alttan kayan çekmece kabuğu (mini sepet, mobil menü, mobil filtre; arama katmanı kendi
+ * Teleport'unu kullanır).
  *
  * - `<Teleport to="#teleports">`; karartma `fade`, panel `side`'a göre `slide-left` / `slide-right`
  *   ya da alttan kayma geçişiyle açılır.
@@ -10,7 +11,12 @@
  * - Esc, karartmaya tıklama ve "×" → `close` yayar. Açıkken odak tuzağı + sayfa kaydırma kilidi;
  *   kapanınca odak tetikleyiciye döner.
  * - Gövde kendi içinde kayar; `footer` slotu altta sabittir (iOS güvenli alan boşluğu dahil).
- * - `width` (ör. "22rem") tablet ve üstünde yan çekmecenin genişliğidir; mobilde yan çekmece tam ekrandır.
+ * - `width` (ör. "22rem") tablet ve üstünde yan çekmecenin genişliğidir. <720 her yan çekmece en çok
+ *   `--drawer-width-mobile` (21.5rem; Profilo filtre ve menü çekmeceleri 375px'te 344px — solda 31px karartma görünür),
+ *   daha dar `width` verilirse o; görünür alanı hiçbir zaman aşmaz.
+ * - `variant="menu"` (Profilo menü çekmecesi): hafif karartma (%10), gölgesiz panel, çizgisiz başlık — başlık
+ *   üst boşluğu mobil/tablet 1.5rem, ≥1200 2rem (kapatma düğmesi y=32), içerik üst boşluğu 0.5rem / ≥720 1rem;
+ *   genişlik değişimi (≥1200 yan yana sütunlar) yumuşak geçişle olur.
  */
 import { computed, ref, useId } from 'vue'
 import { useFocusTrap } from '~/composables/useFocusTrap'
@@ -24,8 +30,9 @@ const props = withDefaults(
     title?: string
     side?: DrawerSide
     width?: string
+    variant?: 'default' | 'menu'
   }>(),
-  { title: undefined, side: 'right', width: undefined },
+  { title: undefined, side: 'right', width: undefined, variant: 'default' },
 )
 
 const emit = defineEmits<{ close: [] }>()
@@ -71,7 +78,13 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <Teleport to="#teleports">
     <Transition name="fade">
-      <div v-if="open" class="drawer-shell__overlay" aria-hidden="true" @click="requestClose" />
+      <div
+        v-if="open"
+        class="drawer-shell__overlay"
+        :class="`drawer-shell__overlay--${variant}`"
+        aria-hidden="true"
+        @click="requestClose"
+      />
     </Transition>
 
     <Transition :name="transitionName">
@@ -79,7 +92,7 @@ function onKeydown(event: KeyboardEvent): void {
         v-if="open"
         ref="panel"
         class="drawer-shell"
-        :class="`drawer-shell--${side}`"
+        :class="[`drawer-shell--${side}`, `drawer-shell--${variant}`]"
         :style="panelStyle"
         role="dialog"
         aria-modal="true"
@@ -131,11 +144,12 @@ function onKeydown(event: KeyboardEvent): void {
   outline: none;
 }
 
+/* <720 (Profilo): yan çekmeceler en çok 21.5rem; daha dar bir `width` verilirse o */
 .drawer-shell--left,
 .drawer-shell--right {
   top: 0;
   bottom: 0;
-  width: 100%;
+  width: min(100%, var(--drawer-width), var(--drawer-width-mobile));
 }
 
 .drawer-shell--left {
@@ -233,6 +247,40 @@ function onKeydown(event: KeyboardEvent): void {
 @media (min-width: 1200px) {
   .drawer-shell--bottom {
     max-height: 75dvh;
+  }
+}
+
+/* ---- variant="menu": Profilo menü çekmecesi ölçüleri ---- */
+.drawer-shell__overlay--menu {
+  background: var(--color-overlay-light);
+}
+
+.drawer-shell--menu {
+  box-shadow: none;
+  transition: width 300ms var(--ease-profilo);
+}
+
+.drawer-shell--menu .drawer-shell__header {
+  align-items: flex-start;
+  min-height: 4.5rem;
+  padding: var(--space-6) var(--space-3) 0 var(--space-4);
+  border-bottom: 0;
+}
+
+.drawer-shell--menu .drawer-shell__body {
+  padding-top: var(--space-2);
+}
+
+@media (min-width: 720px) {
+  .drawer-shell--menu .drawer-shell__body {
+    padding-top: var(--space-4);
+  }
+}
+
+@media (min-width: 1200px) {
+  .drawer-shell--menu .drawer-shell__header {
+    min-height: 5rem;
+    padding: var(--space-8) var(--space-6) 0;
   }
 }
 </style>

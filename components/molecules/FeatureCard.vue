@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /**
- * FeatureCard — ana sayfa özellik kartı (FeatureSlider) ve seri/bilgi sayfalarındaki tanıtım kartları.
- * 4:3 görsel + başlık + metin + isteğe bağlı CTA (`to` verilirse; Profilo gibi turuncu çerçeveli 32px buton,
- * etiket `ctaLabel`, vars. "Daha fazla bilgi"; erişilebilir ad "<etiket>: <başlık>").
- * `to` varsa görsel de aynı sayfaya gider (fare kullanıcıları için; klavye sırasında tek bağlantı kalır).
+ * FeatureCard — ana sayfa özellik kartı (FeatureSlider).
+ * 4:3 görsel + başlık + metin. `to` verilirse kart bağlantıdır:
+ * - `ctaLabel` de verilirse Profilo gibi turuncu çerçeveli CTA düğmesi (erişilebilir ad "<etiket>: <başlık>");
+ * - `ctaLabel` yoksa görünür düğme çizilmez (Profilo'daki düğmesiz bilgi kartları), bağlantı başlıktadır.
+ * Her iki durumda da bağlantının görünmez katmanı metin alanının tamamını kaplar; görsel de aynı sayfaya gider
+ * (fare kullanıcıları için; klavye sırasında kart başına tek bağlantı kalır).
  */
 import { useId } from 'vue'
 
@@ -15,14 +17,14 @@ withDefaults(
     to?: string
     ctaLabel?: string
   }>(),
-  { to: undefined, ctaLabel: 'Daha fazla bilgi' },
+  { to: undefined, ctaLabel: undefined },
 )
 
 const titleId = useId()
 </script>
 
 <template>
-  <article class="feature-card" :aria-labelledby="titleId">
+  <article class="feature-card" :class="{ 'feature-card--link': to }" :aria-labelledby="titleId">
     <NuxtLink v-if="to" :to="to" class="feature-card__media" tabindex="-1" aria-hidden="true">
       <BaseImage class="feature-card__image" :src="image" :alt="title" ratio="4/3" fit="cover" />
     </NuxtLink>
@@ -31,14 +33,17 @@ const titleId = useId()
     </div>
 
     <div class="feature-card__body">
-      <h3 :id="titleId" class="feature-card__title">{{ title }}</h3>
+      <h3 :id="titleId" class="feature-card__title">
+        <NuxtLink v-if="to && !ctaLabel" :to="to" class="feature-card__title-link">{{ title }}</NuxtLink>
+        <template v-else>{{ title }}</template>
+      </h3>
       <p class="feature-card__text">{{ text }}</p>
       <BaseButton
-        v-if="to"
+        v-if="to && ctaLabel"
         class="feature-card__cta"
         :to="to"
         variant="outline"
-        size="sm"
+        size="sm-md-wide"
         :aria-label="`${ctaLabel}: ${title}`"
       >
         {{ ctaLabel }}
@@ -64,17 +69,8 @@ const titleId = useId()
   background: var(--color-surface-alt);
 }
 
-.feature-card__image {
-  transition: transform var(--transition);
-}
-
-@media (hover: hover) {
-  a.feature-card__media:hover .feature-card__image {
-    transform: scale(1.03);
-  }
-}
-
 .feature-card__body {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -90,33 +86,43 @@ const titleId = useId()
   overflow-wrap: break-word;
 }
 
+.feature-card__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
 .feature-card__text {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-normal);
 }
 
-/* Profilo ikincil CTA: turuncu çerçeveli 32px buton, 12px kalın metin (kartın dibine hizalı);
-   görünmez genişletme ile 44px dokunma alanı */
+/* Profilo ikincil CTA = BaseButton `sm-md-wide` (turuncu çerçeveli; 1600px altında S 32px, 12/16 yarı kalın,
+   ≥1600 M 48px, 14/20; kartın dibine hizalı) */
 .feature-card .feature-card__cta {
-  --btn-height: 2rem;
-  --btn-padding-x: var(--space-4);
-
+  position: static;
   margin-top: auto;
-  padding-block: 0;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
 }
 
-.feature-card .feature-card__cta::after {
+/* Genişletilmiş bağlantı: bağlantının (başlık ya da CTA) tıklama alanı metin alanının tamamı */
+.feature-card .feature-card__cta::after,
+.feature-card__title-link::after {
   position: absolute;
-  inset: -0.375rem 0;
+  inset: 0;
   content: '';
 }
 
-/* Metinle buton arasında en az 16px (8px boşluk + 8px gap) */
+.feature-card__title-link:focus-visible {
+  outline: none;
+}
+
+.feature-card__title-link:focus-visible::after {
+  box-shadow: var(--focus-ring);
+}
+
+/* Metinle buton arasında en az 24px (Profilo: metin grubu – düğme arası 1.5rem) */
 .feature-card__text:has(+ .feature-card__cta) {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-4);
 }
 
 @media (min-width: 1200px) {

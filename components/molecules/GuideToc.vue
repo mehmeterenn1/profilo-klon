@@ -1,13 +1,19 @@
 <script setup lang="ts">
 /**
- * GuideToc — "Bu rehberde" içindekiler kutusu (molekül: yalnız props; store/API kullanmaz).
+ * GuideToc — rehber içindekiler listesi (molekül: yalnız props; store/API kullanmaz).
  *
- * - Sayfa içi çapalar (`<a href="#bolum">`, terms/privacy sayfalarındaki .info-toc görünümü): yumuşak kaydırma ve
- *   yapışkan header payı global CSS'ten (html `scroll-padding-top`) ve bölümün `scroll-margin-top` değerinden gelir.
+ * Profilo rehber sayfasındaki (eski şablon) bölüm bağlantıları: açık gri zeminli, köşesi 5px yuvarlatılmış düğme
+ * görünümlü sayfa içi çapalar — kalın 16/24 mavi metin, solda aşağı ok. Profilo gibi <900 tek sütun (768'de 747px),
+ * ≥900 iki sütun (1024'te 488 + 20 + 488, 1440'ta 515 + 20 + 515). Yalnız rehber detayında kullanılır; 600 / 900px
+ * kırılımları Profilo eski şablonundan gelir (izinli ek kırılımlar).
+ * - Profilo'da listenin çoğu rehberde görünür başlığı yoktur: varsayılan olarak başlık çizilmez, `<nav>` erişilebilir
+ *   adını `aria-label` ile `title` değerinden alır ("Bu rehberde"). `showTitle`: başlık görünür olur ve `<nav>` adını
+ *   ondan alır (Profilo bulaşık makinesi / ocak rehberlerindeki liste başlığı: mavi yarı kalın, 20px alt boşluk;
+ *   <600 16/20.8, ≥600 18/23.4 — Profilo'da 599 → 600px'te büyür).
+ * - Yumuşak kaydırma ve yapışkan header payı global CSS'ten (html `scroll-padding-top`) ve bölümün `scroll-margin-top`
+ *   değerinden gelir.
  * - `activeId`: ekranda okunan bölümün bağlantısı vurgulanır ve `aria-current="location"` taşır. Değeri sayfa istemcide
  *   (IntersectionObserver) hesaplar; ilk render'da boştur → SSG çıktısı deterministik kalır.
- * - `placement="aside"`: 1200px ve üzerinde dar yan sütuna sığan tek sütunlu liste (yapışkan konumu sayfa verir);
- *   daha dar ekranlarda satır içi kutu (720px ve üzerinde iki sütun).
  */
 import { useId } from 'vue'
 import type { GuideTocItem } from '~/types'
@@ -15,20 +21,27 @@ import type { GuideTocItem } from '~/types'
 withDefaults(
   defineProps<{
     items: GuideTocItem[]
+    /** Görünür başlık (`showTitle`) ya da yalnız erişilebilir ad */
     title?: string
+    /** Başlık görünür olsun (varsayılan: görünür başlık yok, ad `aria-label` ile verilir) */
+    showTitle?: boolean
     activeId?: string
-    placement?: 'inline' | 'aside'
   }>(),
-  { title: 'Bu rehberde', activeId: '', placement: 'inline' },
+  { title: 'Bu rehberde', showTitle: false, activeId: '' },
 )
 
 const titleId = useId()
 </script>
 
 <template>
-  <nav v-if="items.length > 0" class="guide-toc" :class="`guide-toc--${placement}`" :aria-labelledby="titleId">
-    <h2 :id="titleId" class="guide-toc__title">{{ title }}</h2>
-    <ol class="guide-toc__list">
+  <nav
+    v-if="items.length > 0"
+    class="guide-toc"
+    :aria-labelledby="showTitle ? titleId : undefined"
+    :aria-label="showTitle ? undefined : title"
+  >
+    <h2 v-if="showTitle" :id="titleId" class="guide-toc__title">{{ title }}</h2>
+    <ul class="guide-toc__list">
       <li v-for="item in items" :key="item.id" class="guide-toc__item">
         <a
           :href="`#${item.id}`"
@@ -36,84 +49,89 @@ const titleId = useId()
           :class="{ 'guide-toc__link--active': item.id === activeId }"
           :aria-current="item.id === activeId ? 'location' : undefined"
         >
-          {{ item.title }}
+          <BaseIcon name="arrow-down" :size="18" :stroke-width="2" class="guide-toc__icon" />
+          <span>{{ item.title }}</span>
         </a>
       </li>
-    </ol>
+    </ul>
   </nav>
 </template>
 
 <style scoped>
-.guide-toc {
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
+/* Görünür başlık (Profilo h3.a-heading): mavi yarı kalın, 20px alt boşluk, alt çizgisiz */
 .guide-toc .guide-toc__title {
-  margin: 0;
-  color: var(--color-text);
+  margin: 0 0 1.25rem;
+  color: var(--color-brand);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.3;
 }
 
 .guide-toc__list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--space-8);
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-5);
-  list-style: decimal;
-}
-
-.guide-toc__item {
   margin: 0;
-  color: var(--color-text-secondary);
-  line-height: var(--lh-normal);
+  padding: 0;
+  list-style: none;
+  column-gap: var(--space-5);
 }
 
+.guide-toc .guide-toc__item {
+  margin: 0 0 0.3125rem;
+  break-inside: avoid;
+}
+
+/* Profilo: 44px yükseklik, iç boşluk 10 10 10 35px, #e9ecee benzeri açık gri zemin, 5px köşe */
 .guide-toc__link {
-  display: inline-flex;
-  align-items: center;
+  position: relative;
+  display: block;
   min-height: 2.75rem;
+  padding: 0.625rem 0.625rem 0.625rem 2.1875rem;
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, var(--color-border) 70%, var(--color-surface));
   color: var(--color-brand);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  line-height: 1.5rem;
+  text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.guide-toc__icon {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.5rem;
 }
 
 @media (hover: hover) {
   .guide-toc__link:hover {
+    background: var(--color-border);
     color: var(--color-brand-dark);
   }
 }
 
-.guide-toc .guide-toc__link--active {
-  color: var(--color-text);
-  font-weight: var(--fw-semibold);
-  text-decoration: none;
+.guide-toc__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-@media (min-width: 720px) {
-  .guide-toc {
-    padding: var(--space-6);
+/* Profilo eski şablon: başlık 600px'ten itibaren 18/23.4 */
+@media (min-width: 600px) {
+  .guide-toc .guide-toc__title {
+    font-size: 1.125rem;
   }
+}
 
+/* Profilo eski şablon: ≥900 iki sütun (sütun arası 20px) */
+@media (min-width: 900px) {
   .guide-toc__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    columns: 2;
   }
 }
 
-@media (min-width: 1200px) {
-  .guide-toc--aside .guide-toc__list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .guide-toc--aside .guide-toc__link {
-    min-height: 2.5rem;
-    font-size: var(--fs-sm);
-  }
+/* Okunan bölüm (yalnız istemci): koyu mavi metin + biraz daha koyu zemin */
+.guide-toc .guide-toc__link--active {
+  background: var(--color-border);
+  color: var(--color-brand-dark);
 }
 </style>

@@ -1,139 +1,102 @@
 <script setup lang="ts">
 /**
- * HighlightCard — ürün detayındaki "Öne Çıkanlar" kartı (Profilo referansı).
- * Çerçevesiz açık mavi-gri (#eff3f9) zeminde büyük başlık (masaüstü 28px) ve hemen altında açıklama (masaüstü 20px);
- * sağ alttaki ince turuncu "+" (dairesiz, 44px dokunma alanı) ayrıntı metnini açar/kapatır
- * (aria-expanded + aria-controls; açıkken ikon "−" olur). Ayrıntı DOM'da kalır (v-show) → SSR/SEO içeriği korunur.
+ * HighlightCard — ürün detayındaki "Öne Çıkanlar" kutucuğu (Profilo özellik kutucuğu).
+ * Çerçevesiz açık mavi-gri (#eff3f9) zeminde yalnız büyük başlık (mobil 20px / 28px, tablet 24px / 32px, ≥1200 28px / 36px)
+ * ve sağ altta 24px turuncu "+". Kutucuğun tamamı tek düğmedir: tıklanınca `open` yayar; açıklama ve ayrıntı metni
+ * üst bileşenin açtığı pencerede gösterilir (Profilo: kutucuk ayrıntı penceresini açar). Molekül: yalnız props / emits.
  */
-import { ref, useId } from 'vue'
 import type { ProductHighlight } from '~/types'
 
-defineProps<{
+const props = defineProps<{
   highlight: ProductHighlight
 }>()
 
-const open = ref(false)
-const titleId = useId()
-const detailId = useId()
-
-function toggle(): void {
-  open.value = !open.value
-}
+const emit = defineEmits<{
+  open: [highlight: ProductHighlight]
+}>()
 </script>
 
 <template>
-  <article class="highlight-card" :class="{ 'highlight-card--open': open }" :aria-labelledby="titleId">
-    <h3 :id="titleId" class="highlight-card__title">{{ highlight.title }}</h3>
-    <p class="highlight-card__description">{{ highlight.description }}</p>
-    <Transition name="fade">
-      <p v-show="open" :id="detailId" class="highlight-card__detail">{{ highlight.detail }}</p>
-    </Transition>
-    <button
-      v-if="highlight.detail"
-      type="button"
-      class="highlight-card__toggle"
-      :aria-expanded="open ? 'true' : 'false'"
-      :aria-controls="detailId"
-      :aria-label="`Ayrıntılar: ${highlight.title}`"
-      @click="toggle"
-    >
-      <BaseIcon :name="open ? 'minus' : 'plus'" :size="18" :stroke-width="2" />
-    </button>
-  </article>
+  <button type="button" class="highlight-card" aria-haspopup="dialog" @click="emit('open', props.highlight)">
+    <span class="highlight-card__title">{{ highlight.title }}</span>
+    <span class="visually-hidden">: ayrıntıları göster</span>
+    <BaseIcon class="highlight-card__icon" name="plus" :size="24" :stroke-width="1.5" />
+  </button>
 </template>
 
 <style scoped>
+/*
+ * Profilo ölçüleri: yükseklik içerikten gelir (satırdaki kutucuklar en uzununa uzar) — üst boşluk + başlık + başlıktan "+"ya
+ * 28 / 40 / 56px + 24px ikon + alt boşluk (mobil 24px 16px 16px, ≥1200 32px 24px 24px). Ör. 768'de 6 satırlık başlık 296px,
+ * 1440'ta 3 satırlık başlık 244px. En az yükseklik 3 satırlık başlık kadardır (kısa başlıklı ürünlerde kutucuk basık kalmasın;
+ * Profilo başlıkları cümle uzunluğundadır).
+ */
 .highlight-card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  justify-content: space-between;
+  gap: 1.75rem;
+  width: 100%;
   height: 100%;
-  min-width: 0;
   min-height: 11rem;
-  padding: var(--space-6) var(--space-4) calc(var(--space-4) + 2.75rem);
+  padding: var(--space-6) var(--space-4) var(--space-4);
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
   color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
 }
 
-/* Referans: kartın ana metni büyük ve yarı kalın (mobil 20px → masaüstü 28px) */
 .highlight-card__title {
-  color: var(--color-text);
+  min-width: 0;
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: 1.3;
+  line-height: 1.75rem;
   overflow-wrap: break-word;
 }
 
-.highlight-card__description {
-  color: var(--color-text);
-  font-size: var(--fs-md);
-  line-height: 1.45;
-}
-
-.highlight-card__detail {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border-blue);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-
-/* İnce turuncu "+" (dairesiz); görünür ikon küçük, dokunma alanı 44px */
-.highlight-card__toggle {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-sm);
-  background: none;
+.highlight-card__icon {
+  flex-shrink: 0;
+  align-self: flex-end;
   color: var(--color-primary-strong);
-  transition: color var(--transition-fast);
-}
-
-.highlight-card__toggle:focus-visible {
-  box-shadow: var(--focus-ring);
+  transition: transform var(--transition-fast);
 }
 
 @media (hover: hover) {
-  .highlight-card__toggle:hover {
-    color: var(--color-primary-dark);
+  .highlight-card:hover .highlight-card__icon {
+    transform: rotate(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlight-card__icon {
+    transition: none;
   }
 }
 
 @media (min-width: 720px) {
   .highlight-card {
-    padding: var(--space-6) var(--space-6) calc(var(--space-4) + 2.75rem);
+    gap: var(--space-10);
+    min-height: 12.5rem;
   }
 
   .highlight-card__title {
     font-size: var(--fs-xl);
+    line-height: 2rem;
   }
 }
 
 @media (min-width: 1200px) {
   .highlight-card {
+    gap: 3.5rem;
     min-height: 15.25rem;
-    padding: var(--space-8) var(--space-6) calc(var(--space-6) + 2.75rem);
+    padding: var(--space-8) var(--space-6) var(--space-6);
   }
 
   .highlight-card__title {
     font-size: var(--fs-2xl);
-  }
-
-  .highlight-card__description {
-    font-size: var(--fs-lg);
-  }
-
-  .highlight-card__toggle {
-    right: var(--space-3);
-    bottom: var(--space-3);
+    line-height: 2.25rem;
   }
 }
 </style>

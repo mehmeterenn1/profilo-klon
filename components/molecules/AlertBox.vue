@@ -5,7 +5,8 @@
  * - Sol kenarda renkli şerit + ikon + (isteğe bağlı) kalın başlık + slot içeriği.
  * - `icon` verilirse türün varsayılan ikonu yerine o çizilir (ör. uyarıda üçgen yerine 'alert-circle').
  *   Görünüm ayarı CSS değişkenleriyle: --alert-accent (şerit), --alert-bg (zemin), --alert-icon-color (varsayılan:
- *   şerit rengi), --alert-title-weight (varsayılan: kalın), --alert-title-color (varsayılan: metin rengi).
+ *   şerit rengi), --alert-icon-size (varsayılan: 1.25rem), --alert-title-weight (varsayılan: kalın),
+ *   --alert-title-color (varsayılan: metin rengi).
  * - `error` → `role="alert"` (hemen okunur), diğerleri → `role="status"` (kibar duyuru).
  * - `live: false` → sayfayla birlikte gelen sabit not: `role="note"` (canlı bölge değildir, değişiklik duyurulmaz).
  * - `dismissible` → "Kapat" düğmesi: `dismiss` yayar ve kutuyu kendisi de gizler
@@ -52,7 +53,8 @@ function dismiss(): void {
 <template>
   <Transition name="fade">
     <div v-if="visible" class="alert-box" :class="`alert-box--${variant}`" :role="role">
-      <BaseIcon :name="iconName" :size="20" class="alert-box__icon" />
+      <!-- BaseIcon boyutu satır içi stil olduğundan değişkenle verilir (sayfalar --alert-icon-size ile büyütebilir) -->
+      <BaseIcon :name="iconName" size="var(--alert-icon-size, 1.25rem)" class="alert-box__icon" />
       <div class="alert-box__body">
         <p v-if="title" class="alert-box__title">{{ title }}</p>
         <div class="alert-box__content">

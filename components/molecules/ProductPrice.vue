@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * ProductPrice — ürün fiyat bloğu (ürün kartı, hızlı bakış, satın alma kutusu, sticky ürün çubuğu).
+ * ProductPrice — ürün fiyat bloğu (satın alma kutusu, sticky ürün çubuğu, karşılaştırma tablosu; ürün kartı aynı kuralı
+ * atomlarla kendisi çizer).
  * - İndirim varsa: üstte üstü çizili eski fiyat + mor "%N" rozeti, altında mor indirimli fiyat.
  * - İndirim yoksa: normal fiyat (koyu metin, yarı kalın).
  * - `discountRate` verilmezse oran eski/yeni fiyattan hesaplanır; eski fiyat yeni fiyattan büyük değilse indirim yok sayılır.

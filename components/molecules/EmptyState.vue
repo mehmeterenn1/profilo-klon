@@ -6,7 +6,8 @@
  * - Düğme yalnız `actionLabel` ve `actionTo` birlikte verildiğinde çizilir (NuxtLink).
  * - Varsayılan slot, açıklamanın altına ek içerik (ör. ikinci bir düğme, öneri listesi) koymak içindir.
  * - `variant="plain"`: sade, sola hizalı satır — ikon dairesi yok, başlık normal metin boyutunda (yine h2), düğme küçük
- *   çerçeveli (Profilo'nun boş sepet sayfasındaki gibi). Varsayılan 'default' görünüm değişmez.
+ *   çerçeveli. Sayfa içindeki bir bölümün boş sonucu içindir (StoreLocator: aramaya uyan satıcı yok; satın alma rehberi:
+ *   ilgili ürün yok). Boş sepet artık kendi işaretlemesini kullanır (pages/cart.vue). Varsayılan 'default' görünüm değişmez.
  */
 import type { IconName } from '~/utils/icons'
 

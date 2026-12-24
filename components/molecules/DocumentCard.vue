@@ -25,11 +25,15 @@ const actionText = computed(() => (isPdf.value ? 'indir' : 'aç'))
   <button type="button" class="document-card" @click="emit('open', props.document)">
     <span class="document-card__title">{{ document.title }}</span>
     <span class="visually-hidden">, {{ kindLabel }}, {{ actionText }}</span>
-    <BaseIcon class="document-card__action" :name="isPdf ? 'download' : 'external-link'" :size="20" />
+    <BaseIcon class="document-card__action" :name="isPdf ? 'download' : 'external-link'" :size="16" :stroke-width="2" />
   </button>
 </template>
 
 <style scoped>
+/*
+ * Profilo ölçüleri: mobil 343×112, ≥720 128px yükseklik; iç boşluk 24px 16px 16px; başlık 20px / 28px (≥720 24px / 32px)
+ * yarı kalın, 16px indir ikonu sağ altta (16px içeride).
+ */
 .document-card {
   display: flex;
   flex-direction: column;
@@ -37,8 +41,8 @@ const actionText = computed(() => (isPdf.value ? 'indir' : 'aç'))
   gap: var(--space-4);
   width: 100%;
   height: 100%;
-  min-height: 6.5rem;
-  padding: var(--space-5) var(--space-4) var(--space-4);
+  min-height: 7rem;
+  padding: var(--space-6) var(--space-4) var(--space-4);
   border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
@@ -48,9 +52,9 @@ const actionText = computed(() => (isPdf.value ? 'indir' : 'aç'))
 
 .document-card__title {
   min-width: 0;
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.75rem;
   overflow-wrap: anywhere;
 }
 
@@ -74,11 +78,11 @@ const actionText = computed(() => (isPdf.value ? 'indir' : 'aç'))
 @media (min-width: 720px) {
   .document-card {
     min-height: 8rem;
-    padding: var(--space-6) var(--space-4) var(--space-5);
   }
 
   .document-card__title {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xl);
+    line-height: 2rem;
   }
 }
 </style>

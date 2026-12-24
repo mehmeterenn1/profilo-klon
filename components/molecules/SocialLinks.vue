@@ -8,14 +8,13 @@ interface SocialLink {
 }
 
 /**
- * Eğitim amaçlı klon: gerçek kurum hesaplarına değil, platformların genel ana sayfalarına bağlanır.
+ * Profilo footer'ındaki üç platform (Facebook, Instagram, YouTube). Eğitim amaçlı klon: gerçek kurum hesaplarına
+ * değil, platformların genel ana sayfalarına bağlanır.
  */
 const SOCIAL_LINKS: readonly SocialLink[] = [
   { name: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/' },
   { name: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/' },
   { name: 'YouTube', icon: 'youtube', url: 'https://www.youtube.com/' },
-  { name: 'X', icon: 'x-social', url: 'https://x.com/' },
-  { name: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/' },
 ]
 </script>
 
@@ -25,21 +24,26 @@ const SOCIAL_LINKS: readonly SocialLink[] = [
  *
  * - Her bağlantı yeni sekmede açılır (`BaseLink external` → `rel="noopener noreferrer"` +
  *   ekran okuyucu için "(yeni sekmede açılır)"); erişilebilir ad, gizli platform adıdır.
- * - `default`: kenarlıklı yuvarlak düğmeler; `muted`: yalnız gri ikonlar (koyu/sade zeminler için).
+ * - `default`: kenarlıklı yuvarlak düğmeler; `muted`: Profilo footer'ı gibi çerçevesiz 24px koyu ikonlar, 1.5rem aralık
+ *   (görünür alan 24px, görünmez dokunma alanı 44px; hover %80, basılı %65 opaklık).
  */
-withDefaults(
+import { computed } from 'vue'
+
+const props = withDefaults(
   defineProps<{
     variant?: 'default' | 'muted'
   }>(),
   { variant: 'default' },
 )
+
+const iconSize = computed(() => (props.variant === 'muted' ? 24 : 20))
 </script>
 
 <template>
   <ul class="social-links" :class="`social-links--${variant}`" aria-label="Sosyal medya hesapları">
     <li v-for="link in SOCIAL_LINKS" :key="link.icon" class="social-links__item">
       <BaseLink :to="link.url" external class="social-links__link">
-        <BaseIcon :name="link.icon" :size="20" class="social-links__icon" />
+        <BaseIcon :name="link.icon" :size="iconSize" class="social-links__icon" />
         <span class="visually-hidden">{{ link.name }}</span>
       </BaseLink>
     </li>
@@ -91,19 +95,9 @@ withDefaults(
   color: var(--color-text);
 }
 
-/* ---- muted: yalnız ikon ---- */
-.social-links--muted .social-links__link {
-  color: var(--color-text-secondary);
-}
-
 @media (hover: hover) {
   .social-links--default .social-links__link:hover {
     border-color: var(--color-brand);
-    color: var(--color-brand);
-  }
-
-  .social-links--muted .social-links__link:hover {
-    background: var(--color-surface-alt);
     color: var(--color-brand);
   }
 }
@@ -123,5 +117,38 @@ withDefaults(
   .social-links .social-links__link::after {
     inset: 0;
   }
+}
+
+/* ---- muted (Profilo footer'ı): çerçevesiz 24px koyu ikonlar, her genişlikte 1.5rem aralık ----
+   Çift sınıf özgüllüğü, yukarıdaki genişliğe bağlı varsayılan boyut kurallarını her kırılımda ezer. */
+.social-links.social-links--muted {
+  gap: var(--space-6);
+}
+
+.social-links.social-links--muted .social-links__link {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  transition: opacity var(--transition);
+}
+
+/* Görünür 24px, dokunma alanı 44px (komşu hedeflerle çakışmaz: aralık 24px > 2 × 10px) */
+.social-links.social-links--muted .social-links__link::after {
+  inset: -0.625rem;
+}
+
+.social-links.social-links--muted .social-links__link:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+  .social-links.social-links--muted .social-links__link:hover {
+    opacity: 0.8;
+  }
+}
+
+.social-links.social-links--muted .social-links__link:active {
+  opacity: 0.65;
 }
 </style>

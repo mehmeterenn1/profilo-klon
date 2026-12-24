@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /**
- * StoreCard — yetkili satıcı (mağaza) kartı.
- * Mağaza adı + ilçe / şehir, adres, telefon (tel: bağlantısı), çalışma saatleri, hizmet etiketleri (BaseTag)
- * ve "Yol tarifi" (Google Haritalar arama bağlantısı, yeni sekmede). Mağaza verileri kurgusaldır (eğitim amaçlı klon).
+ * StoreCard — yetkili satıcı (mağaza) satırı; StoreLocator listesinde ince çizgiyle ayrılan satırlar olarak durur
+ * (kutu, gölge ve ikon dairesi yok — Profilo bayi listesi düzeni).
+ * Mağaza adı (16/24 600) + ilçe / şehir, adres, telefon (tel: bağlantısı), çalışma saatleri (14/20, 16px ikonlar),
+ * hizmet etiketleri (BaseTag) ve küçük çerçeveli "Yol tarifi" düğmesi (32px, 12/16 600 — kampanya düğmeleriyle aynı;
+ * Google Haritalar arama bağlantısı, yeni sekmede). Mağaza verileri kurgusaldır (eğitim amaçlı klon).
  */
 import { computed, useId } from 'vue'
 import type { DealerStore } from '~/types'
@@ -33,26 +35,21 @@ const directionsUrl = computed(() => {
 <template>
   <article class="store-card" :aria-labelledby="titleId">
     <header class="store-card__header">
-      <span class="store-card__icon" aria-hidden="true">
-        <BaseIcon name="store" :size="22" />
-      </span>
-      <div class="store-card__heading">
-        <h3 :id="titleId" class="store-card__name">{{ store.name }}</h3>
-        <p v-if="location" class="store-card__location">{{ location }}</p>
-      </div>
+      <h3 :id="titleId" class="store-card__name">{{ store.name }}</h3>
+      <p v-if="location" class="store-card__location">{{ location }}</p>
     </header>
 
     <dl class="store-card__details">
       <div class="store-card__detail">
         <dt class="store-card__term">
-          <BaseIcon name="map-pin" :size="18" />
+          <BaseIcon name="map-pin" :size="16" />
           <span class="visually-hidden">Adres</span>
         </dt>
         <dd class="store-card__value">{{ store.address }}</dd>
       </div>
       <div v-if="store.phone" class="store-card__detail">
         <dt class="store-card__term">
-          <BaseIcon name="phone" :size="18" />
+          <BaseIcon name="phone" :size="16" />
           <span class="visually-hidden">Telefon</span>
         </dt>
         <dd class="store-card__value">
@@ -62,7 +59,7 @@ const directionsUrl = computed(() => {
       </div>
       <div v-if="store.hours" class="store-card__detail">
         <dt class="store-card__term">
-          <BaseIcon name="clock" :size="18" />
+          <BaseIcon name="clock" :size="16" />
           <span class="visually-hidden">Çalışma saatleri</span>
         </dt>
         <dd class="store-card__value">{{ store.hours }}</dd>
@@ -81,7 +78,7 @@ const directionsUrl = computed(() => {
       target="_blank"
       rel="noopener noreferrer"
       variant="outline"
-      icon-left="map-pin"
+      size="sm"
       icon-right="external-link"
     >
       Yol tarifi<span class="visually-hidden">: {{ store.name }} (yeni sekmede açılır)</span>
@@ -93,42 +90,12 @@ const directionsUrl = computed(() => {
 .store-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  height: 100%;
+  gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
   color: var(--color-text);
-  transition: box-shadow var(--transition);
-}
-
-@media (hover: hover) {
-  .store-card:hover {
-    box-shadow: var(--shadow-sm);
-  }
 }
 
 .store-card__header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.store-card__icon {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--color-surface-alt);
-  color: var(--color-brand);
-}
-
-.store-card__heading {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -136,24 +103,23 @@ const directionsUrl = computed(() => {
 }
 
 .store-card__name {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.5rem;
   overflow-wrap: break-word;
 }
 
 .store-card__location {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.25rem;
 }
 
-/* ---- Adres, telefon, saatler ---- */
+/* ---- Adres, telefon, saatler (metnin %80'i, 14/20) ---- */
 .store-card__details {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin: 0;
 }
 
@@ -161,8 +127,9 @@ const directionsUrl = computed(() => {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
   font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
+  line-height: 1.25rem;
 }
 
 .store-card__term {
@@ -179,15 +146,16 @@ const directionsUrl = computed(() => {
 }
 
 .store-card__phone {
-  color: var(--color-brand);
+  color: var(--color-text);
   font-weight: var(--fw-semibold);
   text-decoration: underline;
   text-underline-offset: 0.2em;
+  transition: color var(--transition-fast);
 }
 
 @media (hover: hover) {
   .store-card__phone:hover {
-    color: var(--color-brand-dark);
+    color: var(--color-primary-dark);
   }
 }
 
@@ -198,15 +166,9 @@ const directionsUrl = computed(() => {
   gap: var(--space-2);
 }
 
-/* Mobilde tam genişlik, tablet/masaüstünde içerik genişliğinde; kart ızgarasında hep en altta */
+/* Profilo küçük çerçeveli düğme = BaseButton size="sm" (32px, 1px çerçeve, 12/16 600, 0 16px) */
 .store-card .store-card__directions {
-  align-self: stretch;
-  margin-top: auto;
-}
-
-@media (min-width: 720px) {
-  .store-card .store-card__directions {
-    align-self: flex-start;
-  }
+  align-self: flex-start;
+  margin-top: var(--space-1);
 }
 </style>

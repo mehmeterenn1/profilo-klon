@@ -7,8 +7,13 @@
  * - Değer varken "Aramayı temizle" (×) düğmesi → model boşalır, `clear` yayılır, odak kutuya döner.
  * - `loading` → temizle düğmesinin yerinde dönen gösterge (öneriler yüklenirken).
  * - `autofocus` → bağlandığında kutuya odaklanır (arama katmanı açılınca). `focus()` dışa açıktır.
+ * - `variant="flyout"` (Profilo arama katmanı): büyüteç düğmesi yok (gönderim Enter ile); sağda 24px genişliğinde turuncu
+ *   temizle (backspace) düğmesi her zaman görünür. `leading` yuvası alanın soluna yerleşir (katmanda: mobilde geri oku,
+ *   ≥720 büyüteç). Kutu boşken ve odak yokken metin yerinde "Ara" etiketi durur (16px/24px, %80); odakta etiket gizlenir,
+ *   yer tutucu belirir. Yazılan metin %80, yer tutucu %32 opaklıkta (Profilo: kutu %80 × yer tutucu %40). Erişilebilir ad
+ *   her iki varyantta "Sitede ara"dır (görünen "Ara" bu adın içinde — WCAG 2.5.3).
  */
-import { computed, onMounted, ref, useId } from 'vue'
+import { computed, onMounted, ref, useId, useSlots } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -16,8 +21,9 @@ const props = withDefaults(
     loading?: boolean
     autofocus?: boolean
     size?: 'md' | 'lg'
+    variant?: 'default' | 'flyout'
   }>(),
-  { placeholder: 'Ürün, kategori veya model kodu arayın', size: 'md' },
+  { placeholder: 'Ürün, kategori veya model kodu arayın', size: 'md', variant: 'default' },
 )
 
 const model = defineModel<string>({ required: true })
@@ -28,9 +34,11 @@ const emit = defineEmits<{
   focus: [event: FocusEvent]
 }>()
 
+const slots = useSlots()
 const inputId = useId()
 const form = ref<HTMLFormElement | null>(null)
 const hasValue = computed(() => model.value.length > 0)
+const hasLeading = computed(() => Boolean(slots.leading))
 
 function getInput(): HTMLInputElement | null {
   return form.value?.querySelector('input') ?? null
@@ -66,14 +74,21 @@ defineExpose({ focus })
   <form
     ref="form"
     class="search-bar"
-    :class="[`search-bar--${size}`, { 'search-bar--filled': hasValue }]"
+    :class="[`search-bar--${size}`, `search-bar--${variant}`, { 'search-bar--filled': hasValue, 'search-bar--leading': hasLeading }]"
     role="search"
     action="/search"
     method="get"
     novalidate
     @submit.prevent="onSubmit"
   >
-    <label :for="inputId" class="visually-hidden">Sitede ara</label>
+    <label v-if="variant === 'flyout'" :for="inputId" class="search-bar__label">
+      <span class="search-bar__label-text" aria-hidden="true">Ara</span>
+      <span class="visually-hidden">Sitede ara</span>
+    </label>
+    <label v-else :for="inputId" class="visually-hidden">Sitede ara</label>
+    <span v-if="hasLeading" class="search-bar__leading">
+      <slot name="leading" />
+    </span>
     <BaseInput
       :id="inputId"
       v-model="model"
@@ -91,6 +106,15 @@ defineExpose({ focus })
 
     <div class="search-bar__actions">
       <BaseSpinner v-if="loading" size="sm" label="Aranıyor" class="search-bar__spinner" />
+      <button
+        v-else-if="variant === 'flyout'"
+        type="button"
+        class="search-bar__clear-inline"
+        aria-label="Aramayı temizle"
+        @click="onClear"
+      >
+        <BaseIcon name="backspace" :size="16" />
+      </button>
       <BaseIconButton
         v-else-if="hasValue"
         icon="close"
@@ -99,7 +123,7 @@ defineExpose({ focus })
         class="search-bar__clear"
         @click="onClear"
       />
-      <BaseIconButton icon="search" label="Ara" class="search-bar__submit" @click="onSubmit" />
+      <BaseIconButton v-if="variant === 'default'" icon="search" label="Ara" class="search-bar__submit" @click="onSubmit" />
     </div>
   </form>
 </template>
@@ -144,6 +168,89 @@ defineExpose({ focus })
 
 .search-bar__actions .search-bar__submit {
   color: var(--color-brand);
+}
+
+/* ---- Profilo arama katmanı (flyout): alan 1rem iç boşluk + 24px yuva + 0.5rem → metin iki yanda 3rem içeride ---- */
+.search-bar--flyout :deep(.base-input__field) {
+  padding-right: 3rem;
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+}
+
+/* Profilo: boş ve odaksız kutuda yer tutucu yerine "Ara" etiketi; odakta etiket kalkar, yer tutucu %32 (0.8 × 0.4) */
+.search-bar--flyout :deep(.base-input__field::placeholder) {
+  opacity: 0;
+}
+
+.search-bar--flyout :deep(.base-input__field:focus::placeholder) {
+  opacity: 0.32;
+}
+
+.search-bar__label {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--space-4) + 1px);
+  z-index: 1;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  opacity: 0.8;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.search-bar--leading .search-bar__label {
+  left: calc(3rem + 1px);
+}
+
+.search-bar__label-text {
+  display: block;
+}
+
+.search-bar--flyout:focus-within .search-bar__label-text,
+.search-bar--filled .search-bar__label-text {
+  visibility: hidden;
+}
+
+.search-bar--leading :deep(.base-input__field) {
+  padding-left: 3rem;
+}
+
+.search-bar__leading {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-4) + 1px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+
+.search-bar--flyout .search-bar__actions {
+  right: calc(var(--space-4) + 1px);
+  gap: 0;
+}
+
+.search-bar__clear-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: var(--search-height);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  transition: color var(--transition-profilo);
+}
+
+@media (hover: hover) {
+  .search-bar__clear-inline:hover {
+    color: var(--color-primary-dark);
+  }
+}
+
+.search-bar__clear-inline:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 @media (min-width: 720px) {
