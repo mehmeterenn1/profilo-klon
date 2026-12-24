@@ -168,11 +168,12 @@ async function onSubmit(payload: { card: CardFormInput; installments: number }):
   gap: var(--space-3);
 }
 
+/* Kart başlığı (h2) sayfa başlığının (h1: 24 → 28 → 32px) bir kademe altında: mobil 20px, ≥720 24px */
 .checkout-step__title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
 }
 
@@ -279,6 +280,10 @@ async function onSubmit(payload: { card: CardFormInput; installments: number }):
 @media (min-width: 720px) {
   .checkout-step__card {
     padding: var(--space-6);
+  }
+
+  .checkout-step__title {
+    font-size: var(--fs-xl);
   }
 
   .checkout-step__overview {

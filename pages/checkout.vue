@@ -9,6 +9,7 @@ import type { CheckoutStep } from '~/types'
 definePageMeta({
   layout: 'checkout',
   middleware: ['auth', 'cart-not-empty'],
+  fluidRoot: true,
 })
 
 useSeo({
@@ -38,11 +39,11 @@ const currentStep = computed<CheckoutStep>(() => {
   <div class="checkout-page">
     <div class="container-wide checkout-page__inner">
       <div class="checkout-page__top">
+        <h1 class="checkout-page__title">Siparişinizi tamamlayın</h1>
         <NuxtLink to="/cart" class="checkout-page__back">
           <BaseIcon name="arrow-left" :size="18" />
           Sepete dön
         </NuxtLink>
-        <h1 class="checkout-page__title">Siparişinizi tamamlayın</h1>
       </div>
 
       <StepIndicator :steps="STEPS" :current="currentStep" :completed="checkout.completed" class="checkout-page__steps" />
@@ -59,22 +60,28 @@ const currentStep = computed<CheckoutStep>(() => {
 </template>
 
 <style scoped>
+/*
+ * Profilo sepet sayfasıyla aynı dikey ritim (aynı uygulama, akışkan kök): üst/alt iç boşluk 3 / 4 / 5rem, bölümler arası
+ * 1 / 1.25 / 1.5rem, başlık 24/32 → 28/36 → 32/40; ≥1200 iki sütun 1fr + 28rem (1440'ta 832 + 24 + 448px).
+ */
 .checkout-page {
-  padding-block: var(--space-5) var(--space-12);
+  padding-block: var(--space-12);
   background: var(--color-surface-alt);
 }
 
 .checkout-page__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
+/* Başlık solda, "Sepete dön" sağda; sığmayan dar ekranda bağlantı başlığın altına iner */
 .checkout-page__top {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
 }
 
 .checkout-page__back {
@@ -95,8 +102,9 @@ const currentStep = computed<CheckoutStep>(() => {
 }
 
 .checkout-page__title {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
+  line-height: 2rem;
 }
 
 .checkout-page__steps {
@@ -119,11 +127,21 @@ const currentStep = computed<CheckoutStep>(() => {
 
 @media (min-width: 720px) {
   .checkout-page {
-    padding-block: var(--space-6) var(--space-16);
+    padding-block: var(--space-16);
+  }
+
+  .checkout-page__inner {
+    gap: var(--space-5);
   }
 
   .checkout-page__title {
-    font-size: var(--fs-3xl);
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+
+  /* 44px dokunma alanı korunur ama satırı başlığın 36px satır yüksekliğinden uzatmaz (başlık iç boşluğun hemen altında) */
+  .checkout-page__back {
+    margin-block: -0.25rem;
   }
 
   .checkout-page__steps {
@@ -132,8 +150,21 @@ const currentStep = computed<CheckoutStep>(() => {
 }
 
 @media (min-width: 1200px) {
+  .checkout-page {
+    padding-block: var(--space-20);
+  }
+
+  .checkout-page__inner {
+    gap: var(--space-6);
+  }
+
+  .checkout-page__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
   .checkout-page__layout {
-    grid-template-columns: minmax(0, 1fr) 23.5rem;
+    grid-template-columns: minmax(0, 1fr) 28rem;
     gap: var(--space-6);
   }
 }

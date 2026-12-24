@@ -4,17 +4,20 @@
  *
  * Dolu sepet: solda ücretsiz kargo ilerlemesi + CartItemList, sağda CheckoutSummary (indirim kodu) + "Alışverişi Tamamla"
  * (→ /checkout; giriş yoksa auth middleware /login?redirect=… adresine gönderir) + güven rozetleri.
- * Boş sepet: bilgi kutusu + sade EmptyState (çerçevesiz satır + küçük "Alışverişe başla") + bilgi kartları.
- * Her iki durumda altta "Size önerilenler" ürün slider'ı. Sepet localStorage'dan yüklenene (cart.hydrated) kadar iskelet.
+ * Boş sepet (Profilo): bilgi kutusu + tek satırlık "Alışveriş sepetinizde ürün bulunmamaktadır." metni (düğme yok) +
+ * beyaz zeminde bilgi kartları. "Size önerilenler" ürün slider'ı yalnız dolu sepette gösterilir (öneriler de ancak o
+ * zaman çekilir). Sepet localStorage'dan yüklenene (cart.hydrated) kadar iskelet.
  * Başlık Profilo'daki gibi ürün sayısıdır ("0 ürün alışveriş sepetinizde"); ekmek kırıntısı yoktur, uyarı kutusu beyaz
  * zeminli, turuncu şeritli, "!" ikonlu ("Önemli Uyarı:").
+ * Ölçüler (Profilo; ≥1600'de ayrı kural yok): üst alan 48 / 64 / 80px dikey iç boşluk, öğeler arası 16 / 20 / 24px,
+ * başlık 24/32 → 28/36 (≥720) → 32/40 (≥1200); kap 87.5rem, yan boşluk 16 / 32 / 48px; ≥1200 iki sütun (1fr | 28rem).
  */
 import type { PaginatedResponse, ProductListMeta, ProductSummary } from '~/types'
 import { FREE_SHIPPING_THRESHOLD, MAX_QUANTITY_PER_ITEM } from '~/utils/constants'
 import { formatPrice } from '~/utils/format'
 import type { IconName } from '~/utils/icons'
 
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'default', fluidRoot: true })
 
 useSeo({
   title: 'Sepetim',
@@ -42,13 +45,23 @@ const {
   data: recommendedData,
   status: recommendedStatus,
   error: recommendedError,
+  execute: refreshRecommended,
 } = useAsyncData(
   'cart-recommended',
   () =>
     api<PaginatedResponse<ProductSummary, ProductListMeta>>('/products', {
       query: { sort: 'recommended', limit: 10 },
     }),
-  { lazy: true, server: false },
+  { lazy: true, server: false, immediate: false },
+)
+
+/** Öneriler yalnız dolu sepette gösterilir: istek de sepet dolu olarak yüklendiğinde (bir kez) atılır */
+watch(
+  () => hydrated.value && !isEmpty.value,
+  (needed) => {
+    if (needed && recommendedStatus.value === 'idle') void refreshRecommended()
+  },
+  { immediate: true },
 )
 
 /** Sepette zaten olan ürünler önerilmez */
@@ -60,17 +73,17 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
 <template>
   <div class="cart-page">
     <section class="cart-page__top">
-      <div class="container-wide cart-page__inner">
+      <div class="cart-page__container cart-page__inner">
         <header class="cart-page__header">
           <h1 class="cart-page__title">
-            <template v-if="hydrated">{{ itemCount }} ürün alışveriş sepetinizde</template>
+            <template v-if="hydrated"><b>{{ itemCount }} ürün</b> alışveriş sepetinizde</template>
             <template v-else>Sepetim</template>
           </h1>
         </header>
 
         <AlertBox :live="false" variant="warning" icon="alert-circle" title="Önemli Uyarı:" class="cart-page__notice">
-          Bir siparişte aynı üründen en fazla {{ MAX_QUANTITY_PER_ITEM }} adet satın alabilirsiniz; stoğu az olan ürünlerde
-          bu sınır daha düşük olabilir.
+          Aynı üründen bir siparişte en fazla {{ MAX_QUANTITY_PER_ITEM }} adet alınabilir; stoğu sınırlı ürünlerde bu sayı
+          daha düşük olabilir ve sepetinizdeki adetler buna göre düzenlenir.
         </AlertBox>
 
         <!-- Sepet yüklenirken -->
@@ -92,14 +105,9 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
           <span class="visually-hidden" role="status">Sepetiniz yükleniyor</span>
         </div>
 
-        <!-- Boş sepet -->
+        <!-- Boş sepet (Profilo: yalnız tek satır metin) -->
         <div v-else-if="isEmpty" class="cart-page__empty">
-          <EmptyState
-            variant="plain"
-            title="Alışveriş sepetinizde ürün bulunmamaktadır."
-            action-label="Alışverişe başla"
-            action-to="/products"
-          />
+          <p class="cart-page__empty-text">Alışveriş sepetinizde ürün bulunmamaktadır.</p>
         </div>
 
         <!-- Dolu sepet -->
@@ -152,28 +160,47 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
       </div>
     </section>
 
-    <div v-if="hydrated && isEmpty" class="container-wide cart-page__info">
-      <InfoCardsSection variant="compact" />
-    </div>
+    <!-- Bilgi kartları (boş sepet; Profilo: beyaz zemin, ayrı şerit 48 / 64 / 80px) -->
+    <InfoCardsSection v-if="hydrated && isEmpty" class="cart-page__container" padded />
 
-    <section v-if="hydrated && showRecommended" class="cart-page__recommended">
-      <div class="container-wide">
-        <ProductCarousel title="Size önerilenler" :products="recommended" :loading="recommendedLoading" link-to="/products" link-label="Tüm ürünler" />
+    <section v-if="hydrated && !isEmpty && showRecommended" class="cart-page__recommended">
+      <div class="cart-page__container">
+        <!-- Profilo ürün detayı kaydırıcı ayarı ("Benzer ürünler" gibi 1.1 / 2 / 3 kart, oklar ≥1600 48px) -->
+        <ProductCarousel
+          title="Size önerilenler"
+          :products="recommended"
+          :loading="recommendedLoading"
+          link-to="/products"
+          link-label="Tüm ürünler"
+          :per-view="{ mobile: 1.1, tablet: 2, desktop: 3 }"
+          sizing="swiper"
+          controls-size="sm-md-wide"
+        />
       </div>
     </section>
   </div>
 </template>
 
 <style scoped>
+/* Profilo içerik kapsayıcısı: en fazla 87.5rem (iç boşluk dahil), yan boşluk 1 / 2 / 3rem */
+.cart-page__container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
 .cart-page__top {
-  padding-block: var(--space-10);
+  padding-block: var(--space-12);
   background: var(--color-surface-alt);
 }
 
 .cart-page__inner {
+  --cart-gap: var(--space-4);
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--cart-gap);
 }
 
 .cart-page__header {
@@ -186,18 +213,35 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
 .cart-page__title {
   font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
 }
 
-/* Profilo'daki gibi beyaz zeminli, turuncu şeritli uyarı kutusu: koyu "!" ikonu, ince gri başlık, küçük metin */
+/*
+ * Profilo uyarı kutusu: beyaz zemin, 4px açık turuncu şerit (şeritten 16px içeride metin), mobilde ikon yok;
+ * ≥720 24px koyu "!" ikonu dikeyde ortalı. "Önemli Uyarı:" ve mesaj iki ayrı satır, normal kalınlıkta, metin
+ * renginin %80'i; 12/16 (≥1200 14/20). Şerit Profilo'da markanın açık turuncusudur: turuncunun %72'si beyazla karışır.
+ */
 .cart-page .cart-page__notice {
   --alert-bg: var(--color-surface);
-  --alert-accent: var(--color-primary);
+  --alert-accent: var(--color-notice-stripe);
   --alert-icon-color: var(--color-text);
-  --alert-title-color: var(--color-text-secondary);
+  --alert-title-color: inherit;
   --alert-title-weight: var(--fw-regular);
 
-  font-size: var(--fs-sm);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  font-size: var(--fs-xs);
+  line-height: 1rem;
+}
+
+.cart-page .cart-page__notice :deep(.alert-box__icon) {
+  display: none;
+}
+
+.cart-page .cart-page__notice :deep(.alert-box__body) {
+  gap: 0;
+  opacity: 0.8;
 }
 
 .cart-page__card {
@@ -303,9 +347,21 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
   color: var(--color-text-secondary);
 }
 
-/* ---- Boş sepet: çerçevesiz satır (Profilo) ---- */
+/*
+ * ---- Boş sepet (Profilo) ----
+ * Uyarı kutusu ile metin arasında iki öğe aralığı + 16px, metinden sonra 16 + 24px kalır (Profilo'da boş ızgara satırı).
+ * Metin Profilo'da olduğu gibi sayfanın varsayılan siyah rengi (`initial`) ve 16px / 1.15 satır yüksekliğindedir;
+ * mobilde 16px içeride.
+ */
 .cart-page__empty {
-  padding-block: var(--space-6) var(--space-4);
+  padding: calc(var(--cart-gap) + var(--space-4)) var(--space-4) calc(var(--space-4) + var(--space-6));
+}
+
+.cart-page__empty-text {
+  color: initial;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-regular);
+  line-height: 1.15;
 }
 
 /* ---- İskelet ---- */
@@ -323,27 +379,40 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
   gap: var(--space-4);
 }
 
-/* ---- Bilgi kartları (boş sepet) ---- */
-.cart-page__info {
-  padding-top: var(--space-10);
-}
-
-/* ---- Öneriler ---- */
+/* ---- Öneriler (dolu sepet) ---- */
 .cart-page__recommended {
   padding-block: var(--space-10);
 }
 
 @media (min-width: 720px) {
+  .cart-page__container {
+    padding-inline: var(--space-8);
+  }
+
   .cart-page__top {
-    padding-block: var(--space-12);
+    padding-block: var(--space-16);
+  }
+
+  .cart-page__inner {
+    --cart-gap: var(--space-5);
   }
 
   .cart-page__title {
     font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+
+  .cart-page .cart-page__notice {
+    --alert-icon-size: 1.5rem;
+  }
+
+  .cart-page .cart-page__notice :deep(.alert-box__icon) {
+    display: inline-block;
+    margin-top: 0;
   }
 
   .cart-page__empty {
-    padding-block: var(--space-10) var(--space-8);
+    padding-inline: 0;
   }
 
   .cart-page__shipping {
@@ -364,16 +433,31 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
 }
 
 @media (min-width: 1200px) {
+  .cart-page__container {
+    padding-inline: var(--space-12);
+  }
+
   .cart-page__top {
-    padding-block: var(--space-16);
+    padding-block: var(--space-20);
+  }
+
+  .cart-page__inner {
+    --cart-gap: var(--space-6);
   }
 
   .cart-page__title {
-    font-size: 1.875rem;
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 
+  .cart-page .cart-page__notice {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
+  }
+
+  /* Profilo sepet ızgarası: 1304px içerikte 832 | 448px, 24px aralık */
   .cart-page__layout {
-    grid-template-columns: minmax(0, 1fr) 23.5rem;
+    grid-template-columns: minmax(0, 1fr) 28rem;
     gap: var(--space-6);
   }
 
@@ -386,10 +470,6 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
     align-items: flex-start;
     gap: var(--space-3);
     text-align: left;
-  }
-
-  .cart-page__info {
-    padding-top: var(--space-12);
   }
 
   .cart-page__recommended {

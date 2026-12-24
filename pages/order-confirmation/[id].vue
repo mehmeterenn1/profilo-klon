@@ -12,6 +12,7 @@ import type { Order } from '~/types'
 definePageMeta({
   layout: 'checkout',
   middleware: ['auth'],
+  fluidRoot: true,
 })
 
 useSeo({
@@ -125,15 +126,16 @@ const headline = computed(() => (firstName.value ? `Teşekkürler ${firstName.va
 </template>
 
 <style scoped>
+/* Ödeme adımları ve Profilo sepet sayfasıyla aynı ritim: iç boşluk 3 / 4 / 5rem, kartlar arası 1 / 1.25 / 1.5rem */
 .order-confirmation {
-  padding-block: var(--space-6) var(--space-12);
+  padding-block: var(--space-12);
   background: var(--color-surface-alt);
 }
 
 .order-confirmation__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .order-confirmation__card {
@@ -175,9 +177,11 @@ const headline = computed(() => (firstName.value ? `Teşekkürler ${firstName.va
   color: var(--color-success-text);
 }
 
+/* Sayfa başlığı ölçeği ödeme sayfasıyla aynı: 24/32 → 28/36 → 32/40 */
 .order-confirmation__title {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
+  line-height: 2rem;
 }
 
 .order-confirmation__number {
@@ -216,7 +220,11 @@ const headline = computed(() => (firstName.value ? `Teşekkürler ${firstName.va
 
 @media (min-width: 720px) {
   .order-confirmation {
-    padding-block: var(--space-8) var(--space-16);
+    padding-block: var(--space-16);
+  }
+
+  .order-confirmation__inner {
+    gap: var(--space-5);
   }
 
   .order-confirmation__card {
@@ -228,7 +236,8 @@ const headline = computed(() => (firstName.value ? `Teşekkürler ${firstName.va
   }
 
   .order-confirmation__title {
-    font-size: var(--fs-3xl);
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
   }
 
   .order-confirmation__actions {
@@ -238,8 +247,21 @@ const headline = computed(() => (firstName.value ? `Teşekkürler ${firstName.va
 }
 
 @media (min-width: 1200px) {
+  .order-confirmation {
+    padding-block: var(--space-20);
+  }
+
+  .order-confirmation__inner {
+    gap: var(--space-6);
+  }
+
   .order-confirmation__card {
     padding: var(--space-8);
+  }
+
+  .order-confirmation__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 </style>

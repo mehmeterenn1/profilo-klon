@@ -3,21 +3,38 @@
  * /product/:id — ürün detayı (SSR).
  *
  * Veri: useProduct(id) (GET /api/products/:id; 404 → hata sayfası), benzer ürünler (GET /api/products/:id/similar)
- * ve tamamlayıcı bakım ürünleri (GET /api/products?category=temizlik-bakim). Benzer/tamamlayıcı istekleri ürünle
+ * ve tamamlayıcı bakım ürünleri (GET /api/products?category=temizlik-bakim; liste her ürün için aynıdır, istemcide
+ * ürünün kategorisine uygun olanlar seçilir — bkz. CARE_FEATURES_BY_CATEGORY). Benzer/tamamlayıcı istekleri ürünle
  * paralel başlar (lazy: istemci gezinmesini bekletmez; SSR'da HTML'e girer).
  *
- * Yerleşim (Profilo product-camasir referansı). DOM sırası her kırılımda görsel sırayla aynıdır (CSS `order` /
- * `display: contents` yok → odak ve ekran okuyucu sırası: başlık → galeri → satın alma):
- *   <1200px tek sütun: ProductHeading (geri bağlantısı, puan, H1, kod) → ProductGallery → ProductBuyBox.
- *   ≥1200px tam genişlik ızgara (header ile aynı 48px kenar boşluğu): solda galeri (~%62, yapışkan), 1px dikey ayırıcı,
- *   sağda 25.5rem sütunda başlık + satın alma kutusu (grid-template-areas).
+ * Yerleşim (Profilo BD3186ICFP ölçüleri; 375 / 768 / 1024 / 1440 / 2560). DOM sırası her kırılımda görsel sırayla aynıdır
+ * (CSS `order` / `display: contents` yok → odak ve ekran okuyucu sırası: başlık → galeri → satın alma):
+ *   <720px tek sütun, kenar boşluksuz: ProductHeading (24px 16px) → ProductGallery (tam genişlik) → ProductBuyBox (0 16px).
+ *   720–1199px iki sütun (Profilo: calc(50% − 1px) / 1px / 50% → 768'de 383 / 1 / 384px): solda galeri (yapışkan,
+ *   12.5rem), 1px dikey ayırıcı, sağda başlık + satın alma kutusu (2rem iç boşluk); bölüm kenar boşluğu 2rem
+ *   (`--container-wide-pad`).
+ *   ≥1200px solda galeri (görünür yüksekliği doldurur, yapışkan 14rem), sağ sütun clamp(26rem, 35vw, 42rem) + 3rem iç
+ *   boşluk; ≥1600px galeri içeriği 87.5rem'de ortalı (ProductGallery).
  *   Altında: StickyProductBar → ProductInfoSections (Özet → Öne Çıkanlar → Sertifikalar → Ek Ürün Bilgileri →
- *   [Benzer Ürünler bandı] → Kılavuz ve Dokümanlar) → Tamamlayıcı ürünler bandı → Değerlendirmeler → Son baktıklarınız.
+ *   [Benzer ürünler] → Kılavuz ve Dokümanlar) → Temizlik ve Bakım Ürünleri → Yorumlar. Profilo'daki "Aksesuarlar" bölümü
+ *   gösterilmez (katalogda yalnız iki taze saklama kiti var; bakım kaydırıcısına da alınmazlar).
+ *   Bölüm ritmi (Profilo): bölümler arası 48 / 64 / 80px (mobil / tablet / masaüstü); üst bölümden ilk bölüme 48 / 64 / 80px.
+ *   Kaydırıcılar beyaz zeminli, 16px aralık (≥1600 24px), Profilo Swiper ayarıyla (`sizing="swiper"`): "Benzer ürünler"
+ *   1.1 / 2 / 3 kart (375'te 310.36px, 768'de 344px, 1024'te 472px, 1440'ta 424px, 2560'ta 418.67px), "Temizlik ve
+ *   Bakım Ürünleri" 1.1 / 2.15 / 3 kart (768'de 318.88px, 1024'te 437.95px). Bütün kartlar sığıyorsa (ör. 1440'ta 3
+ *   ürün) oklar ve kaydırma çubuğu yok (Swiper `watchOverflow`); oklar 32px, ≥1600 48px.
  * Puan özeti: ReviewSection yorumları (istemcide) yükleyince `summary-change` ile Firestore özetini verir; ProductHeading
  *   en az bir yorum varsa onu, yoksa katalog puanını gösterir (listelerde katalog puanı kalır; §17.5).
  * SEO: useSeo (type product) + JSON-LD Product ve BreadcrumbList (serializeJsonLd ile HTML güvenli kaçışlı).
  */
-import type { ApiResponse, PaginatedResponse, ProductListMeta, ProductSummary, RatingBreakdown } from '~/types'
+import type {
+  ApiResponse,
+  PaginatedResponse,
+  ProductListMeta,
+  ProductSummary,
+  RatingBreakdown,
+  SliderPerView,
+} from '~/types'
 import { getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
 import {
   PRODUCT_SECTION_IDS,
@@ -33,6 +50,50 @@ definePageMeta({ layout: 'default' })
 
 const CARE_CATEGORY = 'temizlik-bakim'
 const CAROUSEL_LIMIT = 8
+/** Bakım kategorisinin tamamı tek istekle alınır (12 ürün); uygun olanlar istemcide seçilir */
+const CARE_FETCH_LIMIT = 24
+/**
+ * Profilo ürün detayı kaydırıcıları (Swiper `breakpoints`; ProductCarousel `sizing="swiper"` ile değerler doğrudan):
+ * "Benzer ürünler" 375: 1.1, 720: 2, 1200: 3; "Aksesuarlar" ve "Temizlik ve Bakım Ürünleri" 375: 1.1, 720: 2.15,
+ * 1200: 3. Aralık 16px, ≥1600 24px (aşağıdaki stil). Kart (alan − (n − 1) × aralık) / n.
+ */
+const SIMILAR_PER_VIEW: SliderPerView = { mobile: 1.1, tablet: 2, desktop: 3 }
+const CARE_PER_VIEW: SliderPerView = { mobile: 1.1, tablet: 2.15, desktop: 3 }
+
+/**
+ * Ürün kategorisi → uygun bakım ürünlerinin `facets.feature` ("Uygun cihaz") değerleri, gösterim önceliğiyle.
+ * Profilo'da "Temizlik ve Bakım Ürünleri" yalnız o cihaza uygun ürünleri sıralar: buzdolabında mikrofiber bez +
+ * paslanmaz çelik bakımı (BD3186ICFP), çamaşır makinesinde makine temizleyicileri + mikrofiber bez + kireç çözücü
+ * (CGK264Y0TR), bulaşık makinesinde sıvı / toz temizleyiciler + mikrofiber bez + kireç çözücü (BMS684V1). Aynı
+ * öncelikteki ürünler API sırasında (popülerlik) kalır. Eşlemesi olmayan kategoride (ör. klima, küçük ev aletleri,
+ * bakım ürününün kendisi) ya da hiçbir ürün eşleşmezse bütün bakım ürünleri gösterilir.
+ */
+const CARE_FEATURES_BY_CATEGORY: Readonly<Record<string, readonly string[]>> = {
+  buzdolabi: ['tum-yuzeyler', 'paslanmaz-yuzeyler', 'buzdolabi'],
+  'derin-dondurucu': ['tum-yuzeyler', 'paslanmaz-yuzeyler', 'buzdolabi'],
+  'camasir-makinesi': ['camasir-makinesi', 'tum-yuzeyler', 'camasir-ve-bulasik'],
+  'kurutma-makinesi': ['kurutma-makinesi', 'tum-yuzeyler'],
+  'bulasik-makinesi': ['bulasik-makinesi', 'tum-yuzeyler', 'camasir-ve-bulasik'],
+  'ankastre-bulasik': ['bulasik-makinesi', 'tum-yuzeyler', 'camasir-ve-bulasik'],
+  firin: ['paslanmaz-yuzeyler', 'tum-yuzeyler'],
+  'ankastre-firin': ['paslanmaz-yuzeyler', 'tum-yuzeyler'],
+  'set-ustu-ocak': ['ocak', 'paslanmaz-yuzeyler', 'tum-yuzeyler'],
+  'ankastre-ocak': ['ocak', 'paslanmaz-yuzeyler', 'tum-yuzeyler'],
+}
+/** Profilo'da "Aksesuarlar" bölümünde duran bakım kategorisi ürünleri (taze saklama kitleri) bakım kaydırıcısına girmez */
+const CARE_ACCESSORY_TYPES: ReadonlySet<string> = new Set(['taze-saklama-kiti'])
+
+/** Ürünün kategorisine uygun bakım ürünleri (öncelik sırasıyla); uygun ürün yoksa liste olduğu gibi döner */
+function pickCareProducts(items: ProductSummary[], categorySlug: string | undefined): ProductSummary[] {
+  const features = categorySlug ? CARE_FEATURES_BY_CATEGORY[categorySlug] : undefined
+  if (!features) return items
+  const ranked = items
+    .filter((item) => !CARE_ACCESSORY_TYPES.has(item.facets.type ?? ''))
+    .map((item) => ({ item, rank: features.indexOf(item.facets.feature ?? '') }))
+    .filter((entry) => entry.rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+  return ranked.length > 0 ? ranked.map((entry) => entry.item) : items
+}
 
 const route = useRoute()
 const api = useApi()
@@ -58,7 +119,7 @@ const { data: careResponse, status: careStatus } = useAsyncData(
   'product-care-products',
   () =>
     api<PaginatedResponse<ProductSummary, ProductListMeta>>('/products', {
-      query: { category: CARE_CATEGORY, limit: CAROUSEL_LIMIT + 1 },
+      query: { category: CARE_CATEGORY, limit: CARE_FETCH_LIMIT },
     }),
   { lazy: true },
 )
@@ -82,7 +143,10 @@ const similarLoading = computed(() => similarStatus.value === 'pending' || simil
 const showSimilar = computed(() => similarLoading.value || similarProducts.value.length > 0)
 
 const careProducts = computed(() =>
-  (careResponse.value?.data ?? []).filter((item) => item.id !== productId.value).slice(0, CAROUSEL_LIMIT),
+  pickCareProducts(
+    (careResponse.value?.data ?? []).filter((item) => item.id !== productId.value),
+    product.value?.categorySlug,
+  ).slice(0, CAROUSEL_LIMIT),
 )
 const careLoading = computed(() => careStatus.value === 'pending' || careStatus.value === 'idle')
 const showCare = computed(() => careLoading.value || careProducts.value.length > 0)
@@ -90,7 +154,12 @@ const showCare = computed(() => careLoading.value || careProducts.value.length >
 const breadcrumb = computed(() => (product.value ? buildProductBreadcrumb(product.value, catalog.categories) : []))
 
 const sections = computed(() =>
-  product.value ? buildProductSections(product.value, { similar: similarProducts.value.length > 0 }) : [],
+  product.value
+    ? buildProductSections(product.value, {
+        similar: similarProducts.value.length > 0,
+        care: careProducts.value.length > 0,
+      })
+    : [],
 )
 
 // ---- Yorum özeti (yalnız istemcide; SSR/hidrasyonda null → başlıkta katalog puanı, uyuşmazlık yok) ----
@@ -148,10 +217,6 @@ useHead(() => {
     ],
   }
 })
-
-onMounted(() => {
-  if (product.value) catalog.addRecentlyViewed(product.value.id)
-})
 </script>
 
 <template>
@@ -167,7 +232,6 @@ onMounted(() => {
         <ProductGallery
           class="product-page__gallery"
           :images="product.images.length ? product.images : [{ src: product.image, alt: product.name }]"
-          :badges="product.badges"
           :product-name="product.name"
         />
         <ProductBuyBox class="product-page__buy-box" :product="product" />
@@ -180,32 +244,36 @@ onMounted(() => {
           <!-- Bölge adı ProductCarousel'in kendi <section>'ındadır (iç içe aynı adlı yer işareti olmasın) -->
           <div v-if="showSimilar" :id="PRODUCT_SECTION_IDS.similar" class="product-page__band">
             <div class="container-wide">
-              <ProductCarousel title="Benzer Ürünler" :products="similarProducts" :loading="similarLoading" />
+              <ProductCarousel
+                title="Benzer ürünler"
+                :products="similarProducts"
+                :loading="similarLoading"
+                :per-view="SIMILAR_PER_VIEW"
+                sizing="swiper"
+                controls-size="sm-md-wide"
+              />
             </div>
           </div>
         </template>
       </ProductInfoSections>
 
-      <div v-if="showCare" class="product-page__band">
+      <div v-if="showCare" :id="PRODUCT_SECTION_IDS.care" class="product-page__band product-page__after">
         <div class="container-wide">
+          <!-- Profilo: bakım ürünü kartlarında "Karşılaştırın" kutusu yok -->
           <ProductCarousel
-            title="Tamamlayıcı ürünler"
+            title="Temizlik ve Bakım Ürünleri"
             :products="careProducts"
             :loading="careLoading"
-            :link-to="`/category/${CARE_CATEGORY}`"
-            link-label="Tümünü gör"
+            :per-view="CARE_PER_VIEW"
+            sizing="swiper"
+            controls-size="sm-md-wide"
+            :comparable="false"
           />
         </div>
       </div>
 
-      <div class="container-wide">
+      <div class="container-wide product-page__after">
         <ReviewSection :product="product" @summary-change="onReviewSummary" />
-      </div>
-
-      <div class="product-page__recent">
-        <div class="container-wide">
-          <RecentlyViewed :exclude-id="product.id" />
-        </div>
       </div>
     </template>
 
@@ -221,36 +289,72 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/*
+ * Bölüm ritmi (Profilo): --pdp-section-gap bölümler arası boşluk (48 / 64 / 80px), --pdp-top-gap üst bölümden ilk bölüme
+ * (48 / 64 / 80px — Profilo 375'te taksit kartının altından "Özet Teknik Bilgi"ye 48px); ProductInfoSections aynı
+ * değişkenle aralık verir.
+ * Sekmeden bölüme kaydırma (Profilo): bölümün üstü (başlık satırı) ekranın üstünden çubuk yüksekliği + 24 / 32 / 40px
+ * aşağıda durur (375: 106 + 24 = 130px, 768 / 1024: 134 + 32 = 166px, 1440: 142 + 40 = 182px, 2560: 150 + 40 = 190px);
+ * 20px dikey iç boşluklu başlıklarda metin 20px daha aşağıdadır (375'te 150px), kaydırıcı başlıkları doğrudan bu çizgide.
+ * --product-bar-height: ürün çubuğunun (StickyProductBar, top 0) yüksekliği; --product-bar-gap: çubukla bölüm arası.
+ * --product-bar-offset: bölümlerin scroll-margin-top değeri — html'in scroll-padding-top değeri (kompakt header + 1rem)
+ * kaydırmaya zaten eklendiği için burada düşülür (çubuk görünürken header gizlidir).
+ */
 .product-page {
-  --product-bar-offset: 0px;
+  --pdp-section-gap: var(--space-12);
+  --pdp-top-gap: var(--space-12);
+  --product-bar-height: 6.625rem;
+  --product-bar-gap: var(--space-6);
+  --product-bar-offset: calc(
+    var(--product-bar-height) + var(--product-bar-gap) - var(--header-height-compact) - var(--space-4)
+  );
 
-  padding-bottom: var(--space-8);
+  padding-bottom: var(--pdp-section-gap);
 }
 
-/* ---- Üst bölüm: mobil/tablet tek sütun (DOM sırası: başlık → galeri → satın alma), masaüstü ızgara ---- */
+/* ---- Üst bölüm: mobil tek sütun, kenar boşluksuz (DOM sırası: başlık → galeri → satın alma) ---- */
 .product-page__top {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  width: 100%;
-  max-width: calc(var(--container-wide) + 2 * var(--container-wide-pad));
-  margin-inline: auto;
-  padding: var(--space-3) var(--container-wide-pad) var(--space-8);
+  padding-bottom: var(--pdp-top-gap);
 }
 
-/* Benzer / tamamlayıcı ürün bantları (Profilo: açık mavi-gri zemin) */
+.product-page__heading {
+  padding: var(--space-6) var(--gutter);
+}
+
+.product-page__buy-box {
+  padding-inline: var(--gutter);
+}
+
+/* ProductInfoSections'tan sonraki bantlar (Temizlik ve Bakım Ürünleri, Yorumlar) */
+.product-page__after {
+  margin-top: var(--pdp-section-gap);
+}
+
+/* Benzer / temizlik-bakım kaydırıcıları: diğer bölümler gibi beyaz zeminli; sekmeden gelince çubuğun altında durur */
 .product-page__band {
-  padding-block: var(--space-10);
-  background: var(--color-surface-alt);
   scroll-margin-top: var(--product-bar-offset);
 }
 
-.product-page__band :deep(.product-carousel__card) {
-  border-color: transparent;
+/*
+ * Kaydırıcı başlığı (SectionHeader) — Profilo: satırsız başlık (mobil 24px / 32px, tablet 28px / 36px), 32px oklar her
+ * genişlikte başlıkla aynı satırda, sağda ve dikeyde ortalı (uzun başlık mobilde iki satıra kırılır, 24px ara); kartlar
+ * mobilde 24px, ≥720px'te 32px altta.
+ */
+.product-page__band :deep(.section-header) {
+  flex-wrap: nowrap;
+  align-items: center;
+  margin-bottom: var(--space-6);
 }
 
-.product-page__recent {
-  border-top: 1px solid var(--color-border);
+.product-page__band :deep(.section-header__text) {
+  flex: 1 1 auto;
+}
+
+.product-page__band :deep(.section-header__title) {
+  font-size: var(--fs-xl);
+  line-height: 2rem;
 }
 
 .product-page__state {
@@ -263,63 +367,108 @@ onMounted(() => {
   gap: var(--space-6);
 }
 
+/*
+ * 720–1199px (Profilo 768 / 1024): iki sütun — solda galeri (yarım genişlik eksi 1px, yapışkan 12.5rem), 1px dikey ayırıcı
+ * (%70 opak açık mavi), sağda yarım genişlikte 2rem iç boşluklu başlık ve satın alma kutusu. Bölümlerin kenar boşluğu 32px.
+ */
 @media (min-width: 720px) {
   .product-page {
-    /* StickyProductBar yüksekliği: ürün satırı (4rem) + sekmeler (3.5rem) + kenarlıklar */
-    --product-bar-offset: 7.75rem;
+    --pdp-section-gap: var(--space-16);
+    --pdp-top-gap: var(--space-16);
+    --product-bar-height: 8.375rem;
+    --product-bar-gap: var(--space-8);
   }
 
-  .product-page__top {
-    gap: var(--space-6);
-    padding-top: var(--space-4);
-  }
-
-  .product-page__band {
-    padding-block: var(--space-12);
-  }
-}
-
-/*
- * Masaüstü (Profilo ölçüleri, 1440px): tam genişlik, header ile aynı 48px kenar boşluğu; galeri ~%62 (kalan alan),
- * 1px dikey ayırıcı, 25.5rem (408px) satın alma sütunu; sütun aralıkları 48px. Başlık sağ sütunun üstünde, satın alma
- * kutusu altında; galeri iki satırı kaplar ve yapışkandır (sağ sütun kayarken görünür kalır).
- */
-@media (min-width: 1200px) {
   .product-page__top {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 1px 25.5rem;
+    grid-template-columns: minmax(0, calc(50% - 1px)) 1px minmax(0, 50%);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
       'gallery divider heading'
       'gallery divider buy';
-    column-gap: var(--space-12);
-    row-gap: var(--space-8);
     align-items: start;
-    max-width: calc(var(--container-max) + 2 * var(--gutter));
-    padding: var(--space-6) var(--space-12) var(--space-12);
   }
 
-  /* Dikey ayırıcı: header'ın alt kenarından bölümün sonuna kadar */
   .product-page__top::before {
     content: '';
     grid-area: divider;
     align-self: stretch;
-    margin-top: calc(var(--space-6) * -1);
-    background: var(--color-border);
+    background: var(--color-border-soft);
   }
 
   .product-page__heading {
     grid-area: heading;
+    padding: var(--space-8);
   }
 
   .product-page__gallery {
     grid-area: gallery;
     position: sticky;
-    top: calc(var(--header-height-compact) + var(--space-6));
+    top: 12.5rem;
   }
 
   .product-page__buy-box {
     grid-area: buy;
+    padding-inline: var(--space-8);
+  }
+
+  .product-page__band :deep(.section-header) {
+    margin-bottom: var(--space-8);
+  }
+
+  .product-page__band :deep(.section-header__title) {
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+}
+
+/*
+ * ≥1200px (Profilo 1440): galeri kalan alanı kaplar (görünür yüksekliği doldurur, yapışkan 14rem), sağ sütun
+ * clamp(26rem, 35vw, 42rem) ve 3rem iç boşluklu; başlık hücresi dikeyde 2rem boşluklu, satın alma kutusu hemen altında.
+ * Kaydırıcı okları Profilo'daki gibi 1599px'e kadar 32px kalır (ProductCarousel `controls-size="sm-md-wide"`).
+ */
+@media (min-width: 1200px) {
+  .product-page {
+    --pdp-section-gap: var(--space-20);
+    --pdp-top-gap: var(--space-20);
+    --product-bar-height: 8.875rem;
+    --product-bar-gap: var(--space-10);
+  }
+
+  .product-page__top {
+    grid-template-columns: minmax(0, 1fr) 1px clamp(26rem, 35vw, 42rem);
+  }
+
+  .product-page__heading {
+    padding: var(--space-8) var(--space-12);
+  }
+
+  .product-page__gallery {
+    top: 14rem;
+  }
+
+  .product-page__buy-box {
+    padding-inline: var(--space-12);
+  }
+}
+
+/*
+ * ≥1600px (Profilo 2560): kaydırıcı başlıkları 32px / 40px, oklar 48px (20px ikon; ok varken başlık satırı 48px, bütün
+ * kartlar sığıp ok yokken 40px), satırdan kartlara 48px; kartlar arası 24px (ProductCarousel `sizing="swiper"`;
+ * 81.5rem'lik içerikte 3 kart: 418.67px).
+ */
+@media (min-width: 1600px) {
+  .product-page {
+    --product-bar-height: 9.375rem;
+  }
+
+  .product-page__band :deep(.section-header) {
+    margin-bottom: var(--space-12);
+  }
+
+  .product-page__band :deep(.section-header__title) {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 </style>
