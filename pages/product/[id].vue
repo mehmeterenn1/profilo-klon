@@ -251,6 +251,7 @@ useHead(() => {
                 :per-view="SIMILAR_PER_VIEW"
                 sizing="swiper"
                 controls-size="sm-md-wide"
+                focusable-title
               />
             </div>
           </div>
@@ -268,6 +269,7 @@ useHead(() => {
             sizing="swiper"
             controls-size="sm-md-wide"
             :comparable="false"
+            focusable-title
           />
         </div>
       </div>
@@ -297,8 +299,10 @@ useHead(() => {
  * aşağıda durur (375: 106 + 24 = 130px, 768 / 1024: 134 + 32 = 166px, 1440: 142 + 40 = 182px, 2560: 150 + 40 = 190px);
  * 20px dikey iç boşluklu başlıklarda metin 20px daha aşağıdadır (375'te 150px), kaydırıcı başlıkları doğrudan bu çizgide.
  * --product-bar-height: ürün çubuğunun (StickyProductBar, top 0) yüksekliği; --product-bar-gap: çubukla bölüm arası.
- * --product-bar-offset: bölümlerin scroll-margin-top değeri — html'in scroll-padding-top değeri (kompakt header + 1rem)
- * kaydırmaya zaten eklendiği için burada düşülür (çubuk görünürken header gizlidir).
+ * --product-bar-offset: bölümlerin scroll-margin-top değeri — html'in scroll-padding-top değeri kaydırmaya zaten
+ * eklendiği için burada kompakt header + 1rem düşülür (çubuk görünürken header gizlidir). Tam boy header'la başlayan
+ * geçişte pay tam yükseklik + 1rem'dir (main.css `html:has(...)`); header yolda kompakt moda küçülünce içerik de aynı
+ * kadar yukarı kayar ve bölüm yine çubuk + boşluk kadar aşağıda durur.
  */
 .product-page {
   --pdp-section-gap: var(--space-12);

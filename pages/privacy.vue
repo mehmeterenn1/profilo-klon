@@ -5,7 +5,9 @@
  *
  * Çerez türleri tablosu CookieBanner ile aynı kategorileri kullanır (Zorunlu, İşlevsellik, Performans, Reklam-Pazarlama).
  * "Çerez tercihlerim" kutusu kayıtlı kararı (localStorage `profilo:cookie-consent`) yalnızca hidrasyondan sonra gösterir;
- * "Tercihlerimi değiştir" kararı sıfırlar → aynı anahtarı dinleyen CookieBanner yeniden açılır.
+ * "Tercihlerimi değiştir" kararı sıfırlar → aynı anahtarı dinleyen CookieBanner yeniden açılır ve odağı alır. Düğme
+ * v-if ile kalkar, karar verilince yeniden oluşturulur; CookieBanner odağı sabit `id`'si (`privacy-consent-change`)
+ * ile bulduğu yeni düğmeye döndürür. Yerine gelen "henüz tercih yok" metni `role="status"` ile duyurulur.
  * Tarayıcı depolaması tabloları koddaki anahtarlarla uyumludur: localStorage → sepet + kupon, favoriler, karşılaştırma,
  * son incelenen ürünler, çerez kararı, senkron durumu, "Beni hatırla" oturumu; sessionStorage (sekmeye özgü) → son
  * aramalar, ödeme adımı seçimleri, "Beni hatırla" seçilmeden açılan oturum.
@@ -167,7 +169,8 @@ const consentSummary = computed(() => {
 const consentDate = computed(() => (consent.value ? formatDate(consent.value.decidedAt, true) : ''))
 
 function reopenCookieBanner(): void {
-  // Karar silinince CookieBanner (aynı anahtar) yeniden görünür ve seçim yeniden yapılabilir
+  // Karar silinince CookieBanner (aynı anahtar) yeniden görünür ve odağı alır; seçim yeniden yapılabilir. Odak
+  // yönetimi bantta: bu düğmeyi DOM'dan kalkmadan önce yakalar, karar verilince aynı id'li yeni düğmeye döner.
   consent.value = null
 }
 
@@ -372,11 +375,12 @@ useSeo({
               <span>{{ item.label }}: <strong>{{ item.enabled ? 'açık' : 'kapalı' }}</strong></span>
             </li>
           </ul>
-          <BaseButton variant="outline" icon-left="settings" @click="reopenCookieBanner">
+          <!-- Sabit id: düğme v-if ile yeniden oluşturulunca CookieBanner odağı bununla geri getirir -->
+          <BaseButton id="privacy-consent-change" variant="outline" icon-left="settings" @click="reopenCookieBanner">
             Çerez tercihlerimi değiştir
           </BaseButton>
         </template>
-        <p v-else class="privacy-page__consent-text">
+        <p v-else class="privacy-page__consent-text" role="status">
           Bu tarayıcıda henüz bir çerez tercihi kaydetmediniz. Sayfanın altında görünen çerez bildiriminden seçiminizi
           yapabilirsiniz.
         </p>

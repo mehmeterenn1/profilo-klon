@@ -11,7 +11,8 @@
  *      oklar kartların sağ üstünde (CarouselControls: saydam Profilo eylem düğmesi, 32px / ≥1200 48px). Kart:
  *      4:3 görsel alanı (Profilo ikon çizimi, ortalı `cover` — yanlardan kırpılır) + başlık / metin; üç kartta çerçeveli
  *      CTA (`sm-md-wide`: S → ≥1600 M; kartın tamamı bağlantı). "7/24 Çağrı Merkezi" kartının Profilo görseli CDN'de
- *      yer tutucu olduğundan "Bize Ulaşın" telefon çizimi kullanılır.
+ *      yer tutucu olduğundan "Bize Ulaşın" telefon çizimi kullanılır. Bölümün adı görünmez h2 (SLIDER_LABEL), içteki
+ *      kaydırıcı bölgesinin adı "SLIDER_LABEL kaydırıcısı" (ProductCarousel gibi; iç içe aynı adlı iki bölge oluşmaz).
  * - Klonun işlevsel eki: servis talebi formu (#servis-talebi, ServiceRequestForm → POST /api/service-requests;
  *   SİMÜLASYON). `?type=installation|repair|maintenance` formdaki talep türünü önceden seçer.
  * Sayfa sonu bilgi kartlarını info layout'u çizer. Gerçek telefon yoktur: CUSTOMER_SERVICE_PHONE (kurgusal).
@@ -188,7 +189,7 @@ useSeo({
 
         <SliderTrack
           ref="slider"
-          :ariaLabel="SLIDER_LABEL"
+          :ariaLabel="`${SLIDER_LABEL} kaydırıcısı`"
           :per-view="{ mobile: 1, tablet: 2, desktop: 3 }"
           gap="var(--services-card-gap)"
           :show-controls="false"
