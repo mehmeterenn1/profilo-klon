@@ -9,8 +9,9 @@
  *
  * - Karar localStorage'da `STORAGE_KEYS.cookieConsent` anahtarında, sabit biçimde saklanır:
  *   `{ necessary: true, functional, performance, marketing, decidedAt: ISO }` (types/consent.ts → CookieConsent).
- *   `useLocalStorage` ile okunur/yazılır: footer'daki "Çerez Ayarları" bağlantısı aynı anahtarı `null` yapınca
- *   bu örnek de eşitlenir ve bant yeniden açılır.
+ *   `useLocalStorage` ile okunur/yazılır: /privacy sayfasındaki "Çerez tercihlerimi değiştir" düğmesi (footer'daki
+ *   "Gizlilik ve Çerez Politikaları" bağlantısı oraya gider) aynı anahtarı `null` yapınca bu örnek de eşitlenir ve
+ *   bant yeniden açılır.
  * - SSR ve hidrasyonda bant çizilmez; karar, kayıt okunduktan SONRA (mount) verilir → hidrasyon uyumsuzluğu ve
  *   CSR sayfalarında "açılıp hemen kapanma" titremesi olmaz.
  * - Görünürken bant yüksekliğini `--cookie-banner-height` CSS değişkeniyle yayınlar (CompareBar bandın üstüne,
@@ -62,7 +63,7 @@ function isCookieConsent(value: unknown): value is CookieConsent {
   )
 }
 
-/** Kayıtlı değer: karar nesnesi ya da `null` (karar yok / "Çerez Ayarları" ile sıfırlandı) */
+/** Kayıtlı değer: karar nesnesi ya da `null` (karar yok / /privacy sayfasındaki "Çerez tercihlerimi değiştir" ile sıfırlandı) */
 function isStoredConsent(value: unknown): value is CookieConsent | null {
   return value === null || isCookieConsent(value)
 }
@@ -236,7 +237,7 @@ onBeforeUnmount(() => {
       <div class="cookie-prefs">
         <p class="cookie-prefs__intro">
           Hangi çerez kategorilerine izin verdiğinizi seçin. Kararınız yalnızca bu tarayıcıda saklanır; sayfanın altındaki
-          "Çerez Ayarları" bağlantısıyla istediğiniz zaman yeniden düzenleyebilirsiniz.
+          "Gizlilik ve Çerez Politikaları" bağlantısından istediğiniz zaman yeniden düzenleyebilirsiniz.
         </p>
 
         <ul class="cookie-prefs__list">

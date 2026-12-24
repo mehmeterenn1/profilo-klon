@@ -231,9 +231,8 @@ async function onRemove(productId: string): Promise<void> {
   margin-top: var(--space-3);
 }
 
+/* Profilo M düğmesi (BaseButton md: 48px, 1.5rem yatay boşluk) — iki sütunda da etiket tek satıra sığar */
 .mini-cart__actions .mini-cart__action {
-  --btn-padding-x: var(--space-3);
-
   width: 100%;
 }
 
