@@ -6,8 +6,9 @@ import { getCurrentInstance, getCurrentScope, onMounted, onScopeDispose, ref, ty
  *
  * - Kaydırma dinleyicisi pasiftir ve okuma requestAnimationFrame ile kare başına en fazla bir kez yapılır.
  * - SSR'da ve ilk çizimde `false`; montajda mevcut kaydırma konumu hemen okunur (sayfa ortasında yenileme).
- * - Not: kompakt moda geçişte header yüksekliği belge akışını değiştirmemelidir (sabit yükseklikli sarmalayıcı
- *   veya fixed konum); aksi halde tarayıcının kaydırma sabitlemesi eşik çevresinde titreşime yol açabilir.
+ * - Not: kompakt mod belge akışını kısaltıyorsa tek eşik, tarayıcının kaydırma sabitlemesiyle eşik çevresinde
+ *   titreşime yol açabilir. AppHeader'ın sarmalayıcısı akışta yapışkandır ve küçülür; AppHeader bu yüzden iki örnekle
+ *   histerezis kurar: 200px'te kompakt, yalnız sayfa başında tam boy.
  */
 export function useStickyHeader(offset = 120): { isCompact: Ref<boolean> } {
   const isCompact = ref(false)
