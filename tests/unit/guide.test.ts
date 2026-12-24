@@ -9,8 +9,6 @@ import {
   buildGuideToc,
   countGuideWords,
   estimateGuideReadingMinutes,
-  formatGuideDate,
-  formatGuideReadingTime,
   formatGuideTableCell,
   guidePath,
   pickOtherGuides,
@@ -42,30 +40,7 @@ const GUIDE: BuyingGuide = {
   checklist: ['Ölçtünüz mü?', 'Karşılaştırdınız mı?'],
 }
 
-describe('formatGuideDate', () => {
-  it('YYYY-MM-DD değerini Türkçe uzun tarihe çevirir (Date/Intl kullanmadan)', () => {
-    expect(formatGuideDate('2026-12-16')).toBe('16 Aralık 2026')
-    expect(formatGuideDate('2026-11-18')).toBe('18 Kasım 2026')
-    expect(formatGuideDate('2026-02-01')).toBe('1 Şubat 2026')
-    expect(formatGuideDate(' 2026-08-09 ')).toBe('9 Ağustos 2026')
-  })
-
-  it('biçim dışı ya da geçersiz ay/gün değerini olduğu gibi döndürür', () => {
-    expect(formatGuideDate('16.12.2026')).toBe('16.12.2026')
-    expect(formatGuideDate('2026-13-01')).toBe('2026-13-01')
-    expect(formatGuideDate('2026-12-00')).toBe('2026-12-00')
-    expect(formatGuideDate('')).toBe('')
-  })
-})
-
 describe('okuma süresi', () => {
-  it('formatGuideReadingTime en az 1 dakika gösterir', () => {
-    expect(formatGuideReadingTime(5)).toBe('5 dk okuma')
-    expect(formatGuideReadingTime(0)).toBe('1 dk okuma')
-    expect(formatGuideReadingTime(Number.NaN)).toBe('1 dk okuma')
-    expect(formatGuideReadingTime(4.6)).toBe('5 dk okuma')
-  })
-
   it('countGuideWords başlık, özet, bölümler, tablo ve kontrol listesini sayar', () => {
     // başlık 4 + özet 4 + "Kapasite" 1 + paragraflar 6 + ipucu 3 + tablo (2 + 2 + 4) + "Enerji etiketi" 2 + "On." 1 + liste 4
     expect(countGuideWords(GUIDE)).toBe(33)

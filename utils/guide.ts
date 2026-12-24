@@ -2,8 +2,6 @@
  * Satın alma rehberi yardımcıları (saf TypeScript — Nuxt auto-import'una güvenmez, göreli import kullanır; Vitest ile
  * test edilir: tests/unit/guide.test.ts).
  *
- * İlk render (SSG) deterministik olsun diye tarih biçimlendirme `Date`/`Intl` kullanmaz: "2026-12-16" → "16 Aralık 2026"
- * metni yalnız veriden üretilir (sunucu ve tarayıcının saat dilimi / ICU verisi farklı olsa da aynı sonuç).
  * Not: Bu dosyadaki dışa aktarımlar proje genelinde auto-import edilir; adlar `guide`/`Guide` önekiyle benzersizdir.
  */
 import type { BreadcrumbItem, BuyingGuide, BuyingGuideSummary, GuideTocItem } from '../types'
@@ -25,44 +23,9 @@ export const GUIDE_CHECKLIST_TITLE = 'Satın almadan önce kontrol listesi'
 /** Okuma süresi tahmini için dakikadaki kelime sayısı (Türkçe metin) */
 export const GUIDE_WORDS_PER_MINUTE = 180
 
-const MONTHS_TR = [
-  'Ocak',
-  'Şubat',
-  'Mart',
-  'Nisan',
-  'Mayıs',
-  'Haziran',
-  'Temmuz',
-  'Ağustos',
-  'Eylül',
-  'Ekim',
-  'Kasım',
-  'Aralık',
-] as const
-
 /** /buying-guides/<slug> */
 export function guidePath(slug: string): string {
   return `${GUIDES_PATH}/${encodeURIComponent(slug)}`
-}
-
-/**
- * "2026-12-16" → "16 Aralık 2026". Biçim dışı ya da takvimde olmayan değer (ör. 2026-13-01) olduğu gibi döner.
- * Gün başındaki sıfır atılır ("2026-12-02" → "2 Aralık 2026").
- */
-export function formatGuideDate(iso: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim())
-  if (!match) return iso
-  const [, year = '', month = '', day = ''] = match
-  const monthName = MONTHS_TR[Number(month) - 1]
-  const dayNumber = Number(day)
-  if (!monthName || dayNumber < 1 || dayNumber > 31) return iso
-  return `${dayNumber} ${monthName} ${year}`
-}
-
-/** 5 → "5 dk okuma" (en az 1 dakika) */
-export function formatGuideReadingTime(minutes: number): string {
-  const value = Number.isFinite(minutes) ? Math.max(1, Math.round(minutes)) : 1
-  return `${value} dk okuma`
 }
 
 /**
