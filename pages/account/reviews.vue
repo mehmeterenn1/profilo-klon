@@ -311,6 +311,7 @@ useSeo({
 
   .account-reviews__title {
     font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 
   .account-review {

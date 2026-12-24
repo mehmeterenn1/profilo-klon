@@ -154,6 +154,7 @@ useSeo(() => ({
 
   .order-page__title {
     font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 
   .order-page__card,

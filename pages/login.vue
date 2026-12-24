@@ -25,12 +25,7 @@ useSeo({
 
 <template>
   <div class="auth-page">
-    <header class="auth-page__header">
-      <h1 class="auth-page__title">Kayıt olun veya giriş yapın</h1>
-      <p class="auth-page__lead">
-        Profilo hesabınızla siparişlerinizi takip edin, adreslerinizi kaydedin ve favorilerinize her cihazdan ulaşın.
-      </p>
-    </header>
+    <h1 class="auth-page__title">Kaydolun veya giriş yapın</h1>
 
     <AlertBox v-if="redirect" variant="info">Giriş yaptıktan sonra kaldığınız sayfaya geri döneceksiniz.</AlertBox>
 
@@ -44,29 +39,24 @@ useSeo({
 </template>
 
 <style scoped>
+/* Başlık → form 16px (gerçek sayfa), form → üyelik bağlantısı 24px */
 .auth-page {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
 }
 
-.auth-page__header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.auth-page__title + * {
+  margin-top: calc(var(--space-4) - var(--space-6));
 }
 
+/* Giriş sayfası başlığı (SingleKey ID): her genişlikte 20px / 24px, lacivert #0f1b46, 0.25px harf aralığı */
 .auth-page__title {
-  color: var(--color-text);
-  font-size: var(--fs-2xl);
+  color: var(--color-navy);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-tight);
-}
-
-.auth-page__lead {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: var(--lh-normal);
+  letter-spacing: 0.015625rem;
 }
 
 .auth-page__switch {
@@ -92,11 +82,5 @@ useSeo({
 
 .auth-page__switch-link:hover {
   color: var(--color-brand-dark);
-}
-
-@media (min-width: 720px) {
-  .auth-page__title {
-    font-size: var(--fs-3xl);
-  }
 }
 </style>
