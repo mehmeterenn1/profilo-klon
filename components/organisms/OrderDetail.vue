@@ -19,6 +19,13 @@ const props = defineProps<{
 
 type StepState = 'done' | 'current' | 'upcoming'
 
+/** Zaman çizelgesi adımı (yalnız bu bileşenin iç tipi): henüz ulaşılmamış adımın tarihi null */
+interface TimelineStep {
+  status: OrderStatus
+  date: string | null
+  state: StepState
+}
+
 /** Normal sipariş akışı; iptal edilen siparişte ulaşılan adımlar + "İptal edildi" gösterilir */
 const FLOW: readonly OrderStatus[] = ['received', 'preparing', 'shipped', 'delivered']
 
@@ -45,7 +52,7 @@ const orderDate = computed(() => formatLongDate(props.order.createdAt))
 const orderTime = computed(() => formatDate(props.order.createdAt, true).split(' ').slice(1).join(' '))
 const itemCount = computed(() => props.order.items.reduce((sum, item) => sum + item.quantity, 0))
 
-const timeline = computed(() => {
+const timeline = computed<TimelineStep[]>(() => {
   const dates = new Map<OrderStatus, string>()
   for (const event of props.order.statusHistory) dates.set(event.status, event.date)
   if (!dates.has('received')) dates.set('received', props.order.createdAt)
@@ -54,16 +61,16 @@ const timeline = computed(() => {
   if (status === 'cancelled') {
     const reached = FLOW.filter((step) => dates.has(step))
     return [
-      ...reached.map((step) => ({ status: step, date: dates.get(step) ?? null, state: 'done' as StepState })),
-      { status: 'cancelled' as OrderStatus, date: dates.get('cancelled') ?? null, state: 'current' as StepState },
+      ...reached.map((step): TimelineStep => ({ status: step, date: dates.get(step) ?? null, state: 'done' })),
+      { status: 'cancelled', date: dates.get('cancelled') ?? null, state: 'current' },
     ]
   }
 
   const currentIndex = Math.max(0, FLOW.indexOf(status))
-  return FLOW.map((step, index) => ({
+  return FLOW.map((step, index): TimelineStep => ({
     status: step,
     date: index <= currentIndex ? (dates.get(step) ?? null) : null,
-    state: (index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming') as StepState,
+    state: index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming',
   }))
 })
 
