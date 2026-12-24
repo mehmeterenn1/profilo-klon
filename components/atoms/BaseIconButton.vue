@@ -5,6 +5,11 @@
  * - `pressed` tanımlıysa aç/kapa butonudur → aria-pressed (ör. favori kalbi).
  * - Dokunma alanı en az 44px (sm boyutunda görünmez genişletme ile).
  * - `to` verilirse NuxtLink çizilir (disabled iken buton).
+ * - Sınırdaki denetimler (kaydırıcı okları, adet −/+, sayfalama okları) yerel `disabled` yerine
+ *   `aria-disabled="true"` verir; öznitelik tek kök öğeye (<button>) geçer. Düğme sekme sırasında kalır, odaktayken
+ *   pasifleşince odak <body>'ye düşmez; görünüm `disabled` ile aynıdır (%40 soluk, `not-allowed` imleç, hover /
+ *   basılı etkisi yok). Soluklaşan öğenin kendisi değil boyasıdır (ikon, `outline` kenarlığı ve zemini): öğe opaklığı
+ *   odak halkasını da soluklaştırırdı. `click` yine yayılır → çağıran sınırda tıklamayı yok sayar.
  * - `variant="action"`: Profilo eylem düğmesi (header ikonları, çekmece ×) — 4px köşe, saydam çerçeve, hover #fef4e1,
  *   basılı #f9e3bf + %98 ölçek. Görsel boyut 44px'ten küçükse (ör. mobil header 32px) dokunma alanı görünmez
  *   `::after` ile 44px'e tamamlanır.
@@ -125,22 +130,23 @@ const elementAttrs = computed<Record<string, string | boolean | undefined>>(() =
   color: var(--color-text);
 }
 
+/* Pasif durum: yerel `disabled` ya da sınırdaki `aria-disabled="true"` — `:not(a, b)` özgüllüğü değiştirmez */
 @media (hover: hover) {
-  .base-icon-button--ghost:not(:disabled):hover {
+  .base-icon-button--ghost:not(:disabled, [aria-disabled='true']):hover {
     background: var(--color-surface-alt);
     color: var(--color-brand);
   }
 
-  .base-icon-button--solid:not(:disabled):hover {
+  .base-icon-button--solid:not(:disabled, [aria-disabled='true']):hover {
     color: var(--color-primary-strong);
   }
 
-  .base-icon-button--outline:not(:disabled):hover {
+  .base-icon-button--outline:not(:disabled, [aria-disabled='true']):hover {
     border-color: var(--color-brand);
     color: var(--color-brand);
   }
 
-  .base-icon-button[aria-pressed='true']:not(:disabled):hover {
+  .base-icon-button[aria-pressed='true']:not(:disabled, [aria-disabled='true']):hover {
     color: var(--color-primary-dark);
   }
 }
@@ -154,9 +160,25 @@ const elementAttrs = computed<Record<string, string | boolean | undefined>>(() =
   color: var(--color-primary);
 }
 
+.base-icon-button:disabled,
+.base-icon-button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
 .base-icon-button:disabled {
   opacity: 0.4;
-  cursor: not-allowed;
+}
+
+/* Sınırdaki denetim (aria-disabled; odaklanabilir kalır): `disabled` ile aynı %40 görünüm, ama öğe yerine boyası
+   soluklaşır → odak halkası (box-shadow / forced-colors outline) tam renkte kalır. ghost / action zemini ve kenarlığı
+   saydamdır; outline'da kenarlık ve zemin ayrıca %40'a iner (solid görünümü sınır denetimlerinde kullanılmaz). */
+.base-icon-button[aria-disabled='true'] .base-icon-button__icon {
+  opacity: 0.4;
+}
+
+.base-icon-button--outline[aria-disabled='true'] {
+  border-color: color-mix(in srgb, var(--color-border-strong) 40%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 40%, transparent);
 }
 
 /* ---- Profilo eylem düğmesi: çerçeve mobilde 1px, ≥720 1.5px (saydam); boyut --ib-size / --ib-icon ile ---- */
@@ -177,12 +199,12 @@ const elementAttrs = computed<Record<string, string | boolean | undefined>>(() =
 }
 
 @media (hover: hover) {
-  .base-icon-button--action:not(:disabled):hover {
+  .base-icon-button--action:not(:disabled, [aria-disabled='true']):hover {
     background: var(--color-primary-soft);
   }
 }
 
-.base-icon-button--action:not(:disabled):active {
+.base-icon-button--action:not(:disabled, [aria-disabled='true']):active {
   background: var(--color-primary-soft-2);
   transform: scale(0.98);
 }
