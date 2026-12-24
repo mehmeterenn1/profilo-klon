@@ -57,6 +57,8 @@ const props = withDefaults(
     comparable?: boolean
     /** Başlıktaki okların boyutu (CarouselControls `size`): 32px → 48px adımı ≥1200 (vars.) ya da ≥1600 */
     controlsSize?: 'sm' | 'sm-md' | 'sm-md-wide'
+    /** Başlık programla odaklanabilir (SectionHeader `focusable`): ürün detayı sekmesi bölüme geçince odak başlığa gelir */
+    focusableTitle?: boolean
   }>(),
   {
     loading: false,
@@ -67,6 +69,7 @@ const props = withDefaults(
     sizing: 'legacy',
     comparable: true,
     controlsSize: 'sm-md',
+    focusableTitle: false,
   },
 )
 
@@ -171,7 +174,12 @@ onBeforeUnmount(() => {
     :aria-busy="showSkeleton ? 'true' : undefined"
     :style="controlsStyle"
   >
-    <SectionHeader :title="title" :link-label="linkTo ? linkLabel : undefined" :link-to="linkTo">
+    <SectionHeader
+      :title="title"
+      :link-label="linkTo ? linkLabel : undefined"
+      :link-to="linkTo"
+      :focusable="focusableTitle"
+    >
       <template #actions>
         <CarouselControls
           class="product-carousel__controls"
