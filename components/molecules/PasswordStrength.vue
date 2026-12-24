@@ -23,6 +23,7 @@ const LEVEL_LABELS: Record<Exclude<StrengthLevel, 0>, string> = {
   4: 'Güçlü',
 }
 
+/** Çubuğun 4 parçası; SEGMENTS[i] === i + 1 olduğundan düzey değeri de buradan okunur (tip dönüşümü gerekmez) */
 const SEGMENTS = [1, 2, 3, 4] as const
 
 const criteria = computed(() => {
@@ -40,7 +41,8 @@ const level = computed<StrengthLevel>(() => {
   const [lengthRule] = criteria.value
   if (!lengthRule?.met) return 1
   const metCount = criteria.value.filter((item) => item.met).length
-  return Math.min(4, Math.max(1, metCount)) as StrengthLevel
+  // Karşılanan ölçüt sayısı 1–4'e sıkıştırılır ve tuple'dan okunur → StrengthLevel türü korunur
+  return SEGMENTS[Math.min(4, Math.max(1, metCount)) - 1] ?? 1
 })
 
 const label = computed(() => (level.value === 0 ? '' : LEVEL_LABELS[level.value]))

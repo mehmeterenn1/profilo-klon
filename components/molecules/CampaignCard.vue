@@ -267,7 +267,7 @@ const endDateText = computed(() => formatLongDate(toLocalNoon(props.campaign.end
   gap: var(--campaign-row-gap);
   padding: var(--space-6) var(--space-4);
   background: var(--color-surface);
-  transition: background-color 600ms cubic-bezier(0.25, 0.1, 0, 1);
+  transition: background-color var(--transition-profilo);
 }
 
 /* Profilo satır başlığı: en çok 3 satır (slider kartıyla aynı sınır; uzun başlık üçüncü satırda kesilir) */

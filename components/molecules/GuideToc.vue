@@ -10,8 +10,9 @@
  *   adını `aria-label` ile `title` değerinden alır ("Bu rehberde"). `showTitle`: başlık görünür olur ve `<nav>` adını
  *   ondan alır (Profilo bulaşık makinesi / ocak rehberlerindeki liste başlığı: mavi yarı kalın, 20px alt boşluk;
  *   <600 16/20.8, ≥600 18/23.4 — Profilo'da 599 → 600px'te büyür).
- * - Yumuşak kaydırma ve yapışkan header payı global CSS'ten (html `scroll-padding-top`) ve bölümün `scroll-margin-top`
- *   değerinden gelir.
+ * - Yumuşak kaydırma ve yapışkan header payı global CSS'ten (html `scroll-padding-top`: header'ın o anki yüksekliği
+ *   + 1rem) ve bölümün `scroll-margin-top` değerinden gelir. Tam boy header'la başlayan geçişte header yolda kompakt
+ *   moda küçülse de bölüm başlığı kompakt header'ın altına oturur (main.css `html:has(...)` kuralı).
  * - `activeId`: ekranda okunan bölümün bağlantısı vurgulanır ve `aria-current="location"` taşır. Değeri sayfa istemcide
  *   (IntersectionObserver) hesaplar; ilk render'da boştur → SSG çıktısı deterministik kalır.
  */

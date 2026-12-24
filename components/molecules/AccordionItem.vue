@@ -95,7 +95,7 @@ function toggle(): void {
 
 <style scoped>
 .accordion-item {
-  --accordion-ease: cubic-bezier(0.25, 0.1, 0, 1);
+  --accordion-ease: var(--ease-profilo);
 
   border-bottom: 1px solid var(--color-border-soft);
 }
