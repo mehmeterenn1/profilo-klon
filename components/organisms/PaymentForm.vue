@@ -483,11 +483,12 @@ function onSubmit(): void {
   min-width: 0;
 }
 
+/* Bölüm başlığı (h3) adım başlığının (h2: mobil 20px, ≥720 24px) bir kademe altında: mobil 16px, ≥720 20px */
 .payment-form__title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
 }
 
@@ -626,6 +627,10 @@ function onSubmit(): void {
 @media (min-width: 720px) {
   .payment-form {
     gap: var(--space-8);
+  }
+
+  .payment-form__title {
+    font-size: var(--fs-lg);
   }
 
   .payment-form__card {

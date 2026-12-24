@@ -288,7 +288,7 @@ async function onSubmit(): Promise<void> {
       </BaseCheckbox>
     </fieldset>
 
-    <BaseButton type="submit" block size="lg" :loading="submitting" :disabled="unavailable" class="register-form__submit">
+    <BaseButton type="submit" block :loading="submitting" :disabled="unavailable" class="register-form__submit">
       Üye ol
     </BaseButton>
   </form>

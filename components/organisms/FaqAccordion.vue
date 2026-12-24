@@ -5,8 +5,8 @@
  * - Arama: soru + cevapta, Türkçe karakter ve büyük/küçük harf duyarsız (utils/faq → normalizeSearch + katlama),
  *   tüm kelimeler eşleşmeli; eşleşme sayısı canlı bölgede duyurulur, cevaplardaki eşleşmeler <mark> ile vurgulanır,
  *   sonuç yoksa EmptyState (+ aramayı temizle / bize ulaşın). Az sonuçta (≤ 3) eşleşen sorular kendiliğinden açılır.
- * - Konu kısayolları (sayfa içi bağlantılar) + grup başlıkları (h2) + AccordionItem (h3).
- * - Derin bağlantı: her soru sorudan türetilen kimliği taşır (`/faq#kargo-ucreti-ne-kadar`) → sayfa o soru açık gelir,
+ * - Grup başlıkları (h2, Profilo: 24/32 → 28/36 → 32/40) + AccordionItem (h3); Profilo'da konu kısayolu yoktur.
+ * - Derin bağlantı: her soru sorudan türetilen kimliği taşır (`/faq#siparislerimi-nasil-takip-edebilirim`) → sayfa o soru açık gelir,
  *   odak sorunun düğmesine taşınır; aynı sayfada hash değişince de çalışır.
  * - Klavye: soru düğmeleri arasında ↑/↓/Home/End ile gezinme (Enter/Boşluk aç/kapa — yerel düğme davranışı).
  * - SSR: tüm sorular ve cevaplar ilk HTML'dedir (kapalı cevaplar DOM'da, `inert`) → SEO ve JS'siz okuma.
@@ -183,17 +183,6 @@ watch(
       <p :id="statusId" class="faq-accordion__status" role="status" aria-live="polite">{{ statusText }}</p>
     </div>
 
-    <nav v-if="!hasQuery && sections.length > 1" class="faq-accordion__topics" aria-label="SSS konuları">
-      <ul class="faq-accordion__topic-list">
-        <li v-for="section in sections" :key="section.id">
-          <NuxtLink :to="{ hash: `#${section.id}` }" class="faq-accordion__topic">
-            {{ section.title }}
-            <span class="faq-accordion__topic-count">{{ section.items.length }}</span>
-          </NuxtLink>
-        </li>
-      </ul>
-    </nav>
-
     <EmptyState
       v-if="noResults"
       icon="help-circle"
@@ -245,25 +234,23 @@ watch(
 .faq-accordion {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-8);
   min-width: 0;
 }
 
-/* ---- Arama ---- */
+/* ---- Arama (Profilo'da yok; işlevsel olduğu için sayfanın sade diliyle: kutusuz, dar sütun) ---- */
 .faq-accordion__search {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
+  max-width: 40rem;
 }
 
 .faq-accordion__search-label {
   color: var(--color-text);
-  font-size: var(--fs-md);
+  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.25rem;
 }
 
 .faq-accordion__search-field {
@@ -300,57 +287,7 @@ watch(
   line-height: var(--lh-normal);
 }
 
-/* ---- Konu kısayolları ---- */
-.faq-accordion__topic-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.faq-accordion__topic-list > li {
-  margin: 0;
-}
-
-.faq-accordion__topic {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-border-blue);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-brand);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-  text-decoration: none;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.faq-accordion__topic-count {
-  min-width: 1.5rem;
-  padding: 0.125rem var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-alt);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  text-align: center;
-}
-
-@media (hover: hover) {
-  .faq-accordion__topic:hover {
-    border-color: var(--color-brand);
-    background: var(--color-surface-alt);
-  }
-}
-
-/* ---- Gruplar ---- */
+/* ---- Gruplar (Profilo: gruplar arası 32 → 64 → 80px; başlık → ilk satır 24 → 32 → 48px) ---- */
 .faq-accordion__groups {
   display: flex;
   flex-direction: column;
@@ -358,15 +295,20 @@ watch(
 }
 
 .faq-accordion__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   scroll-margin-top: calc(var(--header-height-compact) + var(--space-4));
 }
 
 .faq-accordion__group-title {
-  margin: 0 0 var(--space-2);
+  max-width: 72.5rem;
+  margin: 0;
   color: var(--color-text);
   font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
+  hyphens: auto;
 }
 
 .faq-accordion__group-count {
@@ -384,10 +326,10 @@ watch(
   border-bottom: 0;
 }
 
+/* Profilo: cevap metni ana metin rengi, tam genişlik; boyut AccordionItem içeriğinden (14/20, ≥1600 16/24) */
 .faq-accordion__answer {
   margin: 0;
-  max-width: 46rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
   white-space: pre-line;
 }
 
@@ -399,27 +341,34 @@ watch(
 }
 
 @media (min-width: 720px) {
-  .faq-accordion__search {
-    padding: var(--space-5) var(--space-6);
-  }
-
-  .faq-accordion__group-title {
-    margin-bottom: var(--space-4);
-    font-size: var(--fs-2xl);
-  }
-}
-
-@media (min-width: 1200px) {
-  .faq-accordion {
-    gap: var(--space-8);
-  }
-
+  .faq-accordion,
   .faq-accordion__groups {
     gap: var(--space-16);
   }
 
+  .faq-accordion__group {
+    gap: var(--space-8);
+  }
+
+  .faq-accordion__group-title {
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .faq-accordion,
+  .faq-accordion__groups {
+    gap: var(--space-20);
+  }
+
+  .faq-accordion__group {
+    gap: var(--space-12);
+  }
+
   .faq-accordion__group-title {
     font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 </style>

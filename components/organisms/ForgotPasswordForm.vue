@@ -107,7 +107,7 @@ function tryAnotherAddress(): void {
         />
       </FormField>
 
-      <BaseButton type="submit" block size="lg" :loading="submitting" :disabled="unavailable">
+      <BaseButton type="submit" block :loading="submitting" :disabled="unavailable">
         Sıfırlama bağlantısı gönder
       </BaseButton>
     </form>

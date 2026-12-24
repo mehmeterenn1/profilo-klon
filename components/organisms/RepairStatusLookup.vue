@@ -10,6 +10,9 @@
  *   Sonuç geldiğinde odak sonuç kartına (ya da uyarı kutusuna) taşınır; "Yeni sorgu" formu temizleyip ilk alana döner.
  * - ServiceRequestForm'un son oluşturduğu kayıt numarası (`useState`) varsa alan mount sonrası doldurulur ve odak
  *   son 4 hane alanına geçer. "Demo kayıtları" listesi tohum verisindeki kurgusal kayıtları tek tıkla sorgular.
+ * - `headingLevel`: panel ve sonuç kartı başlıklarının düzeyi (vars. 2; sayfada üstte bir bölüm başlığı varsa 3 —
+ *   alt başlıklar bir düzey aşağıdan devam eder). Görünüm Profilo kart dilindedir: beyaz zemin, %70 opak mavi-gri
+ *   ince çerçeve, 4px köşe.
  */
 import { computed, nextTick, onMounted, ref, useId } from 'vue'
 import type {
@@ -47,6 +50,17 @@ interface LookupValues {
 
 type LookupField = keyof LookupValues
 type LookupState = 'idle' | 'loading' | 'success' | 'not-found' | 'error'
+
+const props = withDefaults(
+  defineProps<{
+    /** Panel ve sonuç kartı başlıklarının düzeyi; alt başlıklar bir düzey aşağıdadır */
+    headingLevel?: 2 | 3
+  }>(),
+  { headingLevel: 2 },
+)
+
+const titleTag = computed(() => `h${props.headingLevel}`)
+const subTitleTag = computed(() => `h${props.headingLevel + 1}`)
 
 const FIELD_ORDER: readonly LookupField[] = ['reference', 'phoneLast4']
 
@@ -260,7 +274,9 @@ onMounted(() => {
 <template>
   <div class="repair-lookup">
     <section class="repair-lookup__panel" :aria-labelledby="`${baseId}-form-title`">
-      <h2 :id="`${baseId}-form-title`" class="repair-lookup__title">Kaydınızı sorgulayın</h2>
+      <component :is="titleTag" :id="`${baseId}-form-title`" class="repair-lookup__title">
+        Kaydınızı sorgulayın
+      </component>
       <p class="repair-lookup__intro">
         Servis talebinizi oluşturduğunuzda verilen kayıt numarasını ve talepte kullandığınız cep telefonunun son 4
         hanesini girin.
@@ -420,7 +436,9 @@ onMounted(() => {
         <header class="repair-lookup__card-head">
           <div class="repair-lookup__card-heading">
             <p class="repair-lookup__eyebrow">Servis kaydı</p>
-            <h2 :id="`${baseId}-result-title`" class="repair-lookup__reference-title">{{ record.reference }}</h2>
+            <component :is="titleTag" :id="`${baseId}-result-title`" class="repair-lookup__reference-title">
+              {{ record.reference }}
+            </component>
           </div>
           <BaseBadge :variant="statusMeta.variant" :icon="statusMeta.icon" class="repair-lookup__badge">
             {{ statusLabel }}
@@ -456,7 +474,9 @@ onMounted(() => {
         </dl>
 
         <section class="repair-lookup__block" :aria-labelledby="`${baseId}-timeline-title`">
-          <h3 :id="`${baseId}-timeline-title`" class="repair-lookup__block-title">Durum geçmişi</h3>
+          <component :is="subTitleTag" :id="`${baseId}-timeline-title`" class="repair-lookup__block-title">
+            Durum geçmişi
+          </component>
           <StatusTimeline :steps="steps" label="Servis kaydının durum adımları" class="repair-lookup__timeline" />
         </section>
 
@@ -465,10 +485,10 @@ onMounted(() => {
           class="repair-lookup__block repair-lookup__note"
           :aria-labelledby="`${baseId}-note-title`"
         >
-          <h3 :id="`${baseId}-note-title`" class="repair-lookup__block-title">
+          <component :is="subTitleTag" :id="`${baseId}-note-title`" class="repair-lookup__block-title">
             <BaseIcon name="message" :size="20" class="repair-lookup__note-icon" />
             Teknisyen notu
-          </h3>
+          </component>
           <p class="repair-lookup__note-text">{{ record.technicianNote }}</p>
         </section>
 
@@ -498,21 +518,24 @@ onMounted(() => {
 }
 
 /* ---- Sorgu paneli ---- */
+/* Profilo kartı: beyaz zemin, %70 opak mavi-gri ince çerçeve, 4px köşe, iç boşluk 24/16 → ≥720 32/24 */
 .repair-lookup__panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
+  background: var(--color-surface);
 }
 
 .repair-lookup .repair-lookup__title {
   margin: 0;
-  font-size: var(--fs-xl);
+  color: var(--color-text);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.75rem;
 }
 
 .repair-lookup .repair-lookup__intro {
@@ -541,7 +564,7 @@ onMounted(() => {
 
 /* ---- Demo kayıtları ---- */
 .repair-lookup__demo {
-  border-top: 1px solid var(--color-border-strong);
+  border-top: 1px solid var(--color-border-soft);
   padding-top: var(--space-2);
 }
 
@@ -611,7 +634,7 @@ onMounted(() => {
 }
 
 /* Dar ekranda düğme sıkışıp "Sorgu-la" diye kelime ortasından kırılmasın; metin sütunu daralır.
-   sm boyutu 36px kalıyordu → dokunma hedefi 44px */
+   Görünüm S düğmesi (12/16 etiket) ama S'nin 32px yüksekliği dokunma hedefi için az → 44px (klonun ekidir, Profilo'da yok) */
 .repair-lookup .repair-lookup__demo-button {
   --btn-height: 2.75rem;
 
@@ -642,8 +665,9 @@ onMounted(() => {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-8) var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
   text-align: center;
 }
 
@@ -679,9 +703,9 @@ onMounted(() => {
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
-  padding: var(--space-5) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
 }
 
@@ -827,11 +851,16 @@ onMounted(() => {
 
 @media (min-width: 720px) {
   .repair-lookup__panel {
-    padding: var(--space-6);
+    padding: var(--space-8) var(--space-6);
   }
 
   .repair-lookup__card {
-    padding: var(--space-6);
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .repair-lookup .repair-lookup__title {
+    font-size: var(--fs-xl);
+    line-height: 2rem;
   }
 
   .repair-lookup__facts {

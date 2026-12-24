@@ -177,7 +177,6 @@ async function onGoogle(): Promise<void> {
     <BaseButton
       type="submit"
       block
-      :size="compact ? 'md' : 'lg'"
       :loading="pendingMethod === 'password'"
       :disabled="unavailable || pendingMethod === 'google'"
       class="login-form__submit"
@@ -190,7 +189,6 @@ async function onGoogle(): Promise<void> {
     <BaseButton
       variant="ghost"
       block
-      :size="compact ? 'md' : 'lg'"
       icon-left="google"
       :loading="pendingMethod === 'google'"
       :disabled="unavailable || pendingMethod === 'password'"

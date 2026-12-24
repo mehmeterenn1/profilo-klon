@@ -7,14 +7,20 @@ export type { StoreFilters }
 
 <script setup lang="ts">
 /**
- * StoreLocator — yetkili satıcı bulucu: il seçimi + arama + sonuç sayısı + StoreCard ızgarası.
+ * StoreLocator — yetkili satıcı bulucu (Profilo "Konum" paneli): arama alanı + il seçimi + "N Konum" + satıcı listesi.
  *
- * - İl: BaseSelect ("Tüm iller" + `cities`); seçim hemen `update:filters` yayar.
- * - Arama: mağaza adı / ilçe / adres / hizmet; yazarken 300 ms gecikmeyle (useDebouncedRef), Enter ile hemen yayar.
+ * - Arama: Profilo'daki gibi 64px gri alan — solda büyüteç, yüzen etiket "Konum ara", sağda turuncu konum simgeli
+ *   gönder düğmesi (+ doluyken temizle). Mağaza adı / ilçe / adres / hizmette arar; yazarken 300 ms gecikmeyle
+ *   (useDebouncedRef), Enter ya da düğmeyle hemen yayar.
+ * - İl: aynı görünümde alan (sabit küçük etiket "İl", "Tüm iller" + `cities`); seçim hemen `update:filters` yayar.
  * - Veri çekmez: sayfa `update:filters` ile route.query'yi günceller, yeni sonuçları `stores` / `total` olarak verir.
  *   `filters` prop'u URL'deki değerdir; tarayıcı geri/ileri ile değişince alanlar eşitlenir (tekrar olay yayılmaz).
- * - Yükleniyor: eski sonuçlar soluklaşır, 150 ms'yi aşan yüklemede iskelet kartlar; sonuç yoksa EmptyState + filtreleri temizle.
- * - Izgara: mobil 1, tablet 2, masaüstü 3 sütun.
+ * - Yükleniyor: eski sonuçlar soluklaşır, 150 ms'yi aşan yüklemede iskelet satırlar; sonuç yoksa sade EmptyState +
+ *   filtreleri temizle.
+ * - Liste tek sütundur (satırlar ince çizgiyle ayrılır). Kapsayıcı yükseklik verirse (≥720 sayfa paneli) arama alanı
+ *   sabit kalır, liste kendi içinde kayar; yeni sonuçlar gelince liste başa döner. `footer` slotu listenin sonuna
+ *   (kayan alanın içine) eklenir — sayfa sayfalamayı buraya koyar.
+ * - Mobilde (<720) alanlar Profilo'daki gibi kenardan kenara, köşesizdir.
  * - Başlık düzeni (Faz 3 KAL-13): sonuçların önünde görünmez h2 "Yetkili satıcı listesi" → sayfa H1'inden StoreCard'ların
  *   h3'üne atlama olmaz; boş sonuçta EmptyState başlığı da h2'dir.
  */
@@ -60,13 +66,15 @@ const resultCount = computed(() => props.total ?? props.stores.length)
 const hasFilters = computed(() => props.filters.city !== '' || props.filters.q.trim() !== '')
 const isEmpty = computed(() => !props.loading && props.stores.length === 0)
 
-const summary = computed(() => {
-  if (props.loading) return 'Yetkili satıcılar aranıyor…'
+/** Görünen kısa özet ("12 Konum"); ekran okuyucu için kapsam görünmez ekle okunur */
+const summary = computed(() => (props.loading ? 'Aranıyor…' : `${resultCount.value} Konum`))
+const summaryDetail = computed(() => {
+  if (props.loading) return ''
   const parts: string[] = []
   if (props.filters.city) parts.push(props.filters.city)
   if (props.filters.q.trim()) parts.push(`“${props.filters.q.trim()}”`)
   const scope = parts.length > 0 ? ` (${parts.join(', ')})` : ''
-  return `${resultCount.value} yetkili satıcı bulundu${scope}`
+  return ` — yetkili satıcı bulundu${scope}`
 })
 
 // ---- Olaylar ----
@@ -112,6 +120,15 @@ watch(
   },
 )
 
+// Yeni sonuç listesi (filtre / sayfa değişimi) → kendi içinde kayan liste başa döner
+const results = ref<HTMLElement | null>(null)
+watch(
+  () => props.stores,
+  () => {
+    if (results.value && results.value.scrollTop > 0) results.value.scrollTop = 0
+  },
+)
+
 // ---- Yükleniyor durumu: kısa yüklemelerde iskelet yanıp sönmesin ----
 const showSkeleton = ref(false)
 let skeletonTimer: ReturnType<typeof setTimeout> | undefined
@@ -151,164 +168,301 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
 
 <template>
   <div class="store-locator">
-    <form class="store-locator__filters" role="search" aria-label="Yetkili satıcı ara" @submit.prevent="submitSearch">
-      <div class="store-locator__field">
-        <label :for="cityId" class="store-locator__label">İl</label>
-        <BaseSelect
-          :id="cityId"
-          :model-value="city"
-          :options="cityOptions"
-          name="city"
-          @update:model-value="onCityChange"
-        />
-      </div>
-
-      <div class="store-locator__field store-locator__field--search">
-        <label :for="searchId" class="store-locator__label">Mağaza adı, ilçe veya hizmet</label>
-        <div class="store-locator__search">
-          <BaseIcon name="search" :size="20" class="store-locator__search-icon" />
-          <BaseInput
-            :id="searchId"
-            v-model="search"
-            type="search"
-            name="q"
-            class="store-locator__search-input"
-            placeholder="Örn. Kadıköy, teknik servis"
-            autocomplete="off"
-            enterkeyhint="search"
-            :maxlength="100"
-          />
+    <div class="store-locator__head">
+      <form class="store-locator__filters" role="search" aria-label="Yetkili satıcı ara" @submit.prevent="submitSearch">
+        <div class="store-locator__field" :class="{ 'store-locator__field--filled': search !== '' }">
+          <BaseIcon name="search" :size="16" class="store-locator__field-icon" />
+          <div class="store-locator__control">
+            <label :for="searchId" class="store-locator__label">Konum ara</label>
+            <BaseInput
+              :id="searchId"
+              v-model="search"
+              type="search"
+              name="q"
+              class="store-locator__input"
+              placeholder="Mağaza, ilçe veya hizmet"
+              autocomplete="off"
+              enterkeyhint="search"
+              :maxlength="100"
+            />
+          </div>
           <BaseIconButton
             v-if="search !== ''"
             icon="close"
             label="Aramayı temizle"
             size="sm"
-            class="store-locator__search-clear"
+            class="store-locator__clear"
             @click="clearSearch"
           />
+          <button type="submit" class="store-locator__submit">
+            <BaseIcon name="location" :size="16" />
+            <span class="visually-hidden">Ara</span>
+          </button>
         </div>
-      </div>
 
-      <button type="submit" class="visually-hidden">Ara</button>
-    </form>
+        <div class="store-locator__field store-locator__field--select">
+          <BaseIcon name="map-pin" :size="16" class="store-locator__field-icon" />
+          <div class="store-locator__control">
+            <label :for="cityId" class="store-locator__label store-locator__label--fixed">İl</label>
+            <BaseSelect
+              :id="cityId"
+              :model-value="city"
+              :options="cityOptions"
+              name="city"
+              class="store-locator__select"
+              @update:model-value="onCityChange"
+            />
+          </div>
+        </div>
+      </form>
+
+      <div class="store-locator__bar">
+        <p :id="summaryId" class="store-locator__summary" role="status" aria-live="polite">
+          {{ summary }}<span v-if="summaryDetail" class="visually-hidden">{{ summaryDetail }}</span>
+        </p>
+        <BaseButton
+          v-if="hasFilters"
+          variant="link"
+          size="sm"
+          icon-left="close"
+          class="store-locator__reset"
+          @click="clearFilters"
+        >
+          Filtreleri temizle
+        </BaseButton>
+      </div>
+    </div>
 
     <h2 :id="listTitleId" class="visually-hidden">Yetkili satıcı listesi</h2>
 
-    <div class="store-locator__bar">
-      <p :id="summaryId" class="store-locator__summary" role="status" aria-live="polite">{{ summary }}</p>
-      <BaseButton v-if="hasFilters" variant="link" size="sm" icon-left="close" @click="clearFilters">
-        Filtreleri temizle
-      </BaseButton>
+    <div ref="results" class="store-locator__results">
+      <ul v-if="showSkeleton" class="store-locator__list" aria-hidden="true">
+        <li v-for="index in skeletonCount" :key="`skeleton-${index}`" class="store-locator__item store-locator__skeleton">
+          <BaseSkeleton width="65%" :height="20" />
+          <BaseSkeleton width="35%" :height="14" />
+          <BaseSkeleton :lines="3" :height="14" />
+          <BaseSkeleton variant="rect" width="7.5rem" :height="32" />
+        </li>
+      </ul>
+
+      <EmptyState
+        v-else-if="isEmpty"
+        variant="plain"
+        title="Aramanıza uygun yetkili satıcı bulunamadı"
+        description="Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm satıcılar için filtreleri temizleyin."
+        class="store-locator__empty"
+      >
+        <BaseButton v-if="hasFilters" variant="outline" size="sm" icon-left="refresh" @click="clearFilters">
+          Filtreleri temizle
+        </BaseButton>
+      </EmptyState>
+
+      <ul
+        v-else
+        class="store-locator__list"
+        :class="{ 'store-locator__list--stale': loading }"
+        :aria-busy="loading ? 'true' : undefined"
+        :aria-labelledby="listTitleId"
+        :aria-describedby="summaryId"
+      >
+        <li v-for="store in stores" :key="store.slug" class="store-locator__item">
+          <StoreCard :store="store" />
+        </li>
+      </ul>
+
+      <div v-if="$slots.footer" class="store-locator__footer">
+        <slot name="footer" />
+      </div>
     </div>
-
-    <ul v-if="showSkeleton" class="store-locator__grid" aria-hidden="true">
-      <li v-for="index in skeletonCount" :key="`skeleton-${index}`" class="store-locator__skeleton">
-        <div class="store-locator__skeleton-head">
-          <BaseSkeleton variant="circle" :width="44" />
-          <div class="store-locator__skeleton-title">
-            <BaseSkeleton width="70%" :height="20" />
-            <BaseSkeleton width="40%" :height="14" />
-          </div>
-        </div>
-        <BaseSkeleton :lines="3" :height="14" />
-        <BaseSkeleton width="55%" :height="28" radius="999px" />
-        <BaseSkeleton variant="rect" width="9rem" :height="48" />
-      </li>
-    </ul>
-
-    <EmptyState
-      v-else-if="isEmpty"
-      icon="store"
-      title="Aramanıza uygun yetkili satıcı bulunamadı"
-      description="Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm satıcılar için filtreleri temizleyin."
-    >
-      <BaseButton v-if="hasFilters" variant="outline" icon-left="refresh" @click="clearFilters">
-        Filtreleri temizle
-      </BaseButton>
-    </EmptyState>
-
-    <ul
-      v-else
-      class="store-locator__grid"
-      :class="{ 'store-locator__grid--stale': loading }"
-      :aria-busy="loading ? 'true' : undefined"
-      :aria-labelledby="listTitleId"
-      :aria-describedby="summaryId"
-    >
-      <li v-for="store in stores" :key="store.slug" class="store-locator__item">
-        <StoreCard :store="store" />
-      </li>
-    </ul>
   </div>
 </template>
 
 <style scoped>
+/*
+ * Profilo "Konum" paneli: yan boşluk --store-locator-pad (mobil 16px, ≥720 32px, ≥1024 48px — bayi bulucu masaüstü
+ * paneline 1024px'te geçer, sayfa paneliyle aynı ölçülmüş kırılım); arama bloğu ile liste arasında 32px. Mobilde arama
+ * alanları kenardan kenaradır.
+ */
 .store-locator {
+  --store-locator-pad: var(--space-4);
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
   min-width: 0;
+  min-height: 0;
 }
 
-/* ---- Filtreler ---- */
+.store-locator__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ---- Arama alanları (Profilo: 64px, surface-alt zemin, saydam 1px çerçeve, 4px köşe, 0 16px iç boşluk) ---- */
 .store-locator__filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 
 .store-locator__field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.store-locator__label {
-  color: var(--color-text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-normal);
-}
-
-.store-locator__search {
   position: relative;
+  display: flex;
+  align-items: center;
+  height: 4rem;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--color-surface-alt);
+  transition:
+    border-color var(--transition-profilo),
+    box-shadow var(--transition-fast);
 }
 
-.store-locator__search-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-4);
-  z-index: 1;
-  color: var(--color-text-secondary);
-  transform: translateY(-50%);
+@media (hover: hover) {
+  .store-locator__field:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+.store-locator__field:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
+}
+
+/* 24px kutuda 16px ikon, metnin %80'i */
+.store-locator__field-icon {
+  box-sizing: content-box;
+  padding: 0 var(--space-1);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
   pointer-events: none;
 }
 
-.store-locator__search-input :deep(.base-input__field) {
-  padding-right: 3.25rem;
-  padding-left: 2.875rem;
+.store-locator__control {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  padding-inline: var(--space-2);
 }
 
-.store-locator__search .store-locator__search-clear {
+/* Yüzen etiket: boş ve odaksızken alanın ortasında 16/24, odakta / doluyken üstte 12/16 */
+.store-locator__label {
   position: absolute;
   top: 50%;
-  right: var(--space-1);
-  color: var(--color-text-secondary);
+  right: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    top var(--transition-fast),
+    font-size var(--transition-fast),
+    line-height var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-/* ---- Sonuç satırı ---- */
+.store-locator__field:focus-within .store-locator__label,
+.store-locator__field--filled .store-locator__label,
+.store-locator__label.store-locator__label--fixed {
+  top: 0.625rem;
+  font-size: var(--fs-xs);
+  line-height: 1rem;
+  transform: none;
+}
+
+.store-locator__input,
+.store-locator__select {
+  height: 100%;
+}
+
+.store-locator__input :deep(.base-input__field),
+.store-locator__select :deep(.base-select__field) {
+  height: 100%;
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+}
+
+.store-locator__input :deep(.base-input__field:focus),
+.store-locator__select :deep(.base-select__field:focus) {
+  box-shadow: none;
+}
+
+/* Etiket yer tutucu görevini görür: örnek metin yalnız odakta görünür */
+.store-locator__input :deep(.base-input__field::placeholder) {
+  color: transparent;
+}
+
+.store-locator__field:focus-within .store-locator__input :deep(.base-input__field::placeholder) {
+  color: var(--color-text-muted);
+}
+
+.store-locator__select :deep(.base-select__field) {
+  padding-right: var(--space-6);
+}
+
+.store-locator__select :deep(.base-select__chevron) {
+  right: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.store-locator__field .store-locator__clear {
+  color: var(--color-text-secondary);
+}
+
+/* Profilo'daki turuncu konum simgesi (24×48) — burada aramayı gönderir */
+.store-locator__submit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .store-locator__submit:hover {
+    color: var(--color-primary-dark);
+  }
+}
+
+.store-locator__submit:active {
+  color: var(--color-primary-pressed);
+}
+
+.store-locator__submit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- "N Konum" satırı (Profilo: 16/24 600) ---- */
 .store-locator__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  min-height: 2.75rem;
+  min-height: 1.5rem;
+  padding-inline: var(--store-locator-pad);
 }
 
 .store-locator__summary {
@@ -316,79 +470,105 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
   color: var(--color-text);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
+  line-height: 1.5rem;
 }
 
-/* ---- Izgara ---- */
-.store-locator__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+.store-locator__bar .store-locator__reset {
+  min-height: 1.5rem;
+  padding-block: 0;
+}
+
+/* ---- Liste ---- */
+.store-locator__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  padding: 0 var(--store-locator-pad) var(--space-8);
+}
+
+.store-locator__list {
   margin: 0;
   padding: 0;
   list-style: none;
   transition: opacity var(--transition);
 }
 
-.store-locator__grid--stale {
+.store-locator__list--stale {
   opacity: 0.55;
 }
 
 .store-locator__item {
-  display: flex;
   min-width: 0;
   margin: 0;
+  padding-block: var(--space-6);
 }
 
-.store-locator__item > * {
-  flex: 1 1 auto;
+.store-locator__item:first-child {
+  padding-top: 0;
+}
+
+.store-locator__item + .store-locator__item {
+  border-top: 1px solid var(--color-border-soft);
 }
 
 .store-locator__skeleton {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-}
-
-.store-locator__skeleton-head {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
 }
 
-.store-locator__skeleton-title {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-2);
+.store-locator__footer:empty {
+  display: none;
 }
 
 @media (min-width: 720px) {
-  .store-locator__filters {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    align-items: end;
-    padding: var(--space-5) var(--space-6);
+  .store-locator {
+    --store-locator-pad: var(--space-8);
+
+    flex: 1 1 auto;
   }
 
-  .store-locator__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
+  .store-locator__head {
+    gap: var(--space-4);
+  }
+
+  .store-locator__filters {
+    gap: var(--space-4);
+    padding-inline: var(--store-locator-pad);
+  }
+
+  .store-locator__field {
+    border-radius: var(--radius-sm);
+  }
+
+  /*
+   * Panel yükseklik verirse liste kendi içinde kayar; arama alanı yerinde kalır. `position: relative`: kartlardaki
+   * görünmez (`.visually-hidden`, mutlak konumlu) etiketler kayan alanı içerme bloğu alır ve onunla kırpılır — aksi
+   * hâlde belge yüksekliğini uzatıp alt bilginin altında boşluk bırakıyorlardı (1200×768'de +67px).
+   */
+  .store-locator__results {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    margin-top: var(--space-8);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
-@media (min-width: 1200px) {
-  .store-locator__filters {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+/* Profilo masaüstü paneli (≥1024): 48px yan boşluk → içerik yine 352px */
+@media (min-width: 1024px) {
+  .store-locator {
+    --store-locator-pad: var(--space-12);
   }
+}
 
-  .store-locator__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
+@media (prefers-reduced-motion: reduce) {
+  .store-locator__label,
+  .store-locator__field,
+  .store-locator__list {
+    transition: none;
   }
 }
 </style>

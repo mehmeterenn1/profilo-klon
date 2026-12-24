@@ -14,6 +14,7 @@
  *   (numara `useState` ile /repair'deki sorgu alanına taşınır — URL'ye kişisel veri yazılmaz), "Yeni talep oluştur".
  * - `?type=installation|repair|maintenance` talep türünü önceden seçer (hidrasyondan sonra; sorgu değişince de).
  * - Oturum açık kullanıcıda ad soyad / e-posta / telefon, boşsa profilden doldurulur (yalnız istemcide, mount sonrası).
+ * - Bölümler Profilo kart dilindedir (beyaz zemin, %70 opak mavi-gri ince çerçeve, 4px köşe).
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type {
@@ -927,16 +928,16 @@ onBeforeUnmount(() => {
   box-shadow: var(--focus-ring);
 }
 
-/* ---- Bölümler ---- */
+/* ---- Bölümler (Profilo kartı: %70 opak mavi-gri ince çerçeve, 4px köşe, iç boşluk 24/16 → ≥720 32/24) ---- */
 .service-form__section {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   min-width: 0;
   margin: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
 }
 
 /* float → legend fieldset'in normal (esnek) çocuğu olur; erişilebilir grup adı korunur */
@@ -951,7 +952,7 @@ onBeforeUnmount(() => {
   color: var(--color-text);
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.75rem;
 }
 
 .service-form__step {
@@ -1161,7 +1162,7 @@ onBeforeUnmount(() => {
   gap: var(--space-3) var(--space-4);
 }
 
-/* "Kopyala" görselde küçük düğme; dokunma hedefi 44px (sm boyutu 36px kalıyordu) */
+/* "Kopyala" görselde S düğmesi (12/16 etiket); S'nin 32px yüksekliği dokunma hedefi için az → 44px */
 .service-form .service-form__copy {
   --btn-height: 2.75rem;
 }
@@ -1282,7 +1283,7 @@ onBeforeUnmount(() => {
 
 @media (min-width: 720px) {
   .service-form__section {
-    padding: var(--space-6);
+    padding: var(--space-8) var(--space-6);
   }
 
   .service-form__grid {

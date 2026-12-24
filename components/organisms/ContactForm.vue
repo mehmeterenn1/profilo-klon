@@ -446,8 +446,9 @@ watch(
   font-size: var(--fs-sm);
 }
 
+/* Profilo metin bağlantıları: turuncu, altı çizili */
 .contact-form__link {
-  color: var(--color-brand);
+  color: var(--color-primary);
   font-weight: var(--fw-semibold);
   text-decoration: underline;
   text-underline-offset: 0.2em;
