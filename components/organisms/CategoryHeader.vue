@@ -2,19 +2,30 @@
 /**
  * CategoryHeader — kategori (ve "Tüm Ürünler") sayfasının üst alanı.
  *
- * - Breadcrumb (`category.breadcrumb`) → tek H1 (kategori adı) → açıklama.
+ * - Tek H1 (kategori adı) → açıklama. Profilo'da sayfanın üstünde breadcrumb yoktur: yol footer'ın içinde çizilir
+ *   (sayfa `useFooterBreadcrumb` çağırır; JSON-LD sayfada kalır). Yazı ölçüleri (Profilo): H1 mobil 28/36, ≥720
+ *   32/40, ≥1600 36/44; açıklama 14/20 · 16/24 · ≥1200 20/28; "Toplam N Ürün" 16/24 · 20/28 · ≥1200 24/32.
  * - Açıklama ~3 satırda kırpılır (CSS line-clamp + alt kenarda solma); metin SSR çıktısında daima TAM olarak bulunur.
  *   "Daha fazla göster / Daha az göster" düğmesi: metin 3 satırı aşabilecek uzunluktaysa (sunucuda, karakter sayısıyla)
  *   yeri baştan ayrılır; istemcide ölçülünce metin gerçekten taşmıyorsa düğme yalnız gizlenir (visibility) → düğmenin
  *   sonradan belirmesinden doğan düzen kayması (CLS) olmaz. İlk çizim sunucuyla aynıdır (hidrasyon uyumsuzluğu yok).
- * - "Kategoriler": alt kategori kutucukları (Profilo: beyaz kart, dekupe ürün görseli `tileImage ?? image` sığdırılmış,
- *   altta ortalı 14px ad; ürün sayısı/chevron yok). Mobil/tablette yatay kaydırıcı (SliderTrack, yalnız ilerleme
- *   çubuğu), masaüstünde (≥1200px) 5 sütunlu sabit ızgara. Alt kategori yoksa isteğe bağlı `related`
- *   (ör. kardeş kategoriler) "İlgili kategoriler" başlığıyla gösterilir.
+ *   Tablet / ≥1200 / ≥1600'da o genişlikte 3 satıra sığan (karakter sayısıyla) açıklamanın altında düğme yer de
+ *   kaplamaz (Profilo'daki gibi). Profilo düğmesi metnin hemen altında tam genişlikte blok: 43px · 44px · ≥1200 48px,
+ *   12/16 · 14/20 · 16/24 ince alt çizgili turuncu metin + 14 · 16 · 20px chevron.
+ * - "Kategoriler": alt kategori kutucukları (Profilo: 8px köşeli beyaz kart, üstte kenara dayalı 16:9 görsel
+ *   (`tileImage ?? image` sığdırılmış), altta ortalı ad; ürün sayısı/chevron yok). Her genişlikte yatay kaydırıcı
+ *   (SliderTrack, Profilo Swiper ayarı: 2.2 / 4.2 / 5 kutucuk `sizing="swiper"`, aralık 16 / 24px (alt kategoride
+ *   tablette 16px) → yuva 375'te 147.17px, ana kategoride 768'de 149.33px, 1024'te 210.28px, 1440'ta 241.6px; ok adımı
+ *   `step="page"` — tablette / masaüstünde bir tıklama bir sayfa (kutucuk sayısı azsa doğrudan sona)) + altta Profilo
+ *   kaydırma çubuğu (beyaz iz, açık mavi tutamaç; bütün kutucuklar sığıyorsa SliderTrack çizmez, yer de ayırmaz);
+ *   ≥720 başlık satırının sağında saydam kare oklar (CarouselControls; Profilo'daki gibi kaydırılacak yoksa da
+ *   görünür, ikisi de pasif).
+ *   Alt kategori yoksa isteğe bağlı `related` (ör. kardeş kategoriler) "İlgili kategoriler" başlığıyla gösterilir.
  * - "Toplam N Ürün" (h2) — `total` verilirse.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
-import type { Category, CategoryDetail } from '~/types'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import type { Category, CategoryDetail, SliderPerView } from '~/types'
+import type SliderTrack from '~/components/molecules/SliderTrack.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -31,14 +42,55 @@ const props = withDefaults(
  * ayrılır. Gerçek taşma istemcide ölçülür; tahmin yalnız yer ayırmayı belirler.
  */
 const MORE_BUTTON_MIN_LENGTH = 130
+/**
+ * Bu uzunluğa kadarki açıklama ≥1200'de (960px satır, 20px yazı → 3 satır ≈ 340 karakter; Profilo 1440: 251 karakterlik
+ * buzdolabı metni 3 satır) ve ≥1600'de (1304px satır → 3 satır ≈ 450 karakter) taşmaz → bu genişliklerde düğmenin yeri
+ * de ayrılmaz (Profilo'da kısa açıklamanın altında boşluk yoktur). Deterministik (karakter sayısı) → SSR ile aynı,
+ * kayma yok; istemcideki ölçüm yine de taşma bulursa (uzun sözcükler vb.) sınıf kalkar ve düğme görünür.
+ */
+const FITS_DESKTOP_MAX_LENGTH = 330
+const FITS_WIDE_MAX_LENGTH = 420
+/**
+ * 720–1199 aralığında (16px yazı) en dar satır 720px'teki 656px'tir → 3 satır ≈ 260 karakter. Bu uzunluğa kadarki
+ * açıklama tablette de taşmaz → düğmenin yeri ayrılmaz (Profilo 768/1024: 251 karakterlik buzdolabı metninin altında
+ * düğme yok). Daha uzun metinde yer ayrılır; 1024 gibi geniş tablette sığarsa düğme yalnız gizlenir (kayma yok).
+ */
+const FITS_TABLET_MAX_LENGTH = 260
 
 const descriptionId = useId()
 const description = ref<HTMLElement | null>(null)
 const expanded = ref(false)
+const descriptionLength = computed(() => props.category.description.trim().length)
 /** Düğmenin yeri baştan ayrılsın mı (deterministik: sunucu ve istemcide aynı) */
-const reserveMore = computed(() => props.category.description.trim().length > MORE_BUTTON_MIN_LENGTH)
+const reserveMore = computed(() => descriptionLength.value > MORE_BUTTON_MIN_LENGTH)
+const fitsTablet = computed(() => descriptionLength.value <= FITS_TABLET_MAX_LENGTH)
+const fitsDesktop = computed(() => descriptionLength.value <= FITS_DESKTOP_MAX_LENGTH)
+const fitsWide = computed(() => descriptionLength.value <= FITS_WIDE_MAX_LENGTH)
 /** Metin kırpma sınırını aşıyor mu (ilk değer tahmindir; istemcide ölçülerek güncellenir) */
 const overflowing = ref(reserveMore.value)
+/** İstemcide ölçüldü mü: SSR'da ve hidrasyonda yalnız karakter tahmini (fits sınıfları) geçerlidir → kayma yok */
+const measured = ref(false)
+/** Ölçüm taşma bulduysa tahmin geçersizdir: düğme her genişlikte görünür */
+const measuredOverflow = computed(() => measured.value && overflowing.value)
+/** Tablet / geniş ekranda düğme hiç yer kaplamasın mı (tahmin sığıyor diyor ve ölçüm aksini bulmadı) */
+const hideMoreTablet = computed(() => fitsTablet.value && !expanded.value && !measuredOverflow.value)
+const hideMoreDesktop = computed(() => fitsDesktop.value && !expanded.value && !measuredOverflow.value)
+const hideMoreWide = computed(() => fitsWide.value && !expanded.value && !measuredOverflow.value)
+
+const slider = useTemplateRef<InstanceType<typeof SliderTrack>>('slider')
+
+/**
+ * Ana kategori sayfası (üst kategorisi yok; "Tüm Ürünler" dahil): Profilo'da 720–1199 aralığında kutucuklar arası 24px,
+ * alt kategori sayfalarında 16px (≥1200 ikisinde de 24px).
+ */
+const isRoot = computed(() => props.category.parentSlug === null)
+/**
+ * Görünür kutucuk sayısı — Profilo Swiper `slidesPerView` değerleri doğrudan (SliderTrack `sizing="swiper"`):
+ * yuva (alan − (n − 1) × aralık) / n; kutucuk yuvanın 4px içindedir (375'te 139px, ana kategoride 768'de 141px).
+ * Bütün kutucuklar sığıyorsa (mobil ≤2, tablet ≤4, masaüstü ≤5) kaydırma çubuğu çizilmez (Profilo 1440: 5 kutucukta
+ * çubuk yok, oklar pasif) — SliderTrack slayt sayısından karar verir (SSR ile aynı).
+ */
+const TILES_PER_VIEW: SliderPerView = { mobile: 2.2, tablet: 4.2, desktop: 5 }
 
 const tiles = computed<Category[]>(() => (props.category.children.length > 0 ? props.category.children : props.related))
 const tilesTitle = computed(() => (props.category.children.length > 0 ? 'Kategoriler' : 'İlgili kategoriler'))
@@ -52,6 +104,7 @@ function measure(): void {
   const element = description.value
   if (!element || expanded.value) return
   overflowing.value = element.scrollHeight > element.clientHeight + 1
+  measured.value = true
 }
 
 let observer: ResizeObserver | null = null
@@ -84,9 +137,7 @@ function toggleDescription(): void {
 </script>
 
 <template>
-  <header class="category-header">
-    <Breadcrumb class="category-header__breadcrumb" :items="category.breadcrumb" />
-
+  <header class="category-header" :class="{ 'category-header--root': isRoot }">
     <div class="category-header__intro">
       <BaseHeading :level="1" size="3xl" class="category-header__title">{{ category.name }}</BaseHeading>
 
@@ -106,27 +157,50 @@ function toggleDescription(): void {
           v-if="reserveMore || overflowing || expanded"
           type="button"
           class="category-header__more"
-          :class="{ 'category-header__more--idle': !overflowing && !expanded }"
+          :class="{
+            'category-header__more--idle': !overflowing && !expanded,
+            'category-header__more--fits-tablet': hideMoreTablet,
+            'category-header__more--fits-desktop': hideMoreDesktop,
+            'category-header__more--fits-wide': hideMoreWide,
+          }"
           :aria-expanded="expanded ? 'true' : 'false'"
           :aria-controls="descriptionId"
           @click="toggleDescription"
         >
           <span class="category-header__more-text">{{ expanded ? 'Daha az göster' : 'Daha fazla göster' }}</span>
-          <BaseIcon :name="expanded ? 'chevron-up' : 'chevron-down'" :size="18" :stroke-width="2" />
+          <BaseIcon
+            :name="expanded ? 'chevron-up' : 'chevron-down'"
+            size="var(--category-header-more-icon)"
+            :stroke-width="2"
+          />
         </button>
       </div>
     </div>
 
     <section v-if="tiles.length > 0" class="category-header__tiles" :aria-labelledby="`${descriptionId}-tiles`">
-      <BaseHeading :id="`${descriptionId}-tiles`" :level="2" size="2xl" class="category-header__tiles-title">
-        {{ tilesTitle }}
-      </BaseHeading>
+      <div class="category-header__tiles-head">
+        <BaseHeading :id="`${descriptionId}-tiles`" :level="2" size="2xl" class="category-header__tiles-title">
+          {{ tilesTitle }}
+        </BaseHeading>
+        <CarouselControls
+          class="category-header__tiles-controls"
+          :can-prev="slider?.canPrev ?? false"
+          :can-next="slider?.canNext ?? true"
+          :label="`${tilesTitle} kaydırma kontrolleri`"
+          @prev="slider?.prev()"
+          @next="slider?.next()"
+        />
+      </div>
       <SliderTrack
+        ref="slider"
         class="category-header__slider"
         :ariaLabel="tilesTitle"
-        :per-view="{ mobile: 2.3, tablet: 3.6, desktop: 5 }"
-        gap="var(--space-6)"
+        :per-view="TILES_PER_VIEW"
+        sizing="swiper"
+        step="page"
+        gap="var(--category-header-tiles-gap)"
         :show-controls="false"
+        progress-variant="thumb"
       >
         <div v-for="tile in tiles" :key="tile.slug" class="category-header__tile">
           <CategoryTile
@@ -145,34 +219,42 @@ function toggleDescription(): void {
 
 <style scoped>
 .category-header {
+  /* "Daha fazla göster" chevron'u (BaseIcon `size` değişkeni okur): Profilo 14px, ≥720 16px, ≥1200 20px */
+  --category-header-more-icon: 0.875rem;
+  /* Kutucuklar arası boşluk (SliderTrack `gap`): Profilo 16px; ana kategoride 720–1199'da ve ≥1200 her sayfada 24px */
+  --category-header-tiles-gap: var(--space-4);
+
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.category-header__breadcrumb {
-  margin-bottom: var(--space-4);
-}
-
+/* Profilo: H1 → açıklama mobil 8px, ≥720 12px, ≥1600 16px; 1200 altında satır kabın tam genişliğidir */
 .category-header__intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  max-width: 59rem;
+  gap: var(--space-2);
 }
 
 /* ---- Açıklama (3 satır + solma) ---- */
+/* "Daha fazla göster" metnin hemen altındadır (aralık yok) */
 .category-header__description-wrap {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
 }
 
+/* Kök sınıf öneki: BaseHeading'in boyut kuralını sıra bağımsız ezer — Profilo mobil 28/36 */
+.category-header .category-header__title {
+  font-size: var(--fs-2xl);
+  line-height: 2.25rem;
+}
+
+/* Profilo: koyu metin rengi, %80 opaklıkta; mobil 14/20 */
 .category-header__description {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.6;
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
 }
 
 .category-header__description--clamped {
@@ -187,13 +269,17 @@ function toggleDescription(): void {
   mask-image: linear-gradient(to bottom, var(--color-text) 45%, transparent 100%);
 }
 
+/* Profilo: tam genişlikte blok düğme (12px dikey dolgu) → mobil 43px, 12/16 turuncu metin + 14px chevron;
+   metin ince ve aşağıda (6px, ≥720 8px) alt çizgili */
 .category-header__more {
-  display: inline-flex;
+  display: flex;
+  align-self: stretch;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.75rem;
+  min-height: 2.6875rem;
   color: var(--color-primary-strong);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
+  line-height: 1rem;
 }
 
 /* Metin taşmıyor: düğme gizli ama yeri korunur (sonradan belirince içerik kaymasın) */
@@ -201,9 +287,11 @@ function toggleDescription(): void {
   visibility: hidden;
 }
 
+/* Profilo: 0.5px kalınlıkta alt çizgi */
 .category-header__more-text {
-  padding-bottom: 0.125rem;
-  border-bottom: 1px solid currentcolor;
+  text-decoration: underline;
+  text-decoration-thickness: 0.03125rem;
+  text-underline-offset: 0.375rem;
 }
 
 @media (hover: hover) {
@@ -213,24 +301,44 @@ function toggleDescription(): void {
 }
 
 /* ---- Alt kategori kutucukları ---- */
+/* Profilo: açıklamadan mobil 48px, ≥720 64px, ≥1200 80px sonra; başlık satırından kaydırıcıya mobil 24px, ≥720 32px */
 .category-header__tiles {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  margin-top: var(--space-10);
+  gap: var(--space-6);
+  margin-top: var(--space-12);
   min-width: 0;
 }
 
-/* Profilo kutucuğu: beyaz kart, dekupe ürün görseli, altta ortalı 14px normal ağırlıkta ad */
+/* Başlık satırı: solda başlık, sağda (≥720) kare oklar */
+.category-header__tiles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/* Oklar ≥720 (Profilo 768/1024'te 32px, ≥1200 48px); mobilde kaydırıcı dokunma ve kaydırma çubuğuyla kullanılır */
+.category-header .category-header__tiles-controls {
+  display: none;
+}
+
+/* Profilo kaydırma çubuğu: beyaz iz, açık mavi tutamaç; mobilde (4px) kutucuklardan 24px sonra */
+.category-header__slider {
+  --slider-scrollbar-track: var(--color-surface);
+  --slider-scrollbar-thumb: var(--color-accent-light);
+}
+
+.category-header .category-header__slider :deep(.slider-track__footer) {
+  margin-top: var(--space-6);
+}
+
+/* Profilo: kart, yuvasının 4px içindedir */
 .category-header__tile {
   display: flex;
   height: 100%;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition);
+  padding: var(--space-1);
 }
 
 .category-header__tile > * {
@@ -238,23 +346,30 @@ function toggleDescription(): void {
   min-width: 0;
 }
 
+/* Profilo kutucuğu: 8px köşeli beyaz kart (%70 açık mavi kenarlık), üstte kenara dayalı 16:9 görsel, altta ortalı ad */
 .category-header .category-header__tile :deep(.category-tile) {
-  gap: 0;
-  padding: var(--space-2) var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
+  gap: var(--space-4);
+  padding: 0 0 var(--space-4);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-border-blue) 70%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .category-header .category-header__tile :deep(.category-tile__media) {
   border-radius: 0;
 }
 
-/* İki satırlık ad için yer baştan ayrılır (tek satırlık ad dikeyde ortalanır): web yazı tipi gelince uzun bir ad
-   satır atlasa da kutucuk ve alttaki içerik kaymaz */
+/* Mobilde iki satırlık ad için yer baştan ayrılır (tek satırlık ad dikeyde ortalanır): web yazı tipi gelince
+   uzun bir ad satır atlasa da kutucuk ve alttaki içerik kaymaz. Profilo: 16px yan dolgu, 12/16 ad → 375'te 139×143 */
 .category-header .category-header__tile :deep(.category-tile__body) {
   flex: 1;
   justify-content: center;
-  min-height: calc(var(--space-3) + 2 * 1.45 * var(--fs-sm));
-  padding-top: var(--space-3);
+  min-height: 2rem;
+  padding-inline: var(--space-4);
   text-align: center;
 }
 
@@ -263,69 +378,207 @@ function toggleDescription(): void {
 }
 
 .category-header .category-header__tile :deep(.category-tile__name) {
-  font-size: var(--fs-sm);
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-xs);
   font-weight: var(--fw-regular);
-  line-height: 1.45;
+  line-height: 1rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .category-header .category-header__tile :deep(.category-tile__chevron) {
   display: none;
 }
 
+/* Profilo: üzerine gelince açık gri zemin + 1px halka, ad hafifçe solar (görsel büyümez, ad maviye dönmez) */
 @media (hover: hover) {
-  .category-header__tile:hover {
-    border-color: var(--color-border-blue);
-    box-shadow: var(--shadow-md);
+  .category-header .category-header__tile :deep(.category-tile:hover) {
+    background: var(--color-surface-muted);
   }
+
+  /* Klavye odak halkası (box-shadow) üzerine gelinince ezilmesin */
+  .category-header .category-header__tile :deep(.category-tile:hover:not(:focus-visible)) {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-border-blue-strong) 70%, transparent);
+  }
+
+  .category-header .category-header__tile :deep(.category-tile:hover .category-tile__image) {
+    transform: none;
+  }
+
+  .category-header .category-header__tile :deep(.category-tile:hover .category-tile__name) {
+    color: var(--color-text);
+    opacity: 0.8;
+  }
+}
+
+.category-header .category-header__tiles-title {
+  font-size: var(--fs-xl);
+  line-height: 2rem;
 }
 
 /* Kök sınıf öneki: BaseHeading'in `margin: 0` kuralıyla eşit özgüllükte kalıp stil sırasına bağlı olmasın
-   (geliştirmede hidrasyon sırasında stil yeniden eklenince 48px'lik kayma oluşuyordu) */
+   (geliştirmede hidrasyon sırasında stil yeniden eklenince 48px'lik kayma oluşuyordu). Profilo mobil 16/24 */
+/* "Toplam N Ürün": kaydırma çubuğundan (çubuk yoksa kutucuklardan) mobil ve tablette 48px, ≥1200 80px sonra */
 .category-header .category-header__total {
-  margin-top: var(--space-10);
+  margin-top: var(--space-12);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
 }
 
+/*
+ * 720–1199 Profilo ölçüleri (768 ve 1024): H1 32/40, 12px altında açıklama 16/24; düğme 44px (14/20 + 16px chevron);
+ * kategoriler bölümü 64px sonra: 28/36 başlık + sağda 32px oklar, 32px altında kaydırıcı, 48px altında 8px'lik
+ * kaydırma çubuğu alanı (4px iz üstte); "Toplam N Ürün" (20/28) 48px sonra.
+ */
 @media (min-width: 720px) {
-  .category-header__breadcrumb {
-    margin-bottom: var(--space-6);
+  .category-header {
+    --category-header-more-icon: 1rem;
+  }
+
+  .category-header--root {
+    --category-header-tiles-gap: var(--space-6);
   }
 
   .category-header__intro {
-    gap: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  /* Profilo 1024: tek satırlık adla 208×166 kutucuk (iki satır yeri ayrılmaz) */
+  .category-header .category-header__tile :deep(.category-tile__body) {
+    min-height: 1rem;
+  }
+
+  .category-header .category-header__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .category-header__description {
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
+  }
+
+  .category-header__more {
+    min-height: 2.75rem;
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
+  }
+
+  .category-header__more-text {
+    text-underline-offset: 0.5rem;
+  }
+
+  /* Kısa açıklama bu genişlikte 3 satırı aşamaz: düğme de yeri de yok */
+  .category-header__more--fits-tablet {
+    display: none;
+  }
+
+  .category-header .category-header__tiles-title {
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+
+  .category-header__tiles {
+    gap: var(--space-8);
+    margin-top: var(--space-16);
+  }
+
+  .category-header .category-header__tiles-controls {
+    display: inline-flex;
+  }
+
+  .category-header .category-header__slider :deep(.slider-track__footer) {
+    margin-top: var(--space-12);
+    padding-bottom: var(--space-1);
+  }
+
+  .category-header .category-header__total {
+    font-size: var(--fs-lg);
+    line-height: 1.75rem;
+  }
+}
+
+/*
+ * ≥1200 Profilo ölçüleri (1440 ve 2560'ta aynı): H1 bandın 80px altında (sayfa verir);
+ * H1 32/40, açıklama 20/28 (en fazla 60rem); kategoriler bölümü açıklamadan 80px sonra: 48px başlık satırı
+ * (28/36 başlık + sağda 48px oklar), 32px altında 5'li kaydırıcı (aralık 24px), 48px altında 8px'lik kaydırma
+ * çubuğu alanı; "Toplam N Ürün" (24/32) bölümden 80px sonra.
+ */
+@media (min-width: 1200px) {
+  .category-header {
+    --category-header-more-icon: 1.25rem;
+    --category-header-tiles-gap: var(--space-6);
+  }
+
+  .category-header__intro {
+    max-width: 60rem;
   }
 
   .category-header__description {
     font-size: var(--fs-lg);
-    line-height: 1.45;
+    line-height: 1.75rem;
+  }
+
+  /* Düğme 48px, 16/24 metin + 20px chevron */
+  .category-header__more {
+    min-height: 3rem;
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
+  }
+
+  .category-header__more--fits-desktop {
+    display: none;
   }
 
   .category-header__tiles {
-    gap: var(--space-6);
-    margin-top: var(--space-12);
+    margin-top: var(--space-20);
+  }
+
+  .category-header__tiles-head {
+    min-height: 3rem;
+  }
+
+  .category-header .category-header__tile :deep(.category-tile__body) {
+    min-height: 0;
+  }
+
+  .category-header .category-header__tile :deep(.category-tile__name) {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
   }
 
   .category-header .category-header__total {
-    margin-top: var(--space-12);
+    margin-top: var(--space-20);
+    font-size: var(--fs-xl);
+    line-height: 2rem;
   }
 }
 
-@media (min-width: 1200px) {
-  .category-header__tiles,
-  .category-header .category-header__total {
-    margin-top: var(--space-16);
+/* ≥1600 Profilo: H1 36/44, başlık-açıklama arası 16px ve genişlik sınırı yok; "Kategoriler" 32/40, altında 48px */
+@media (min-width: 1600px) {
+  .category-header__intro {
+    gap: var(--space-4);
+    max-width: none;
   }
 
-  /* Masaüstü: kaydırıcı yerine 5 sütunlu sabit ızgara (fazlası alt satıra, sola yaslı); ilerleme çubuğu yok */
-  .category-header .category-header__slider :deep(.slider-track__viewport) {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-8);
-    overflow: visible;
-    scroll-snap-type: none;
+  .category-header .category-header__title {
+    font-size: var(--fs-4xl);
+    line-height: 2.75rem;
   }
 
-  .category-header .category-header__slider :deep(.slider-track__footer) {
+  .category-header__more--fits-wide {
     display: none;
+  }
+
+  .category-header__tiles {
+    gap: var(--space-12);
+  }
+
+  .category-header .category-header__tiles-title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 </style>

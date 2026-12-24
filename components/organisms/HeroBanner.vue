@@ -2,10 +2,21 @@
 /**
  * HeroBanner — tam genişlik hero alanı (ana sayfa, kampanyalar sayfası).
  *
- * - Görsel kenardan kenara uzanır; mobil görseli olan banner'lar `<picture>` ile dar ekranda dikey görseli kullanır.
- *   Tüm slaytlar aynı en-boy oranındaki kutuda `object-fit: cover` ile çizilir (slayt değişince yükseklik oynamaz).
+ * - Görsel kenardan kenara uzanır; `<picture>` ile dar ekranda (<720) `mobileImage` (dikey görsel), tablette
+ *   (720–1199) `tabletImage` (Profilo'da kişileri ortalayan ayrı kırpım) kullanılır; verilmeyen aralıkta masaüstü
+ *   görseli kırpılır. Tüm slaytlar aynı en-boy oranındaki kutuda `object-fit: cover` ile çizilir (slayt değişince
+ *   yükseklik oynamaz).
  * - Metin kutusu (beyaz zemin, başlık, metin, turuncu dolu CTA) masaüstü/tablette görselin sol (ya da `contentAlign="right"`
- *   ile sağ) alt köşesine, içerik kapsayıcısı hizasına oturur; mobilde görselin alt kısmına 16px içeriden bindirilir.
+ *   ile sağ — Profilo kampanyalar sayfası; metin de sağa yaslanır) alt köşesine, içerik kapsayıcısı hizasına oturur;
+ *   mobilde görselin alt kısmına 16px içeriden bindirilir.
+ * - Profilo ölçüleri (ana sayfa ve kampanyalar hero'su aynıdır):
+ *   mobil — 4:5 oran, en az 35rem (375'te 560px); kutu 20px iç boşluk, başlık 32 / 40px, metin 16 / 24px, başlık-metin
+ *   arası 13px, metin-CTA arası 24px, CTA 32px (12 / 16px); kutu alttan 16px.
+ *   tablet (720–1199) — 4:5 oran, en az 50rem (1024'te 1280px; `tabletImage` yoksa yatay görsel kırpılır); kutu en fazla 44.5rem
+ *   (42rem içerik), iç boşluk 22 / 20 / 24px, başlık 36 / 44px, başlık-metin arası 15px, metin-CTA arası 32px,
+ *   CTA 48px (14 / 20px); kutu alttan 32px.
+ *   masaüstü (≥1200) — 7:3 oran, en az 42rem; 720px kutu, iç boşluk 28 / 24 / 32px, başlık 42 / 56px, metin 20 / 28px,
+ *   başlık-metin arası 19px, metin-CTA arası 48px, CTA 64px (16 / 24px); kutu alttan 48px.
  * - Birden çok banner varsa slayt gösterisi olur: önceki/sonraki okları + noktalar (sol/sağ ok tuşları), dokunmatik kaydırma,
  *   otomatik geçiş YOK. Görünmeyen slaytlar `inert` + `aria-hidden` (odaklanamaz), değişiklik kibar canlı bölgeyle duyurulur.
  * - İlk slayt görseli `loading="eager"` + `fetchpriority="high"` + `decoding="auto"` (LCP, ilk karede çizilir).
@@ -143,6 +154,11 @@ function onTouchEnd(event: TouchEvent): void {
       >
         <picture v-if="showImage(index)" class="hero-banner__media">
           <source v-if="banner.mobileImage" media="(max-width: 719.98px)" :srcset="banner.mobileImage" />
+          <source
+            v-if="banner.tabletImage"
+            media="(min-width: 720px) and (max-width: 1199.98px)"
+            :srcset="banner.tabletImage"
+          />
           <img
             class="hero-banner__image"
             :src="banner.image"
@@ -160,7 +176,12 @@ function onTouchEnd(event: TouchEvent): void {
             <div class="hero-banner__box">
               <component :is="headingTag(index)" class="hero-banner__title">{{ banner.title }}</component>
               <p v-if="banner.text" class="hero-banner__text">{{ banner.text }}</p>
-              <BaseButton v-if="banner.ctaLabel && banner.link" :to="banner.link" size="lg" class="hero-banner__cta">
+              <BaseButton
+                v-if="banner.ctaLabel && banner.link"
+                :to="banner.link"
+                size="responsive"
+                class="hero-banner__cta"
+              >
                 {{ banner.ctaLabel }}
               </BaseButton>
             </div>
@@ -207,6 +228,9 @@ function onTouchEnd(event: TouchEvent): void {
 .hero-banner {
   /* Profilo içerik kapsayıcısı: en fazla 87.5rem, yan boşluk 1 / 2 / 3rem */
   --hero-pad-inline: var(--space-4);
+  /* Kutu içi dikey aralıklar: başlık-metin ve metin-CTA (Profilo: 13 / 24px, ≥720 15 / 32px, ≥1200 19 / 48px) */
+  --hero-text-gap: 0.8125rem;
+  --hero-cta-gap: var(--space-6);
 
   position: relative;
   width: 100%;
@@ -240,15 +264,21 @@ function onTouchEnd(event: TouchEvent): void {
 }
 
 /* ---- Görsel ---- */
+/* Kutu yüksekliğini en-boy oranı ve en az yükseklik belirler; görsel kutuyu mutlak konumla doldurur.
+   Profilo mobil: 4:5, en az 35rem (375'te 560px) */
 .hero-banner__media {
+  position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 7 / 10;
+  min-height: 35rem;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--color-surface-alt);
 }
 
 .hero-banner__image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -280,9 +310,9 @@ function onTouchEnd(event: TouchEvent): void {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: var(--hero-text-gap);
   width: 100%;
-  padding: var(--space-6) var(--space-5);
+  padding: var(--space-5);
   background: var(--color-surface);
   color: var(--color-text);
   pointer-events: auto;
@@ -296,27 +326,21 @@ function onTouchEnd(event: TouchEvent): void {
 .hero-banner__title {
   font-size: var(--fs-3xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2.5rem;
   overflow-wrap: break-word;
 }
 
 .hero-banner__text {
-  max-width: 36rem;
   color: var(--color-text);
   font-size: var(--fs-md);
-  line-height: var(--lh-normal);
+  line-height: 1.5rem;
 }
 
-/* Profilo hero CTA'sı: mobilde kompakt 32px / 12px kalın (görünmez genişletme ile 44px dokunma alanı),
-   tablette 56px, masaüstünde 64px */
+/* Profilo hero CTA'sı BaseButton `size="responsive"`: mobilde S (32px, 12 / 16px), tablette M (48px, 14 / 20px),
+   masaüstünde L (64px, 16 / 24px, 2px çerçeve). Metinle arası --hero-cta-gap (kutu aralığının üstüne); mobilde
+   görünmez genişletmeyle 44px dokunma alanı */
 .hero-banner .hero-banner__cta {
-  --btn-height: 2rem;
-  --btn-padding-x: var(--space-4);
-
-  margin-top: var(--space-3);
-  padding-block: 0;
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
+  margin-top: calc(var(--hero-cta-gap) - var(--hero-text-gap));
 }
 
 .hero-banner .hero-banner__cta::after {
@@ -386,13 +410,16 @@ function onTouchEnd(event: TouchEvent): void {
 }
 
 /* ---- Tablet ---- */
+/* Profilo tablet: 4:5 oran, en az 50rem (yatay görsel kırpılır); kutu en fazla 44.5rem (42rem içerik + iç boşluk) */
 @media (min-width: 720px) {
   .hero-banner {
     --hero-pad-inline: var(--space-8);
+    --hero-text-gap: 0.9375rem;
+    --hero-cta-gap: var(--space-8);
   }
 
   .hero-banner__media {
-    aspect-ratio: 16 / 9;
+    min-height: 50rem;
   }
 
   .hero-banner__inner {
@@ -400,20 +427,14 @@ function onTouchEnd(event: TouchEvent): void {
   }
 
   .hero-banner__box {
-    width: 28rem;
+    width: 44.5rem;
     max-width: 100%;
-    padding: var(--space-6);
+    padding: 1.375rem var(--space-5) var(--space-6);
   }
 
   .hero-banner__title {
-    font-size: var(--fs-3xl);
-  }
-
-  .hero-banner .hero-banner__cta {
-    --btn-height: 3.5rem;
-    --btn-padding-x: var(--space-8);
-
-    font-size: var(--fs-md);
+    font-size: var(--fs-4xl);
+    line-height: 2.75rem;
   }
 
   .hero-banner .hero-banner__cta::after {
@@ -448,36 +469,34 @@ function onTouchEnd(event: TouchEvent): void {
 @media (min-width: 1200px) {
   .hero-banner {
     --hero-pad-inline: var(--space-12);
+    --hero-text-gap: 1.1875rem;
+    --hero-cta-gap: var(--space-12);
   }
 
+  /* Profilo: tam genişlik, 7:3 oranı korunur (2560'ta ~1097px), en az 42rem (1200–1567px arası 672px) */
   .hero-banner__media {
-    aspect-ratio: 15 / 7;
-    max-height: 45rem;
+    aspect-ratio: 7 / 3;
+    min-height: 42rem;
   }
 
   .hero-banner__inner {
     padding-bottom: var(--space-12);
   }
 
-  /* Profilo: 720px genişliğinde kutu */
+  /* Profilo: 720px genişliğinde kutu; iç boşluk 28 / 24 / 32px (başlık-metin 19px, metin-CTA 48px: değişkenlerle) */
   .hero-banner__box {
     width: 45rem;
-    padding: var(--space-8) var(--space-6);
+    padding: 1.75rem var(--space-6) var(--space-8);
   }
 
   .hero-banner__title {
     font-size: var(--fs-5xl);
+    line-height: 3.5rem;
   }
 
   .hero-banner__text {
-    max-width: none;
     font-size: var(--fs-lg);
-  }
-
-  .hero-banner .hero-banner__cta {
-    --btn-height: 4rem;
-
-    margin-top: var(--space-6);
+    line-height: 1.75rem;
   }
 
   .hero-banner__controls-wrap {
