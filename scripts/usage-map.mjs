@@ -75,8 +75,8 @@ function directDeps(file) {
     }
   }
   const code = `${script}\n${template}`
-  for (const m of code.matchAll(/\b(use\w+Store)\s*\(/g)) if (stores.has(m[1])) deps.stores.add(m[1])
-  for (const m of code.matchAll(/\b(use[A-Z]\w*)\s*\(/g)) if (composables.has(m[1])) deps.composables.add(m[1])
+  for (const m of code.matchAll(/\b(use\w+Store)\s*(?:<[^<>()]*>)?\s*\(/g)) if (stores.has(m[1])) deps.stores.add(m[1])
+  for (const m of code.matchAll(/\b(use[A-Z]\w*)\s*(?:<[^<>()]*>)?\s*\(/g)) if (composables.has(m[1])) deps.composables.add(m[1])
   // kendi kendine başvuruyu (composable dosyasının kendi tanımı) çıkar
   for (const [name, f] of composables) if (f === file) deps.composables.delete(name)
   return deps
