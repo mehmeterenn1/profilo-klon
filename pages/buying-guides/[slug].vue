@@ -350,13 +350,14 @@ useHead(() => ({
                 :data-testid="`guide-slider-${section.id}`"
               >
                 <div class="guide-slider__viewport">
-                  <ul class="guide-slider__track" :style="{ transform: `translateX(-${slideIndex(section.id) * 100}%)` }">
-                    <li
+                  <!-- Slaytlar liste değil: <li>'ye role="group" verilemez (SliderTrack ve ProductGallery ile aynı işaretleme). -->
+                  <div class="guide-slider__track" :style="{ transform: `translateX(-${slideIndex(section.id) * 100}%)` }">
+                    <div
                       v-for="(image, imageIndex) in sectionImages(section)"
                       :key="image.src"
                       class="guide-slider__slide"
                       role="group"
-                      aria-roledescription="slide"
+                      aria-roledescription="slayt"
                       :aria-label="`${imageIndex + 1} / ${sectionImages(section).length}`"
                       :aria-hidden="imageIndex === slideIndex(section.id) ? undefined : 'true'"
                     >
@@ -370,8 +371,8 @@ useHead(() => ({
                         :sizes="MEDIA_SIZES"
                         class="guide-section__image"
                       />
-                    </li>
-                  </ul>
+                    </div>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -710,16 +711,12 @@ useHead(() => ({
 
 .guide-page .guide-slider__track {
   display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   transition: transform 0.4s ease;
 }
 
 .guide-page .guide-slider__slide {
   flex: 0 0 100%;
   min-width: 0;
-  margin: 0;
 }
 
 .guide-slider__arrow {
