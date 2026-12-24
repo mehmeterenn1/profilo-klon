@@ -77,6 +77,20 @@ export interface Brand {
 
 export type CampaignChannel = 'online' | 'store' | 'all'
 
+/**
+ * Kampanyanın listelendiği yerlerdeki sırası (1'den başlar); null → o listede yer almaz. Profilo'da ana sayfa
+ * slider'ı ile kampanyalar sayfası ayrı düzenlenir: üyelikleri de sıraları da farklıdır.
+ */
+export interface CampaignListing {
+  /** Ana sayfa "Öne Çıkan Yenilikler" slider'ı */
+  home: number | null
+  /** /campaigns sayfasındaki satırlar */
+  campaigns: number | null
+}
+
+/** GET /api/campaigns?list=… değerleri */
+export type CampaignListKey = keyof CampaignListing
+
 export interface Campaign {
   slug: string
   title: string
@@ -91,9 +105,15 @@ export interface Campaign {
   channel: CampaignChannel
   /** "Online'a Özel", "5.000 TL İndirim" ... */
   badge: string | null
-  ctaLabel: string
+  /**
+   * Kart düğmesinin etiketi ("Hemen Keşfet"). null → kartta düğme çizilmez (Profilo ana sayfa slider'ındaki ve
+   * kampanyalar sayfasındaki düğmesiz kartlar); kart yine başlığındaki bağlantıyla kampanya sayfasına gider.
+   */
+  ctaLabel: string | null
   productIds: string[]
   isActive: boolean
+  /** Ana sayfa slider'ı ve /campaigns sayfasındaki sıra (`?list=home|campaigns`) */
+  listing: CampaignListing
 }
 
 /** GET /api/campaigns/:slug */
@@ -109,7 +129,10 @@ export interface Banner {
   title: string
   text: string
   image: string
+  /** Dar ekran (<720px) görseli; yoksa masaüstü görseli kırpılır */
   mobileImage: string | null
+  /** Tablet (720–1199px) görseli — Profilo hero'su bu aralıkta ayrı, kişileri ortalayan bir kırpım kullanır */
+  tabletImage: string | null
   ctaLabel: string | null
   link: string
   order: number

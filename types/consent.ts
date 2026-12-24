@@ -2,7 +2,8 @@
  * Çerez tercihleri (CookieBanner organizması).
  * localStorage anahtarı: STORAGE_KEYS.cookieConsent ('profilo:cookie-consent').
  * Değer `null` (ya da kayıt yok) → karar verilmemiş, çerez bandı gösterilir.
- * Footer'daki "Çerez Ayarları" bağlantısı aynı anahtarı useLocalStorage ile `null` yaparak bandı yeniden açar.
+ * Footer'da Profilo'daki gibi ayrı bir "Çerez Ayarları" bağlantısı yoktur; /privacy#cerez-politikasi bölümündeki
+ * "Çerez tercihlerimi değiştir" düğmesi aynı anahtarı `null` yaparak bandı yeniden açar.
  */
 
 /** Çerez kategorileri; `necessary` her zaman açıktır */

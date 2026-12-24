@@ -18,7 +18,7 @@ export interface Toast {
 export type ToastInput = Omit<Toast, 'id' | 'duration'> & { duration?: number }
 
 /** Uygulama genelindeki modal pencereler */
-export type ModalName = 'login' | 'quickView' | 'address' | 'installments' | 'confirm'
+export type ModalName = 'login' | 'address' | 'installments' | 'confirm'
 
 /** Uygulama genelindeki çekmeceler (drawer) */
 export type DrawerName = 'miniCart' | 'nav' | 'filter' | 'search'
@@ -26,7 +26,6 @@ export type DrawerName = 'miniCart' | 'nav' | 'filter' | 'search'
 /** Modal açılırken iletilen veri */
 export interface ModalPayloads {
   login: { redirectTo?: string; reason?: string } | null
-  quickView: { productId: string } | null
   address: { addressId: string | null } | null
   installments: { amount: number } | null
   confirm: { title: string; message: string; confirmLabel: string; onConfirm: () => void | Promise<void> } | null
@@ -58,6 +57,16 @@ export interface PriceRangeValue {
 export interface SortOption {
   value: ProductSort
   label: string
+}
+
+/**
+ * "En çok arananlar" terimi (utils/constants.ts → POPULAR_SEARCHES; SearchOverlay ve terimsiz /search sayfası):
+ * `label` Profilo'nun gösterdiği yazım, `query` /search?q= ile aranan terim — arama ek ve Türkçe harf duyarsız olduğundan
+ * çoğunlukla `label` ile aynıdır; yalnız klon kataloğunda karşılığı olmayan yazımlar sonuç veren terime yönlenir.
+ */
+export interface PopularSearch {
+  label: string
+  query: string
 }
 
 /** TabNav sekmesi */

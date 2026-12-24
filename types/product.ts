@@ -64,6 +64,19 @@ export interface ProductDocument {
 /** Filtrelenebilir özellik anahtarları (kategori sayfasındaki filtre çubuğu) */
 export type FacetKey = 'energyClass' | 'capacity' | 'spinSpeed' | 'color' | 'size' | 'type' | 'feature'
 
+/**
+ * Ürün kartındaki renk seçeneği (Profilo kartının 32px renk satırı): ürünün 'Renk' varyant grubundan türetilir.
+ * Kartın kendi ürünü de listededir (kart onu "seçili" çizer); her seçenek o rengin ürün sayfasına bağlanır.
+ */
+export interface ProductColorOption {
+  /** Bu rengin ürün kodu → /product/:id */
+  productId: string
+  /** Renk adı: 'Beyaz', 'Paslanmaz çelik' */
+  label: string
+  /** Onaltılık CSS rengi (örn. '#ffffff'); toSummary yalnız geçerli değerleri taşır */
+  swatch: string
+}
+
 /** Ürün listeleme yanıtlarında dönen hafif ürün modeli (kartlar için) */
 export interface ProductSummary {
   /** Ürün kodu — URL parametresi olarak kullanılır: /product/CGK264Z0TR */
@@ -95,6 +108,17 @@ export interface ProductSummary {
   facets: Partial<Record<FacetKey, string>>
   createdAt: string
   popularity: number
+  /**
+   * Kartın renk satırı. Liste uçları (toSummary) her zaman verir: ürünün en az iki renk seçeneği yoksa boş dizi.
+   * İsteğe bağlıdır — başka yoldan kurulan özetlerde (ör. toProductSummary, sepet) yoktur; kart yokluğu boş dizi sayar.
+   * Ürün detayında (GET /api/products/:id) bu alan yoktur, renkler `variants` içindedir.
+   */
+  colorOptions?: ProductColorOption[]
+  /**
+   * Kartın ödül satırındaki CE uygunluk işareti. toSummary elektrikli ürünlerde true, temizlik/bakım (sarf) ürünlerinde
+   * false verir (Profilo aksesuar/bakım kartlarında ödül satırı yoktur). Alan yoksa kart işareti gösterir.
+   */
+  ceMark?: boolean
 }
 
 /** Ürün detay modeli: GET /api/products/:id */
@@ -115,7 +139,21 @@ export interface Product extends ProductSummary {
   warranty: string
 }
 
-export type ProductSort = 'recommended' | 'price-asc' | 'price-desc' | 'rating' | 'newest' | 'discount' | 'name-asc'
+/**
+ * Listeleme sıralaması (API `sort` parametresi). Profilo'nun "Sıralama" menüsündeki seçenekler: recommended (varsayılan),
+ * price-asc, price-desc, best-selling, most-reviewed, rating, newest. `discount` ve `name-asc` menüde yoktur; API eski
+ * bağlantılar için kabul etmeye devam eder.
+ */
+export type ProductSort =
+  | 'recommended'
+  | 'price-asc'
+  | 'price-desc'
+  | 'best-selling'
+  | 'most-reviewed'
+  | 'rating'
+  | 'newest'
+  | 'discount'
+  | 'name-asc'
 
 export interface FacetOption {
   value: string
