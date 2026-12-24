@@ -4,9 +4,10 @@
  * kategori, sütun sayısı tutmayan tablo, site dışı bağlantı, /images/ dışı ya da boyutsuz görsel ...) sunucu açıklayıcı
  * bir hatayla başlamaz (lib/data.ts ile aynı yaklaşım; o dosyaya dokunmadan katalogdaki kategori dizinini kullanır).
  * - `categorySlug: null`: klonda kategorisi olmayan konu (davlumbaz, su sebili, televizyon, SSS) — ilgili ürün yok.
- * - İsteğe bağlı alanlar: `cardTitle` / `intro` / `cardCta` (liste satırı), `banner` (detay bannerı), `tocTitle`
- *   (detayda içindekiler listesinin görünür başlığı), `firstMediaSide` (ilk görselli bölümde görselin tarafı:
- *   'start' | 'end'), bölüm `images`.
+ * - İsteğe bağlı alanlar: `cardTitle` / `intro` / `cardCta` (liste satırı), `introTitle` (detayın giriş başlığı; null:
+ *   başlıksız), `template` (detayın Profilo şablonu: 'classic' | 'spotlight'), `banner` (detayın başlık görseli;
+ *   'spotlight' şablonda zorunlu), `tocTitle` (detayda içindekiler listesinin görünür başlığı), `firstMediaSide` (ilk
+ *   görselli bölümde görselin tarafı: 'start' | 'end'), bölüm `images`.
  *
  * Not: nuxt.config.ts prerender listesi ve /sitemap.xml rehber adreslerini bu dosyadaki `slug` alanlarından üretir;
  * dosya bir JSON dizisi olarak kalmalıdır.
@@ -20,6 +21,7 @@ import type {
   GuideMediaSide,
   GuideSection,
   GuideTable,
+  GuideTemplate,
 } from '../../types'
 import { catalog, DATA_DIR } from './data'
 import { isRecord } from './http'
@@ -38,6 +40,8 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 export const GUIDE_CARD_TITLE_MAX = 60
 export const GUIDE_INTRO_MAX = 400
 export const GUIDE_CARD_CTA_MAX = 60
+/** Detaydaki giriş başlığının üst sınırı */
+export const GUIDE_INTRO_TITLE_MAX = 60
 /** İçindekiler başlığının üst sınırı (Profilo'daki liste başlıkları ~60 karakter) */
 export const GUIDE_TOC_TITLE_MAX = 80
 
@@ -131,6 +135,12 @@ function parseMediaSide(value: unknown, where: string): GuideMediaSide {
   return value
 }
 
+/** Detay sayfasının Profilo şablonu: yalnız 'classic' (eski) ya da 'spotlight' (yeni) */
+function parseTemplate(value: unknown, where: string): GuideTemplate {
+  if (value !== 'classic' && value !== 'spotlight') fail(where, "'classic' ya da 'spotlight'")
+  return value
+}
+
 function parseSection(value: unknown, where: string): GuideSection {
   const r = record(value, where)
   slugLike(r.id, `${where}.id`)
@@ -167,6 +177,13 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
   if (r.intro !== undefined) shortText(r.intro, `${at}.intro`, GUIDE_INTRO_MAX)
   if (r.cardCta !== undefined) shortText(r.cardCta, `${at}.cardCta`, GUIDE_CARD_CTA_MAX)
   if (r.tocTitle !== undefined) shortText(r.tocTitle, `${at}.tocTitle`, GUIDE_TOC_TITLE_MAX)
+  // null: giriş bölümü başlıksız çizilir
+  let introTitle: string | null | undefined
+  if (r.introTitle === null) introTitle = null
+  else if (r.introTitle !== undefined) {
+    shortText(r.introTitle, `${at}.introTitle`, GUIDE_INTRO_TITLE_MAX)
+    introTitle = r.introTitle
+  }
   // null: klonda kategorisi olmayan konu (ilgili ürün listesi yok); aksi halde katalogdaki bir kategori
   let categorySlug: string | null = null
   if (r.categorySlug !== null) {
@@ -191,7 +208,9 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
     ids.add(section.id)
   }
   textList(r.checklist, `${at}.checklist`)
+  const template = r.template === undefined ? undefined : parseTemplate(r.template, `${at}.template`)
   const banner = r.banner === undefined ? undefined : parseImage(r.banner, `${at}.banner`)
+  if (template === 'spotlight' && !banner) fail(`${at}.banner`, "'spotlight' şablonunda kahraman görseli")
   const firstMediaSide =
     r.firstMediaSide === undefined ? undefined : parseMediaSide(r.firstMediaSide, `${at}.firstMediaSide`)
 
@@ -214,7 +233,9 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
   // İsteğe bağlı alanlar yalnız varsa eklenir (yanıtta `undefined` anahtar oluşmaz)
   if (r.cardTitle !== undefined) guide.cardTitle = r.cardTitle
   if (r.intro !== undefined) guide.intro = r.intro
+  if (introTitle !== undefined) guide.introTitle = introTitle
   if (r.cardCta !== undefined) guide.cardCta = r.cardCta
+  if (template) guide.template = template
   if (banner) guide.banner = banner
   if (r.tocTitle !== undefined) guide.tocTitle = r.tocTitle
   if (firstMediaSide) guide.firstMediaSide = firstMediaSide
@@ -240,9 +261,9 @@ export function parseGuides(raw: unknown, categorySlugs: ReadonlySet<string>, fi
 }
 
 /**
- * Liste yanıtı için özet: bölümler, kontrol listesi, detay bannerı, içindekiler başlığı ve görsel yerleşimi çıkarılır
- * (alanlar açıkça seçilir — sözleşme dışı alan sızmaz). Satır metinleri (`cardTitle`, `intro`, `cardCta`) yalnız varsa
- * eklenir.
+ * Liste yanıtı için özet: bölümler, kontrol listesi ve yalnız detayı ilgilendiren alanlar (giriş başlığı, şablon,
+ * banner, içindekiler başlığı, görsel yerleşimi) çıkarılır (alanlar açıkça seçilir — sözleşme dışı alan sızmaz). Satır
+ * metinleri (`cardTitle`, `intro`, `cardCta`) yalnız varsa eklenir.
  */
 export function toGuideSummary(guide: BuyingGuide): BuyingGuideSummary {
   const summary: BuyingGuideSummary = {

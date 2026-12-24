@@ -12,33 +12,50 @@
     "imageAlt": "Paslanmaz çelik görünümlü, alttan donduruculu iki kapılı buzdolabı",
     "imageWidth": 600,
     "imageHeight": 338,
+    "template": "spotlight",
+    "banner": {
+      "src": "/images/guides/buzdolabi-banner.webp",
+      "alt": "Mutfakta kapağı açık, dolu bir buzdolabı; dondurucu çekmecesinin önünde diz çökmüş bir erkek, ona sebze paketi uzatan bir kadın ve “Oh be Profilo yapmış!” yazısı",
+      "width": 2800,
+      "height": 1085
+    },
     "readingMinutes": 5,
     "updatedAt": "2026-12-24",
     "order": 1,
     "sections": [
       {
-        "id": "dondurucu-konumu",
-        "title": "Alttan mı, üstten mi donduruculu?",
+        "id": "alttan-donduruculu",
+        "title": "Alttan donduruculu buzdolapları",
         "paragraphs": [
-          "Alttan donduruculu modellerde en sık kullanılan soğutucu bölme göz hizasındadır; eğilmeden ürünlere ulaşırsınız, çekmeceli dondurucu da düzenli saklama sağlar. Katalogdaki modellerin büyük çoğunluğu bu tiptedir.",
-          "Üstten donduruculu modeller daha büyük bir soğutucu bölmesi sunar ve dondurucuyu daha az kullanan haneler için uygundur. Katalogdaki 86 cm genişlikteki üstten donduruculu modelde soğutucu bölmesi 453 litreye ulaşır."
+          "Alttan donduruculu modellerde en sık kullanılan soğutucu bölme göz hizasındadır; eğilmeden ürünlere ulaşırsınız, çekmeceli dondurucu da düzenli saklama sağlar. Katalogdaki modellerin büyük çoğunluğu bu tiptedir."
         ],
         "links": [
-          { "label": "Üstten donduruculu buzdolapları", "to": "/category/buzdolabi?type=ustten-donduruculu" },
-          { "label": "Alttan donduruculu buzdolapları", "to": "/category/buzdolabi?type=alttan-donduruculu" }
+          { "label": "Alttan donduruculu modeller", "to": "/category/buzdolabi?type=alttan-donduruculu" }
         ],
         "images": [
           {
-            "src": "/images/lifestyle/buzdolabi-alttan.webp",
+            "src": "/images/products/BD3186ICFP.webp",
             "alt": "Alttan donduruculu, iki kapılı paslanmaz çelik görünümlü buzdolabı",
-            "width": 414,
-            "height": 245
-          },
+            "width": 600,
+            "height": 1293
+          }
+        ]
+      },
+      {
+        "id": "ustten-donduruculu",
+        "title": "Üstten donduruculu buzdolapları",
+        "paragraphs": [
+          "Üstten donduruculu modeller daha büyük bir soğutucu bölmesi sunar ve dondurucuyu daha az kullanan haneler için uygundur. Katalogdaki 86 cm genişlikteki üstten donduruculu modelde soğutucu bölmesi 453 litreye ulaşır."
+        ],
+        "links": [
+          { "label": "Üstten donduruculu modeller", "to": "/category/buzdolabi?type=ustten-donduruculu" }
+        ],
+        "images": [
           {
-            "src": "/images/lifestyle/buzdolabi-ustten.webp",
+            "src": "/images/products/BD2186IEXN.webp",
             "alt": "Üstten donduruculu, iki kapılı paslanmaz çelik görünümlü buzdolabı",
-            "width": 414,
-            "height": 245
+            "width": 600,
+            "height": 1301
           }
         ]
       },
@@ -178,6 +195,13 @@
     "imageAlt": "Paslanmaz çelik görünümlü, tek kapılı dikey derin dondurucu",
     "imageWidth": 600,
     "imageHeight": 338,
+    "template": "spotlight",
+    "banner": {
+      "src": "/images/guides/derin-dondurucu-banner.webp",
+      "alt": "Mavi dolaplı bir mutfakta kapağı açık, çekmeceleri dolu dikey derin dondurucu ve “Oh be Profilo yapmış!” yazısı",
+      "width": 2800,
+      "height": 1085
+    },
     "readingMinutes": 4,
     "updatedAt": "2026-12-24",
     "order": 2,
@@ -208,7 +232,7 @@
           { "label": "280 litre derin dondurucular", "to": "/category/derin-dondurucu?capacity=280-l" }
         ],
         "images": [
-          { "src": "/images/lifestyle/derin-dondurucu-1.webp", "alt": "Beyaz renkli, tek kapılı dikey derin dondurucu", "width": 416, "height": 246 }
+          { "src": "/images/products/DF1136WEVV.webp", "alt": "Beyaz renkli, tek kapılı dikey derin dondurucu", "width": 600, "height": 1606 }
         ]
       },
       {
@@ -498,6 +522,13 @@
     "imageAlt": "Beyaz renkli, önden yüklemeli ısı pompalı kurutma makinesi",
     "imageWidth": 600,
     "imageHeight": 338,
+    "template": "spotlight",
+    "banner": {
+      "src": "/images/guides/kurutma-makinesi-banner.webp",
+      "alt": "Çamaşır ve kurutma makinelerinin önünde, sepette oturan çocuklarıyla bir çift; kurutma makinesinden çıkan beyaz giysiyi tutan bir kadın ve “Oh be Profilo yapmış!” yazısı",
+      "width": 2800,
+      "height": 1085
+    },
     "readingMinutes": 4,
     "updatedAt": "2026-12-24",
     "order": 4,
@@ -638,6 +669,12 @@
     "imageAlt": "Paslanmaz çelik görünümlü solo bulaşık makinesi",
     "imageWidth": 600,
     "imageHeight": 338,
+    "banner": {
+      "src": "/images/guides/bulasik-makinesi-banner.webp",
+      "alt": "Inox solo bulaşık makinesi ile dolaba yerleştirilmiş beyaz ankastre bulaşık makinesi ve “Oh be Profilo yapmış!” yazısı",
+      "width": 1200,
+      "height": 465
+    },
     "tocTitle": "Bulaşık makinesi seçiminde öne çıkan konular",
     "readingMinutes": 4,
     "updatedAt": "2026-12-24",
@@ -775,6 +812,12 @@
     "imageAlt": "Siyah cam kapaklı ankastre fırın",
     "imageWidth": 1920,
     "imageHeight": 1080,
+    "banner": {
+      "src": "/images/guides/firin-banner.webp",
+      "alt": "Sofrada toplanan dört kişilik aile; anne fırın kabındaki yemeği masaya getiriyor, arkada ankastre fırın, mikrodalga ve davlumbaz var",
+      "width": 1200,
+      "height": 465
+    },
     "readingMinutes": 5,
     "updatedAt": "2026-12-24",
     "order": 6,
@@ -909,6 +952,12 @@
     "imageAlt": "Dört gözlü, siyah cam yüzeyli ankastre gazlı ocak",
     "imageWidth": 600,
     "imageHeight": 338,
+    "banner": {
+      "src": "/images/guides/ocak-banner.webp",
+      "alt": "Gazlı ocakta yemek pişiren kadınların yer aldığı iki mutfak sahnesi ve “Oh be Profilo yapmış!” yazısı",
+      "width": 1200,
+      "height": 465
+    },
     "tocTitle": "Ocak seçiminde öne çıkan konular",
     "readingMinutes": 4,
     "updatedAt": "2026-12-24",
@@ -1038,6 +1087,12 @@
     "imageAlt": "Siyah cam panelli, eğimli duvar tipi davlumbaz",
     "imageWidth": 800,
     "imageHeight": 450,
+    "banner": {
+      "src": "/images/guides/davlumbaz-banner.webp",
+      "alt": "Açık mavi zeminde siyah eğimli davlumbaz ve “Oh be Profilo yapmış!” yazısı",
+      "width": 800,
+      "height": 450
+    },
     "readingMinutes": 4,
     "updatedAt": "2026-12-24",
     "order": 8,
@@ -1171,6 +1226,12 @@
     "imageAlt": "Siyah renkli, ayaklı ve alt dolaplı su sebili",
     "imageWidth": 1920,
     "imageHeight": 1080,
+    "banner": {
+      "src": "/images/guides/su-sebili-banner.webp",
+      "alt": "Beyaz bir mutfakta tezgâhın yanında duran iki su sebili ve “Oh be Profilo yapmış!” yazısı",
+      "width": 1200,
+      "height": 465
+    },
     "readingMinutes": 3,
     "updatedAt": "2026-12-24",
     "order": 9,
@@ -1382,6 +1443,12 @@
     "imageAlt": "Ekranında göl kıyısında gün batımı manzarası görünen ince çerçeveli televizyon",
     "imageWidth": 1920,
     "imageHeight": 1080,
+    "banner": {
+      "src": "/images/guides/televizyon-banner.webp",
+      "alt": "Mavi kanepede oturup elindeki kumandayla televizyon izleyen bir adam",
+      "width": 1200,
+      "height": 465
+    },
     "readingMinutes": 4,
     "updatedAt": "2026-12-24",
     "order": 11,
@@ -1494,36 +1561,32 @@
     "summary": "Kurulum, görünüm, taşınma ve montaj açısından ankastre ve solo beyaz eşyaları karşılaştırın; tam ve yarı ankastre bulaşık makinesi farkını öğrenin.",
     "cardTitle": "Ankastre ve Solo ürünler arasındaki fark",
     "intro": "Mutfağınızı yeniden mi kuruyorsunuz, yoksa mevcut düzene yeni bir cihaz mı ekliyorsunuz? Ankastre ve solo ürünler arasındaki farkları öğrenerek mutfağınıza en uygun seçimi yapın.",
+    "introTitle": null,
     "cardCta": "Ankastre ve solo farkını keşfedin",
     "categorySlug": "ankastre",
     "image": "/images/guides/ankastre-solo.webp",
     "imageAlt": "Yan yana iki mutfak: solda tezgâh altında solo bulaşık makinesi, sağda dolaba yerleştirilmiş ankastre fırın ve ocak",
     "imageWidth": 600,
     "imageHeight": 338,
+    "template": "spotlight",
+    "banner": {
+      "src": "/images/guides/ankastre-solo-banner.webp",
+      "alt": "Solo bulaşık makinesi, dolaba yerleştirilmiş ankastre fırın, tezgâhta gazlı ocak ve “Oh be Profilo varmış!” yazısı",
+      "width": 2400,
+      "height": 929
+    },
     "readingMinutes": 3,
     "updatedAt": "2026-12-24",
     "order": 12,
     "sections": [
       {
-        "id": "temel-fark",
-        "title": "Ankastre ve solo: temel fark",
+        "id": "ankastre-urunler",
+        "title": "Ankastre ürünler",
         "paragraphs": [
-          "Ankastre ürünler mutfak dolabının ya da tezgâhın içine yerleştirilmek üzere tasarlanır; montajdan sonra mobilyanın bir parçası gibi görünürler. Fırın dolap kolonuna, ocak tezgâha açılan kesime, bulaşık makinesi ise tezgâh altındaki boşluğa monte edilir.",
-          "Solo ürünler kendi gövdesine sahiptir ve montaj gerektirmez; uygun bir yere yerleştirip bağlantılarını yaptıktan sonra kullanmaya başlayabilirsiniz. Solo fırın, üzerindeki ocakla birlikte tek parça olarak gelir; solo bulaşık makinesi ise tezgâh altına ya da tezgâhın yanına konabilir."
+          "Ankastre ürünler mutfak dolabının ya da tezgâhın içine yerleştirilmek üzere tasarlanır; montajdan sonra mobilyanın bir parçası gibi görünürler. Fırın dolap kolonuna, ocak tezgâha açılan kesime, bulaşık makinesi ise tezgâh altındaki boşluğa monte edilir."
         ],
-        "table": {
-          "caption": "Ankastre ve solo ürünlerin karşılaştırması",
-          "columns": ["Özellik", "Ankastre", "Solo"],
-          "rows": [
-            ["Kurulum", "Dolaba ya da tezgâha montaj", "Montaj gerektirmez"],
-            ["Görünüm", "Mobilyayla bütünleşik", "Bağımsız, cihaz görünür"],
-            ["Taşınma", "Dolap ölçüsüne bağlı", "Kolayca taşınır"],
-            ["Uygun olduğu durum", "Yeni ya da yenilenen mutfak", "Kiralık ev, mevcut düzen"]
-          ]
-        },
         "links": [
-          { "label": "Ankastre ürünler", "to": "/category/ankastre" },
-          { "label": "Beyaz eşya", "to": "/category/beyaz-esya" }
+          { "label": "Ankastre ürünleri inceleyin", "to": "/category/ankastre" }
         ],
         "images": [
           {
@@ -1531,7 +1594,19 @@
             "alt": "Ahşap dolap kolonuna üst üste yerleştirilmiş ankastre mikrodalga ve kapağı açık ankastre fırın",
             "width": 800,
             "height": 450
-          },
+          }
+        ]
+      },
+      {
+        "id": "solo-urunler",
+        "title": "Solo ürünler",
+        "paragraphs": [
+          "Solo ürünler kendi gövdesine sahiptir ve montaj gerektirmez; uygun bir yere yerleştirip bağlantılarını yaptıktan sonra kullanmaya başlayabilirsiniz. Solo fırın, üzerindeki ocakla birlikte tek parça olarak gelir; solo bulaşık makinesi ise tezgâh altına ya da tezgâhın yanına konabilir."
+        ],
+        "links": [
+          { "label": "Solo ürünleri inceleyin", "to": "/category/beyaz-esya" }
+        ],
+        "images": [
           {
             "src": "/images/lifestyle/firin-1.webp",
             "alt": "Dört gözlü gazlı ocağı olan paslanmaz çelik görünümlü solo fırın",
@@ -1539,6 +1614,23 @@
             "height": 450
           }
         ]
+      },
+      {
+        "id": "karsilastirma",
+        "title": "Ankastre ve solo karşılaştırması",
+        "paragraphs": [
+          "Kararınızı kolaylaştıracak temel farkları tek tabloda topladık."
+        ],
+        "table": {
+          "caption": "Kurulum, görünüm ve taşınma açısından farklar",
+          "columns": ["Özellik", "Ankastre", "Solo"],
+          "rows": [
+            ["Kurulum", "Dolaba ya da tezgâha montaj", "Montaj gerektirmez"],
+            ["Görünüm", "Mobilyayla bütünleşik", "Bağımsız, cihaz görünür"],
+            ["Taşınma", "Dolap ölçüsüne bağlı", "Kolayca taşınır"],
+            ["Uygun olduğu durum", "Yeni ya da yenilenen mutfak", "Kiralık ev, mevcut düzen"]
+          ]
+        }
       },
       {
         "id": "gorunum-ve-mutfak-plani",
@@ -1553,10 +1645,10 @@
         ],
         "images": [
           {
-            "src": "/images/lifestyle/ankastre-1.webp",
-            "alt": "Açık renkli mutfakta ahşap tezgâha yerleştirilmiş ankastre ocak ve tezgâh altındaki bulaşık makinesi",
-            "width": 800,
-            "height": 343
+            "src": "/images/categories/ankastre-setler.webp",
+            "alt": "Mavi dolaplı mutfakta göz hizasına yerleştirilmiş beyaz ankastre mikrodalga ve fırın, yanında beyaz davlumbaz ve ocak",
+            "width": 600,
+            "height": 337
           }
         ]
       },
@@ -1622,12 +1714,20 @@
     "summary": "Buzdolabı, çamaşır ve kurutma makinesi, bulaşık makinesi, fırın, klima ve su sebili kullanımında en sık karşılaşılan sorular ve kısa yanıtları.",
     "cardTitle": "Sıkça Sorulan Sorular",
     "intro": "Ürün seçerken ya da kullanırken aklınıza takılan soruların yanıtlarını ürün gruplarına göre derledik.",
+    "introTitle": "Cihazınızla ilgili merak ettikleriniz",
     "cardCta": "Sıkça sorulanları keşfedin",
     "categorySlug": null,
     "image": "/images/guides/sss.webp",
     "imageAlt": "Açık mavi zemin üzerinde soru işaretli iki konuşma balonu",
     "imageWidth": 600,
     "imageHeight": 338,
+    "template": "spotlight",
+    "banner": {
+      "src": "/images/guides/sss-banner.webp",
+      "alt": "Açık gri zeminde, mavi bir şeklin üzerinde üç boyutlu beyaz ve turuncu soru işaretleri",
+      "width": 2800,
+      "height": 1085
+    },
     "readingMinutes": 3,
     "updatedAt": "2026-12-24",
     "order": 13,
