@@ -5,6 +5,8 @@
  * - Sol hizalı, yarı kalın başlık (h2 → --fs-2xl, h3 → --fs-xl; mobilde bir kademe küçük), isteğe bağlı alt başlık.
  * - Sağda mavi "Tümünü gör ›" bağlantısı (`linkLabel` + `linkTo`) ve/veya `actions` slot'u (ör. slider okları).
  * - `align="center"`: başlık ve alt başlık ortalanır, eylemler alta ortalanmış olarak iner.
+ * - `focusable`: başlık programla odaklanabilir (`tabindex="-1"`, sekme sırasına girmez) ve `data-section-heading`
+ *   taşır → ürün detayının sekme çubuğu (StickyProductBar) bölüme geçince odağı başlığa taşır.
  */
 import { computed } from 'vue'
 
@@ -16,8 +18,9 @@ const props = withDefaults(
     linkLabel?: string
     linkTo?: string
     align?: 'left' | 'center'
+    focusable?: boolean
   }>(),
-  { subtitle: undefined, level: 2, linkLabel: undefined, linkTo: undefined, align: 'left' },
+  { subtitle: undefined, level: 2, linkLabel: undefined, linkTo: undefined, align: 'left', focusable: false },
 )
 
 const slots = defineSlots<{ actions?: () => unknown }>()
@@ -30,7 +33,15 @@ const headingSize = computed(() => (props.level === 2 ? '2xl' : 'xl'))
 <template>
   <div class="section-header" :class="[`section-header--${align}`, { 'section-header--with-actions': hasActions }]">
     <div class="section-header__text">
-      <BaseHeading :level="level" :size="headingSize" class="section-header__title">{{ title }}</BaseHeading>
+      <BaseHeading
+        :level="level"
+        :size="headingSize"
+        class="section-header__title"
+        :tabindex="focusable ? -1 : undefined"
+        :data-section-heading="focusable ? '' : undefined"
+      >
+        {{ title }}
+      </BaseHeading>
       <p v-if="subtitle" class="section-header__subtitle">{{ subtitle }}</p>
     </div>
 
