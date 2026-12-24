@@ -5,6 +5,12 @@
 // Not: Nuxt hata durumunda bu bileşen yerine error.vue'yu çizer; oradaki katman listesi bununla aynı tutulmalıdır.
 const catalog = useCatalogStore()
 await callOnce('catalog-bootstrap', () => catalog.bootstrap())
+
+// Kök yazı boyutu (assets/css/main.css): Profilo'nun ana sayfa, kampanya, sepet ve içerik sayfaları akışkan kök kullanır;
+// sayfa `definePageMeta({ fluidRoot: true })` ile seçer. Uygulama kökündeki rota `page:finish`'te güncellenir, bu yüzden
+// sınıf yeni sayfa çizilmeye hazır olduğunda değişir (sunucuda SSR HTML'ine yazılır, hidrasyonda sıçrama olmaz).
+const route = useRoute()
+useHead({ htmlAttrs: { class: computed(() => ({ 'root-fluid': route.meta.fluidRoot === true })) } })
 </script>
 
 <template>
@@ -24,7 +30,6 @@ await callOnce('catalog-bootstrap', () => catalog.bootstrap())
     <SearchOverlay />
     <MiniCartDrawer />
     <LoginModal />
-    <QuickViewModal />
     <AddressFormModal />
     <InstallmentsModal />
     <ConfirmDialog />

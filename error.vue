@@ -75,7 +75,6 @@ function reload(): void {
     <SearchOverlay />
     <MiniCartDrawer />
     <LoginModal />
-    <QuickViewModal />
     <AddressFormModal />
     <InstallmentsModal />
     <ConfirmDialog />
