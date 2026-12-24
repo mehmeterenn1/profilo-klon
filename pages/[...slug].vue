@@ -12,7 +12,7 @@ if (import.meta.server) {
 
 useSeo({
   title: 'Sayfa bulunamadı',
-  description: 'Aradığınız sayfa bulunamadı. Profilo ürünlerini arayabilir veya popüler kategorilere göz atabilirsiniz.',
+  description: 'Aradığınız sayfa bulunamadı. Ana sayfaya dönebilir, müşteri hizmetlerine, ürünlere veya kampanyalara göz atabilirsiniz.',
   noindex: true,
 })
 </script>

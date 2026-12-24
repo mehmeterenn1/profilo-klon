@@ -1,390 +1,498 @@
 <script setup lang="ts">
 /**
- * Kampanya detay sayfası (SSR, default layout) — '/campaigns/:slug' (CampaignDetail: kampanyalı ürünler dahil).
+ * /campaigns/:slug — kampanya detayı (SSR). Profilo'daki kampanya listeleme sayfası düzeni (kategori sayfası gibi).
  *
- * Yapı: breadcrumb (Ana sayfa › Kampanyalar › Başlık) → sona ermişse uyarı kutusu → 2 sütun giriş (kampanya görseli |
- * kanal/rozet, H1, tarih aralığı, özet, açıklama, "Kampanyalı ürünleri gör") → "Katılım koşulları" akordeonu →
- * kampanyalı ürünler (ProductGrid) → bilgi kartları.
- * Kampanya yoksa (API 404) sayfa 404 hata sayfasına düşer; diğer hatalarda ErrorState + "Tekrar dene".
+ * Veri: GET /api/campaigns/:slug (CampaignDetail; yoksa 404 hata sayfası) + GET /api/products?campaign=… (useProducts;
+ * filtre/sıralama/yüklenen sayfa URL'den — useProductFilters; istemci gezinmesinde lazy → iskelet).
+ * Yapı (açık mavi-gri sayfa): H1 (kampanya başlığı) → "Toplam N Ürün" → FilterBar → ProductGrid (3 sütun) →
+ * "Daha fazla görüntüle" (ListingLoadMore) → beyaz bantta kampanya koşulları satırı (Profilo megafon görseli | "Kampanya
+ * koşulları" başlığı + koşul maddeleri tek paragrafta) → bilgi kartları. FilterPanel ("Tüm filtreler" çekmecesi)
+ * teleport ile açılır. Sayfa başlığı (SEO) " | Profilo" ekiyle 65 karakteri aşmayacak biçimde kelime sınırında kısaltılır.
+ * Üstte breadcrumb yoktur; yol footer'da çizilir (useFooterBreadcrumb: Ana Sayfa / Ürünler / Kampanyalar / başlık).
+ * Sona ermiş kampanyada başlığın altında kısa bir uyarı gösterilir (ürünler bilgi amaçlı listelenir).
  */
-import type { ApiResponse, BreadcrumbItem, CampaignChannel, CampaignDetail } from '~/types'
+import type { ApiResponse, BreadcrumbItem, CampaignDetail, ProductQuery } from '~/types'
+import { pickSeoTitle, SEO_TITLE_MAX, SEO_TITLE_SUFFIX, truncateAtWord } from '~/utils/seo'
 
 definePageMeta({ layout: 'default' })
-
-const CHANNEL_LABELS: Record<CampaignChannel, string> = {
-  online: "Online'a özel",
-  store: 'Yetkili satıcılarda geçerli',
-  all: 'Online ve mağazalarda geçerli',
-}
-
-const PRODUCTS_ANCHOR = 'kampanyali-urunler'
 
 const api = useApi()
 const route = useRoute()
 const config = useRuntimeConfig()
+const pageSize = DEFAULT_PAGE_SIZE
 
 const slug = computed(() => {
   const value = route.params.slug
   return (Array.isArray(value) ? value[0] : value) ?? ''
 })
 
-const { data, error, status, refresh } = await useAsyncData(
+// ---- Ürünler (filtre/sıralama/yüklenen sayfa URL'den) ----
+const { hasActiveFilters, listingQuery, loadMore, clearAll } = useProductFilters()
+
+const productQuery = computed<ProductQuery>(() => ({ ...listingQuery(pageSize), campaign: slug.value }))
+
+const {
+  products,
+  meta,
+  pending: productsPending,
+  status: productsStatus,
+  error: productsError,
+  refresh: refreshProducts,
+} = useProducts(productQuery, { key: 'campaign-products', lazy: true })
+
+// ---- Kampanya ----
+const {
+  data: campaignResponse,
+  error: campaignError,
+  refresh: refreshCampaign,
+} = await useAsyncData(
   () => `campaign-${slug.value}`,
   () => api<ApiResponse<CampaignDetail>>(`/campaigns/${encodeURIComponent(slug.value)}`),
 )
 
-if (error.value && getApiErrorStatus(error.value) === 404) {
+if (campaignError.value && getApiErrorStatus(campaignError.value) === 404) {
   throw createError({ statusCode: 404, statusMessage: 'Not Found', message: 'Kampanya bulunamadı', fatal: true })
 }
 
-const campaign = computed<CampaignDetail | null>(() => data.value?.data ?? null)
-const products = computed(() => campaign.value?.products ?? [])
-const termsOpen = ref(false)
-
-/** "2026-12-31" → yerel öğle saati (sunucu/tarayıcı saat dilimi farkında gün kaymasın → hidrasyon uyumlu) */
-function toLocalNoon(value: string): string {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value
-}
-
-const startText = computed(() => (campaign.value ? formatLongDate(toLocalNoon(campaign.value.startDate)) : ''))
-const endText = computed(() => (campaign.value ? formatLongDate(toLocalNoon(campaign.value.endDate)) : ''))
-const channelLabel = computed(() => (campaign.value ? CHANNEL_LABELS[campaign.value.channel] : ''))
-
-const breadcrumb = computed<BreadcrumbItem[]>(() => [
-  { label: 'Ana sayfa', to: '/' },
-  { label: 'Kampanyalar', to: '/campaigns' },
-  { label: campaign.value?.title ?? 'Kampanya' },
-])
-
-const errorMessage = computed(() =>
-  getApiErrorMessage(error.value, 'Kampanya bilgileri yüklenemedi. Lütfen tekrar deneyin.'),
+const campaign = computed<CampaignDetail | null>(() => campaignResponse.value?.data ?? null)
+/**
+ * Koşullar satırının metni. Profilo bu satırda başlığın altında tek paragraf (~220 karakter) gösterir; klonda kampanya
+ * koşul maddeleri tek paragrafta birleşir, madde yoksa kampanya açıklaması (yoksa özeti) kullanılır.
+ */
+const conditionsText = computed(() => {
+  const current = campaign.value
+  if (!current) return ''
+  const terms = current.terms.map((term) => term.trim()).filter((term) => term.length > 0)
+  return terms.length > 0 ? terms.join(' ') : current.description || current.summary
+})
+const campaignErrorMessage = computed(() =>
+  campaignError.value ? getApiErrorMessage(campaignError.value, 'Kampanya bilgileri yüklenemedi.') : '',
 )
 
+// ---- Liste durumu ----
+const loading = computed(() => productsPending.value || productsStatus.value === 'idle')
+const facets = computed(() => meta.value?.facets ?? [])
+const priceRange = computed(() => meta.value?.priceRange ?? { min: 0, max: 0 })
+const total = computed(() => meta.value?.total ?? 0)
+/** "Toplam N Ürün": liste gelene kadar (filtre yoksa) kampanyadaki ürün sayısı */
+const totalText = computed(() => {
+  const count = meta.value ? meta.value.total : hasActiveFilters.value ? undefined : campaign.value?.productIds.length
+  return count === undefined ? '' : `Toplam ${count.toLocaleString('tr-TR')} Ürün`
+})
+const productsErrorMessage = computed(() =>
+  productsError.value ? getApiErrorMessage(productsError.value, 'Ürünler yüklenemedi.') : '',
+)
+
+const listing = ref<HTMLElement | null>(null)
+const productCount = computed(() => products.value.length)
+const { loadingMore, onLoadMore } = useListingLoadMore({
+  pending: productsPending,
+  count: productCount,
+  loadMore,
+  container: listing,
+})
+/** "Daha fazla görüntüle" sırasında mevcut kartlar soluklaşmaz; yalnız düğme bekler */
+const gridLoading = computed(() => loading.value && !loadingMore.value)
+
+function clearFilters(): void {
+  void clearAll()
+}
+
+async function retryAll(): Promise<void> {
+  await Promise.all([refreshCampaign(), refreshProducts()])
+}
+
+// ---- Footer breadcrumb (Profilo: Ana Sayfa / Ürünler / Kampanyalar / kampanya) ----
+const footerTrail = computed<BreadcrumbItem[]>(() =>
+  campaign.value
+    ? [
+        { label: 'Ana Sayfa', to: '/' },
+        { label: 'Ürünler', to: '/products' },
+        { label: 'Kampanyalar', to: '/campaigns' },
+        { label: campaign.value.title },
+      ]
+    : [],
+)
+useFooterBreadcrumb(() => footerTrail.value)
+
+// ---- SEO ----
+/** Uzun kampanya başlıkları (ör. "Çamaşır Makinesi ile Kurutma Makinesini Aynı…") ekle birlikte 65 karaktere sığar */
+const seoTitle = computed(() => {
+  const title = campaign.value?.title
+  if (!title) return 'Kampanya'
+  return pickSeoTitle([title, truncateAtWord(title, SEO_TITLE_MAX - SEO_TITLE_SUFFIX.length)])
+})
+
 useSeo(() => ({
-  title: campaign.value?.title ?? 'Kampanya',
+  title: seoTitle.value,
   description:
-    campaign.value?.summary ??
-    'Profilo kampanya ayrıntıları, katılım koşulları ve kampanyaya dahil ürünler.',
+    campaign.value?.summary ?? 'Profilo kampanya ayrıntıları, katılım koşulları ve kampanyaya dahil ürünler.',
   image: campaign.value?.heroImage || campaign.value?.image,
   path: `/campaigns/${slug.value}`,
   type: 'article',
 }))
 
-const siteUrl = String(config.public.siteUrl || '').replace(/\/+$/, '')
-useHead(() => ({
-  script: campaign.value
-    ? [
-        {
-          key: 'ld-breadcrumb',
-          type: 'application/ld+json',
-          innerHTML: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Ana sayfa', item: `${siteUrl}/` },
-              { '@type': 'ListItem', position: 2, name: 'Kampanyalar', item: `${siteUrl}/campaigns` },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: campaign.value.title,
-                item: `${siteUrl}/campaigns/${encodeURIComponent(campaign.value.slug)}`,
-              },
-            ],
-          }),
-        },
-      ]
-    : [],
-}))
+useHead(() => {
+  const current = campaign.value
+  if (!current) return {}
+  const siteUrl = String(config.public.siteUrl || '').replace(/\/+$/, '')
+  return {
+    script: [
+      {
+        key: 'ld-breadcrumb',
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: `${siteUrl}/` },
+            { '@type': 'ListItem', position: 2, name: 'Kampanyalar', item: `${siteUrl}/campaigns` },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: current.title,
+              item: `${siteUrl}/campaigns/${encodeURIComponent(current.slug)}`,
+            },
+          ],
+        }),
+      },
+    ],
+  }
+})
 </script>
 
 <template>
-  <div class="campaign-page">
-    <div class="campaign-page__container campaign-page__breadcrumb">
-      <Breadcrumb :items="breadcrumb" />
-    </div>
+  <div class="campaign-page listing-page">
+    <div class="campaign-page__band">
+      <div class="campaign-page__container container-wide">
+        <ErrorState
+          v-if="!campaign"
+          title="Kampanya yüklenemedi"
+          :message="campaignErrorMessage"
+          @retry="retryAll"
+        />
 
-    <div v-if="campaign" class="campaign-page__container campaign-page__body">
-      <AlertBox v-if="!campaign.isActive" variant="warning" title="Bu kampanya sona erdi" class="campaign-page__alert">
-        Kampanya {{ endText }} tarihinde sona erdi; koşullar ve ürünler bilgi amaçlı gösterilmektedir.
-        <NuxtLink to="/campaigns">Aktif kampanyalara göz atın</NuxtLink>
-      </AlertBox>
+        <template v-else>
+          <header class="campaign-page__head">
+            <h1 class="campaign-page__title">{{ campaign.title }}</h1>
+            <AlertBox
+              v-if="!campaign.isActive"
+              variant="warning"
+              :live="false"
+              title="Bu kampanya sona erdi"
+              class="campaign-page__ended"
+            >
+              Ürünler bilgi amaçlı listelenmektedir.
+              <NuxtLink to="/campaigns">Aktif kampanyalara göz atın</NuxtLink>
+            </AlertBox>
+          </header>
 
-      <article class="campaign-page__intro" :class="{ 'campaign-page__intro--ended': !campaign.isActive }">
-        <div class="campaign-page__media">
-          <BaseImage
-            class="campaign-page__image"
-            :src="campaign.heroImage || campaign.image"
-            :alt="campaign.title"
-            ratio="4/3"
-            fit="cover"
-            loading="eager"
-            fetchpriority="high"
-          />
-        </div>
+          <section
+            id="urunler"
+            ref="listing"
+            class="campaign-page__listing"
+            aria-labelledby="campaign-total"
+          >
+            <h2 id="campaign-total" class="campaign-page__total">
+              {{ totalText || `${campaign.title} ürünleri` }}
+            </h2>
 
-        <div class="campaign-page__content">
-          <ul class="campaign-page__badges" aria-label="Kampanya etiketleri">
-            <li v-if="!campaign.isActive"><BaseBadge variant="grey">Sona erdi</BaseBadge></li>
-            <li>
-              <BaseBadge variant="blue" :icon="campaign.channel === 'store' ? 'store' : 'tag'">{{ channelLabel }}</BaseBadge>
-            </li>
-            <li v-if="campaign.badge"><BaseBadge variant="orange">{{ campaign.badge }}</BaseBadge></li>
-          </ul>
+            <FilterBar :facets="facets" :total="total" :loading="loading" />
 
-          <h1 class="campaign-page__title">{{ campaign.title }}</h1>
+            <ErrorState
+              v-if="productsError && products.length === 0"
+              title="Ürünler yüklenemedi"
+              :message="productsErrorMessage"
+              @retry="refreshProducts"
+            />
 
-          <p class="campaign-page__dates">
-            <BaseIcon name="calendar" :size="18" />
-            <span>
-              <span class="visually-hidden">Kampanya tarihleri: </span>
-              <time :datetime="campaign.startDate">{{ startText }}</time>
-              –
-              <time :datetime="campaign.endDate">{{ endText }}</time>
-            </span>
-          </p>
+            <ProductGrid
+              v-else
+              :products="products"
+              :loading="gridLoading"
+              :skeleton-count="pageSize"
+              :aria-label="`${campaign.title} ürün listesi`"
+            >
+              <template #empty>
+                <EmptyState
+                  v-if="hasActiveFilters"
+                  icon="filter"
+                  title="Seçtiğiniz filtrelere uygun ürün bulunamadı"
+                  description="Filtrelerin bir kısmını kaldırarak yeniden deneyebilirsiniz."
+                >
+                  <BaseButton icon-left="refresh" @click="clearFilters">Filtreleri temizle</BaseButton>
+                </EmptyState>
+                <EmptyState
+                  v-else
+                  title="Bu kampanyada listelenecek ürün bulunmuyor"
+                  description="Kampanya koşulları için yetkili satıcılarımıza danışabilir ya da tüm ürünlerimize göz atabilirsiniz."
+                  action-label="Tüm ürünleri incele"
+                  action-to="/products"
+                />
+              </template>
+            </ProductGrid>
 
-          <p class="campaign-page__summary">{{ campaign.summary }}</p>
-          <p v-if="campaign.description" class="campaign-page__description">{{ campaign.description }}</p>
+            <ListingLoadMore
+              v-if="products.length > 0 && total > 0"
+              class="campaign-page__more"
+              :shown="products.length"
+              :total="total"
+              :loading="loadingMore"
+              @load-more="onLoadMore"
+            />
+          </section>
+        </template>
+      </div>
 
-          <div class="campaign-page__actions">
-            <BaseButton v-if="products.length > 0" :to="`#${PRODUCTS_ANCHOR}`" icon-right="arrow-down">
-              Kampanyalı ürünleri gör
-            </BaseButton>
-            <BaseButton to="/campaigns" variant="outline">Tüm kampanyalar</BaseButton>
+      <!-- Profilo: listenin altında beyaz bantta görsel + metin satırı (kampanya koşulları) -->
+      <section
+        v-if="campaign"
+        class="campaign-page__conditions"
+        aria-labelledby="campaign-conditions-title"
+      >
+        <div class="campaign-page__container container-wide">
+          <div class="campaign-page__teaser">
+            <div class="campaign-page__teaser-media">
+              <!-- Profilo: dekoratif megafon görseli (651×448), kutuyu kaplar (mobil 4:3, tablette satır yüksekliği) -->
+              <BaseImage
+                class="campaign-page__teaser-image"
+                src="/images/campaigns/kampanya-kosullari.webp"
+                alt=""
+                :width="651"
+                :height="448"
+                ratio="4/3"
+                fit="cover"
+              />
+            </div>
+            <div class="campaign-page__teaser-content">
+              <h2 id="campaign-conditions-title" class="campaign-page__teaser-title">Kampanya koşulları</h2>
+              <p v-if="conditionsText" class="campaign-page__teaser-text">{{ conditionsText }}</p>
+            </div>
           </div>
         </div>
-      </article>
-
-      <section v-if="campaign.terms.length > 0" class="campaign-page__terms" aria-label="Katılım koşulları">
-        <AccordionItem id="katilim-kosullari" v-model:open="termsOpen" title="Katılım koşulları" :heading-level="2">
-          <ol class="campaign-page__terms-list">
-            <li v-for="(term, index) in campaign.terms" :key="index">{{ term }}</li>
-          </ol>
-        </AccordionItem>
       </section>
-
-      <section :id="PRODUCTS_ANCHOR" class="campaign-page__products" aria-labelledby="campaign-products-title">
-        <div class="campaign-page__products-head">
-          <h2 id="campaign-products-title" class="campaign-page__subheading">
-            {{ campaign.isActive ? 'Kampanyalı ürünler' : 'Kampanyaya dahil olan ürünler' }}
-          </h2>
-          <p class="campaign-page__count">{{ products.length }} ürün</p>
-        </div>
-        <ProductGrid
-          :products="products"
-          :loading="status === 'pending'"
-          :columns="4"
-          empty-title="Bu kampanyada listelenecek ürün bulunmuyor"
-          empty-description="Kampanya koşulları için yetkili satıcılarımıza danışabilir ya da tüm ürünlerimize göz atabilirsiniz."
-        />
-      </section>
-
-      <InfoCardsSection class="campaign-page__info" />
     </div>
 
-    <div v-else-if="status === 'pending'" class="campaign-page__container campaign-page__state">
-      <BaseSpinner size="lg" label="Kampanya yükleniyor" />
+    <div class="campaign-page__info">
+      <div class="campaign-page__container container-wide">
+        <InfoCardsSection />
+      </div>
     </div>
 
-    <div v-else class="campaign-page__container campaign-page__state">
-      <ErrorState title="Kampanya yüklenemedi" :message="errorMessage" @retry="refresh()" />
-    </div>
+    <FilterPanel v-if="campaign" :facets="facets" :price-range="priceRange" :total="total" :loading="loading" />
   </div>
 </template>
 
 <style scoped>
-.campaign-page {
-  padding-bottom: var(--space-12);
-}
-
-/* Profilo içerik kapsayıcısı: en fazla 87.5rem (iç boşluk dahil), yan boşluk 1 / 2 / 3rem */
-.campaign-page__container {
-  width: 100%;
-  max-width: 87.5rem;
-  margin-inline: auto;
-  padding-inline: var(--space-4);
-}
-
-.campaign-page__breadcrumb {
-  padding-block: var(--space-1);
-}
-
-.campaign-page__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-10);
-  padding-top: var(--space-4);
-}
-
-.campaign-page__state {
-  display: flex;
-  justify-content: center;
-  padding-block: var(--space-12);
-}
-
-/* ---- Giriş ---- */
-.campaign-page__intro {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.campaign-page__media {
-  overflow: hidden;
-  border-radius: var(--radius-md);
+/*
+ * Profilo kampanya listesi (1440 ölçümü): sayfa #eff3f9; H1 bandın 80px altında (mobil 48, ≥720 64), H1'den 80px
+ * (mobil 48, ≥720 64) sonra "Toplam N Ürün" → 48px (mobil 24, ≥720 32) → filtre düğmeleri → 48px → 3 sütunlu ızgara →
+ * 64px → "Daha fazla görüntüle"; 80px sonra beyaz koşullar bandı (80px iç boşluk; mobil 48).
+ */
+.campaign-page__band {
+  padding-top: var(--space-12);
   background: var(--color-surface-alt);
 }
 
-.campaign-page__intro--ended .campaign-page__image {
-  filter: grayscale(0.6);
-}
-
-.campaign-page__content {
+.campaign-page__head {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-width: 0;
+  gap: var(--space-4);
+  padding-bottom: var(--space-12);
 }
 
-.campaign-page__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.campaign-page__badges > li {
-  display: flex;
-  max-width: 100%;
-}
-
+/* Profilo H1: mobil 28/36, ≥720 32/40, ≥1600 36/44 */
 .campaign-page__title {
+  color: var(--color-text);
   font-size: var(--fs-2xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-  overflow-wrap: break-word;
+  line-height: 2.25rem;
+  overflow-wrap: anywhere;
 }
 
-.campaign-page__dates {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
+.campaign-page__ended {
+  max-width: 40rem;
 }
 
-.campaign-page__dates time {
-  color: var(--color-text);
-  font-weight: var(--fw-semibold);
-}
-
-.campaign-page__summary {
-  color: var(--color-text);
-  font-size: var(--fs-lg);
-  line-height: var(--lh-normal);
-}
-
-.campaign-page__description {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.65;
-}
-
-.campaign-page__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-}
-
-/* ---- Katılım koşulları ---- */
-.campaign-page__terms {
-  border-top: 1px solid var(--color-border);
-}
-
-.campaign-page__terms-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-left: var(--space-6);
-  list-style: decimal;
-}
-
-.campaign-page__terms-list li::marker {
-  color: var(--color-primary-strong);
-  font-weight: var(--fw-semibold);
-}
-
-/* ---- Ürünler ---- */
-.campaign-page__products {
+.campaign-page__listing {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  padding-bottom: var(--space-12);
 }
 
-.campaign-page__products-head {
+/* "Toplam N Ürün": mobil 16/24, ≥720 20/28, ≥1200 24/32 */
+.campaign-page__total {
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.5rem;
+}
+
+.campaign-page .campaign-page__more {
+  margin-top: var(--space-10);
+}
+
+/*
+ * ---- Koşullar satırı: beyaz bant, 1px açık mavi kenarlı satır (mobilde sütun: görsel üstte) ----
+ * Profilo'da akordeon değil, sabit bir görsel + metin satırıdır. Ölçüler mobil · 720–1199 · ≥1200: bant iç boşluğu
+ * 48 · 80 · 80px; satır kabın 16 · 32 · 0px içinde; metin alanı 24/16 · 48 · 48/64px iç boşluklu (tablette en az
+ * 416px yüksek, görsel bu yüksekliği kaplar), başlık → metin 8 · 12 · 16px.
+ */
+.campaign-page__conditions {
+  padding-block: var(--space-12);
+  background: var(--color-surface);
+}
+
+.campaign-page__teaser {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
+  flex-direction: column;
+  margin-inline: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
 }
 
-.campaign-page__subheading {
+.campaign-page__teaser-media {
+  flex: 1 1 50%;
+  min-width: 0;
+}
+
+.campaign-page .campaign-page__teaser-image {
+  width: 100%;
+  height: 100%;
+}
+
+.campaign-page__teaser-content {
+  display: flex;
+  flex: 1 1 50%;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface);
+}
+
+.campaign-page__teaser-title {
+  color: var(--color-text);
   font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
+  line-height: 2rem;
 }
 
-.campaign-page__count {
-  color: var(--color-text-secondary);
+/* Profilo: 16/24, 30 satırla sınırlı (uzun metinde güvenlik payı; kampanya koşulları bu sınıra ulaşmaz) */
+.campaign-page__teaser-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text);
   font-size: var(--fs-md);
+  line-height: 1.5rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 30;
+  line-clamp: 30;
+}
+
+.campaign-page__info {
+  padding-block: var(--space-12);
+  background: var(--color-surface);
 }
 
 @media (min-width: 720px) {
-  .campaign-page__container {
-    padding-inline: var(--space-8);
+  .campaign-page__band {
+    padding-top: var(--space-16);
   }
 
-  .campaign-page__body {
-    gap: var(--space-12);
-  }
-
-  .campaign-page__intro {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: var(--space-8);
+  .campaign-page__head {
+    padding-bottom: var(--space-16);
   }
 
   .campaign-page__title {
     font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 
-  .campaign-page__subheading {
-    font-size: var(--fs-2xl);
+  .campaign-page__listing {
+    gap: var(--space-8);
+    padding-bottom: var(--space-16);
+  }
+
+  .campaign-page__total {
+    font-size: var(--fs-lg);
+    line-height: 1.75rem;
+  }
+
+  .campaign-page .campaign-page__more {
+    margin-top: var(--space-8);
+  }
+
+  .campaign-page__conditions {
+    padding-block: var(--space-20);
+  }
+
+  .campaign-page__teaser {
+    flex-direction: row;
+    margin-inline: var(--space-8);
+  }
+
+  .campaign-page__teaser-content {
+    gap: var(--space-3);
+    min-height: 26rem;
+    padding: var(--space-12);
+  }
+
+  .campaign-page__teaser-title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 
 @media (min-width: 1200px) {
-  .campaign-page {
+  .campaign-page__band {
+    padding-top: var(--space-20);
+  }
+
+  .campaign-page__head {
     padding-bottom: var(--space-20);
   }
 
-  .campaign-page__container {
-    padding-inline: var(--space-12);
-  }
-
-  .campaign-page__body {
-    gap: var(--space-16);
-    padding-top: var(--space-6);
-  }
-
-  .campaign-page__intro {
+  .campaign-page__listing {
     gap: var(--space-12);
+    padding-bottom: var(--space-20);
   }
 
+  .campaign-page__total {
+    font-size: var(--fs-xl);
+    line-height: 2rem;
+  }
+
+  .campaign-page .campaign-page__more {
+    margin-top: var(--space-4);
+  }
+
+  .campaign-page__teaser {
+    margin-inline: 0;
+  }
+
+  .campaign-page__teaser-content {
+    gap: var(--space-4);
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .campaign-page__teaser-title {
+    font-size: var(--fs-4xl);
+    line-height: 2.75rem;
+  }
+
+  .campaign-page__info {
+    padding-block: var(--space-20);
+  }
+}
+
+@media (min-width: 1600px) {
   .campaign-page__title {
     font-size: var(--fs-4xl);
+    line-height: 2.75rem;
   }
 }
 </style>

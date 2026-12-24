@@ -2,9 +2,11 @@
 /**
  * /products — "Tüm Ürünler" listesi (SSR).
  *
- * Kategori sayfasıyla aynı yerleşim: CategoryHeader (breadcrumb, H1, açıklama, ana kategori kutucukları, toplam) →
- * FilterBar → ProductGrid → Pagination → bilgi kartları. Ürünler GET /api/products (kategori yok; filtre/sıralama/
- * sayfa URL'den — useProductFilters + useProducts). Başlık alanı için katalog verisinden sanal bir CategoryDetail kurulur.
+ * Kategori sayfasıyla aynı yerleşim: CategoryHeader (H1, açıklama, ana kategori kutucukları, toplam) → FilterBar →
+ * ProductGrid → "N / M ürün görüntülüyorsunuz." + "Daha fazla görüntüle" (ListingLoadMore) → bilgi kartları.
+ * Ürünler GET /api/products (kategori yok; filtre/sıralama/yüklenen sayfa URL'den — useProductFilters + useProducts).
+ * Başlık alanı için katalog verisinden sanal bir CategoryDetail kurulur. Üstte breadcrumb yoktur; yol footer'da
+ * çizilir (useFooterBreadcrumb: Ana Sayfa / Tüm Ürünler).
  */
 import type { CategoryDetail, ProductQuery } from '~/types'
 
@@ -19,9 +21,9 @@ const PAGE_DESCRIPTION =
 const catalog = useCatalogStore()
 const pageSize = DEFAULT_PAGE_SIZE
 
-const { query: filterQuery, hasActiveFilters, setPage, clearAll } = useProductFilters()
+const { hasActiveFilters, listingQuery, loadMore, clearAll } = useProductFilters()
 
-const productQuery = computed<ProductQuery>(() => ({ ...filterQuery.value, limit: pageSize }))
+const productQuery = computed<ProductQuery>(() => listingQuery(pageSize))
 
 const {
   products,
@@ -58,45 +60,19 @@ const headerTotal = computed<number | undefined>(() => {
   if (hasActiveFilters.value) return undefined
   return header.value.productCount > 0 ? header.value.productCount : undefined
 })
-const currentPage = computed(() => meta.value?.page ?? filterQuery.value.page ?? 1)
-const totalPages = computed(() => meta.value?.totalPages ?? 0)
-const outOfRange = computed(() => !loading.value && totalPages.value > 0 && currentPage.value > totalPages.value)
 const errorMessage = computed(() => (error.value ? getApiErrorMessage(error.value, 'Ürünler yüklenemedi.') : ''))
 
-const rangeStart = computed(() => (products.value.length > 0 ? (currentPage.value - 1) * pageSize + 1 : 0))
-const rangeEnd = computed(() => (products.value.length > 0 ? rangeStart.value + products.value.length - 1 : 0))
-const rangeText = computed(
-  () =>
-    `${total.value.toLocaleString('tr-TR')} üründen ${rangeStart.value.toLocaleString('tr-TR')}–${rangeEnd.value.toLocaleString('tr-TR')} arası görüntüleniyor`,
-)
-
 const listing = ref<HTMLElement | null>(null)
-
-/**
- * Sayfa değişince odak listenin başına alınır (klavye/ekran okuyucu kullanıcıları için). tabindex yalnız odak
- * süresince eklenir: kalıcı tabindex, fareyle liste içine basıldığında odağı bölüme çekip açılır menüleri kapatırdı.
- */
-function focusListing(): void {
-  const element = listing.value
-  if (!element) return
-  element.setAttribute('tabindex', '-1')
-  element.focus({ preventScroll: true })
-  element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true })
-}
-
-async function onPageChange(page: number): Promise<void> {
-  await setPage(page)
-  // Kaydırmayı FilterBar yapar (liste başı görünür değilse)
-  focusListing()
-}
-
-function goToFirstPage(): void {
-  void onPageChange(1)
-}
+const productCount = computed(() => products.value.length)
+const { loadingMore, onLoadMore } = useListingLoadMore({ pending, count: productCount, loadMore, container: listing })
+/** "Daha fazla görüntüle" sırasında mevcut kartlar soluklaşmaz; yalnız düğme bekler */
+const gridLoading = computed(() => loading.value && !loadingMore.value)
 
 function clearFilters(): void {
   void clearAll()
 }
+
+useFooterBreadcrumb(() => header.value.breadcrumb)
 
 useSeo({
   title: PAGE_TITLE,
@@ -107,7 +83,7 @@ useSeo({
 </script>
 
 <template>
-  <div class="products-page">
+  <div class="products-page listing-page">
     <div class="products-page__band">
       <div class="products-page__container container-wide">
         <CategoryHeader :category="header" :total="headerTotal" />
@@ -125,21 +101,13 @@ useSeo({
           <ProductGrid
             v-else
             :products="products"
-            :loading="loading"
+            :loading="gridLoading"
             :skeleton-count="pageSize"
             aria-label="Tüm ürünler listesi"
           >
             <template #empty>
               <EmptyState
-                v-if="outOfRange"
-                icon="file-text"
-                title="Bu sayfada ürün bulunmuyor"
-                :description="`Bu liste ${totalPages} sayfadan oluşuyor.`"
-              >
-                <BaseButton @click="goToFirstPage">İlk sayfaya dön</BaseButton>
-              </EmptyState>
-              <EmptyState
-                v-else-if="hasActiveFilters"
+                v-if="hasActiveFilters"
                 icon="filter"
                 title="Seçtiğiniz filtrelere uygun ürün bulunamadı"
                 description="Filtrelerin bir kısmını kaldırarak yeniden deneyebilirsiniz."
@@ -150,18 +118,14 @@ useSeo({
             </template>
           </ProductGrid>
 
-          <div v-if="products.length > 0 && total > 0" class="products-page__pager">
-            <p class="products-page__range">{{ rangeText }}</p>
-            <BaseProgressBar
-              class="products-page__progress"
-              :value="rangeEnd"
-              :max="total"
-              variant="orange"
-              size="xs"
-              :label="rangeText"
-            />
-            <Pagination :page="currentPage" :total-pages="totalPages" @update:page="onPageChange" />
-          </div>
+          <ListingLoadMore
+            v-if="products.length > 0 && total > 0"
+            class="products-page__more"
+            :shown="products.length"
+            :total="total"
+            :loading="loadingMore"
+            @load-more="onLoadMore"
+          />
         </section>
       </div>
     </div>
@@ -177,39 +141,21 @@ useSeo({
 </template>
 
 <style scoped>
+/* Kategori sayfasıyla aynı düzen (bkz. pages/category/[slug].vue) */
 .products-page__band {
-  padding-block: var(--space-6) var(--space-12);
+  padding-block: var(--space-12);
   background: var(--color-surface-alt);
 }
 
 .products-page__listing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
-}
-
-.products-page__listing:focus {
-  outline: none;
-}
-
-.products-page__pager {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-6);
   margin-top: var(--space-6);
-  text-align: center;
 }
 
-.products-page__range {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-.products-page__progress {
-  width: min(100%, 11rem);
-  margin-bottom: var(--space-3);
+.products-page .products-page__more {
+  margin-top: var(--space-10);
 }
 
 .products-page__info {
@@ -219,21 +165,41 @@ useSeo({
 
 @media (min-width: 720px) {
   .products-page__band {
-    padding-block: var(--space-8) var(--space-16);
+    padding-block: var(--space-16);
   }
 
   .products-page__listing {
-    margin-top: var(--space-3);
+    gap: var(--space-8);
+    margin-top: var(--space-8);
+  }
+
+  .products-page .products-page__more {
+    margin-top: var(--space-8);
   }
 }
 
 @media (min-width: 1200px) {
   .products-page__band {
-    padding-block: var(--space-10) var(--space-20);
+    padding-block: var(--space-20) var(--space-12);
+  }
+
+  .products-page__listing {
+    gap: var(--space-12);
+    margin-top: var(--space-12);
+  }
+
+  .products-page .products-page__more {
+    margin-top: var(--space-4);
   }
 
   .products-page__info {
-    padding-block: var(--space-16);
+    padding-block: var(--space-20);
+  }
+}
+
+@media (min-width: 1600px) {
+  .products-page__band {
+    padding-bottom: var(--space-20);
   }
 }
 </style>

@@ -3,14 +3,16 @@
  * /category/:slug — kategori listeleme sayfası (SSR).
  *
  * Veri: GET /api/categories/:slug (CategoryDetail; yoksa 404 hata sayfası) + GET /api/products?category=…
- * (useProducts; filtre/sıralama/sayfa URL'den — useProductFilters). Sorgu değişince ürünler yeniden çekilir
+ * (useProducts; filtre/sıralama URL'den — useProductFilters). Sorgu değişince ürünler yeniden çekilir
  * (useProducts anahtarı sorguya bağlı); istemci gezinmesinde ürünler beklenmeden sayfa açılır (lazy → iskelet).
  * Ana kategori (ör. beyaz-esya) alt kategorilerin ürünlerini de listeler (API kapsamı).
  *
- * Yapı: CategoryHeader (breadcrumb, H1, açıklama, alt kategoriler, toplam) → FilterBar (sticky) → ProductGrid →
- * aralık bilgisi + Pagination → bilgi kartları. FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
+ * Yapı (Profilo): CategoryHeader (H1, açıklama, alt kategoriler, "Toplam N Ürün") → FilterBar (sabitlenen çubuk) →
+ * ProductGrid → "N / M ürün görüntülüyorsunuz." + "Daha fazla görüntüle" (ListingLoadMore; URL'de `page` = yüklenen
+ * sayfa sayısı, sayfa ilk page × 12 ürünü tek istekte ister) → bilgi kartları. Üstte breadcrumb yoktur: yol footer'da
+ * çizilir (useFooterBreadcrumb; Ana Sayfa / Ürünler / … ). FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
  */
-import type { ApiResponse, Category, CategoryDetail, ProductQuery } from '~/types'
+import type { ApiResponse, BreadcrumbItem, Category, CategoryDetail, ProductQuery } from '~/types'
 
 definePageMeta({ layout: 'default' })
 
@@ -25,14 +27,10 @@ const slug = computed(() => {
   return (Array.isArray(value) ? value[0] : value) ?? ''
 })
 
-// ---- Ürünler (filtre/sıralama/sayfa URL'den) ----
-const { query: filterQuery, hasActiveFilters, setPage, clearAll } = useProductFilters()
+// ---- Ürünler (filtre/sıralama/yüklenen sayfa URL'den) ----
+const { hasActiveFilters, listingQuery, loadMore, clearAll } = useProductFilters()
 
-const productQuery = computed<ProductQuery>(() => ({
-  ...filterQuery.value,
-  category: slug.value,
-  limit: pageSize,
-}))
+const productQuery = computed<ProductQuery>(() => ({ ...listingQuery(pageSize), category: slug.value }))
 
 const {
   products,
@@ -80,43 +78,20 @@ const headerTotal = computed<number | undefined>(() => {
   if (meta.value) return meta.value.total
   return hasActiveFilters.value ? undefined : category.value?.productCount
 })
-const currentPage = computed(() => meta.value?.page ?? filterQuery.value.page ?? 1)
-const totalPages = computed(() => meta.value?.totalPages ?? 0)
-const outOfRange = computed(() => !loading.value && totalPages.value > 0 && currentPage.value > totalPages.value)
 const productsErrorMessage = computed(() =>
   productsError.value ? getApiErrorMessage(productsError.value, 'Ürünler yüklenemedi.') : '',
 )
 
-const rangeStart = computed(() => (products.value.length > 0 ? (currentPage.value - 1) * pageSize + 1 : 0))
-const rangeEnd = computed(() => (products.value.length > 0 ? rangeStart.value + products.value.length - 1 : 0))
-const rangeText = computed(
-  () =>
-    `${total.value.toLocaleString('tr-TR')} üründen ${rangeStart.value.toLocaleString('tr-TR')}–${rangeEnd.value.toLocaleString('tr-TR')} arası görüntüleniyor`,
-)
-
 const listing = ref<HTMLElement | null>(null)
-
-/**
- * Sayfa değişince odak listenin başına alınır (klavye/ekran okuyucu kullanıcıları için). tabindex yalnız odak
- * süresince eklenir: kalıcı tabindex, fareyle liste içine basıldığında odağı bölüme çekip açılır menüleri kapatırdı.
- */
-function focusListing(): void {
-  const element = listing.value
-  if (!element) return
-  element.setAttribute('tabindex', '-1')
-  element.focus({ preventScroll: true })
-  element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true })
-}
-
-async function onPageChange(page: number): Promise<void> {
-  await setPage(page)
-  // Kaydırmayı FilterBar yapar (liste başı görünür değilse)
-  focusListing()
-}
-
-function goToFirstPage(): void {
-  void onPageChange(1)
-}
+const productCount = computed(() => products.value.length)
+const { loadingMore, onLoadMore } = useListingLoadMore({
+  pending: productsPending,
+  count: productCount,
+  loadMore,
+  container: listing,
+})
+/** "Daha fazla görüntüle" sırasında mevcut kartlar soluklaşmaz; yalnız düğme bekler */
+const gridLoading = computed(() => loading.value && !loadingMore.value)
 
 function clearFilters(): void {
   void clearAll()
@@ -125,6 +100,15 @@ function clearFilters(): void {
 async function retryAll(): Promise<void> {
   await Promise.all([refreshCategory(), refreshProducts()])
 }
+
+// ---- Footer breadcrumb (Profilo: Ana Sayfa / Ürünler / üst kategoriler / kategori) ----
+const footerTrail = computed<BreadcrumbItem[]>(() => {
+  const trail = category.value?.breadcrumb ?? []
+  if (trail.length === 0) return []
+  const [home, ...rest] = trail
+  return home ? [home, { label: 'Ürünler', to: '/products' }, ...rest] : rest
+})
+useFooterBreadcrumb(() => footerTrail.value)
 
 // ---- SEO ----
 useSeo(() => ({
@@ -157,7 +141,7 @@ useHead(() => {
 </script>
 
 <template>
-  <div class="category-page">
+  <div class="category-page listing-page">
     <div class="category-page__band">
       <div class="category-page__container container-wide">
         <ErrorState
@@ -188,21 +172,13 @@ useHead(() => {
             <ProductGrid
               v-else
               :products="products"
-              :loading="loading"
+              :loading="gridLoading"
               :skeleton-count="pageSize"
               :aria-label="`${category.name} ürün listesi`"
             >
               <template #empty>
                 <EmptyState
-                  v-if="outOfRange"
-                  icon="file-text"
-                  title="Bu sayfada ürün bulunmuyor"
-                  :description="`Bu liste ${totalPages} sayfadan oluşuyor.`"
-                >
-                  <BaseButton @click="goToFirstPage">İlk sayfaya dön</BaseButton>
-                </EmptyState>
-                <EmptyState
-                  v-else-if="hasActiveFilters"
+                  v-if="hasActiveFilters"
                   icon="filter"
                   title="Seçtiğiniz filtrelere uygun ürün bulunamadı"
                   description="Filtrelerin bir kısmını kaldırarak yeniden deneyebilirsiniz."
@@ -219,18 +195,14 @@ useHead(() => {
               </template>
             </ProductGrid>
 
-            <div v-if="products.length > 0 && total > 0" class="category-page__pager">
-              <p class="category-page__range">{{ rangeText }}</p>
-              <BaseProgressBar
-                class="category-page__progress"
-                :value="rangeEnd"
-                :max="total"
-                variant="orange"
-                size="xs"
-                :label="rangeText"
-              />
-              <Pagination :page="currentPage" :total-pages="totalPages" @update:page="onPageChange" />
-            </div>
+            <ListingLoadMore
+              v-if="products.length > 0 && total > 0"
+              class="category-page__more"
+              :shown="products.length"
+              :total="total"
+              :loading="loadingMore"
+              @load-more="onLoadMore"
+            />
           </section>
         </template>
       </div>
@@ -247,39 +219,22 @@ useHead(() => {
 </template>
 
 <style scoped>
+/* Profilo: H1 bandın mobil 48px / ≥720 64px / ≥1200 80px altında; band sonu 48px (≥1600 80px) */
 .category-page__band {
-  padding-block: var(--space-6) var(--space-12);
+  padding-block: var(--space-12);
   background: var(--color-surface-alt);
 }
 
+/* "Toplam N Ürün" → çubuk → ızgara aralığı: mobil 24px, ≥720 32px, ≥1200 48px; ızgaradan sonra 64px'te sayfa altı */
 .category-page__listing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
-}
-
-.category-page__listing:focus {
-  outline: none;
-}
-
-.category-page__pager {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-6);
   margin-top: var(--space-6);
-  text-align: center;
 }
 
-.category-page__range {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-.category-page__progress {
-  width: min(100%, 11rem);
-  margin-bottom: var(--space-3);
+.category-page .category-page__more {
+  margin-top: var(--space-10);
 }
 
 .category-page__info {
@@ -289,22 +244,42 @@ useHead(() => {
 
 @media (min-width: 720px) {
   .category-page__band {
-    padding-block: var(--space-8) var(--space-16);
+    padding-block: var(--space-16);
   }
 
   .category-page__listing {
-    margin-top: var(--space-3);
+    gap: var(--space-8);
+    margin-top: var(--space-8);
+  }
+
+  .category-page .category-page__more {
+    margin-top: var(--space-8);
   }
 }
 
 @media (min-width: 1200px) {
   .category-page__band {
-    padding-block: var(--space-10) var(--space-20);
+    padding-block: var(--space-20) var(--space-12);
+  }
+
+  .category-page__listing {
+    gap: var(--space-12);
+    margin-top: var(--space-12);
+  }
+
+  .category-page .category-page__more {
+    margin-top: var(--space-4);
   }
 
   /* İçerik sütunu .container-wide'dan gelir (1440'ta x=68–1372; tüm sayfalarla tek kaynak) */
   .category-page__info {
-    padding-block: var(--space-16);
+    padding-block: var(--space-20);
+  }
+}
+
+@media (min-width: 1600px) {
+  .category-page__band {
+    padding-bottom: var(--space-20);
   }
 }
 </style>

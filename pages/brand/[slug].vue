@@ -3,12 +3,13 @@
  * /brand/:slug — seri (marka) sayfası (SSR; referans: Profilo Home Connect "spotlight" sayfası).
  *
  * Veri: GET /api/brands/:slug (Brand; yoksa 404 hata sayfası) + GET /api/products?brand=… (useProducts;
- * filtre/sıralama/sayfa URL'den — useProductFilters; istemci gezinmesinde lazy → iskelet).
+ * filtre/sıralama/yüklenen sayfa URL'den — useProductFilters; istemci gezinmesinde lazy → iskelet).
  * Yapı: BrandHero (görsel + H1 + açıklama + öne çıkanlar) → tanıtım satırları (`brand.features` varsa; MediaTextRow,
- * görsel sırayla sağda/solda) → ürün listesi (FilterBar + ProductGrid + Pagination) → "Diğer seriler" (catalog.brands)
- * → bilgi kartları. FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
+ * görsel sırayla sağda/solda) → ürün listesi (FilterBar + ProductGrid + "Daha fazla görüntüle" — ListingLoadMore)
+ * → "Diğer seriler" (catalog.brands) → bilgi kartları. FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
+ * Üstte breadcrumb yoktur; yol footer'da çizilir (useFooterBreadcrumb: Ana Sayfa / Seriler / seri adı).
  */
-import type { ApiResponse, Brand, BrandFeature, ProductQuery } from '~/types'
+import type { ApiResponse, Brand, BrandFeature, BreadcrumbItem, ProductQuery } from '~/types'
 
 definePageMeta({ layout: 'default' })
 
@@ -23,13 +24,9 @@ const slug = computed(() => {
 })
 
 // ---- Ürünler ----
-const { query: filterQuery, hasActiveFilters, setPage, clearAll } = useProductFilters()
+const { hasActiveFilters, listingQuery, loadMore, clearAll } = useProductFilters()
 
-const productQuery = computed<ProductQuery>(() => ({
-  ...filterQuery.value,
-  brand: slug.value,
-  limit: pageSize,
-}))
+const productQuery = computed<ProductQuery>(() => ({ ...listingQuery(pageSize), brand: slug.value }))
 
 const {
   products,
@@ -72,43 +69,20 @@ const totalText = computed(() => {
   const count = meta.value ? meta.value.total : hasActiveFilters.value ? undefined : brand.value?.productCount
   return count === undefined ? '' : `Toplam ${count.toLocaleString('tr-TR')} Ürün`
 })
-const currentPage = computed(() => meta.value?.page ?? filterQuery.value.page ?? 1)
-const totalPages = computed(() => meta.value?.totalPages ?? 0)
-const outOfRange = computed(() => !loading.value && totalPages.value > 0 && currentPage.value > totalPages.value)
 const productsErrorMessage = computed(() =>
   productsError.value ? getApiErrorMessage(productsError.value, 'Ürünler yüklenemedi.') : '',
 )
 
-const rangeStart = computed(() => (products.value.length > 0 ? (currentPage.value - 1) * pageSize + 1 : 0))
-const rangeEnd = computed(() => (products.value.length > 0 ? rangeStart.value + products.value.length - 1 : 0))
-const rangeText = computed(
-  () =>
-    `${total.value.toLocaleString('tr-TR')} üründen ${rangeStart.value.toLocaleString('tr-TR')}–${rangeEnd.value.toLocaleString('tr-TR')} arası görüntüleniyor`,
-)
-
 const listing = ref<HTMLElement | null>(null)
-
-/**
- * Sayfa değişince odak listenin başına alınır (klavye/ekran okuyucu kullanıcıları için). tabindex yalnız odak
- * süresince eklenir: kalıcı tabindex, fareyle liste içine basıldığında odağı bölüme çekip açılır menüleri kapatırdı.
- */
-function focusListing(): void {
-  const element = listing.value
-  if (!element) return
-  element.setAttribute('tabindex', '-1')
-  element.focus({ preventScroll: true })
-  element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true })
-}
-
-async function onPageChange(page: number): Promise<void> {
-  await setPage(page)
-  // Kaydırmayı FilterBar yapar (liste başı görünür değilse)
-  focusListing()
-}
-
-function goToFirstPage(): void {
-  void onPageChange(1)
-}
+const productCount = computed(() => products.value.length)
+const { loadingMore, onLoadMore } = useListingLoadMore({
+  pending: productsPending,
+  count: productCount,
+  loadMore,
+  container: listing,
+})
+/** "Daha fazla görüntüle" sırasında mevcut kartlar soluklaşmaz; yalnız düğme bekler */
+const gridLoading = computed(() => loading.value && !loadingMore.value)
 
 function clearFilters(): void {
   void clearAll()
@@ -117,6 +91,12 @@ function clearFilters(): void {
 async function retryAll(): Promise<void> {
   await Promise.all([refreshBrand(), refreshProducts()])
 }
+
+// ---- Footer breadcrumb ----
+const footerTrail = computed<BreadcrumbItem[]>(() =>
+  brand.value ? [{ label: 'Ana Sayfa', to: '/' }, { label: 'Seriler' }, { label: brand.value.name }] : [],
+)
+useFooterBreadcrumb(() => footerTrail.value)
 
 useSeo(() => ({
   title: brand.value ? `${brand.value.name} Ürünleri` : 'Seri',
@@ -127,7 +107,7 @@ useSeo(() => ({
 </script>
 
 <template>
-  <div class="brand-page">
+  <div class="brand-page listing-page">
     <div v-if="!brand" class="brand-page__band">
       <div class="brand-page__container container-wide">
         <ErrorState title="Seri yüklenemedi" :message="brandErrorMessage" @retry="retryAll" />
@@ -135,10 +115,6 @@ useSeo(() => ({
     </div>
 
     <template v-else>
-      <div class="brand-page__breadcrumb container-wide">
-        <Breadcrumb :items="[{ label: 'Ana Sayfa', to: '/' }, { label: 'Seriler' }, { label: brand.name }]" />
-      </div>
-
       <BrandHero :brand="brand" products-anchor="urunler" />
 
       <div v-if="features.length > 0" class="brand-page__features">
@@ -182,21 +158,13 @@ useSeo(() => ({
             <ProductGrid
               v-else
               :products="products"
-              :loading="loading"
+              :loading="gridLoading"
               :skeleton-count="pageSize"
               :aria-label="`${brand.name} ürün listesi`"
             >
               <template #empty>
                 <EmptyState
-                  v-if="outOfRange"
-                  icon="file-text"
-                  title="Bu sayfada ürün bulunmuyor"
-                  :description="`Bu liste ${totalPages} sayfadan oluşuyor.`"
-                >
-                  <BaseButton @click="goToFirstPage">İlk sayfaya dön</BaseButton>
-                </EmptyState>
-                <EmptyState
-                  v-else-if="hasActiveFilters"
+                  v-if="hasActiveFilters"
                   icon="filter"
                   title="Seçtiğiniz filtrelere uygun ürün bulunamadı"
                   description="Filtrelerin bir kısmını kaldırarak yeniden deneyebilirsiniz."
@@ -213,18 +181,14 @@ useSeo(() => ({
               </template>
             </ProductGrid>
 
-            <div v-if="products.length > 0 && total > 0" class="brand-page__pager">
-              <p class="brand-page__range">{{ rangeText }}</p>
-              <BaseProgressBar
-                class="brand-page__progress"
-                :value="rangeEnd"
-                :max="total"
-                variant="orange"
-                size="xs"
-                :label="rangeText"
-              />
-              <Pagination :page="currentPage" :total-pages="totalPages" @update:page="onPageChange" />
-            </div>
+            <ListingLoadMore
+              v-if="products.length > 0 && total > 0"
+              class="brand-page__more"
+              :shown="products.length"
+              :total="total"
+              :loading="loadingMore"
+              @load-more="onLoadMore"
+            />
           </section>
         </div>
       </div>
@@ -263,10 +227,6 @@ useSeo(() => ({
 </template>
 
 <style scoped>
-.brand-page__breadcrumb {
-  padding-block: var(--space-4);
-}
-
 .brand-page__band {
   padding-block: var(--space-10) var(--space-12);
   background: var(--color-surface-alt);
@@ -284,14 +244,11 @@ useSeo(() => ({
   gap: var(--space-10);
 }
 
+/* Profilo liste düzeni (kategori sayfasıyla aynı): başlık → çubuk → ızgara mobil 24px, ≥720 32px, ≥1200 48px */
 .brand-page__listing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-}
-
-.brand-page__listing:focus {
-  outline: none;
+  gap: var(--space-6);
 }
 
 .brand-page__listing-head {
@@ -313,23 +270,9 @@ useSeo(() => ({
   font-size: var(--fs-md);
 }
 
-.brand-page__pager {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-  text-align: center;
-}
-
-.brand-page__range {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-.brand-page__progress {
-  width: min(100%, 11rem);
-  margin-bottom: var(--space-3);
+/* Izgaradan 64px sonra "N / M ürün görüntülüyorsunuz." + "Daha fazla görüntüle" */
+.brand-page .brand-page__more {
+  margin-top: var(--space-10);
 }
 
 /* ---- Diğer seriler ---- */
@@ -371,6 +314,14 @@ useSeo(() => ({
     padding-block: var(--space-12) var(--space-16);
   }
 
+  .brand-page__listing {
+    gap: var(--space-8);
+  }
+
+  .brand-page .brand-page__more {
+    margin-top: var(--space-8);
+  }
+
   .brand-page__title {
     font-size: var(--fs-2xl);
   }
@@ -391,6 +342,14 @@ useSeo(() => ({
 @media (min-width: 1200px) {
   .brand-page__band {
     padding-block: var(--space-16) var(--space-20);
+  }
+
+  .brand-page__listing {
+    gap: var(--space-12);
+  }
+
+  .brand-page .brand-page__more {
+    margin-top: var(--space-4);
   }
 
   .brand-page__others,
