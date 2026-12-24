@@ -1,6 +1,16 @@
 <script setup lang="ts">
 /**
- * /stores — Yetkili Satıcılar (SSR, default layout).
+ * /stores — Yetkili Satıcılar (SSR, default layout). Profilo "bayi bul" sayfası düzeni: ekmek kırıntısı, giriş metni
+ * ve yardım kutusu yoktur.
+ * - Mobil (<720): kenardan kenara arama alanları header'ın hemen altında (H1 "Konum" görünmez), altında liste,
+ *   sayfalama ve harita notu; ardından bilgi kartları.
+ * - ≥720: ekran yüksekliğinde (100dvh − header) iki sütun — solda 448px sütunda beyaz panel (H1 "Konum", arama,
+ *   "N Konum", kendi içinde kayan liste + sayfalama), sağda harita alanı. Panel tablette 416px / 32px iç boşluk,
+ *   ≥1024 448px / 48px (içerik her ikisinde 352px). Profilo bayi bulucusu masaüstü paneline 1024px'te geçer
+ *   (ölçüm: 1023px'te 416 / 32px ve H1 24/32, 1024px'te 448 / 48px ve H1 28/36) — docs/ARCHITECTURE.md "Kırılımlar"
+ *   istisnası; bilgi kartları kabı ortak 720 / 1200 kırılımlarında kalır.
+ *   Gerçek harita gömülmez (dış API yok): yerine ızgara desenli bir not alanı satıcıların kurgusal olduğunu söyler.
+ *   Altta bilgi kartları (InfoCardsSection `padded`: 48 / 64 / 80px dikey boşluk).
  * Veri: GET /api/stores?city=&q=&page=&limit= (meta.cities: tüm iller). Filtreler URL'de tutulur:
  * StoreLocator `update:filters` → route.query güncellenir (replace, sayfa 1'e döner); sayfalama push ile
  * (tarayıcı geri tuşu önceki sayfaya döner). useAsyncData anahtarı sorguyu içerir → sorgu değişince yeniden çekilir,
@@ -8,20 +18,19 @@
  */
 import { computed, nextTick, ref } from 'vue'
 import type { DealerStore, PaginatedResponse, StoreFilters } from '~/types'
-import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
 import { getApiErrorMessage } from '~/utils/errors'
 
 type StoreListResponse = PaginatedResponse<DealerStore, { cities: string[] }>
 
-/** 12 kurgusal satıcı → sayfa başına 6 (sayfalama gerçekten kullanılır; mobil 1 / tablet 2 / masaüstü 3 sütuna tam bölünür) */
+/** 12 kurgusal satıcı → sayfa başına 6 (sayfalama gerçekten kullanılır; liste panelinde 6 satır) */
 const STORES_PAGE_SIZE = 6
 
 definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const api = useApi()
+const { isMobile } = useBreakpoint()
 const resultsTop = ref<HTMLElement | null>(null)
-const phoneHref = `tel:${CUSTOMER_SERVICE_PHONE.replace(/\s/g, '')}`
 
 function readParam(value: unknown): string {
   const raw: unknown = Array.isArray(value) ? value[0] : value
@@ -62,12 +71,6 @@ const pageOutOfRange = computed(
   () => !loading.value && stores.value.length === 0 && page.value > 1 && totalPages.value > 0,
 )
 
-const breadcrumb = [
-  { label: 'Ana Sayfa', to: '/' },
-  { label: 'Müşteri Hizmetleri', to: '/customer-service' },
-  { label: 'Yetkili Satıcılar' },
-]
-
 async function onFiltersUpdate(next: StoreFilters): Promise<void> {
   if (next.city === city.value && next.q === q.value) return
   const query: Record<string, string> = {}
@@ -83,7 +86,8 @@ async function onPageUpdate(next: number): Promise<void> {
   if (next > 1) query.page = String(next)
   await navigateTo({ query })
   await nextTick()
-  resultsTop.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  // ≥720 liste panelin içinde kayar (StoreLocator başa döndürür); mobilde sayfa arama alanının başına kaydırılır
+  if (isMobile.value) resultsTop.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
 
 useSeo({
@@ -96,176 +100,220 @@ useSeo({
 
 <template>
   <div class="stores-page">
-    <div class="container-wide stores-page__inner">
-      <Breadcrumb :items="breadcrumb" class="stores-page__breadcrumb" />
+    <div class="stores-page__locator">
+      <div ref="resultsTop" class="stores-page__panel">
+        <h1 class="stores-page__title">Konum<span class="visually-hidden">: yetkili satıcı bul</span></h1>
 
-      <header class="stores-page__header">
-        <h1 class="page-title stores-page__title">Yetkili Satıcılar</h1>
-        <p class="stores-page__lead">
-          Ürünlerimizi yerinde görmek, kurulum ya da teknik servis randevusu almak için size en yakın yetkili satıcıyı
-          bulun. İl seçin veya mağaza adı, ilçe ya da hizmetle arayın.
-        </p>
-      </header>
-
-      <div ref="resultsTop" class="stores-page__results">
         <ErrorState
           v-if="error"
+          class="stores-page__state"
           title="Yetkili satıcılar yüklenemedi"
           :message="errorMessage"
           @retry="refresh()"
         />
 
-        <template v-else>
-          <EmptyState
-            v-if="pageOutOfRange"
-            icon="store"
-            title="Bu sayfada satıcı bulunmuyor"
-            description="Aradığınız sayfa artık mevcut değil. Listenin başından devam edebilirsiniz."
-          >
-            <BaseButton variant="outline" icon-left="arrow-left" @click="onPageUpdate(1)">İlk sayfaya dön</BaseButton>
-          </EmptyState>
+        <EmptyState
+          v-else-if="pageOutOfRange"
+          class="stores-page__state"
+          icon="store"
+          title="Bu sayfada satıcı bulunmuyor"
+          description="Aradığınız sayfa artık mevcut değil. Listenin başından devam edebilirsiniz."
+        >
+          <BaseButton variant="outline" icon-left="arrow-left" @click="onPageUpdate(1)">İlk sayfaya dön</BaseButton>
+        </EmptyState>
 
-          <StoreLocator
-            v-else
-            :stores="stores"
-            :cities="cities"
-            :loading="loading"
-            :filters="filters"
-            :total="meta?.total"
-            @update:filters="onFiltersUpdate"
-          />
-
-          <Pagination
-            v-if="!pageOutOfRange && totalPages > 1"
-            :page="page"
-            :total-pages="totalPages"
-            class="stores-page__pagination"
-            @update:page="onPageUpdate"
-          />
-        </template>
+        <StoreLocator
+          v-else
+          class="stores-page__results"
+          :stores="stores"
+          :cities="cities"
+          :loading="loading"
+          :filters="filters"
+          :total="meta?.total"
+          @update:filters="onFiltersUpdate"
+        >
+          <template v-if="totalPages > 1" #footer>
+            <Pagination :page="page" :total-pages="totalPages" @update:page="onPageUpdate" />
+          </template>
+        </StoreLocator>
       </div>
 
-      <aside class="stores-page__help" aria-labelledby="stores-help-title">
-        <BaseIcon name="headset" :size="32" :stroke-width="1.5" class="stores-page__help-icon" />
-        <div class="stores-page__help-text">
-          <h2 id="stores-help-title" class="stores-page__help-title">Aradığınız satıcıyı bulamadınız mı?</h2>
-          <p>
-            Müşteri hizmetlerimiz bölgenizdeki satış ve servis noktaları için size yardımcı olabilir:
-            <a :href="phoneHref" class="stores-page__phone">{{ CUSTOMER_SERVICE_PHONE }}</a>
-          </p>
-        </div>
-        <BaseButton variant="outline" to="/contact" icon-right="arrow-right" class="stores-page__help-cta">
-          Bize ulaşın
-        </BaseButton>
-      </aside>
-
-      <p class="stores-page__note">
-        <BaseIcon name="info" :size="16" class="stores-page__note-icon" />
-        Listelenen satıcılar, adresler ve telefon numaraları eğitim amaçlı oluşturulmuş kurgusal verilerdir.
-      </p>
+      <div class="stores-page__map" role="note" aria-labelledby="stores-map-title">
+        <span class="stores-page__map-icon" aria-hidden="true">
+          <BaseIcon name="location" :size="28" :stroke-width="1.5" />
+        </span>
+        <p id="stores-map-title" class="stores-page__map-title">Harita bu eğitim klonunda gösterilmiyor</p>
+        <p class="stores-page__map-text">
+          Satıcıları listeden inceleyebilir, yol tarifini satıcının bağlantısıyla açabilirsiniz. Listelenen satıcılar,
+          adresler ve telefon numaraları eğitim amaçlı oluşturulmuş kurgusal verilerdir.
+        </p>
+      </div>
     </div>
+
+    <!-- Bilgi kartları: Profilo'da ayrı şerit (48 / 64 / 80px) -->
+    <InfoCardsSection class="stores-page__container" padded />
   </div>
 </template>
 
 <style scoped>
-.stores-page {
-  padding-block: var(--space-4) var(--space-12);
+/* Profilo içerik kapsayıcısı: en fazla 87.5rem (iç boşluk dahil), yan boşluk 1 / 2 / 3rem */
+.stores-page__container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
 }
 
-.stores-page__inner {
+.stores-page__locator {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
 }
 
-.stores-page__header {
+.stores-page__panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  max-width: 48rem;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+  scroll-margin-top: var(--header-height-compact);
 }
 
-.stores-page__lead {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: var(--lh-normal);
-}
-
-.stores-page__results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  scroll-margin-top: calc(var(--header-height-compact) + var(--space-4));
-}
-
-.stores-page__help {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-  padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-}
-
-.stores-page__help-icon {
-  flex-shrink: 0;
-  color: var(--color-primary);
-}
-
-.stores-page__help-text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-}
-
-.stores-page__help-title {
-  color: var(--color-text);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-}
-
-.stores-page__phone {
-  color: var(--color-brand);
-  font-weight: var(--fw-semibold);
+/* Profilo'da mobilde panel başlığı gizlidir: H1 yalnız ekran okuyucuya okunur */
+.stores-page__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 
-.stores-page__note {
+.stores-page__state {
+  margin: var(--space-6) var(--space-4);
+}
+
+/* ---- Harita yerine not alanı (ızgara desenli zemin) ---- */
+.stores-page__map {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
+  padding: var(--space-8) var(--space-4);
+  background-color: var(--color-surface-alt);
+  background-image:
+    linear-gradient(var(--color-border-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border-soft) 1px, transparent 1px);
+  background-position: center;
+  background-size: 3rem 3rem;
+  text-align: center;
 }
 
-.stores-page__note-icon {
-  flex-shrink: 0;
-  margin-top: 0.1875rem;
+.stores-page__map-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.stores-page__map-title {
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.5rem;
+}
+
+.stores-page__map-text {
+  max-width: 26rem;
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
 }
 
 @media (min-width: 720px) {
-  .stores-page {
-    padding-block: var(--space-6) var(--space-16);
+  .stores-page__container {
+    padding-inline: var(--space-8);
   }
 
-  .stores-page__inner {
+  /* Profilo: 448px panel | harita; yükseklik = görünür alan − header */
+  .stores-page__locator {
+    display: grid;
+    grid-template-columns: 28rem minmax(0, 1fr);
+    height: calc(100dvh - var(--header-height));
+    min-height: 32rem;
+  }
+
+  /*
+   * Profilo tablet paneli (744–1023px): 448px sütunda 416px (26rem) beyaz panel, 32px iç boşluk → içerik 352px.
+   * (720–743px arasında Profilo mobil paneli gösterir; klon 744 kırılımını kullanmaz, tablet paneli 720'de başlar.)
+   */
+  .stores-page__panel {
     gap: var(--space-8);
+    max-width: 26rem;
+    padding-top: var(--space-8);
+    overflow: hidden;
   }
 
-  .stores-page__help {
-    flex-direction: row;
-    align-items: center;
-    padding: var(--space-6) var(--space-8);
+  .stores-page__title {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding-inline: var(--space-8);
+    overflow: visible;
+    clip: auto;
+    color: var(--color-text);
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
+    line-height: 2rem;
+    white-space: normal;
   }
 
-  .stores-page__help .stores-page__help-cta {
-    flex-shrink: 0;
+  .stores-page__panel .stores-page__results {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .stores-page__state {
+    margin: 0 var(--space-8);
+  }
+
+  .stores-page__map {
+    padding: var(--space-8);
+  }
+}
+
+/*
+ * Profilo masaüstü paneli 1024px'te başlar (bayi bulucuya özgü ölçülmüş kırılım): sütunun tamamı (448px), 48px iç
+ * boşluk → içerik yine 352px; H1 28/36.
+ */
+@media (min-width: 1024px) {
+  .stores-page__panel {
+    max-width: none;
+    padding-top: var(--space-12);
+  }
+
+  .stores-page__title {
+    padding-inline: var(--space-12);
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+
+  .stores-page__state {
+    margin-inline: var(--space-12);
+  }
+}
+
+@media (min-width: 1200px) {
+  .stores-page__container {
+    padding-inline: var(--space-12);
   }
 }
 </style>

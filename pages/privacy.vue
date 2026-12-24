@@ -6,18 +6,18 @@
  * Çerez türleri tablosu CookieBanner ile aynı kategorileri kullanır (Zorunlu, İşlevsellik, Performans, Reklam-Pazarlama).
  * "Çerez tercihlerim" kutusu kayıtlı kararı (localStorage `profilo:cookie-consent`) yalnızca hidrasyondan sonra gösterir;
  * "Tercihlerimi değiştir" kararı sıfırlar → aynı anahtarı dinleyen CookieBanner yeniden açılır.
+ * Tarayıcı depolaması tabloları koddaki anahtarlarla uyumludur: localStorage → sepet + kupon, favoriler, karşılaştırma,
+ * son incelenen ürünler, çerez kararı, senkron durumu, "Beni hatırla" oturumu; sessionStorage (sekmeye özgü) → son
+ * aramalar, ödeme adımı seçimleri, "Beni hatırla" seçilmeden açılan oturum.
+ * Profilo metin sayfaları gibi H1 + zengin metin; kırıntı, giriş paragrafı, öne çıkan kartlar, uyarı kutuları,
+ * "Bu sayfada" listesi ve düğme satırları Profilo'da olmadığı için kaldırıldı (stiller info layout'ta).
  */
 import { computed } from 'vue'
 import type { CookieConsent } from '~/types'
 import { STORAGE_KEYS } from '~/utils/constants'
 import { formatDate } from '~/utils/format'
 
-definePageMeta({ layout: 'info' })
-
-interface TocItem {
-  id: string
-  label: string
-}
+definePageMeta({ layout: 'info', fluidRoot: true })
 
 interface DataCategoryRow {
   category: string
@@ -39,25 +39,11 @@ interface CookieRow {
 
 const SUPPORT_EMAIL = 'destek@profiloklon.example'
 
-const breadcrumb = [{ label: 'Ana Sayfa', to: '/' }, { label: 'Gizlilik ve KVKK' }]
-
-const toc: readonly TocItem[] = [
-  { id: 'veri-sorumlusu', label: 'Veri sorumlusu' },
-  { id: 'islenen-veriler', label: 'İşlenen kişisel veriler' },
-  { id: 'isleme-amaclari', label: 'İşleme amaçları' },
-  { id: 'hukuki-sebepler', label: 'Hukuki sebepler' },
-  { id: 'aktarim', label: 'Verilerin aktarılması' },
-  { id: 'saklama-sureleri', label: 'Saklama süreleri' },
-  { id: 'haklariniz', label: 'KVKK kapsamındaki haklarınız' },
-  { id: 'basvuru', label: 'Başvuru yolları' },
-  { id: 'cerez-politikasi', label: 'Çerez politikası' },
-]
-
 const dataCategories: readonly DataCategoryRow[] = [
   {
     category: 'Hesap (kimlik ve iletişim)',
     examples: 'Ad soyad, e-posta adresi, isteğe bağlı telefon numarası',
-    storage: 'Firebase Authentication ve Firestore (users)',
+    storage: 'Firebase Authentication ve Firestore (users); oturum bilgisi tarayıcınızda',
   },
   {
     category: 'Sipariş ve işlem',
@@ -78,7 +64,13 @@ const dataCategories: readonly DataCategoryRow[] = [
   {
     category: 'Sepet ve favoriler',
     examples: 'Sepetinizdeki ve favori listenizdeki ürünler',
-    storage: 'Oturum açıkken Firestore (carts, favorites); açık değilken tarayıcınız',
+    storage:
+      'Tarayıcınızın yerel depolama alanı; oturum açıkken ayrıca Firestore (carts, favorites). Oturumu kapattığınızda tarayıcıdaki kopya silinir.',
+  },
+  {
+    category: 'Ödeme adımları',
+    examples: 'Seçtiğiniz teslimat ve fatura adresi, kargo yöntemi, taksit sayısı (kart bilgileri değil)',
+    storage: 'Tarayıcınızın oturum deposu: yalnız açık sekmede tutulur, sekme kapanınca silinir',
   },
   {
     category: 'İletişim talepleri',
@@ -87,8 +79,9 @@ const dataCategories: readonly DataCategoryRow[] = [
   },
   {
     category: 'Tercih ve kullanım',
-    examples: 'Çerez tercihiniz, son aramalarınız, karşılaştırma listesi',
-    storage: 'Tarayıcınızın yerel depolama alanı',
+    examples: 'Çerez tercihiniz, karşılaştırma listesi, son incelediğiniz ürünler, son aramalarınız',
+    storage:
+      'Tarayıcınız: son aramalar yalnız açık sekmenin oturum deposunda (sekme kapanınca silinir), diğerleri yerel depolama alanında',
   },
 ]
 
@@ -101,20 +94,24 @@ const retention: readonly RetentionRow[] = [
   { data: 'Adresler', period: 'Hesabınızdan silene ya da üyeliğiniz sona erene kadar.' },
   { data: 'Ürün değerlendirmeleri', period: 'Yayında kaldığı sürece; talebiniz üzerine kaldırılır.' },
   { data: 'İletişim talepleri', period: 'Talebin sonuçlanmasından itibaren 2 yıl.' },
-  { data: 'Tarayıcıda tutulan tercihler', period: 'Siz tarayıcı verilerinizi silene kadar.' },
+  {
+    data: 'Tarayıcıda tutulan veriler',
+    period:
+      'Yerel depolamadakiler (sepet, favoriler, karşılaştırma listesi, son incelenen ürünler, çerez tercihi, “Beni hatırla” ile açılan oturum) siz tarayıcı verilerinizi silene kadar; oturum deposundakiler (son aramalar, ödeme adımı seçimleri, “Beni hatırla” seçilmeden açılan oturum) sekme kapanınca silinir.',
+  },
 ]
 
 const cookieRows: readonly CookieRow[] = [
   {
     type: 'Zorunlu',
     purpose: 'Sepet, oturum ve güvenlik gibi sitenin çalışması için gerekli temel işlevler.',
-    examples: 'Oturum bilgisi, sepet içeriği, çerez tercihinizin kaydı',
+    examples: 'Oturum bilgisi, sepet içeriği, ödeme adımı seçimleri, çerez tercihinizin kaydı',
     consent: 'Onay gerekmez, kapatılamaz',
   },
   {
     type: 'İşlevsellik',
     purpose: 'Tercihlerinizi hatırlayarak siteyi kullanmanızı kolaylaştırmak.',
-    examples: 'Son aramalar, incelediğiniz ürünler, karşılaştırma listesi',
+    examples: 'Son aramalar (yalnız açık sekmede), incelediğiniz ürünler, karşılaştırma listesi',
     consent: 'Açık rızanızla',
   },
   {
@@ -184,35 +181,12 @@ useSeo({
 
 <template>
   <article class="info-page privacy-page">
-    <Breadcrumb :items="breadcrumb" class="info-page__breadcrumb" />
-
     <header class="info-page__header">
       <h1 class="info-page__title">Gizlilik ve Kişisel Verilerin Korunması</h1>
-      <p class="info-page__lead">
-        Kişisel verilerinizi hangi amaçlarla ve nasıl işlediğimizi, kimlerle paylaştığımızı ve 6698 sayılı Kişisel
-        Verilerin Korunması Kanunu (KVKK) kapsamındaki haklarınızı bu sayfada bulabilirsiniz.
-      </p>
-      <p class="info-page__meta">Son güncelleme: Aralık 2026</p>
     </header>
 
-    <AlertBox :live="false" variant="info" title="Eğitim projesi notu">
-      <p>
-        Bu aydınlatma metni, eğitim amaçlı hazırlanmış bir arayüz klonu için yazılmış kurgusal bir örnektir ve hukuki
-        bir metin yerine geçmez. Sitede gerçek satış yapılmaz; veriler yalnızca geliştirme ortamında işlenir.
-      </p>
-    </AlertBox>
-
-    <nav class="info-toc" aria-labelledby="privacy-toc-title">
-      <h2 id="privacy-toc-title" class="info-toc__title">Bu sayfada</h2>
-      <ol class="info-toc__list">
-        <li v-for="item in toc" :key="item.id">
-          <a :href="`#${item.id}`" class="info-toc__link">{{ item.label }}</a>
-        </li>
-      </ol>
-    </nav>
-
     <section id="veri-sorumlusu" class="info-page__section" aria-labelledby="veri-sorumlusu-title">
-      <h2 id="veri-sorumlusu-title">1. Veri sorumlusu</h2>
+      <h2 id="veri-sorumlusu-title">Veri sorumlusu</h2>
       <p>
         Kişisel verileriniz, veri sorumlusu sıfatıyla <strong>Profilo Klon — eğitim projesi</strong> (kurgusal) tarafından
         işlenir. Proje yayımlanmayan bir ders çalışması olduğundan açık adres bilgisi bulunmaz; tüm sorularınız için
@@ -222,7 +196,7 @@ useSeo({
     </section>
 
     <section id="islenen-veriler" class="info-page__section" aria-labelledby="islenen-veriler-title">
-      <h2 id="islenen-veriler-title">2. İşlenen kişisel veriler</h2>
+      <h2 id="islenen-veriler-title">İşlenen kişisel veriler</h2>
       <p>Siteyi kullanırken yalnızca hizmeti sunmak için gerekli olan verileri işleriz:</p>
       <div class="info-table-wrap">
         <table class="info-table info-table--stack">
@@ -243,14 +217,14 @@ useSeo({
           </tbody>
         </table>
       </div>
-      <p class="info-page__muted">
+      <p>
         Kart bilgileri yalnızca ödeme adımında tarayıcınızda kullanılır; kart numarası, son kullanma tarihi ve güvenlik
         kodu hiçbir yerde saklanmaz.
       </p>
     </section>
 
     <section id="isleme-amaclari" class="info-page__section" aria-labelledby="isleme-amaclari-title">
-      <h2 id="isleme-amaclari-title">3. Kişisel verilerin işlenme amaçları</h2>
+      <h2 id="isleme-amaclari-title">Kişisel verilerin işlenme amaçları</h2>
       <ul>
         <li>Üyelik hesabınızı oluşturmak, oturumunuzu yönetmek ve hesabınızın güvenliğini sağlamak</li>
         <li>Siparişlerinizi almak; teslimat, kurulum ve faturalandırma süreçlerini yürütmek</li>
@@ -264,7 +238,7 @@ useSeo({
     </section>
 
     <section id="hukuki-sebepler" class="info-page__section" aria-labelledby="hukuki-sebepler-title">
-      <h2 id="hukuki-sebepler-title">4. Hukuki sebepler</h2>
+      <h2 id="hukuki-sebepler-title">Hukuki sebepler</h2>
       <p>Kişisel verileriniz KVKK’nın 5. maddesinde sayılan şu hukuki sebeplere dayanılarak işlenir:</p>
       <ul>
         <li><strong>Sözleşmenin kurulması ve ifası:</strong> üyelik, sipariş, teslimat ve iade işlemleri</li>
@@ -276,7 +250,7 @@ useSeo({
     </section>
 
     <section id="aktarim" class="info-page__section" aria-labelledby="aktarim-title">
-      <h2 id="aktarim-title">5. Kişisel verilerin aktarılması</h2>
+      <h2 id="aktarim-title">Kişisel verilerin aktarılması</h2>
       <p>
         Gerçek bir e-ticaret hizmetinde kişisel veriler; barındırma ve kimlik doğrulama hizmeti veren iş ortaklarıyla,
         teslimat için kargo ve lojistik firmalarıyla, kurulum ve onarım için yetkili servislerle ve yasal talep
@@ -290,7 +264,7 @@ useSeo({
     </section>
 
     <section id="saklama-sureleri" class="info-page__section" aria-labelledby="saklama-sureleri-title">
-      <h2 id="saklama-sureleri-title">6. Saklama süreleri</h2>
+      <h2 id="saklama-sureleri-title">Saklama süreleri</h2>
       <p>
         Kişisel verileriniz işlenme amacının gerektirdiği süre boyunca saklanır; süre dolduğunda silinir, yok edilir
         veya anonim hâle getirilir.
@@ -315,9 +289,9 @@ useSeo({
     </section>
 
     <section id="haklariniz" class="info-page__section" aria-labelledby="haklariniz-title">
-      <h2 id="haklariniz-title">7. KVKK’nın 11. maddesi kapsamındaki haklarınız</h2>
+      <h2 id="haklariniz-title">KVKK’nın 11. maddesi kapsamındaki haklarınız</h2>
       <p>Veri sorumlusuna başvurarak aşağıdaki haklarınızı kullanabilirsiniz:</p>
-      <ol class="privacy-page__rights">
+      <ol>
         <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
         <li>İşlenmişse buna ilişkin bilgi talep etme</li>
         <li>İşlenme amacını ve verilerin amacına uygun kullanılıp kullanılmadığını öğrenme</li>
@@ -333,7 +307,7 @@ useSeo({
     </section>
 
     <section id="basvuru" class="info-page__section" aria-labelledby="basvuru-title">
-      <h2 id="basvuru-title">8. Başvuru yolları</h2>
+      <h2 id="basvuru-title">Başvuru yolları</h2>
       <p>
         Haklarınıza ilişkin taleplerinizi iletişim formunda “Kişisel veriler (KVKK başvurusu)” konusunu seçerek ya da
         <a :href="`mailto:${SUPPORT_EMAIL}`">{{ SUPPORT_EMAIL }}</a> adresine yazarak iletebilirsiniz. Başvurunuz,
@@ -341,17 +315,23 @@ useSeo({
         reddedilmesi veya yanıtı yetersiz bulmanız hâlinde Kişisel Verileri Koruma Kurulu’na şikâyette bulunma hakkınız
         saklıdır.
       </p>
-      <BaseButton to="/contact?subject=privacy#iletisim-formu" variant="outline" icon-left="mail">
-        KVKK başvurusu oluşturun
-      </BaseButton>
+      <p>
+        <NuxtLink to="/contact?subject=privacy#iletisim-formu">İletişim formundan KVKK başvurusu oluşturun</NuxtLink>
+      </p>
     </section>
 
     <section id="cerez-politikasi" class="info-page__section" aria-labelledby="cerez-politikasi-title">
-      <h2 id="cerez-politikasi-title">9. Çerez politikası</h2>
+      <h2 id="cerez-politikasi-title">Çerez politikası</h2>
       <p>
-        Çerezler ve benzeri teknolojiler (ör. tarayıcının yerel depolama alanı), ziyaretiniz sırasında cihazınıza kaydedilen
-        küçük veri parçalarıdır. Zorunlu olanlar dışındaki çerezleri yalnızca açık rızanızla kullanırız; tercihinizi ilk
-        ziyaretinizde gösterilen çerez bildiriminden verebilir, dilediğiniz zaman değiştirebilirsiniz.
+        Çerezler ve benzeri teknolojiler (ör. tarayıcının yerel depolama ve oturum deposu alanları), ziyaretiniz sırasında
+        cihazınıza kaydedilen küçük veri parçalarıdır. Zorunlu olanlar dışındaki çerezleri yalnızca açık rızanızla
+        kullanırız; tercihinizi ilk ziyaretinizde gösterilen çerez bildiriminden verebilir, dilediğiniz zaman
+        değiştirebilirsiniz.
+      </p>
+      <p>
+        Bu eğitim projesinde seçiminiz kaydedilir ve aşağıda gösterilir; işlevsellik verileri (son aramalar, son
+        incelenen ürünler, karşılaştırma listesi) ise seçiminizden bağımsız olarak yalnızca tarayıcınızda tutulur,
+        hesabınıza yazılmaz. Performans ve reklam çerezi hiç kullanılmaz.
       </p>
 
       <h3>Kullandığımız çerez türleri</h3>
@@ -378,10 +358,7 @@ useSeo({
       </div>
 
       <div class="privacy-page__consent" aria-labelledby="privacy-consent-title" role="group">
-        <div class="privacy-page__consent-head">
-          <BaseIcon name="cookie" :size="28" :stroke-width="1.5" class="privacy-page__consent-icon" />
-          <h3 id="privacy-consent-title" class="privacy-page__consent-title">Çerez tercihleriniz</h3>
-        </div>
+        <h3 id="privacy-consent-title" class="privacy-page__consent-title">Çerez tercihleriniz</h3>
         <p v-if="!hydrated" class="privacy-page__consent-text">Kayıtlı tercihiniz kontrol ediliyor…</p>
         <template v-else-if="consent">
           <p class="privacy-page__consent-text">Bu tarayıcıda {{ consentDate }} tarihinde kaydettiğiniz tercih:</p>
@@ -408,230 +385,49 @@ useSeo({
       <h3>Tarayıcı ayarları</h3>
       <p>
         Çerezleri ve yerel depolama verilerini tarayıcınızın ayarlarından dilediğiniz zaman silebilir veya
-        engelleyebilirsiniz. Zorunlu çerezleri engellemeniz hâlinde sepet ve oturum gibi bazı özellikler çalışmayabilir.
+        engelleyebilirsiniz; oturum deposundaki veriler sekmeyi kapattığınızda kendiliğinden silinir. Zorunlu çerezleri
+        engellemeniz hâlinde sepet ve oturum gibi bazı özellikler çalışmayabilir.
       </p>
     </section>
   </article>
 </template>
 
 <style scoped>
-/* ---- Ortak bilgi sayfası parçaları (info layout .prose alanı içinde) ---- */
+/* Başlık, bölüm, tablo, adım ve terim stilleri info layout'tan gelir (zengin metin) */
 .info-page {
   min-width: 0;
 }
 
-.info-page__breadcrumb :deep(.breadcrumb__list) {
-  margin: 0;
-  padding-left: 0;
-}
-
-.info-page__breadcrumb :deep(.breadcrumb__item) {
-  margin-top: 0;
-}
-
-.info-page__breadcrumb :deep(a) {
-  text-decoration: none;
-}
-
-.info-page__header {
-  margin: var(--space-3) 0 var(--space-8);
-}
-
-.info-page__title {
-  font-size: var(--fs-3xl);
-  font-weight: var(--fw-semibold);
-  line-height: 1.15;
-}
-
-.info-page__lead {
-  max-width: 46rem;
-  margin-top: var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: var(--lh-normal);
-}
-
-.info-page__meta {
-  margin-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
-}
-
-.info-page__section {
-  margin-top: var(--space-12);
-  scroll-margin-top: calc(var(--header-height-compact) + var(--space-4));
-}
-
-.info-page__section > h2:first-child {
-  margin-top: 0;
-}
-
-.info-page__muted {
-  margin-top: var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-/* ---- İçindekiler ---- */
-.info-toc {
-  margin-top: var(--space-8);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.info-toc .info-toc__title {
-  margin: 0;
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
-}
-
-.info-toc__list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: var(--space-8);
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-5);
-}
-
-.info-toc__list > li {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
-.info-toc__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  text-underline-offset: 0.2em;
-}
-
-/* ---- Tablo (mobilde satırlar kart gibi alt alta; 720px+ klasik tablo) ---- */
-.info-table-wrap {
-  margin-top: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.info-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-}
-
-.info-table th,
-.info-table td {
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.info-table thead th {
-  background: var(--color-surface-alt);
-  font-weight: var(--fw-semibold);
-}
-
-.info-table tbody th {
-  font-weight: var(--fw-semibold);
-}
-
-.info-table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.info-table--stack thead {
-  display: none;
-}
-
-.info-table--stack,
-.info-table--stack tbody,
-.info-table--stack tr,
-.info-table--stack th,
-.info-table--stack td {
-  display: block;
-}
-
-.info-table--stack tr {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.info-table--stack tbody tr:last-child {
-  border-bottom: 0;
-}
-
-.info-table--stack th,
-.info-table--stack td {
-  padding: 0;
-  border-bottom: 0;
-}
-
-.info-table--stack td {
-  margin-top: var(--space-1);
-  color: var(--color-text-secondary);
-}
-
-.info-table--stack td::before {
-  content: attr(data-label) ': ';
-  color: var(--color-text);
-  font-weight: var(--fw-semibold);
-}
-
-/* ---- Haklar listesi: a), b) ... yerine sade numara ---- */
-.privacy-page__rights > li {
-  padding-left: var(--space-1);
-}
-
-/* ---- Çerez tercihleri kutusu ---- */
+/* Çerez tercihi kutusu (klona özgü ama işlevsel: kayıtlı tercihi gösterir, çerez bildirimini yeniden açar) —
+   Profilo metin sayfasının sade diliyle: ince açık mavi çerçeve, 14/20 metin */
 .privacy-page__consent {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
-  margin-top: var(--space-6);
-  padding: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
 }
 
-.privacy-page__consent-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.privacy-page__consent-icon {
-  color: var(--color-primary);
-}
-
-.privacy-page__consent .privacy-page__consent-title {
+.privacy-page__consent-title {
   margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
 }
 
 .privacy-page__consent-text {
   margin: 0;
-  color: var(--color-text-secondary);
 }
 
 .privacy-page__consent-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .privacy-page__consent-item {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0;
-  font-size: var(--fs-sm);
 }
 
 .privacy-page__on {
@@ -639,79 +435,13 @@ useSeo({
 }
 
 .privacy-page__off {
-  color: var(--color-text-muted);
-}
-
-@media (min-width: 720px) {
-  .info-page__title {
-    font-size: var(--fs-4xl);
-  }
-
-  .info-page__lead {
-    font-size: var(--fs-lg);
-  }
-
-  .info-page__section {
-    margin-top: var(--space-16);
-  }
-
-  .info-toc {
-    padding: var(--space-6);
-  }
-
-  .info-toc__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .info-table--stack {
-    display: table;
-  }
-
-  .info-table--stack thead {
-    display: table-header-group;
-  }
-
-  .info-table--stack tbody {
-    display: table-row-group;
-  }
-
-  .info-table--stack tr {
-    display: table-row;
-    padding: 0;
-    border-bottom: 0;
-  }
-
-  .info-table--stack th,
-  .info-table--stack td {
-    display: table-cell;
-    margin-top: 0;
-    padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .info-table--stack td {
-    color: var(--color-text);
-  }
-
-  .info-table--stack td::before {
-    content: none;
-  }
-
-  .info-table--stack tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-
-  .privacy-page__consent {
-    padding: var(--space-6);
-  }
+  color: var(--color-text-secondary);
 }
 
 @media (min-width: 1200px) {
-  /* Profilo bilgi sayfası başlığı: 1440'ta 64px; uzun başlıklar iki satıra iner */
-  .info-page__title {
-    max-width: 52rem;
-    font-size: clamp(var(--fs-5xl), 4.5vw, 4rem);
-    line-height: 1.1;
+  .privacy-page__consent {
+    gap: var(--space-4);
+    padding: var(--space-6);
   }
 }
 </style>

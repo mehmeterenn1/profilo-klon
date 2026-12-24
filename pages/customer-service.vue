@@ -1,523 +1,502 @@
 <script setup lang="ts">
 /**
- * /customer-service — Müşteri Hizmetleri merkezi (info layout; routeRules prerender → SSG, dev'de SSR).
- * İletişim şeridi (telefon + e-posta + Bize Ulaşın), alışveriş, servis/onarım (/services, /repair, /buying-guides,
- * /after-sales-terms) ve kurumsal bilgi sayfalarına ikonlu kart ızgaraları (InfoCard), SSS önizlemesi
- * (GET /api/faq → ilk 4 soru, AccordionItem) ve "Tüm sorular" bağlantısı.
+ * /customer-service — Müşteri Hizmetleri merkezi (Profilo /tr/tr/services düzeni; default layout; routeRules prerender →
+ * SSG, dev'de SSR). Profilo'da bu sayfada kahraman görseli, kırıntı ve sayfa sonu bilgi kartları yoktur.
+ *
+ * - Bölüm 1 (üst / alt 48 / 64 / 80px): H1 + "Kategoriler" başlığı + 16:9 görselli kategori karoları (mobil 2, tablet 3,
+ *   masaüstü 4 sütun). İlk 8 karo görünür; "Daha fazla göster" kalan 4 karoyu ekler ("Daha az göster" ile geri alınır,
+ *   `aria-expanded` + `aria-controls`). Karo görseli Profilo çizimidir (400×237, açık gri zemin): 16:9 kutuya `contain`
+ *   ile ortalanır (Profilo gibi yanlarda ince beyaz pay kalır); etiket bağlantının adıdır, görsel dekoratif (alt="").
+ * - Bölüm 2: 3 yatay tanıtım satırı (görsel yarısı + metin yarısı; 1. ve 3. satırda görsel sağda, mobilde hep üstte).
+ *   Görsel: Profilo daire çizimi (saydam zemin, ortalı `cover`); mobilde 4:3, ≥720 satır yüksekliğine uzar (metin
+ *   yarısı en az 26rem / ≥1200 28rem; ≥1200'de 4:3 görsel daha yüksekse satırı o belirler).
+ *   Satırın tamamı bağlantıdır ("Ayrıntılı Bilgi" CTA'sının görünmez katmanı satırı kaplar; `sm-md`: S → ≥1200 M).
+ * Statik içerik: veri çekmez. Metinler Profilo sayfasından yeniden yazılmıştır; telefon CUSTOMER_SERVICE_PHONE (kurgusal).
  */
-import { computed, reactive } from 'vue'
-import type { ApiResponse, FaqGroup } from '~/types'
-import type { IconName } from '~/utils/icons'
+import { computed, ref } from 'vue'
 import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
-import { getApiErrorMessage } from '~/utils/errors'
-import { buildFaqSections } from '~/utils/faq'
 
-definePageMeta({ layout: 'info' })
+definePageMeta({ layout: 'default', fluidRoot: true })
 
-interface HubCard {
-  icon: IconName
+/** Görsel dosyası + gerçek boyutu (width/height öznitelikleri) */
+interface HubImage {
+  src: string
+  width: number
+  height: number
+}
+
+interface HubTile {
+  image: HubImage
+  label: string
+  to: string
+}
+
+interface HubTeaser {
+  image: HubImage
   title: string
   text: string
   to: string
 }
 
-/** SSS önizlemesinde gösterilecek soru sayısı */
-const FAQ_PREVIEW_COUNT = 4
-const SUPPORT_EMAIL = 'destek@profiloklon.example'
+/** "Daha fazla göster"e kadar görünen karo sayısı (Profilo: 8) */
+const VISIBLE_TILE_COUNT = 8
+/** İlk iki satırdaki karolar her genişlikte ilk ekranda: görselleri hemen yüklenir, kalanlar `lazy` */
+const EAGER_TILE_COUNT = 4
+const CATEGORY_LIST_ID = 'musteri-hizmetleri-kategoriler'
 
-const api = useApi()
-
-const { data, status, error, refresh } = await useAsyncData('customer-service-faq', () =>
-  api<ApiResponse<FaqGroup[]>>('/faq'),
-)
-
-const previewItems = computed(() =>
-  buildFaqSections(data.value?.data ?? [])
-    .flatMap((section) => section.items)
-    .slice(0, FAQ_PREVIEW_COUNT),
-)
-const faqLoading = computed(() => status.value === 'pending' && !data.value)
-const faqErrorMessage = computed(() => (error.value ? getApiErrorMessage(error.value, 'Sorular yüklenemedi.') : ''))
-
-const openIds = reactive(new Set<string>())
-
-function setOpen(id: string, value: boolean): void {
-  if (value) openIds.add(id)
-  else openIds.delete(id)
+/** Müşteri hizmetleri karo çizimi: /images/customer-service/<ad>.webp (çoğu 400×237) */
+function tileImage(name: string, width = 400, height = 237): HubImage {
+  return { src: `/images/customer-service/${name}.webp`, width, height }
 }
 
-const phoneHref = `tel:${CUSTOMER_SERVICE_PHONE.replace(/\s/g, '')}`
+/** Tanıtım satırı çizimi (1302×896, saydam zemin) */
+function teaserImage(name: string): HubImage {
+  return { src: `/images/customer-service/${name}.webp`, width: 1302, height: 896 }
+}
 
-const breadcrumb = [{ label: 'Ana Sayfa', to: '/' }, { label: 'Müşteri Hizmetleri' }]
+/** Telefon numarası satır sonunda bölünmesin (bölünmez boşluk) */
+const PHONE_TEXT = CUSTOMER_SERVICE_PHONE.replace(/ /g, '\u00A0')
 
-const shoppingCards: readonly HubCard[] = [
+const tiles: readonly HubTile[] = [
+  { image: tileImage('bize-ulasin'), label: 'Bize Ulaşın', to: '/contact' },
+  { image: tileImage('servis-hizmetlerimiz'), label: 'Servis Hizmetlerimiz', to: '/services' },
+  { image: tileImage('aksesuarlar'), label: 'Aksesuarlar', to: '/category/temizlik-bakim' },
+  { image: tileImage('kullanim-kilavuzlari'), label: 'Kullanım Kılavuzları', to: '/buying-guides' },
+  { image: tileImage('ek-garanti'), label: 'Ek Garanti', to: '/warranty' },
+  { image: tileImage('sss'), label: 'Sık Sorulan Sorular', to: '/faq' },
+  { image: tileImage('temizlik-bakim-urunleri'), label: 'Temizlik ve Bakım Ürünleri', to: '/category/temizlik-bakim' },
+  { image: tileImage('urun-etiketi-sorgulama'), label: 'Ürün Etiketi Sorgulama', to: '/search' },
+  { image: tileImage('online-servis-kaydi'), label: 'Online Servis Kaydı', to: '/services#servis-talebi' },
   {
-    icon: 'truck',
-    title: 'Kargo ve Teslimat',
-    text: 'Teslimat yöntemleri, ücretler, tahmini süreler ve kurulum hizmeti.',
-    to: '/shipping',
+    // Profilo bu karoda yetkili satıcı başvurusu çizimini kullanır (600×338)
+    image: { src: '/images/info/yetkili-satici-basvuru.webp', width: 600, height: 338 },
+    label: 'Yetkili Servis Başvuru Formu',
+    to: '/contact?subject=other#iletisim-formu',
+  },
+  { image: tileImage('yedek-parcalar', 387, 227), label: 'Yedek Parçalar', to: '/contact?subject=product#iletisim-formu' },
+  { image: tileImage('guvenlik-uyarisi'), label: 'Güvenlik Uyarısı', to: '/product-security' },
+]
+
+const teasers: readonly HubTeaser[] = [
+  {
+    image: teaserImage('satir-musteri-hizmetleri'),
+    title: 'Müşteri Hizmetleri',
+    text: `Her türlü sorunuz ya da yetkili servis ihtiyacınız için çağrı merkezimize ${PHONE_TEXT} numarasından ulaşın.`,
+    to: '/contact',
   },
   {
-    icon: 'credit-card',
-    title: 'Ödeme Seçenekleri',
-    text: 'Kart ile ödeme, 12 aya varan taksit seçenekleri ve güvenli ödeme.',
-    to: '/payment-options',
+    image: teaserImage('satir-tum-urunler'),
+    title: 'Tüm Ürünler',
+    text: 'Gündelik hayatınızı kolaylaştıran Profilo ürünlerinin ayrıntılarını inceleyin.',
+    to: '/products',
   },
   {
-    icon: 'refresh',
-    title: 'İade Koşulları',
-    text: '14 günlük cayma hakkı, adım adım iade süreci ve ücret iadesi.',
-    to: '/returns',
-  },
-  {
-    icon: 'shield',
-    title: 'Garanti Koşulları',
-    text: 'Garanti süreleri, yetkili servis talebi ve kapsam dışı durumlar.',
-    to: '/warranty',
-  },
-  {
-    icon: 'help-circle',
-    title: 'Sıkça Sorulan Sorular',
-    text: 'Sipariş, ödeme, iade ve üyelikle ilgili soruların yanıtları.',
-    to: '/faq',
-  },
-  {
-    icon: 'map-pin',
-    title: 'Yetkili Satıcılar',
-    text: 'İl ve ilçeye göre size en yakın yetkili satıcıyı bulun.',
-    to: '/stores',
+    image: teaserImage('satir-kampanyalar'),
+    title: 'Kampanyalar',
+    text: 'Fırsat ürünlerini ve güncel kampanyaları keşfedin.',
+    to: '/campaigns',
   },
 ]
 
-const serviceCards: readonly HubCard[] = [
-  {
-    icon: 'wrench',
-    title: 'Servis Hizmetlerimiz',
-    text: 'Kurulum, bakım ve arıza için yetkili servis talebi oluşturun.',
-    to: '/services',
-  },
-  {
-    icon: 'clock',
-    title: 'Onarım Takibi',
-    text: 'Talep numaranızla onarımınızın hangi aşamada olduğunu izleyin.',
-    to: '/repair',
-  },
-  {
-    icon: 'file-text',
-    title: 'Satın Alma Rehberleri',
-    text: 'Doğru ürünü seçmek için ölçü, kapasite ve özellik ipuçları.',
-    to: '/buying-guides',
-  },
-  {
-    icon: 'check-circle',
-    title: 'Satış Sonrası Hizmet Koşulları',
-    text: 'Servis randevusu, ücretlendirme ilkeleri, yedek parça ve kurulum kuralları.',
-    to: '/after-sales-terms',
-  },
-]
-
-const corporateCards: readonly HubCard[] = [
-  {
-    icon: 'home',
-    title: 'Profilo Dünyası',
-    text: 'Markanın hikâyesi, değerlerimiz ve sürdürülebilir üretim yaklaşımımız.',
-    to: '/about',
-  },
-  {
-    icon: 'gift',
-    title: 'Üyelik Avantajları',
-    text: 'BenimProfilom ile sipariş takibi, kayıtlı adresler ve favoriler.',
-    to: '/member-benefits',
-  },
-  {
-    icon: 'thumbs-up',
-    title: 'Müşteri Memnuniyeti Politikası',
-    text: 'Hizmet ilkelerimiz, şikâyet süreci ve yanıt süresi taahhütlerimiz.',
-    to: '/customer-satisfaction',
-  },
-  {
-    icon: 'shield',
-    title: 'Ürün Güvenlik Açığı Bildirimi',
-    text: 'Bağlantılı ürünlerde bulunan güvenlik açıklarını sorumlu şekilde bildirin.',
-    to: '/product-security',
-  },
-  {
-    icon: 'lock',
-    title: 'Gizlilik ve KVKK',
-    text: 'Kişisel verilerin korunması, haklarınız ve çerez politikası.',
-    to: '/privacy',
-  },
-  {
-    icon: 'file-text',
-    title: 'Kullanım Koşulları',
-    text: 'Site kullanım kuralları ve mesafeli satış ön bilgilendirme özeti.',
-    to: '/terms',
-  },
-]
+const expanded = ref(false)
+const visibleTiles = computed(() => (expanded.value ? tiles : tiles.slice(0, VISIBLE_TILE_COUNT)))
 
 useSeo({
   title: 'Müşteri Hizmetleri',
   description:
-    'Kargo, ödeme, iade, garanti, servis talebi ve onarım takibi hakkında aradığınız bilgiler; sık sorulan sorular ve iletişim kanalları tek sayfada.',
+    'Bize ulaşın, servis hizmetleri, kullanım kılavuzları, ek garanti, sık sorulan sorular ve online servis kaydı: Profilo müşteri hizmetleri kategorileri tek sayfada.',
   path: '/customer-service',
 })
 </script>
 
 <template>
-  <article class="info-page">
-    <Breadcrumb :items="breadcrumb" class="info-page__breadcrumb" />
+  <div class="cs-hub">
+    <section class="container-wide cs-hub__section cs-hub__intro" aria-labelledby="cs-hub-title">
+      <h1 id="cs-hub-title" class="cs-hub__title">Müşteri Hizmetleri</h1>
 
-    <header class="info-page__header">
-      <h1 class="info-page__title">Müşteri Hizmetleri</h1>
-      <p class="info-page__lead">
-        Size nasıl yardımcı olabiliriz? Siparişten teslimata, ödemeden garantiye kadar ihtiyaç duyduğunuz bilgilere
-        buradan ulaşabilir, dilerseniz doğrudan bizimle iletişime geçebilirsiniz.
-      </p>
-    </header>
-
-    <section class="cs-contact" aria-labelledby="cs-contact-title">
-      <div class="cs-contact__intro">
-        <BaseIcon name="headset" :size="36" :stroke-width="1.5" class="cs-contact__icon" />
-        <div>
-          <h2 id="cs-contact-title" class="cs-contact__title">Çağrı merkezimiz her gün yanınızda</h2>
-          <p class="cs-contact__text">Hafta içi 08.00–22.00, hafta sonu 09.00’dan itibaren hizmet veriyoruz.</p>
+      <div class="cs-hub__block">
+        <h2 class="cs-hub__heading">Kategoriler</h2>
+        <ul :id="CATEGORY_LIST_ID" class="cs-hub__grid">
+          <li v-for="(tile, index) in visibleTiles" :key="tile.label" class="cs-hub__cell">
+            <NuxtLink :to="tile.to" class="cs-tile">
+              <BaseImage
+                :src="tile.image.src"
+                alt=""
+                :width="tile.image.width"
+                :height="tile.image.height"
+                ratio="16/9"
+                fit="contain"
+                :loading="index < EAGER_TILE_COUNT ? 'eager' : 'lazy'"
+                class="cs-tile__media"
+              />
+              <span class="cs-tile__label">{{ tile.label }}</span>
+            </NuxtLink>
+          </li>
+        </ul>
+        <div class="cs-hub__more">
+          <BaseButton
+            variant="outline"
+            :aria-expanded="expanded ? 'true' : 'false'"
+            :aria-controls="CATEGORY_LIST_ID"
+            @click="expanded = !expanded"
+          >
+            {{ expanded ? 'Daha az göster' : 'Daha fazla göster' }}
+          </BaseButton>
         </div>
       </div>
-      <ul class="cs-contact__channels">
-        <li>
-          <a :href="phoneHref" class="cs-contact__channel">
-            <BaseIcon name="phone" :size="20" />
-            {{ CUSTOMER_SERVICE_PHONE }}
-          </a>
-        </li>
-        <li>
-          <a :href="`mailto:${SUPPORT_EMAIL}`" class="cs-contact__channel">
-            <BaseIcon name="mail" :size="20" />
-            {{ SUPPORT_EMAIL }}
-          </a>
-        </li>
-      </ul>
-      <BaseButton to="/contact" icon-right="arrow-right" class="cs-contact__button">Bize Ulaşın</BaseButton>
     </section>
 
-    <section class="info-page__section" aria-labelledby="cs-shopping-title">
-      <h2 id="cs-shopping-title">Alışverişiniz hakkında</h2>
-      <ul class="cs-cards">
-        <li v-for="card in shoppingCards" :key="card.to" class="cs-cards__item">
-          <InfoCard :icon="card.icon" :title="card.title" :text="card.text" :to="card.to" class="cs-cards__card" />
-        </li>
-      </ul>
+    <section class="container-wide cs-hub__section cs-hub__teasers" aria-label="Öne çıkan bağlantılar">
+      <article
+        v-for="(teaser, index) in teasers"
+        :key="teaser.title"
+        class="cs-teaser"
+        :class="{ 'cs-teaser--reverse': index % 2 === 0 }"
+      >
+        <div class="cs-teaser__media">
+          <BaseImage
+            :src="teaser.image.src"
+            alt=""
+            :width="teaser.image.width"
+            :height="teaser.image.height"
+            fit="cover"
+            class="cs-teaser__image"
+          />
+        </div>
+        <div class="cs-teaser__content">
+          <div class="cs-teaser__text">
+            <h2 class="cs-teaser__title">{{ teaser.title }}</h2>
+            <p class="cs-teaser__desc">{{ teaser.text }}</p>
+          </div>
+          <BaseButton
+            :to="teaser.to"
+            variant="outline"
+            size="sm-md"
+            class="cs-teaser__cta"
+            :aria-label="`Ayrıntılı Bilgi: ${teaser.title}`"
+          >
+            Ayrıntılı Bilgi
+          </BaseButton>
+        </div>
+      </article>
     </section>
-
-    <section class="info-page__section" aria-labelledby="cs-service-title">
-      <h2 id="cs-service-title">Servis ve onarım</h2>
-      <ul class="cs-cards cs-cards--four">
-        <li v-for="card in serviceCards" :key="card.to" class="cs-cards__item">
-          <InfoCard :icon="card.icon" :title="card.title" :text="card.text" :to="card.to" class="cs-cards__card" />
-        </li>
-      </ul>
-    </section>
-
-    <section class="info-page__section" aria-labelledby="cs-faq-title">
-      <div class="cs-faq__head">
-        <h2 id="cs-faq-title">Sık sorulan sorular</h2>
-        <NuxtLink to="/faq" class="cs-faq__all">
-          Tüm sorular
-          <BaseIcon name="arrow-right" :size="18" />
-        </NuxtLink>
-      </div>
-
-      <div v-if="faqLoading" class="cs-faq__loading" aria-busy="true">
-        <span class="visually-hidden">Sorular yükleniyor</span>
-        <BaseSkeleton v-for="row in FAQ_PREVIEW_COUNT" :key="row" variant="rect" :height="56" />
-      </div>
-      <ErrorState v-else-if="error" title="Sorular yüklenemedi" :message="faqErrorMessage" @retry="refresh()" />
-      <div v-else-if="previewItems.length > 0" class="cs-faq__list">
-        <AccordionItem
-          v-for="item in previewItems"
-          :id="`cs-${item.id}`"
-          :key="item.id"
-          :title="item.question"
-          :heading-level="3"
-          :open="openIds.has(item.id)"
-          @update:open="setOpen(item.id, $event)"
-        >
-          <p class="cs-faq__answer">{{ item.answer }}</p>
-          <NuxtLink :to="{ path: '/faq', hash: `#${item.id}` }" class="cs-faq__more">
-            SSS sayfasında görüntüleyin
-          </NuxtLink>
-        </AccordionItem>
-      </div>
-      <p v-else class="info-page__muted">Henüz soru eklenmedi.</p>
-    </section>
-
-    <section class="info-page__section" aria-labelledby="cs-corporate-title">
-      <h2 id="cs-corporate-title">Kurumsal</h2>
-      <ul class="cs-cards">
-        <li v-for="card in corporateCards" :key="card.to" class="cs-cards__item">
-          <InfoCard :icon="card.icon" :title="card.title" :text="card.text" :to="card.to" class="cs-cards__card" />
-        </li>
-      </ul>
-    </section>
-  </article>
+  </div>
 </template>
 
 <style scoped>
-/* ---- Ortak bilgi sayfası parçaları (info layout .prose alanı içinde) ---- */
-.info-page {
-  min-width: 0;
+/* Profilo bölüm ritmi: her bölüm üstte ve altta 48 / 64 / 80px */
+.cs-hub__section {
+  padding-block: var(--space-12);
 }
 
-.info-page__breadcrumb :deep(.breadcrumb__list) {
-  margin: 0;
-  padding-left: 0;
-}
-
-.info-page__breadcrumb :deep(.breadcrumb__item) {
-  margin-top: 0;
-}
-
-.info-page__breadcrumb :deep(a) {
-  text-decoration: none;
-}
-
-.info-page__header {
-  margin: var(--space-3) 0 var(--space-8);
-}
-
-.info-page__title {
-  font-size: var(--fs-3xl);
-  font-weight: var(--fw-semibold);
-  line-height: 1.15;
-}
-
-.info-page__lead {
-  max-width: 46rem;
-  margin-top: var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-md);
-  line-height: var(--lh-normal);
-}
-
-.info-page__section {
-  margin-top: var(--space-12);
-}
-
-.info-page__section > h2:first-child {
-  margin-top: 0;
-}
-
-.info-page__muted {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-/* ---- İletişim şeridi ---- */
-.cs-contact {
+/* ---- Bölüm 1: başlık + kategori karoları ---- */
+.cs-hub__intro {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
+  gap: var(--space-8);
 }
 
-.cs-contact__intro {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-}
-
-.cs-contact__icon {
-  flex-shrink: 0;
-  color: var(--color-primary);
-}
-
-.cs-contact .cs-contact__title {
+.cs-hub .cs-hub__title {
   margin: 0;
-  font-size: var(--fs-lg);
+  color: var(--color-text);
+  font-size: var(--fs-2xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2.25rem;
 }
 
-.cs-contact__text {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-.cs-contact__channels {
+/* Başlık → karolar → düğme arası 24 / 32 / 48px */
+.cs-hub__block {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  flex-direction: column;
+  gap: var(--space-6);
 }
 
-.cs-contact__channels > li {
+.cs-hub .cs-hub__heading {
   margin: 0;
-}
-
-.cs-contact__channel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.75rem;
-  color: var(--color-brand);
+  color: var(--color-text);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  overflow-wrap: anywhere;
-  text-decoration: none;
+  line-height: 2rem;
 }
 
-@media (hover: hover) {
-  .cs-contact__channel:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-
-/* ---- Kart ızgarası (InfoCard) ---- */
-.cs-cards {
+.cs-hub__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  margin: var(--space-5) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cs-cards__item {
+.cs-hub__cell {
   display: flex;
   min-width: 0;
-  margin: 0;
 }
 
-.cs-cards .cs-cards__card {
-  flex: 1;
-  background: var(--color-surface-alt);
-}
-
-.cs-cards :deep(.info-card__title) {
-  margin: 0;
-}
-
-.cs-cards :deep(.info-card__text) {
-  margin: 0;
-}
-
-.cs-cards :deep(.info-card:not(:hover) .info-card__link) {
-  text-decoration: none;
-}
-
-/* ---- SSS önizlemesi ---- */
-.cs-faq__head {
+/* Profilo kategori karosu: 16:9 görsel + ortalı etiket; üzerine gelince açık gri zemin, basılıyken %99.5 ölçek */
+.cs-tile {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-.cs-faq__head h2 {
-  margin: 0;
-}
-
-.cs-faq__all {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 2.75rem;
-  color: var(--color-primary-strong);
-  font-weight: var(--fw-semibold);
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  color: var(--color-text);
   text-decoration: none;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.cs-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.cs-tile:active {
+  background: var(--color-surface-footer);
+  transform: scale(0.995);
+}
+
+/* Görsel alanı (Profilo): 16:9 kutu, çizim `contain` ile ortalı (BaseImage ratio="16/9"); kutunun kendi zemini yok */
+.cs-tile__media {
+  flex-shrink: 0;
+}
+
+.cs-tile__label {
+  display: -webkit-box;
+  overflow: hidden;
+  padding-inline: var(--space-4);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  line-height: 1rem;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  transition: opacity var(--transition-fast);
 }
 
 @media (hover: hover) {
-  .cs-faq__all:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  .cs-tile:hover {
+    background: var(--color-surface-muted);
+  }
+
+  .cs-tile:hover .cs-tile__label {
+    opacity: 0.8;
   }
 }
 
-.cs-faq__loading {
+.cs-hub__more {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---- Bölüm 2: tanıtım satırları ---- */
+.cs-hub__teasers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.cs-teaser {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+/* Görsel yarısı (Profilo): mobilde 4:3; ≥720 satır yüksekliğine uzar. Çizim kutuyu ortalı `cover` ile doldurur
+   (Profilo arka plan görseli gibi); zemin saydam → satırın beyazı görünür */
+.cs-teaser__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+}
+
+.cs-teaser__image {
+  position: absolute;
+  inset: 0;
+}
+
+.cs-teaser__image :deep(.base-image__img) {
+  width: 100%;
+  height: 100%;
+}
+
+.cs-teaser__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface);
+}
+
+.cs-teaser__text {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-top: var(--space-4);
+  min-width: 0;
 }
 
-.cs-faq__list {
-  margin-top: var(--space-3);
-}
-
-.cs-faq__answer {
+.cs-hub .cs-teaser__title {
   margin: 0;
-  max-width: 46rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 2rem;
 }
 
-.cs-faq__more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin-top: var(--space-1);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
+.cs-hub .cs-teaser__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+/* Profilo CTA: çerçeveli düğme (size="sm-md": S, ≥1200 M); satırın tamamı bağlantı (::after örtüsü) */
+.cs-hub .cs-teaser__cta {
+  position: static;
+}
+
+.cs-hub .cs-teaser__cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+@media (hover: hover) {
+  .cs-hub .cs-teaser:hover .cs-teaser__cta {
+    border-color: var(--btn-border-hover);
+    background: var(--btn-bg-hover);
+    color: var(--btn-fg-hover);
+  }
+}
+
+.cs-hub .cs-teaser:active .cs-teaser__cta {
+  border-color: var(--btn-border-active);
+  background: var(--btn-bg-active);
+  color: var(--btn-fg-active);
+  transform: scale(0.98);
 }
 
 @media (min-width: 720px) {
-  .info-page__title {
+  .cs-hub__section {
+    padding-block: var(--space-16);
+  }
+
+  .cs-hub .cs-hub__title {
     font-size: var(--fs-4xl);
+    line-height: 2.75rem;
   }
 
-  .info-page__lead {
-    font-size: var(--fs-lg);
+  .cs-hub__block {
+    gap: var(--space-8);
   }
 
-  .info-page__section {
-    margin-top: var(--space-16);
+  .cs-hub .cs-hub__heading {
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
   }
 
-  .cs-contact {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: var(--space-6);
-    padding: var(--space-8);
+  .cs-hub__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .cs-contact__channels {
-    grid-column: 1;
-    padding-left: calc(36px + var(--space-4));
+  .cs-hub__teasers {
+    gap: var(--space-16);
   }
 
-  .cs-contact__button {
-    grid-row: 1 / span 2;
-    grid-column: 2;
+  .cs-teaser {
+    flex-direction: row;
   }
 
-  .cs-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .cs-teaser--reverse {
+    flex-direction: row-reverse;
+  }
+
+  .cs-teaser__media,
+  .cs-teaser__content {
+    flex: 1 1 50%;
+    min-width: 0;
+  }
+
+  .cs-teaser__content {
+    justify-content: center;
+    min-height: 26rem;
+    padding: var(--space-12);
+  }
+
+  .cs-teaser__text {
+    gap: var(--space-3);
+  }
+
+  .cs-hub .cs-teaser__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 
 @media (min-width: 1200px) {
-  /* Profilo bilgi sayfası başlığı: 1440'ta 64px; uzun başlıklar iki satıra iner */
-  .info-page__title {
-    max-width: 52rem;
-    font-size: clamp(var(--fs-5xl), 4.5vw, 4rem);
-    line-height: 1.1;
+  .cs-hub__section {
+    padding-block: var(--space-20);
   }
 
-  .cs-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .cs-hub__intro {
+    gap: var(--space-12);
   }
 
-  /* Dört kartlık grup tek satırda */
-  .cs-cards--four {
+  .cs-hub .cs-hub__title {
+    font-size: 2.625rem;
+    line-height: 3.5rem;
+  }
+
+  .cs-hub__block {
+    gap: var(--space-12);
+  }
+
+  .cs-hub .cs-hub__heading {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .cs-hub__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .cs-tile__label {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
+  }
+
+  .cs-hub__teasers {
+    gap: var(--space-20);
+  }
+
+  .cs-teaser__content {
+    min-height: 28rem;
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .cs-teaser__text {
+    gap: var(--space-4);
+  }
+
+  .cs-hub .cs-teaser__title {
+    font-size: var(--fs-4xl);
+    line-height: 2.75rem;
   }
 }
 </style>

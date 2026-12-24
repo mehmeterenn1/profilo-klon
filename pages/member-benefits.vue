@@ -1,181 +1,82 @@
 <script setup lang="ts">
 /**
- * /member-benefits — Üyelik Avantajları (BenimProfilom) — info layout + `infoHero`; routeRules prerender → SSG, dev'de SSR.
- * Statik içerik, veri çekmez. Klonda gerçekten çalışan ve yalnız üyeye özgü olan özellikleri (sipariş takibi, kayıtlı
- * adresler, favori ve sepet eşitleme, değerlendirmeler, hızlı ödeme, profil + şifre yenileme, servis formunun profilden
- * dolması + onarım takibi, isteğe bağlı kampanya duyuruları) ilgili sayfalara bağlantılarla tanıtır. Misafirin de aynen
- * kullandığı özellikler (ör. karşılaştırma) kart olarak değil, misafir / üye tablosunda gösterilir. Üç adımlık üyelik
- * akışı içerir.
+ * /member-benefits — Üyelik Avantajları (BenimProfilom; Profilo /tr/tr/mybenefits düzeni) — info layout + `infoHero`;
+ * routeRules prerender → SSG, dev'de SSR. Statik içerik, veri çekmez.
  *
- * Oturum durumu yalnız istemcide bilinir: SSG HTML'i ve hidrasyon çizimi misafir görünümüdür ("Üye ol" + "Giriş yap");
- * hidrasyondan sonra (`useHydrated`) oturum açıksa "Hesabıma git" gösterilir → hidrasyon uyuşmazlığı olmaz (PromoBlock ile aynı).
+ * - Kahraman alanı (InfoHero `capped`: Profilo'daki gibi oranla büyür, en çok 73vh, en az 35 / 50 / 42rem; Profilo
+ *   "BenimProfilom" banner'ı, ortalı `cover`): sol altta "Üye ol" kutusu — başlık, kısa metin ve turuncu "Oturum açın
+ *   veya hesap oluşturun" düğmesi (/login; BaseButton `responsive`: 32 / 48 / 64px).
+ * - Açık mavi-gri (--color-surface-alt) tam genişlik bant (üst / alt 48 / 64 / 80px, bloklar arası aynı):
+ *   1) Ürün kaydı kartı: başlık + "Yeni bir ürün ekle" (/account) ve 5 onay maddesi (masaüstünde 3 sütun).
+ *   2) "BenimProfilom hesabınızla…" başlığı + 6 avantaj kartı (mobil 1, tablet 2, masaüstü 3 sütun; turuncu ikon,
+ *      24/32 başlık, 14/20 metin).
+ * - İkinci kahraman alanı (aynı görsel, kutu dikeyde ortada, başlık h2) → sayfa sonu bilgi kartları (info layout).
+ *   Profilo'da bu kahraman ile kartlar arası tek bölüm boşluğudur → `definePageMeta({ infoHeroEnd: true })`.
  *
- * Kahraman alanı: benimprofilom.webp yalnızca 616×462 olduğundan tam genişlik kapak görseli olarak bulanık görünür; bu yüzden
- * InfoHero'nun çizim yuvasında, doğal boyutuna yakın çerçeveli fotoğraf + marka şekilleri (mavi kapsül, turuncu küpler —
- * /contact ile aynı dil) olarak kullanılır. Yuva dekoratiftir (aria-hidden); fotoğraf LCP adayı olduğu için `eager` +
- * `fetchpriority="high"`.
+ * Oturum durumu yalnız istemcide bilinir: SSG HTML'i ve hidrasyon çizimi misafir görünümüdür; hidrasyondan sonra
+ * (`useHydrated`) oturum açıksa kutular "Hesabıma git" (/account) gösterir → hidrasyon uyuşmazlığı olmaz.
+ * Metinler Profilo sayfasından yeniden yazılmıştır.
  */
 import { computed } from 'vue'
 import type { IconName } from '~/utils/icons'
 
-definePageMeta({ layout: 'info', infoHero: true })
-
-interface BenefitLink {
-  label: string
-  to: string
-}
+definePageMeta({ layout: 'info', infoHero: true, infoHeroEnd: true })
 
 interface Benefit {
   icon: IconName
   title: string
   text: string
-  links: readonly BenefitLink[]
 }
 
-interface CompareCell {
-  available: boolean
-  text: string
-}
-
-interface CompareRow {
-  feature: string
-  guest: CompareCell
-  member: CompareCell
-}
-
-interface JoinStep {
+interface HeroCopy {
   title: string
   text: string
+  cta: { label: string; to: string }
 }
 
-interface CtaAction {
-  label: string
-  to: string
-  variant: 'primary' | 'outline'
-  iconRight?: IconName
-}
+/** Profilo "BenimProfilom" banner'ı (mavi-turuncu "Oh Be Profilo" görseli, 1600×686); iki kahramanda da aynı görsel */
+const HERO_IMAGE = '/images/banners/hero-benim-profilom.webp'
+const HERO_WIDTH = 1600
+const HERO_HEIGHT = 686
 
-const HERO_IMAGE = '/images/features/benimprofilom.webp'
-
-const breadcrumb = [{ label: 'Ana Sayfa', to: '/' }, { label: 'Üyelik Avantajları' }]
+const registerItems: readonly string[] = [
+  'Bütün ürünlerinizi tek bir hesaptan yönetin.',
+  'Garanti süresini uzatma seçeneklerini inceleyin.',
+  'Gerektiğinde hızlıca servis kaydı oluşturun.',
+  'Ürünlerinize uygun aksesuarları kolayca bulun.',
+  'Ürünlerinize ait kullanım kılavuzlarına ve belgelere anında ulaşın.',
+]
 
 const benefits: readonly Benefit[] = [
   {
-    icon: 'package',
-    title: 'Sipariş takibi',
-    text: 'Tüm siparişlerinizi tek listede görün; her siparişin alındı, hazırlanıyor, kargoda ve teslim edildi adımlarını, teslimat adresini ve ödeme özetini inceleyin.',
-    links: [{ label: 'Siparişlerim', to: '/account/orders' }],
+    icon: 'home',
+    title: 'Tüm ürünleriniz tek bir yerde',
+    text: 'Kayıtlı ev aletlerinizin ürün, aksesuar ve bakım bilgilerine tek bir hesaptan ulaşın; tüm cihazlarınızı ve size özel önerileri birlikte yönetin.',
   },
   {
-    icon: 'map-pin',
-    title: 'Kayıtlı adresler',
-    text: 'Ev, iş ya da yazlık adreslerinizi kaydedin ve birini varsayılan yapın. Varsayılan adresiniz ödeme adımında kendiliğinden seçilir.',
-    links: [{ label: 'Adreslerim', to: '/account/addresses' }],
+    icon: 'gift',
+    title: 'Özel Avantajlar',
+    text: 'Ev aletleri, aksesuarlar ve temizlik ürünlerinde üyelere özel kampanya ve indirimlerden yararlanın.',
   },
   {
-    icon: 'heart',
-    title: 'Favoriler',
-    text: 'Beğendiğiniz ürünleri kalp simgesiyle kaydedin. Oturum açtığınızda listeniz hesabınızda saklanır, farklı cihazlardan da görünür.',
-    links: [{ label: 'Favorilerim', to: '/account/favorites' }],
-  },
-  {
-    icon: 'star',
-    title: 'Değerlendirmelerim',
-    text: 'Kullandığınız ürünleri puanlayıp yorum yazın; yazdığınız değerlendirmeleri tek sayfadan düzenleyin ya da silin.',
-    links: [{ label: 'Değerlendirmelerim', to: '/account/reviews' }],
-  },
-  {
-    icon: 'credit-card',
-    title: 'Hızlı ödeme',
-    text: 'Sepetiniz hesabınızla eşitlenir, kayıtlı adresleriniz ödeme adımına hazır gelir. Kart numaranız saklanmaz; siparişte yalnızca son 4 hane görünür.',
-    links: [{ label: 'Sepetim', to: '/cart' }],
-  },
-  {
-    icon: 'lock',
-    title: 'Profil ve hesap güvenliği',
-    text: 'Ad, soyad ve telefon bilgilerinizi Profilim sayfasından güncelleyin; şifrenizi yenilemek için e-posta adresinize güvenli bir bağlantı isteyin.',
-    links: [{ label: 'Profilim', to: '/account' }],
+    icon: 'file-text',
+    title: 'Belgelere hızlı erişim',
+    text: 'Ürünlerinizin kullanım kılavuzlarına, garanti belgelerine ve faturalarına istediğiniz an tek bir güvenli yerden ulaşın.',
   },
   {
     icon: 'wrench',
-    title: 'Servis talebi ve onarım takibi',
-    text: 'Servis talebi formunda ad, e-posta ve telefon bilgileriniz hesabınızdan kendiliğinden gelir; onarımınızın hangi aşamada olduğunu kayıt numaranızla izleyin.',
-    links: [
-      { label: 'Servis talebi', to: '/services' },
-      { label: 'Onarım takibi', to: '/repair' },
-    ],
+    title: 'Sorun Giderme',
+    text: 'Cihazınızla ilgili bir sorun yaşarsanız adım adım çözüm önerilerine ve hata kodlarının açıklamalarına ulaşın; gerektiğinde hemen servis talebi oluşturun.',
   },
   {
-    icon: 'bell',
-    title: 'Kampanya duyuruları',
-    text: 'İsterseniz üye olurken ya da Profilim sayfasında ticari ileti izni vererek kampanyalardan ilk siz haberdar olun; izninizi dilediğiniz an geri alabilirsiniz.',
-    links: [
-      { label: 'Kampanyalar', to: '/campaigns' },
-      { label: 'İleti tercihlerim', to: '/account' },
-    ],
-  },
-]
-
-const compareRows: readonly CompareRow[] = [
-  {
-    feature: 'Ürünleri inceleme, arama ve filtreleme',
-    guest: { available: true, text: 'Evet' },
-    member: { available: true, text: 'Evet' },
+    icon: 'package',
+    title: 'Kişiselleştirilmiş aksesuar seçimi',
+    text: 'Kayıtlı ürünlerinize ve tercihlerinize göre seçilen aksesuar önerileriyle size özel bir alışveriş deneyimi yaşayın.',
   },
   {
-    feature: 'Ürün karşılaştırma (en fazla 3 ürün)',
-    guest: { available: true, text: 'Evet, bu tarayıcıda' },
-    member: { available: true, text: 'Evet, bu tarayıcıda' },
-  },
-  {
-    feature: 'Sepet',
-    guest: { available: true, text: 'Bu tarayıcıda saklanır' },
-    member: { available: true, text: 'Hesabınızda saklanır, cihazlar arasında eşitlenir' },
-  },
-  {
-    feature: 'Favoriler',
-    guest: { available: true, text: 'Bu tarayıcıda saklanır' },
-    member: { available: true, text: 'Hesabınızda saklanır, cihazlar arasında eşitlenir' },
-  },
-  {
-    feature: 'Sipariş verme',
-    guest: { available: false, text: 'Giriş yapmanız gerekir' },
-    member: { available: true, text: 'Evet' },
-  },
-  {
-    feature: 'Sipariş geçmişi ve durum takibi',
-    guest: { available: false, text: 'Hayır' },
-    member: { available: true, text: 'Evet' },
-  },
-  {
-    feature: 'Kayıtlı teslimat ve fatura adresleri',
-    guest: { available: false, text: 'Hayır' },
-    member: { available: true, text: 'Evet' },
-  },
-  {
-    feature: 'Ürün değerlendirmesi yazma',
-    guest: { available: false, text: 'Giriş yapmanız gerekir' },
-    member: { available: true, text: 'Evet' },
-  },
-  {
-    feature: 'Servis talebi ve onarım takibi',
-    guest: { available: true, text: 'Evet, iletişim bilgilerinizi elle girersiniz' },
-    member: { available: true, text: 'Evet, iletişim bilgileriniz formda hazır gelir' },
-  },
-]
-
-const joinSteps: readonly JoinStep[] = [
-  {
-    title: 'Üyelik formunu doldurun',
-    text: 'Ad, soyad, e-posta, cep telefonu ve şifrenizi girin; KVKK aydınlatma metnini onaylayın. Ticari ileti izni isteğe bağlıdır.',
-  },
-  {
-    title: 'Hesabınıza giriş yapın',
-    text: 'E-posta adresiniz ve şifrenizle ya da Google hesabınızla giriş yapın. Şifrenizi unutursanız giriş sayfasından sıfırlama bağlantısı isteyebilirsiniz.',
-  },
-  {
-    title: 'Hesabınızı kişiselleştirin',
-    text: 'Adreslerinizi ekleyin, favorilerinizi toplayın. Giriş yapmadan önce sepete eklediğiniz ürünler ve favorileriniz hesabınıza kendiliğinden taşınır.',
+    icon: 'clock',
+    title: 'Daha hızlı sipariş oluşturma süreci',
+    text: 'Kayıtlı adres ve ödeme tercihleriniz sayesinde her alışverişinizde zaman kazanın; siparişinizi birkaç adımda tamamlayın ve hesabınızdan izleyin.',
   },
 ]
 
@@ -185,678 +86,387 @@ const hydrated = useHydrated()
 /** Oturum yalnız istemcide bilinir → SSG HTML'i ve hidrasyon çizimi her zaman misafir görünümüdür */
 const isMember = computed(() => hydrated.value && auth.isLoggedIn)
 
-const ctaActions = computed<CtaAction[]>(() =>
+const ACCOUNT_CTA = { label: 'Hesabıma git', to: '/account' }
+const GUEST_CTA = { label: 'Oturum açın veya hesap oluşturun', to: '/login' }
+
+const topHero = computed<HeroCopy>(() =>
   isMember.value
-    ? [{ label: 'Hesabıma git', to: '/account', variant: 'primary', iconRight: 'arrow-right' }]
-    : [
-        { label: 'Üye ol', to: '/register', variant: 'primary' },
-        { label: 'Giriş yap', to: '/login', variant: 'outline' },
-      ],
+    ? {
+        title: 'BenimProfilom',
+        text: 'Siparişlerinizi, adreslerinizi ve favorilerinizi hesabınızdan yönetin.',
+        cta: ACCOUNT_CTA,
+      }
+    : {
+        title: 'Üye ol',
+        text: 'Giriş yapmak ya da yeni hesap açmak için aşağıdaki düğmeyi kullanın.',
+        cta: GUEST_CTA,
+      },
 )
+
+const bottomHero = computed<HeroCopy>(() => ({
+  title: 'BenimProfilom hesabıyla çok daha fazla seçenek',
+  text: isMember.value
+    ? 'Hesabınızdan bilgilere, kampanyalara ve size özel avantajlara tek tıkla ulaşın.'
+    : 'Hemen kaydolun; bilgilere, kampanyalara ve size özel avantajlara tek tıkla ulaşın.',
+  cta: isMember.value ? ACCOUNT_CTA : GUEST_CTA,
+}))
 
 useSeo({
   title: 'Üyelik Avantajları',
   description:
-    'BenimProfilom üyeliğiyle siparişlerinizi takip edin, adres ve favorilerinizi saklayın, değerlendirme yazın, servis talebini hızla oluşturun. Üyelik ücretsizdir.',
+    'BenimProfilom hesabıyla ürünlerinizi tek yerden yönetin, belgelere hızla ulaşın, size özel avantajlardan ve daha hızlı alışverişten yararlanın. Üyelik ücretsizdir.',
   path: '/member-benefits',
   image: HERO_IMAGE,
 })
 </script>
 
 <template>
-  <article class="info-page member-page">
-    <InfoHero title="Üyelik Avantajları">
-      <div class="member-hero-art">
-        <span class="member-hero-art__pill" />
-        <span class="member-hero-art__cubes">
-          <span class="member-hero-art__cube">
-            <BaseIcon name="user" size="5em" :stroke-width="1.5" />
-          </span>
-          <span class="member-hero-art__cube member-hero-art__cube--shift">
-            <BaseIcon name="heart" size="5em" :stroke-width="1.5" />
-          </span>
-          <span class="member-hero-art__cube">
-            <BaseIcon name="package" size="5em" :stroke-width="1.5" />
-          </span>
-        </span>
-        <BaseImage
-          :src="HERO_IMAGE"
-          alt=""
-          ratio="4/3"
-          :width="616"
-          :height="462"
-          loading="eager"
-          fetchpriority="high"
-          class="member-hero-art__photo"
-        />
-      </div>
+  <article class="member-page">
+    <InfoHero
+      :title="topHero.title"
+      capped
+      :image="HERO_IMAGE"
+      image-alt="Mutfakta ankastre fırını açıp yemeği kontrol eden kadın"
+      :image-width="HERO_WIDTH"
+      :image-height="HERO_HEIGHT"
+    >
+      <template #content>
+        <p class="member-hero__text">{{ topHero.text }}</p>
+        <BaseButton :to="topHero.cta.to" size="responsive" class="member-hero__cta">{{ topHero.cta.label }}</BaseButton>
+      </template>
     </InfoHero>
 
-    <Breadcrumb :items="breadcrumb" class="info-page__breadcrumb" />
-
-    <section class="member-intro" aria-labelledby="member-intro-title">
-      <div class="member-intro__text">
-        <h2 id="member-intro-title" class="member-page__section-title">BenimProfilom ile her şey tek hesapta</h2>
-        <p>
-          BenimProfilom, Profilo’dan yaptığınız alışverişleri ve satış sonrası işlemlerinizi tek bir hesapta toplayan
-          ücretsiz üyelik programıdır. Siparişlerinizi izler, adreslerinizi ve favorilerinizi saklar, ürün
-          değerlendirmelerinizi tek yerden yönetirsiniz.
-        </p>
-        <p>
-          Aşağıdaki kartlarda her avantajın nasıl çalıştığını bulabilir, bağlantılarla ilgili sayfaya doğrudan
-          geçebilirsiniz.
-        </p>
-      </div>
-
-      <div class="member-cta">
-        <BaseIcon :name="isMember ? 'check-circle' : 'gift'" :size="32" :stroke-width="1.5" class="member-cta__icon" />
-        <p class="member-cta__title">{{ isMember ? 'Oturumunuz açık' : 'Üyelik ücretsiz' }}</p>
-        <p class="member-cta__text">
-          {{
-            isMember
-              ? 'Siparişleriniz, adresleriniz ve favorileriniz hesabınızda sizi bekliyor.'
-              : 'Birkaç dakikada hesabınızı oluşturun ya da mevcut hesabınızla giriş yapın.'
-          }}
-        </p>
-        <div class="member-cta__actions">
-          <BaseButton
-            v-for="action in ctaActions"
-            :key="action.label"
-            :to="action.to"
-            :variant="action.variant"
-            :icon-right="action.iconRight"
-          >
-            {{ action.label }}
-          </BaseButton>
-        </div>
-      </div>
-    </section>
-
-    <section class="info-page__section" aria-labelledby="member-benefits-title">
-      <h2 id="member-benefits-title" class="member-page__section-title">Üyelikle gelen avantajlar</h2>
-      <ul class="member-benefits">
-        <li v-for="benefit in benefits" :key="benefit.title" class="member-benefit">
-          <BaseIcon :name="benefit.icon" :size="32" :stroke-width="1.5" class="member-benefit__icon" />
-          <h3 class="member-benefit__title">{{ benefit.title }}</h3>
-          <p class="member-benefit__text">{{ benefit.text }}</p>
-          <ul class="member-benefit__links">
-            <li v-for="link in benefit.links" :key="link.to">
-              <NuxtLink :to="link.to" class="member-benefit__link">
-                {{ link.label }}
-                <BaseIcon name="chevron-right" :size="18" />
-              </NuxtLink>
+    <div class="member-page__band">
+      <section class="member-register" aria-labelledby="member-register-title">
+        <div class="member-register__inner">
+          <div class="member-register__lead">
+            <h2 id="member-register-title" class="member-register__title">
+              Ürün kaydedin, avantajlardan yararlanın!
+            </h2>
+            <BaseButton to="/account" variant="outline" size="sm" icon-left="plus" class="member-register__button">
+              Yeni bir ürün ekle
+            </BaseButton>
+          </div>
+          <ul class="member-register__list">
+            <li v-for="item in registerItems" :key="item" class="member-register__item">
+              <BaseIcon name="check" size="1em" :stroke-width="1.75" class="member-register__check" />
+              <span class="member-register__text">{{ item }}</span>
             </li>
           </ul>
-        </li>
-      </ul>
-    </section>
+        </div>
+      </section>
 
-    <section class="info-page__section" aria-labelledby="member-compare-title">
-      <h2 id="member-compare-title" class="member-page__section-title">Misafir mi, üye mi?</h2>
-      <p class="member-page__section-intro">
-        Ürünleri incelemek ve sepet oluşturmak için üye olmanız gerekmez. Sipariş vermek ve hesabınıza özel özellikleri
-        kullanmak için giriş yapmanız yeterlidir.
-      </p>
-      <div class="info-table-wrap">
-        <table class="info-table info-table--stack">
-          <caption class="visually-hidden">Misafir ve üye kullanıcıların yararlanabildiği özellikler</caption>
-          <thead>
-            <tr>
-              <th scope="col">Özellik</th>
-              <th scope="col">Misafir</th>
-              <th scope="col">BenimProfilom üyesi</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in compareRows" :key="row.feature">
-              <th scope="row">{{ row.feature }}</th>
-              <td data-label="Misafir">
-                <span class="member-compare__value" :class="{ 'member-compare__value--off': !row.guest.available }">
-                  <BaseIcon :name="row.guest.available ? 'check' : 'minus'" :size="18" :stroke-width="2" />
-                  {{ row.guest.text }}
-                </span>
-              </td>
-              <td data-label="Üye">
-                <span class="member-compare__value" :class="{ 'member-compare__value--off': !row.member.available }">
-                  <BaseIcon :name="row.member.available ? 'check' : 'minus'" :size="18" :stroke-width="2" />
-                  {{ row.member.text }}
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+      <section class="member-benefits" aria-labelledby="member-benefits-title">
+        <h2 id="member-benefits-title" class="member-benefits__title">
+          BenimProfilom hesabınızla birlikte sizi birçok ayrıcalık bekliyor.
+        </h2>
+        <ul class="member-benefits__grid">
+          <li v-for="benefit in benefits" :key="benefit.title" class="member-benefit">
+            <div class="member-benefit__inner">
+              <BaseIcon :name="benefit.icon" size="1.5rem" :stroke-width="1.75" class="member-benefit__icon" />
+              <div class="member-benefit__text">
+                <h3 class="member-benefit__title">{{ benefit.title }}</h3>
+                <p class="member-benefit__desc">{{ benefit.text }}</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
 
-    <section class="info-page__section" aria-labelledby="member-join-title">
-      <h2 id="member-join-title" class="member-page__section-title">Üç adımda üye olun</h2>
-      <ol class="info-steps">
-        <li v-for="step in joinSteps" :key="step.title" class="info-steps__item">
-          <h3 class="info-steps__title">{{ step.title }}</h3>
-          <p class="info-steps__text">{{ step.text }}</p>
-        </li>
-      </ol>
-      <div class="info-page__actions">
-        <BaseButton
-          v-for="action in ctaActions"
-          :key="action.label"
-          :to="action.to"
-          :variant="action.variant"
-          :icon-right="action.iconRight"
-        >
-          {{ action.label }}
+    <InfoHero
+      :title="bottomHero.title"
+      title-tag="h2"
+      capped
+      box-align="center"
+      :image="HERO_IMAGE"
+      image-alt=""
+      :image-width="HERO_WIDTH"
+      :image-height="HERO_HEIGHT"
+    >
+      <template #content>
+        <p class="member-hero__text">{{ bottomHero.text }}</p>
+        <BaseButton :to="bottomHero.cta.to" size="responsive" class="member-hero__cta">
+          {{ bottomHero.cta.label }}
         </BaseButton>
-      </div>
-    </section>
-
-    <section class="info-page__section" aria-labelledby="member-data-title">
-      <h2 id="member-data-title" class="member-page__section-title">Hesabınız ve kişisel verileriniz</h2>
-      <p>
-        Üyelik ücretsizdir ve dilediğiniz zaman sona erdirilebilir. Hesabınızda hangi verilerin tutulduğunu ve KVKK
-        kapsamındaki haklarınızı <NuxtLink to="/privacy">Gizlilik ve KVKK</NuxtLink> sayfasında, üyelik kurallarını
-        <NuxtLink to="/terms">Kullanım Koşulları</NuxtLink>’nda bulabilirsiniz. Hesabınızla ilgili sorularınız için
-        iletişim formunda <NuxtLink to="/contact?subject=account#iletisim-formu">“Üyelik ve hesap”</NuxtLink> konusunu
-        seçebilirsiniz.
-      </p>
-      <p>
-        Size nasıl hizmet verdiğimizi <NuxtLink to="/customer-satisfaction">Müşteri Memnuniyeti Politikası</NuxtLink>,
-        hesabınızın ve bağlantılı ürünlerinizin güvenliğini nasıl ele aldığımızı
-        <NuxtLink to="/product-security">Ürün Güvenlik Açığı Bildirimi</NuxtLink> sayfasında okuyabilirsiniz.
-      </p>
-    </section>
-
-    <AlertBox :live="false" variant="info" title="Eğitim amaçlı örnek metin" class="info-page__note">
-      <p>
-        Bu sayfa, Web Programlama dersi için hazırlanmış eğitim amaçlı bir arayüz klonunun parçasıdır; metni örnek
-        niteliğindedir. Üyelik işlemleri yalnızca yerel geliştirme ortamında çalışır: gerçek kampanya iletisi gönderilmez,
-        gerçek sipariş ya da servis kaydı oluşmaz.
-      </p>
-    </AlertBox>
+      </template>
+    </InfoHero>
   </article>
 </template>
 
 <style scoped>
-/* ---- Ortak bilgi sayfası parçaları (info layout .prose alanı içinde) ---- */
-.info-page {
-  min-width: 0;
-}
-
-.info-page__breadcrumb {
-  margin-top: var(--space-4);
-}
-
-.info-page__breadcrumb :deep(.breadcrumb__list) {
+/* ---- Kahraman kutusu içeriği: metin 16/24 → ≥1200 20/28 (düğme BaseButton `responsive`: 32 / 48 / 64px) ---- */
+.member-page .member-hero__text {
   margin: 0;
-  padding-left: 0;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
 }
 
-.info-page__breadcrumb :deep(.breadcrumb__item) {
-  margin-top: 0;
-}
-
-.info-page__breadcrumb :deep(a) {
-  text-decoration: none;
-}
-
-.info-page__section {
-  margin-top: var(--space-12);
-}
-
-.info-page__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-8);
-}
-
-.info-page__note {
-  margin-top: var(--space-12);
-}
-
-.member-page .member-page__section-title {
-  margin: 0;
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-}
-
-/* Başlığın hemen ardından gelen metin (about.vue ile aynı ritim) */
-.member-page .member-page__section-title + p {
-  margin-top: var(--space-4);
-}
-
-.member-page .member-page__section-intro {
-  max-width: 46rem;
-  margin-top: var(--space-3);
-  color: var(--color-text-secondary);
-}
-
-/* ---- Kahraman çizimi (InfoHero yuvası; /contact ile aynı dil: mavi kapsül + turuncu küpler) ---- */
-.member-hero-art {
-  position: absolute;
-  inset: 0;
-  font-size: clamp(0.5rem, 1.12vw, 1rem);
-}
-
-/* Çapraz mavi kapsül: fotoğrafın arkasından sol alta (mobil) / sağ üste uzanır */
-.member-hero-art__pill {
-  position: absolute;
-  top: 26em;
-  right: -20em;
-  width: 62em;
-  height: 20em;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
-  transform: rotate(-32deg);
-}
-
-.member-hero-art__cubes {
-  display: none;
-}
-
-.member-hero-art__cube {
-  display: grid;
-  place-items: center;
-  width: 10.5em;
-  height: 8.5em;
-  border-radius: 0.25em;
-  background: var(--color-primary);
-  color: var(--color-brand);
-  /* Küpün gölgede kalan yan yüzleri */
-  box-shadow:
-    inset -0.9em -0.55em 0 color-mix(in srgb, var(--color-primary) 82%, var(--color-text)),
-    0.6em 0.8em 1.6em color-mix(in srgb, var(--color-text) 22%, transparent);
-}
-
-.member-hero-art__cube--shift {
-  transform: translateY(2.5em);
-}
-
-/*
- * Fotoğraf: mobilde başlık kutusunun üstünde kalan alanda (sahne 35rem − kutu ≈ 6.5rem) yatay ve dikey ortalı;
- * çerçeve beyaz, gölgeli.
- */
-.member-hero-art .member-hero-art__photo {
-  position: absolute;
-  top: calc((100% - 6.5rem) / 2);
-  left: 50%;
-  width: min(26rem, calc(100% - 2 * var(--gutter)));
-  border: 0.5rem solid var(--color-surface);
-  box-shadow: 0.6em 0.8em 2em color-mix(in srgb, var(--color-text) 25%, transparent);
-  transform: translate(-50%, -50%);
-}
-
-/* ---- Giriş satırı: metin + üyelik kutusu ---- */
-.member-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  align-items: start;
-  margin-top: var(--space-10);
-}
-
-.member-intro__text > p {
-  margin-top: var(--space-4);
-}
-
-.member-cta {
+/* ---- Açık mavi-gri tam genişlik bant (zemin viewport genişliğinde; layout <main> yatay taşmayı kırpar) ---- */
+.member-page__band {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-sm);
+  gap: var(--space-12);
+  padding-block: var(--space-12);
+}
+
+.member-page__band::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
   background: var(--color-surface-alt);
 }
 
-.member-cta__icon {
-  color: var(--color-primary);
+/* ---- 1) Ürün kaydı kartı ---- */
+.member-register,
+.member-benefit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
 }
 
-.member-cta .member-cta__title {
-  margin: var(--space-2) 0 0;
+.member-register__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  min-width: 0;
+}
+
+.member-register__lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.member-page .member-register__title {
+  margin: 0;
+  color: var(--color-text);
   font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.75rem;
 }
 
-.member-cta .member-cta__text {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
+/* Profilo "Yeni bir ürün ekle": "+" ikonlu çerçeveli S düğmesi (≥720 M); çerçeve + etiket outline turuncusu değil,
+   --color-cta-card tonu */
+.member-page .member-register__button {
+  --btn-fg: var(--color-cta-card);
+  --btn-border: var(--color-cta-card);
 }
 
-.member-cta__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
-/* ---- Avantaj kartları ---- */
-.member-benefits {
+.member-page .member-register__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
-  margin: var(--space-6) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.member-benefit {
+.member-page .member-register__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+/* Profilo: mobilde 20px ikon + 12/16 metin, ≥720 24px ikon + 14/20 metin (metin 2px aşağıda) */
+.member-register__check {
+  flex-shrink: 0;
+  color: var(--color-text);
+  font-size: 1.25rem;
+}
+
+.member-register__text {
+  padding-top: 0.125rem;
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  line-height: 1rem;
+}
+
+/* ---- 2) Avantaj kartları ---- */
+.member-benefits {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-6);
   min-width: 0;
+}
+
+.member-page .member-benefits__title {
+  margin: 1.25rem 0;
+  color: var(--color-text);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 2rem;
+}
+
+.member-page .member-benefits__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
   margin: 0;
-  padding: var(--space-6) var(--space-5) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
+  padding: 0;
+  list-style: none;
+}
+
+.member-page .member-benefit {
+  margin: 0;
+}
+
+.member-benefit__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
 }
 
 .member-benefit__icon {
-  margin-bottom: var(--space-2);
   color: var(--color-primary);
 }
 
-.member-benefit .member-benefit__title {
-  margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-}
-
-.member-benefit .member-benefit__text {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-}
-
-.member-benefit .member-benefit__links {
+.member-benefit__text {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  margin: auto 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.member-benefit__links > li {
-  margin: 0;
-}
-
-.member-benefit .member-benefit__link {
-  display: inline-flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-1);
-  min-height: 2.75rem;
-  color: var(--color-brand);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-  text-decoration: none;
 }
 
-@media (hover: hover) {
-  .member-benefit .member-benefit__link:hover {
-    color: var(--color-brand-dark);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-
-/* ---- Misafir / üye tablosu (mobilde satırlar alt alta; 720px+ klasik tablo) ---- */
-.info-table-wrap {
-  margin-top: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.info-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-}
-
-.info-table th,
-.info-table td {
-  padding: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-.info-table thead th {
-  background: var(--color-surface-alt);
-  font-weight: var(--fw-semibold);
-}
-
-.info-table tbody th {
-  font-weight: var(--fw-semibold);
-}
-
-.info-table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.info-table--stack thead {
-  display: none;
-}
-
-.info-table--stack,
-.info-table--stack tbody,
-.info-table--stack tr,
-.info-table--stack th,
-.info-table--stack td {
-  display: block;
-}
-
-.info-table--stack tr {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.info-table--stack tbody tr:last-child {
-  border-bottom: 0;
-}
-
-.info-table--stack th,
-.info-table--stack td {
-  padding: 0;
-  border-bottom: 0;
-}
-
-/* Mobilde etiket ve değer yan yana; uzun değer etiketin yanında kendi içinde satır kaydırır */
-.info-table--stack td {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.info-table--stack td::before {
-  content: attr(data-label) ':';
-  flex-shrink: 0;
-  font-weight: var(--fw-semibold);
-}
-
-.member-compare__value {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  min-width: 0;
+.member-page .member-benefit__title {
+  margin: 0;
   color: var(--color-text);
-}
-
-.member-compare__value :deep(svg) {
-  flex-shrink: 0;
-  margin-top: 0.1em;
-  color: var(--color-success-text);
-}
-
-.member-compare__value--off {
-  color: var(--color-text-secondary);
-}
-
-.member-compare__value--off :deep(svg) {
-  color: var(--color-text-muted);
-}
-
-/* ---- Üyelik adımları ---- */
-.info-steps {
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: info-step;
-}
-
-.info-steps__item {
-  position: relative;
-  min-height: 2.5rem;
-  margin: 0;
-  padding-left: 3.5rem;
-  counter-increment: info-step;
-}
-
-.info-steps__item + .info-steps__item {
-  margin-top: var(--space-6);
-}
-
-.info-steps__item::before {
-  content: counter(info-step);
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: var(--color-primary-fill);
-  color: var(--color-text-inverse);
-  font-weight: var(--fw-bold);
-}
-
-.info-steps .info-steps__title {
-  margin: 0;
-  padding-top: var(--space-2);
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
 }
 
-.info-steps__text {
-  max-width: 46rem;
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
+.member-page .member-benefit__desc {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
 }
 
 @media (min-width: 720px) {
-  .info-page__section {
-    margin-top: var(--space-16);
+  .member-page__band {
+    gap: var(--space-16);
+    padding-block: var(--space-16);
   }
 
-  .member-page .member-page__section-title {
-    font-size: var(--fs-2xl);
+  .member-register,
+  .member-benefit {
+    padding: var(--space-8) var(--space-4);
   }
 
-  /* Kahraman: fotoğraf sağda dikey ortalı, küpler solda (başlık kutusunun üstünde) */
-  .member-hero-art__pill {
-    top: 50%;
-    right: -12em;
-    width: 66em;
-    height: 22em;
-    transform: translateY(-50%) rotate(-32deg);
+  /* Profilo 720–1199: sol 1fr / liste 2fr, toplam en çok 800px ve kart içinde ortalı */
+  .member-register__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-8);
+    align-items: center;
+    max-width: 50rem;
+    margin-inline: auto;
   }
 
-  .member-hero-art__cubes {
-    position: absolute;
-    top: 5em;
-    left: 6em;
-    display: flex;
-    gap: 0.75em;
+  .member-register__lead {
+    gap: var(--space-6);
   }
 
-  .member-hero-art .member-hero-art__photo {
-    top: 50%;
-    right: 4em;
-    left: auto;
-    width: 36em;
-    border-width: 0.625em;
-    transform: translateY(-50%);
+  /* Profilo S → M (≥720), ≥1200'de de M kalır: BaseButton'da bu geçiş yok (`responsive` 1200'de L'ye, `sm-md`
+     ancak 1200'de M'ye büyür) → size="sm" üzerine M ölçüleri */
+  .member-page .member-register__button {
+    --btn-height: 3rem;
+    --btn-padding-x: var(--space-6);
+    --btn-padding-y: var(--space-2);
+    --btn-gap: 0.375rem;
+    --btn-icon: 1.25rem;
+    --btn-border-width: 0.09375rem;
+
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
   }
 
-  /* Tablette eşit sütunlar: üyelik kutusu 720px'te de iki düğmeyi tek satırda taşır (3fr/2fr'de alt alta kırılıyordu) */
-  .member-intro {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-10);
-    margin-top: var(--space-16);
+  .member-page .member-register__list {
+    gap: var(--space-6);
   }
 
-  .member-cta {
-    padding: var(--space-8);
+  .member-register__check {
+    font-size: 1.5rem;
+  }
+
+  .member-register__text {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
   }
 
   .member-benefits {
+    gap: var(--space-8);
+  }
+
+  .member-page .member-benefits__title {
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+
+  .member-page .member-benefits__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .info-table--stack {
-    display: table;
-  }
-
-  .info-table--stack thead {
-    display: table-header-group;
-  }
-
-  .info-table--stack tbody {
-    display: table-row-group;
-  }
-
-  .info-table--stack tr {
-    display: table-row;
-    padding: 0;
-    border-bottom: 0;
-  }
-
-  .info-table--stack th,
-  .info-table--stack td {
-    display: table-cell;
-    margin-top: 0;
-    padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .info-table--stack td::before {
-    content: none;
-  }
-
-  .info-table--stack tbody tr:last-child > * {
-    border-bottom: 0;
   }
 }
 
 @media (min-width: 1200px) {
-  .info-page__section {
-    margin-top: var(--space-20);
+  .member-page .member-hero__text {
+    font-size: var(--fs-lg);
+    line-height: 1.75rem;
   }
 
-  .member-page .member-page__section-title {
-    font-size: var(--fs-3xl);
+  .member-page__band {
+    gap: var(--space-20);
+    padding-block: var(--space-20);
   }
 
-  .member-intro {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    margin-top: var(--space-20);
-    gap: var(--space-16);
+  .member-register,
+  .member-benefit {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .member-register__inner {
+    align-items: start;
+    max-width: none;
+  }
+
+  .member-page .member-register__title {
+    font-size: var(--fs-xl);
+    line-height: 2rem;
+  }
+
+  .member-page .member-register__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .member-benefits {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+
+  .member-page .member-benefits__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .member-page .member-benefits__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-6);
   }
 }

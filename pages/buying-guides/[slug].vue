@@ -1,31 +1,103 @@
 <script setup lang="ts">
 /**
- * /buying-guides/:slug — satın alma rehberi (info layout + `infoHero`; routeRules prerender → SSG, dev'de SSR).
+ * /buying-guides/:slug — satın alma rehberi (info layout; routeRules prerender → SSG, dev'de SSR).
  *
- * Yapı: InfoHero (rehber görseli + h1) → kırıntı (Ana Sayfa › Satın Alma Rehberleri › başlık) → okuma süresi,
- * güncelleme tarihi ve kategori bağlantısı → özet → [1200px+: içerik | yapışkan "Bu rehberde"] bölümler (h2,
- * paragraflar, kendi kabında yatay kayan tablo, ipucu kutusu, ilgili kategori/seri bağlantıları) → kontrol listesi →
- * "Bu rehberle ilgili ürünler" (ProductCarousel) → "Diğer rehberler" (GuideCard) → eğitim amaçlı içerik notu.
+ * Profilo'nun eski rehber şablonu (ör. /tr/one-cikanlar/camasir-makinesi-rehberi), kök yazı boyutu her genişlikte 16px
+ * (akışkan kök yok): 1050px ortalı sütun (dar ekranda genişliğin %97,27'si → 375: 5, 768: 10.5, 1024: 14px kenar);
+ * header'ın 102px (mobilde 50px) altında mavi h1 (25/32.5) → 30px sonra tam genişlik banner (2400×929 oranı; rehberin
+ * kendi bannerı yoksa "Satın Alma Rehberleri" bannerı) → giriş (h2 + `intro`) → 50px sonra gri düğme görünümlü
+ * içindekiler (GuideToc; Profilo'daki gibi çoğu rehberde görünür başlıksız — erişilebilir adı "Bu rehberde" —, yalnız
+ * `tocTitle` olan rehberlerde, ör. bulaşık makinesi ve ocak, mavi liste başlığıyla) → bölümler → kontrol listesi →
+ * "Bu rehberle ilgili ürünler" (ProductCarousel; yalnız kategorisi olan rehberlerde) → sayfa sonunda üç görselli
+ * bağlantı kartı (diğer rehberler) → 3'lü servis yönlendirme şeridi → footer.
+ * - Profilo eski şablonunda layout'un 4'lü bilgi kartları yoktur: `definePageMeta({ infoCards: false })`.
+ * - Bloklar (bölümler, kontrol listesi, ilgili ürünler, sayfa sonu kartları) Profilo'daki gibi her genişlikte 40px
+ *   arayla.
+ * - Sayfa sonu kartları (Profilo teaser'ı; görsel + 20/26 mavi başlık + 2 satır özet + turuncu "› Keşfedin"; her kartın
+ *   altında 30px): <600 alt alta (görsel tam genişlik, 20px sonra metin), 600–899 yatay kart (görsel solda yarım
+ *   genişlik), ≥900 üç sütun (1440: 3 × 330, 30px ara; görsel ve metin sütunun %1.389'u kadar kaydırılmış).
+ * - Servis şeridi (Müşteri Hizmetleri, Tüm Ürünler, Kampanyalar; 100×100 ikon + turuncu başlık + metin + "› Ayrıntılı
+ *   Bilgi"): <900 alt alta (üst/alt 20px, aralar 40px), ≥900 üç eşit yükseklikte sütun (üst/alt 40px); footer'a 40px.
+ * - Ek kırılımlar 600 / 900px Profilo eski şablonundandır (bu sayfaya özgü izinli kırılımlar).
+ * - Bölümler: mavi h2 (16/20.8 → ≥720 18/23.4, altında 30×2px turuncu çizgi), paragraf 16/24. Görselli bölüm Profilo'nun
+ *   metin + görsel satırıdır: ≥720 iki eşit sütun (ara min(30px, 2.734vw) → 1440: 510 + 30 + 510), görsel taraf
+ *   satırdan satıra değişir (ilki `firstMediaSide` tarafında — çamaşır makinesi rehberinde Profilo'daki gibi solda —,
+ *   yoksa sağda); <720 görsel üstte, 20px sonra metin. Tek görsel düz 16:9 resim; birden çok
+ *   görsel ince çerçeveli kaydırıcı (dikey iç boşluk 10 → sütun ≥430px'te 20px; 70×70 şeffaf önceki / sonraki okları,
+ *   döngülü; nokta yok). Tablo, ipuçları ve ilgili sayfa bağlantıları satırın altında tam genişliktedir (tablo kendi
+ *   kabında yatay kayar); görselsiz bölümde de aynı sırayla (başlık → paragraflar → tablo → ipuçları → bağlantılar).
+ * - Kırıntı, okuma süresi / tarih / kategori satırı, yapışkan yan içindekiler ve not kutusu Profilo'da olmadığı için yok.
  *
  * - Bilinmeyen slug → API 404 → fatal 404 hata sayfası (brand/[slug] deseni). Diğer hatalarda ErrorState + yeniden dene
- *   (noindex; kırıntıda rehber listesi bağlantılı kalır). Yeniden deneme başarılı olunca ilgili ürünler de çekilir.
- * - İlk render deterministik: okuma süresi ve tarih veriden gelir (`formatGuideDate` Date/Intl kullanmaz); içindekiler
- *   vurgusu (activeId) yalnız istemcide, onMounted içinde IntersectionObserver ile hesaplanır.
+ *   (noindex). Yeniden deneme başarılı olunca ilgili ürünler de çekilir.
+ * - İlk render deterministik: içindekiler vurgusu (activeId) yalnız istemcide, onMounted içinde IntersectionObserver
+ *   ile hesaplanır; kaydırıcılar ilk görselle başlar.
  * - İlgili ürünler yalnız istemcide çekilir (`server: false`): SSG çıktısına derleme anındaki fiyat/stok gömülmez.
- * - JSON-LD: Article + BreadcrumbList (useHead, anahtarlı script'ler).
+ *   `categorySlug: null` olan rehberde (davlumbaz, su sebili, televizyon, SSS) istek atılmaz, bölüm ve kategori
+ *   bağlantısı çizilmez.
+ * - JSON-LD: Article + BreadcrumbList (useHead, anahtarlı script'ler; görünür kırıntı yok).
  */
-import type { ApiResponse, BuyingGuide, BuyingGuideSummary, PaginatedResponse, ProductListMeta, ProductSummary } from '~/types'
+import type {
+  ApiResponse,
+  BuyingGuide,
+  BuyingGuideSummary,
+  GuideImage,
+  GuideSection,
+  PaginatedResponse,
+  ProductListMeta,
+  ProductSummary,
+} from '~/types'
 
-definePageMeta({ layout: 'info', infoHero: true })
+definePageMeta({ layout: 'info', infoCards: false })
 
 const RELATED_LIMIT = 8
-/** Rehber yüklenemediğinde (API hatası) başlık, kırıntının son öğesi ve sayfa başlığı */
+/** Rehber yüklenemediğinde (API hatası) başlık, JSON-LD kırıntısının son öğesi ve sayfa başlığı */
 const ERROR_TITLE = 'Satın Alma Rehberi'
+/** Giriş bölümünün başlığı (Profilo'daki slogan yerine özgün ifade) */
+const INTRO_TITLE = 'Size uygun seçim için öneriler'
+/** Kendi bannerı olmayan rehberlerde başlığın altındaki görsel: "Satın Alma Rehberleri" bannerı */
+const DEFAULT_BANNER: GuideImage = {
+  src: '/images/banners/hero-satin-alma-rehberleri.webp',
+  alt: 'Profilo ürünlerinden kolaj: ankastre fırın ve mikrodalga, çamaşır ve kurutma makinesi, buzdolabı, ocak, bulaşık makinesi ve “Oh be Profilo yapmış!” yazısı',
+  width: 1599,
+  height: 619,
+}
+const MEDIA_SIZES = '(min-width: 1200px) 510px, (min-width: 720px) 50vw, 100vw'
+/** Sayfa sonu kartı görselinin genişliği: ≥900 sütun (~325px), 600–899 kartın yarısı, <600 tam genişlik */
+const MORE_SIZES = '(min-width: 900px) 330px, (min-width: 600px) 50vw, 100vw'
+
+interface GuideServiceLink {
+  title: string
+  text: string
+  to: string
+  image: string
+}
+
+/** Profilo eski şablonunun servis yönlendirme şeridi (görseller gerçek sitedeki 100×100 ikonlar, metinler klona özgü) */
+const SERVICE_LINKS: readonly GuideServiceLink[] = [
+  {
+    title: 'Müşteri Hizmetleri',
+    text: 'Servis talebi, onarım takibi ve sık sorulan sorular için müşteri hizmetleri sayfamıza hemen göz atın.',
+    to: '/customer-service',
+    image: '/images/teasers/musteri-hizmetleri.webp',
+  },
+  {
+    title: 'Tüm Ürünler',
+    text: 'Tüm Profilo ürünlerini tek listede inceleyin ve karşılaştırın.',
+    to: '/products',
+    image: '/images/teasers/tum-urunler.webp',
+  },
+  {
+    title: 'Kampanyalar',
+    text: 'Güncel indirim ve fırsatları kampanyalar sayfasında bulun.',
+    to: '/campaigns',
+    image: '/images/teasers/kampanyalar.webp',
+  },
+]
 
 const api = useApi()
 const route = useRoute()
 const config = useRuntimeConfig()
-const catalog = useCatalogStore()
 
 const slug = computed(() => {
   const value = route.params.slug
@@ -52,8 +124,9 @@ const otherGuides = computed(() => pickOtherGuides(listData.value?.data ?? [], s
 // ---- İlgili ürünler (yalnız istemcide) ----
 // `immediate` bilinçli olarak açık (varsayılan): rehber ilk denemede yüklenemeyip "Tekrar dene" ile gelirse anahtar
 // değişir ve Nuxt yeni anahtarı yalnız immediate açıkken çeker (kapalıyken ürün iskeleti sonsuza dek kalıyordu).
-// Kategori henüz yokken istek atılmaz; null döner.
+// Kategori yokken (rehber henüz yüklenmedi ya da categorySlug null) istek atılmaz; null döner.
 const relatedCategory = computed(() => guide.value?.categorySlug ?? '')
+const hasCategory = computed(() => relatedCategory.value !== '')
 const {
   data: relatedData,
   status: relatedStatus,
@@ -77,20 +150,56 @@ const relatedErrorMessage = computed(() =>
 
 // ---- Türetilen görünüm verisi ----
 const toc = computed(() => (guide.value ? buildGuideToc(guide.value) : []))
-// Hata görünümünde de rehber listesi bağlantılı kalır; son öğe (geçerli sayfa) genel "Satın Alma Rehberi" olur
+// Yalnız BreadcrumbList JSON-LD için (görünür kırıntı yok); son öğe rehber başlığı
 const breadcrumb = computed(() => buildGuideBreadcrumb(guide.value ?? { title: ERROR_TITLE }))
-const readingTime = computed(() => (guide.value ? formatGuideReadingTime(guide.value.readingMinutes) : ''))
-const updatedText = computed(() => (guide.value ? formatGuideDate(guide.value.updatedAt) : ''))
-const category = computed(() => (guide.value ? catalog.categoryBySlug(guide.value.categorySlug) : null))
 const categoryPath = computed(() => `/category/${encodeURIComponent(relatedCategory.value)}`)
-
-function categoryLabel(categorySlug: string): string | undefined {
-  return catalog.categoryBySlug(categorySlug)?.name
-}
+const banner = computed<GuideImage>(() => guide.value?.banner ?? DEFAULT_BANNER)
+const introText = computed(() => guide.value?.intro ?? guide.value?.summary ?? '')
 
 /** Tablo genişliği: dar ekranda sütun başına ~7rem altına inmez → kendi kabında yatay kayar (sayfa taşmaz) */
 function tableMinWidth(columns: number): string {
   return `${Math.max(2, columns) * 7}rem`
+}
+
+// ---- Bölüm görselleri ----
+function sectionImages(section: GuideSection): GuideImage[] {
+  return section.images ?? []
+}
+
+/**
+ * Görselli bölümlerde görselin tarafı dönüşümlüdür: ilk görselli bölümde `firstMediaSide` tarafında (yoksa sağda),
+ * sonrakinde öbür tarafta ... Küme, görseli solda (başta) duran bölümlerin kimlikleridir.
+ */
+const mediaStartIds = computed(() => {
+  const ids = new Set<string>()
+  const startParity = guide.value?.firstMediaSide === 'start' ? 0 : 1
+  let count = 0
+  for (const section of guide.value?.sections ?? []) {
+    if (sectionImages(section).length === 0) continue
+    if (count % 2 === startParity) ids.add(section.id)
+    count += 1
+  }
+  return ids
+})
+
+/** 16:9 kareye yakın görseller doldurur; ürün çekimi gibi farklı oranlı görseller kırpılmadan sığdırılır */
+function imageFit(image: GuideImage): 'cover' | 'contain' {
+  const ratio = image.width / image.height
+  return ratio >= 1.6 && ratio <= 1.95 ? 'cover' : 'contain'
+}
+
+// Kaydırıcı konumları (bölüm kimliğine göre; ilk render'da hepsi ilk görsel)
+const slideIndexes = ref<Record<string, number>>({})
+
+function slideIndex(sectionId: string): number {
+  return slideIndexes.value[sectionId] ?? 0
+}
+
+function moveSlide(section: GuideSection, step: number): void {
+  const count = sectionImages(section).length
+  if (count < 2) return
+  const next = (slideIndex(section.id) + step + count) % count
+  slideIndexes.value = { ...slideIndexes.value, [section.id]: next }
 }
 
 // ---- İçindekiler vurgusu: okunan bölüm (yalnız istemci) ----
@@ -123,6 +232,7 @@ function observeSections(): void {
 onMounted(observeSections)
 watch(toc, () => {
   activeId.value = ''
+  slideIndexes.value = {}
   void nextTick(observeSections)
 })
 onBeforeUnmount(() => {
@@ -162,252 +272,384 @@ useHead(() => ({
 </script>
 
 <template>
-  <article v-if="guide" class="info-page guide-page">
-    <InfoHero
-      :title="guide.title"
-      :image="guide.image"
-      :image-alt="guide.imageAlt"
-      :image-width="guide.imageWidth"
-      :image-height="guide.imageHeight"
-    />
+  <article class="info-page guide-page" :class="{ 'guide-page--error': !guide }">
+    <template v-if="guide">
+      <header class="guide-page__header">
+        <h1 class="guide-page__title">{{ guide.title }}</h1>
+      </header>
 
-    <Breadcrumb :items="breadcrumb" class="info-page__breadcrumb" />
-
-    <div class="guide-page__intro">
-      <p class="guide-page__meta">
-        <span class="guide-page__meta-item">
-          <BaseIcon name="clock" :size="18" class="guide-page__meta-icon" />
-          <span>{{ readingTime }}</span>
-        </span>
-        <span class="guide-page__meta-item">
-          <BaseIcon name="calendar" :size="18" class="guide-page__meta-icon" />
-          <span>Güncelleme: <time :datetime="guide.updatedAt">{{ updatedText }}</time></span>
-        </span>
-        <span v-if="category" class="guide-page__meta-item">
-          <BaseIcon name="tag" :size="18" class="guide-page__meta-icon" />
-          <span>Kategori: <NuxtLink :to="categoryPath" class="guide-page__meta-link">{{ category.name }}</NuxtLink></span>
-        </span>
-      </p>
-      <p class="guide-page__lead">{{ guide.summary }}</p>
-    </div>
-
-    <div class="guide-page__layout">
-      <div class="guide-page__aside">
-        <GuideToc :items="toc" :active-id="activeId" placement="aside" class="guide-page__toc" />
-      </div>
-
-      <div class="guide-page__content">
-        <section
-          v-for="section in guide.sections"
-          :id="section.id"
-          :key="section.id"
-          class="guide-section"
-          :aria-labelledby="`${section.id}-baslik`"
-        >
-          <h2 :id="`${section.id}-baslik`" class="guide-section__title">{{ section.title }}</h2>
-          <p v-for="(paragraph, index) in section.paragraphs" :key="index" class="guide-section__text">{{ paragraph }}</p>
-
-          <div
-            v-if="section.table"
-            class="guide-table"
-            role="region"
-            :aria-labelledby="`${section.id}-tablo`"
-            tabindex="0"
-          >
-            <table class="guide-table__table" :style="{ '--guide-table-min': tableMinWidth(section.table.columns.length) }">
-              <caption :id="`${section.id}-tablo`" class="guide-table__caption">
-                <span class="guide-table__caption-text">{{ section.table.caption }}</span>
-              </caption>
-              <thead>
-                <tr>
-                  <th v-for="column in section.table.columns" :key="column" scope="col">{{ formatGuideTableCell(column) }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
-                  <template v-for="(cell, cellIndex) in row" :key="cellIndex">
-                    <th v-if="cellIndex === 0" scope="row">{{ formatGuideTableCell(cell) }}</th>
-                    <td v-else>{{ formatGuideTableCell(cell) }}</td>
-                  </template>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div v-if="section.tips && section.tips.length > 0" class="guide-tips">
-            <p class="guide-tips__title">
-              <BaseIcon name="info" :size="20" class="guide-tips__icon" />
-              <span>{{ section.tips.length > 1 ? 'İpuçları' : 'İpucu' }}</span>
-            </p>
-            <ul class="guide-tips__list">
-              <li v-for="(tip, tipIndex) in section.tips" :key="tipIndex" class="guide-tips__item">{{ tip }}</li>
-            </ul>
-          </div>
-
-          <div v-if="section.links && section.links.length > 0" class="guide-links">
-            <p :id="`${section.id}-baglantilar`" class="guide-links__label">İlgili sayfalar</p>
-            <ul class="guide-links__list" :aria-labelledby="`${section.id}-baglantilar`">
-              <li v-for="link in section.links" :key="link.to" class="guide-links__item">
-                <NuxtLink :to="link.to" class="guide-links__link">
-                  <span>{{ link.label }}</span>
-                  <BaseIcon name="chevron-right" :size="16" :stroke-width="2" />
-                </NuxtLink>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <section
-          v-if="guide.checklist.length > 0"
-          :id="GUIDE_CHECKLIST_ID"
-          class="guide-section guide-checklist"
-          aria-labelledby="guide-checklist-title"
-        >
-          <h2 id="guide-checklist-title" class="guide-section__title">{{ GUIDE_CHECKLIST_TITLE }}</h2>
-          <p class="guide-checklist__intro">Mağazaya gitmeden ya da siparişi onaylamadan önce bu soruları yanıtlayın:</p>
-          <ul class="guide-checklist__list">
-            <li v-for="(item, itemIndex) in guide.checklist" :key="itemIndex" class="guide-checklist__item">{{ item }}</li>
-          </ul>
-        </section>
-      </div>
-    </div>
-
-    <div :id="GUIDE_PRODUCTS_ID" class="guide-page__products">
-      <section v-if="relatedError" class="guide-page__block" aria-labelledby="guide-products-title">
-        <h2 id="guide-products-title" class="guide-page__block-title">Bu rehberle ilgili ürünler</h2>
-        <ErrorState title="Ürünler yüklenemedi" :message="relatedErrorMessage" @retry="refreshRelated()" />
-      </section>
-      <section
-        v-else-if="!relatedLoading && relatedProducts.length === 0"
-        class="guide-page__block"
-        aria-labelledby="guide-products-title"
-      >
-        <h2 id="guide-products-title" class="guide-page__block-title">Bu rehberle ilgili ürünler</h2>
-        <EmptyState
-          variant="plain"
-          title="Bu kategoride şu an listelenen ürün yok"
-          description="Diğer ürün gruplarımıza göz atabilirsiniz."
-          action-label="Tüm ürünler"
-          action-to="/products"
+      <div class="guide-page__banner">
+        <BaseImage
+          :src="banner.src"
+          :alt="banner.alt"
+          :width="banner.width"
+          :height="banner.height"
+          ratio="2400/929"
+          fit="cover"
+          loading="eager"
+          fetchpriority="high"
+          sizes="100vw"
+          class="guide-page__banner-image"
         />
-      </section>
-      <ProductCarousel
-        v-else
-        title="Bu rehberle ilgili ürünler"
-        :products="relatedProducts"
-        :loading="relatedLoading"
-        :link-to="categoryPath"
-        link-label="Tümünü gör"
-      />
-    </div>
+      </div>
 
-    <section v-if="otherGuides.length > 0" :id="GUIDE_OTHERS_ID" class="guide-page__block" aria-labelledby="guide-others-title">
-      <h2 id="guide-others-title" class="guide-page__block-title">Diğer rehberler</h2>
-      <ul class="guide-grid">
-        <li v-for="item in otherGuides" :key="item.slug" class="guide-grid__item">
-          <GuideCard :guide="item" :heading-level="3" :category-label="categoryLabel(item.categorySlug)" />
+      <div class="guide-page__inner">
+        <section class="guide-page__intro" aria-labelledby="guide-intro-title">
+          <h2 id="guide-intro-title" class="guide-page__heading">{{ INTRO_TITLE }}</h2>
+          <p class="guide-section__text guide-page__lead">{{ introText }}</p>
+        </section>
+
+        <GuideToc
+          :items="toc"
+          :active-id="activeId"
+          :title="guide.tocTitle"
+          :show-title="guide.tocTitle !== undefined"
+          class="guide-page__toc"
+        />
+
+        <div class="guide-page__content">
+          <section
+            v-for="section in guide.sections"
+            :id="section.id"
+            :key="section.id"
+            class="guide-section"
+            :class="{
+              'guide-section--media': sectionImages(section).length > 0,
+              'guide-section--media-start': mediaStartIds.has(section.id),
+            }"
+            :aria-labelledby="`${section.id}-baslik`"
+          >
+            <div class="guide-section__body">
+              <h2 :id="`${section.id}-baslik`" class="guide-section__title">{{ section.title }}</h2>
+              <p v-for="(paragraph, index) in section.paragraphs" :key="index" class="guide-section__text">
+                {{ paragraph }}
+              </p>
+            </div>
+
+            <!-- Profilo metin + görsel satırı: tek görsel düz, birden çok görsel kaydırıcı -->
+            <div v-if="sectionImages(section).length === 1" class="guide-section__media">
+              <BaseImage
+                v-for="image in sectionImages(section)"
+                :key="image.src"
+                :src="image.src"
+                :alt="image.alt"
+                :width="image.width"
+                :height="image.height"
+                ratio="16/9"
+                :fit="imageFit(image)"
+                :sizes="MEDIA_SIZES"
+                class="guide-section__image"
+              />
+            </div>
+            <div v-else-if="sectionImages(section).length > 1" class="guide-section__media">
+              <div
+                class="guide-slider"
+                role="region"
+                aria-roledescription="carousel"
+                :aria-label="`${section.title}: görseller`"
+                :data-testid="`guide-slider-${section.id}`"
+              >
+                <div class="guide-slider__viewport">
+                  <ul class="guide-slider__track" :style="{ transform: `translateX(-${slideIndex(section.id) * 100}%)` }">
+                    <li
+                      v-for="(image, imageIndex) in sectionImages(section)"
+                      :key="image.src"
+                      class="guide-slider__slide"
+                      role="group"
+                      aria-roledescription="slide"
+                      :aria-label="`${imageIndex + 1} / ${sectionImages(section).length}`"
+                      :aria-hidden="imageIndex === slideIndex(section.id) ? undefined : 'true'"
+                    >
+                      <BaseImage
+                        :src="image.src"
+                        :alt="image.alt"
+                        :width="image.width"
+                        :height="image.height"
+                        ratio="16/9"
+                        :fit="imageFit(image)"
+                        :sizes="MEDIA_SIZES"
+                        class="guide-section__image"
+                      />
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  class="guide-slider__arrow guide-slider__arrow--prev"
+                  aria-label="Önceki görsel"
+                  @click="moveSlide(section, -1)"
+                >
+                  <BaseIcon name="chevron-left-long" :size="40" :stroke-width="1" />
+                </button>
+                <button
+                  type="button"
+                  class="guide-slider__arrow guide-slider__arrow--next"
+                  aria-label="Sonraki görsel"
+                  @click="moveSlide(section, 1)"
+                >
+                  <BaseIcon name="chevron-right-long" :size="40" :stroke-width="1" />
+                </button>
+                <p class="visually-hidden" aria-live="polite" aria-atomic="true">
+                  Görsel {{ slideIndex(section.id) + 1 }} / {{ sectionImages(section).length }}
+                </p>
+              </div>
+            </div>
+
+            <div
+              v-if="section.table"
+              class="guide-table"
+              role="region"
+              :aria-labelledby="`${section.id}-tablo`"
+              tabindex="0"
+            >
+              <table class="guide-table__table" :style="{ '--guide-table-min': tableMinWidth(section.table.columns.length) }">
+                <caption :id="`${section.id}-tablo`" class="guide-table__caption">
+                  <span class="guide-table__caption-text">{{ section.table.caption }}</span>
+                </caption>
+                <thead>
+                  <tr>
+                    <th v-for="column in section.table.columns" :key="column" scope="col">{{ formatGuideTableCell(column) }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, rowIndex) in section.table.rows" :key="rowIndex">
+                    <template v-for="(cell, cellIndex) in row" :key="cellIndex">
+                      <th v-if="cellIndex === 0" scope="row">{{ formatGuideTableCell(cell) }}</th>
+                      <td v-else>{{ formatGuideTableCell(cell) }}</td>
+                    </template>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-if="section.tips && section.tips.length > 0" class="guide-tips">
+              <h3 class="guide-tips__title">{{ section.tips.length > 1 ? 'İpuçları' : 'İpucu' }}</h3>
+              <ul class="guide-tips__list">
+                <li v-for="(tip, tipIndex) in section.tips" :key="tipIndex" class="guide-tips__item">{{ tip }}</li>
+              </ul>
+            </div>
+
+            <div v-if="section.links && section.links.length > 0" class="guide-links">
+              <p :id="`${section.id}-baglantilar`" class="guide-links__label">İlgili sayfalar</p>
+              <ul class="guide-links__list" :aria-labelledby="`${section.id}-baglantilar`">
+                <li v-for="link in section.links" :key="link.to" class="guide-links__item">
+                  <NuxtLink :to="link.to" class="guide-links__link">{{ link.label }}</NuxtLink>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section
+            v-if="guide.checklist.length > 0"
+            :id="GUIDE_CHECKLIST_ID"
+            class="guide-section guide-checklist"
+            aria-labelledby="guide-checklist-title"
+          >
+            <h2 id="guide-checklist-title" class="guide-section__title">{{ GUIDE_CHECKLIST_TITLE }}</h2>
+            <p class="guide-section__text">Mağazaya gitmeden ya da siparişi onaylamadan önce bu soruları yanıtlayın:</p>
+            <ul class="guide-checklist__list">
+              <li v-for="(item, itemIndex) in guide.checklist" :key="itemIndex" class="guide-checklist__item">{{ item }}</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <!-- Kategorisi olmayan rehberde (categorySlug: null) ilgili ürünler ve kategori bağlantısı yok -->
+      <div v-if="hasCategory" :id="GUIDE_PRODUCTS_ID" class="guide-page__products">
+        <section v-if="relatedError" class="guide-page__block" aria-labelledby="guide-products-title">
+          <h2 id="guide-products-title" class="guide-page__block-title">Bu rehberle ilgili ürünler</h2>
+          <ErrorState title="Ürünler yüklenemedi" :message="relatedErrorMessage" @retry="refreshRelated()" />
+        </section>
+        <section
+          v-else-if="!relatedLoading && relatedProducts.length === 0"
+          class="guide-page__block"
+          aria-labelledby="guide-products-title"
+        >
+          <h2 id="guide-products-title" class="guide-page__block-title">Bu rehberle ilgili ürünler</h2>
+          <EmptyState
+            variant="plain"
+            title="Bu kategoride şu an listelenen ürün yok"
+            description="Diğer ürün gruplarımıza göz atabilirsiniz."
+            action-label="Tüm ürünler"
+            action-to="/products"
+          />
+        </section>
+        <ProductCarousel
+          v-else
+          title="Bu rehberle ilgili ürünler"
+          :products="relatedProducts"
+          :loading="relatedLoading"
+          :link-to="categoryPath"
+          link-label="Tümünü gör"
+        />
+      </div>
+
+      <!-- Profilo: sayfa sonunda üç görselli bağlantı kartı (aksesuarlar, bakım, SSS) — klonda diğer rehberler.
+           Kartın adı başlığı, açıklaması özeti; "Keşfedin" yalnız görseldir (bağlantının kendisi kartın tamamı). -->
+      <section v-if="otherGuides.length > 0" :id="GUIDE_OTHERS_ID" class="guide-more" aria-labelledby="guide-others-title">
+        <h2 id="guide-others-title" class="visually-hidden">Diğer rehberler</h2>
+        <ul class="guide-more__list">
+          <li v-for="item in otherGuides" :key="item.slug" class="guide-more__item">
+            <NuxtLink
+              :to="guidePath(item.slug)"
+              class="guide-more__link"
+              :aria-labelledby="`guide-more-${item.slug}`"
+              :aria-describedby="`guide-more-${item.slug}-text`"
+            >
+              <div class="guide-more__media">
+                <BaseImage
+                  :src="item.image"
+                  alt=""
+                  :width="item.imageWidth"
+                  :height="item.imageHeight"
+                  ratio="16/9"
+                  fit="cover"
+                  :sizes="MORE_SIZES"
+                  class="guide-more__image"
+                />
+              </div>
+              <div class="guide-more__body">
+                <h3 :id="`guide-more-${item.slug}`" class="guide-more__title">{{ item.title }}</h3>
+                <p :id="`guide-more-${item.slug}-text`" class="guide-more__text">{{ item.summary }}</p>
+                <span class="guide-more__cta" aria-hidden="true">
+                  <BaseIcon name="chevron-right" :size="10" />
+                  <span>Keşfedin</span>
+                </span>
+              </div>
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+    </template>
+
+    <template v-else>
+      <header class="guide-page__header">
+        <h1 class="guide-page__title">{{ ERROR_TITLE }}</h1>
+      </header>
+      <div class="guide-page__inner">
+        <ErrorState title="Rehber yüklenemedi" :message="errorMessage" @retry="refresh()" />
+      </div>
+    </template>
+
+    <!-- Profilo eski şablonu: footer'dan önce 3'lü servis yönlendirme şeridi (layout'un bilgi kartları yerine) -->
+    <section class="guide-service" aria-labelledby="guide-service-title">
+      <h2 id="guide-service-title" class="visually-hidden">Size nasıl yardımcı olabiliriz?</h2>
+      <ul class="guide-service__list">
+        <li v-for="link in SERVICE_LINKS" :key="link.to" class="guide-service__item">
+          <BaseImage :src="link.image" alt="" :width="100" :height="100" fit="contain" class="guide-service__image" />
+          <div class="guide-service__body">
+            <h3 class="guide-service__title">{{ link.title }}</h3>
+            <p class="guide-service__text">{{ link.text }}</p>
+            <NuxtLink :to="link.to" class="guide-service__link">
+              <BaseIcon name="chevron-right" :size="10" />
+              <span>Ayrıntılı Bilgi<span class="visually-hidden">: {{ link.title }}</span></span>
+            </NuxtLink>
+          </div>
         </li>
       </ul>
-      <p class="guide-page__all">
-        <NuxtLink :to="GUIDES_PATH" class="guide-page__all-link">
-          <span>Tüm satın alma rehberleri</span>
-          <BaseIcon name="chevron-right" :size="18" :stroke-width="2" />
-        </NuxtLink>
-      </p>
     </section>
-
-    <AlertBox :live="false" variant="info" title="Eğitim amaçlı örnek içerik" class="guide-page__note">
-      <p>
-        Bu rehber, eğitim amaçlı hazırlanan bir klon sitenin özgün örnek içeriğidir. Sayısal değerler sitenin
-        kataloğundaki ürünlere dayanır; kurulum ve kullanım ayrıntılarında ürünün kendi kılavuzunu esas alın.
-      </p>
-    </AlertBox>
-  </article>
-
-  <article v-else class="info-page guide-page guide-page--error">
-    <Breadcrumb :items="breadcrumb" class="info-page__breadcrumb" />
-    <h1 class="guide-page__error-title">{{ ERROR_TITLE }}</h1>
-    <ErrorState title="Rehber yüklenemedi" :message="errorMessage" @retry="refresh()" />
   </article>
 </template>
 
 <style scoped>
-/* ---- Ortak bilgi sayfası parçaları (info layout .prose alanı içinde) ---- */
-.info-page {
+/*
+ * Profilo eski rehber şablonu: içerik layout kabının kenar boşluğunu yok sayar (negatif kenar), bloklar
+ * min(1050px, %97,27) genişlikte ortalanır → kenar 375: 5, 768: 10.5, 1024: 14, 1440: 195, 2560: 755px.
+ */
+.guide-page {
   min-width: 0;
+  margin-inline: calc(-1 * var(--container-wide-pad));
 }
 
-.info-page__breadcrumb {
-  margin-top: var(--space-4);
+.guide-page__header,
+.guide-page__inner,
+.guide-page__products,
+.guide-more,
+.guide-service {
+  width: min(65.625rem, 97.27%);
+  margin-inline: auto;
 }
 
-.info-page__breadcrumb :deep(.breadcrumb__list) {
+/* ---- Başlık: header'ın 50px (≥720 102px) altında mavi h1 25/32.5; layout'un üst boşluğu (48 / 64 / 80px) düşülür ---- */
+.guide-page__header {
+  margin-top: calc(3.125rem - var(--info-section-space, 3rem));
+}
+
+.guide-page .guide-page__title {
   margin: 0;
-  padding-left: 0;
+  color: var(--color-brand);
+  font-size: 1.5625rem;
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.info-page__breadcrumb :deep(.breadcrumb__item) {
-  margin-top: 0;
+.guide-page__banner {
+  position: relative;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  margin-top: 1.875rem;
 }
 
-.info-page__breadcrumb :deep(a) {
-  text-decoration: none;
+.guide-page__banner-image {
+  display: block;
+  width: 100%;
 }
 
-/* ---- Giriş: okuma süresi, tarih, kategori + özet ---- */
-.guide-page__intro {
-  max-width: 48rem;
-  margin-top: var(--space-6);
-}
-
-.guide-page__meta {
+/* ---- Gövde: bannerdan 20px (≥720 40px) sonra giriş → içindekiler → bölümler (aralar 40px) ---- */
+.guide-page__inner {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
+  flex-direction: column;
+  gap: 2.5rem;
+  margin-top: 1.25rem;
 }
 
-.guide-page__meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.guide-page__meta-icon {
-  flex-shrink: 0;
-  color: var(--color-primary);
-}
-
-.guide-page__meta time {
-  color: var(--color-text);
-  font-weight: var(--fw-semibold);
-}
-
-.guide-page__meta .guide-page__meta-link {
-  font-weight: var(--fw-semibold);
-  text-underline-offset: 0.2em;
-}
-
-.guide-page .guide-page__lead {
-  margin: var(--space-4) 0 0;
-  color: var(--color-text);
-  font-size: var(--fs-lg);
-  line-height: var(--lh-normal);
-}
-
-/* ---- İçerik + içindekiler ---- */
-.guide-page__layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-  margin-top: var(--space-8);
+/* İçindekiler girişin 50px altında (sütun aralığı 40 + 10px), bölümlerden 40px önce (Profilo) */
+.guide-page__toc {
+  margin-top: 0.625rem;
 }
 
 .guide-page__content {
   min-width: 0;
+}
+
+/* ---- Başlıklar: mavi, altında 30×2px turuncu çizgi (Profilo h2::after) ---- */
+.guide-page :is(.guide-page__heading, .guide-section__title) {
+  position: relative;
+  margin: 0 0 1.25rem;
+  color: var(--color-brand);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+
+.guide-page :is(.guide-page__heading, .guide-section__title)::after {
+  content: '';
+  position: absolute;
+  bottom: -0.625rem;
+  left: 0;
+  width: 1.875rem;
+  height: 2px;
+  background: var(--color-primary);
+}
+
+/* Giriş başlığı 20/26 → 22/28.6; bölüm başlığı 16/20.8 → 18/23.4 */
+.guide-page .guide-page__heading {
+  font-size: var(--fs-lg);
+}
+
+.guide-page .guide-section__title {
+  font-size: var(--fs-md);
+}
+
+.guide-page .guide-section__text {
+  margin: 0 0 0.625rem;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+}
+
+.guide-page .guide-page__lead {
+  margin: 0;
 }
 
 /* ---- Bölümler ---- */
@@ -417,47 +659,136 @@ useHead(() => ({
 }
 
 .guide-section + .guide-section {
-  margin-top: var(--space-10);
+  margin-top: 2.5rem;
 }
 
-.guide-page .guide-section__title {
+.guide-section__body {
+  min-width: 0;
+}
+
+.guide-section__body > :last-child {
+  margin-bottom: 0;
+}
+
+/* Görselli bölüm: <720 görsel üstte, 20px sonra metin; tablo, ipuçları ve bağlantılar ardından (aralar 20px) */
+.guide-section--media {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.guide-section--media .guide-section__media {
+  order: -1;
+}
+
+.guide-section--media > :is(.guide-table, .guide-tips, .guide-links) {
+  margin-top: 0;
+}
+
+.guide-section__media {
+  min-width: 0;
+  /* cqi birimi için: kaydırıcının dikey iç boşluğu sütun genişliğine bağlıdır */
+  container-type: inline-size;
+}
+
+.guide-section__image {
+  display: block;
+  width: 100%;
+}
+
+/* ---- Kaydırıcı: 1px açık gri çerçeve, dikey iç boşluk 10px (sütun ≥ 430px → 20px), oklar görselin üstünde ---- */
+.guide-slider {
+  position: relative;
+  padding-block: clamp(0.625rem, 100cqi - 26.25rem, 1.25rem);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.guide-slider__viewport {
+  overflow: hidden;
+}
+
+.guide-page .guide-slider__track {
+  display: flex;
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  padding: 0;
+  list-style: none;
+  transition: transform 0.4s ease;
 }
 
-.guide-page .guide-section__text {
-  max-width: 46rem;
-  margin: var(--space-3) 0 0;
+.guide-page .guide-slider__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
 }
 
-/* ---- Tablo: kendi kabında yatay kayar ---- */
+.guide-slider__arrow {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.375rem;
+  height: 4.375rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-brand);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color var(--transition-fast);
+}
+
+.guide-slider__arrow--prev {
+  left: 1.5625rem;
+}
+
+.guide-slider__arrow--next {
+  right: 1.5625rem;
+}
+
+@media (hover: hover) {
+  .guide-slider__arrow:hover {
+    color: var(--color-brand-dark);
+  }
+}
+
+.guide-slider__arrow:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---- Tablo: kendi kabında yatay kayar; sade ince çizgiler ---- */
 .guide-table {
   /* cqi birimi için: başlık metni kabın görünen genişliğinde kırılır */
   container-type: inline-size;
   max-width: 100%;
-  margin-top: var(--space-5);
+  margin-top: 1.25rem;
   overflow-x: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
   overscroll-behavior-x: contain;
+}
+
+.guide-table:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .guide-table__table {
   width: 100%;
   min-width: var(--guide-table-min, 0);
   border-collapse: collapse;
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
 }
 
 .guide-table__caption {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text);
+  padding: 0 0 0.625rem;
+  color: var(--color-brand);
+  font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
+  line-height: 1.3;
   text-align: left;
   caption-side: top;
 }
@@ -465,177 +796,96 @@ useHead(() => ({
 /* Dar ekranda tablo yana kayarken başlık kesilmesin: görünen alanda kalır ve kap genişliğinde satır kırar */
 .guide-table__caption-text {
   position: sticky;
-  left: var(--space-4);
+  left: 0;
   display: inline-block;
-  max-width: calc(100cqi - 2 * var(--space-4));
+  max-width: 100cqi;
 }
 
 .guide-table th,
 .guide-table td {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border-soft);
   text-align: left;
   vertical-align: top;
 }
 
-.guide-table thead th {
-  background: var(--color-surface-alt);
-  font-weight: var(--fw-semibold);
-}
-
+.guide-table thead th,
 .guide-table tbody th {
-  font-weight: var(--fw-semibold);
-}
-
-.guide-table tbody tr:last-child > th,
-.guide-table tbody tr:last-child > td {
-  border-bottom: 0;
-}
-
-/* ---- İpucu kutusu ---- */
-.guide-tips {
-  max-width: 46rem;
-  margin-top: var(--space-5);
-  padding: var(--space-4) var(--space-5);
-  border-left: 4px solid var(--color-primary);
-  border-radius: var(--radius-sm);
-  background: var(--color-primary-soft);
-}
-
-.guide-tips .guide-tips__title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--color-text);
   font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
 }
 
-.guide-tips__icon {
-  flex-shrink: 0;
-  color: var(--color-primary-strong);
+/* ---- İpuçları ve ilgili sayfalar (16 → 18px mavi, düz liste) ---- */
+.guide-tips,
+.guide-links {
+  margin-top: 1.25rem;
 }
 
-.guide-tips .guide-tips__list {
-  margin: var(--space-2) 0 0;
+.guide-page .guide-tips__title,
+.guide-page .guide-links__label {
+  margin: 0 0 0.625rem;
+  color: var(--color-brand);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+
+.guide-page :is(.guide-tips__list, .guide-checklist__list) {
+  margin: 0;
   padding-left: var(--space-5);
   list-style: disc;
 }
 
-.guide-tips .guide-tips__item {
+.guide-page :is(.guide-tips__item, .guide-checklist__item) {
   margin: 0;
-  line-height: var(--lh-normal);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
 }
 
-.guide-tips .guide-tips__item + .guide-tips__item {
-  margin-top: var(--space-2);
+.guide-page :is(.guide-tips__item, .guide-checklist__item) + :is(.guide-tips__item, .guide-checklist__item) {
+  margin-top: 0.3125rem;
 }
 
-/* ---- İlgili sayfa bağlantıları ---- */
-.guide-links {
-  margin-top: var(--space-5);
-}
-
-.guide-links .guide-links__label {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-}
-
-.guide-links .guide-links__list {
+.guide-page .guide-links__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  margin: var(--space-2) 0 0;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.guide-links .guide-links__item {
+.guide-page .guide-links__item {
   margin: 0;
 }
 
-.guide-links .guide-links__link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 2.75rem;
-  padding: 0 var(--space-3) 0 var(--space-4);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
+.guide-page .guide-links__link {
   color: var(--color-brand);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-  text-decoration: none;
-  transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 @media (hover: hover) {
-  .guide-links .guide-links__link:hover {
-    border-color: var(--color-brand);
-    background: var(--color-surface-alt);
+  .guide-page .guide-links__link:hover {
+    color: var(--color-brand-dark);
   }
 }
 
-/* ---- Kontrol listesi ---- */
-.guide-page .guide-checklist {
-  margin-top: var(--space-12);
-  padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-}
-
-.guide-page .guide-checklist__intro {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-}
-
-.guide-checklist .guide-checklist__list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3) var(--space-8);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.guide-checklist .guide-checklist__item {
-  position: relative;
-  margin: 0;
-  padding-left: var(--space-8);
-  line-height: var(--lh-normal);
-}
-
-/* Turuncu onay işareti (Profilo Dünyası sayfasındaki liste deseni) */
-.guide-checklist__item::before {
-  position: absolute;
-  top: 0.4em;
-  left: var(--space-1);
-  width: 0.875rem;
-  height: 0.5rem;
-  border-bottom: 2px solid var(--color-primary);
-  border-left: 2px solid var(--color-primary);
-  content: '';
-  transform: rotate(-45deg);
-}
-
-/* ---- Alt bloklar: ilgili ürünler, diğer rehberler ---- */
-.guide-page__products,
-.guide-page__block {
-  margin-top: var(--space-12);
+/* ---- İlgili ürünler (hata / boş durum bölümleri bu kabın içinde; Profilo'da yok) — bloklar arası 40px, Profilo'nun
+   bölüm ritmi ---- */
+.guide-page__products {
+  margin-top: var(--space-10);
   scroll-margin-top: var(--space-4);
 }
 
 .guide-page .guide-page__block-title {
   margin: 0 0 var(--space-4);
-  font-size: var(--fs-xl);
+  color: var(--color-brand);
+  font-size: var(--fs-lg);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1.3;
 }
 
 /* .prose (info layout) liste/başlık/bağlantı kuralları ürün kartlarına sızmasın */
@@ -661,109 +911,297 @@ useHead(() => ({
   margin-bottom: 0;
 }
 
-.guide-grid {
+/* ---- Sayfa sonu kartları (Profilo teaser'ı): son bloktan 40px (Profilo'da her genişlikte); her kartın altında 30px
+   (son kartla servis şeridi arası da) ---- */
+.guide-more {
+  margin-top: var(--space-10);
+}
+
+.guide-more__list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8) var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.guide-grid > .guide-grid__item {
-  min-width: 0;
-  margin: 0;
+.guide-more .guide-more__item {
+  margin: 0 0 1.875rem;
 }
 
-.guide-page .guide-page__all {
-  margin: var(--space-6) 0 0;
-}
-
-.guide-page__all .guide-page__all-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 2.75rem;
-  font-weight: var(--fw-semibold);
+/* <600: görsel tam genişlik, 20px sonra metin */
+.guide-more__link {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-brand);
   text-decoration: none;
 }
 
+.guide-more__media {
+  min-width: 0;
+  margin-bottom: 1.25rem;
+}
+
+.guide-more__image {
+  display: block;
+  width: 100%;
+}
+
+.guide-more__body {
+  min-width: 0;
+}
+
+/* Profilo: mavi 20/26 başlık → 20px → 16/24 metin (2 satır) → 10px → turuncu "› Keşfedin" (25px) → 10px */
+.guide-more .guide-more__title {
+  margin: 0 0 1.25rem;
+  color: inherit;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+
+.guide-more .guide-more__text {
+  display: -webkit-box;
+  margin: 0 0 0.625rem;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.guide-more__cta {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 1.5625rem;
+  margin-bottom: 0.625rem;
+  color: var(--color-primary-strong);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  transition: color var(--transition-profilo);
+}
+
 @media (hover: hover) {
-  .guide-page__all .guide-page__all-link:hover {
+  .guide-more__link:hover .guide-more__title {
+    color: var(--color-brand-dark);
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+  }
+
+  .guide-more__link:hover .guide-more__cta {
+    color: var(--color-primary-dark);
   }
 }
 
-.guide-page__note {
-  margin-top: var(--space-12);
+.guide-more__link:active .guide-more__cta {
+  color: var(--color-primary-pressed);
 }
 
-/* ---- Hata durumu (görsel yok → başlık header'ın altına yapışmasın) ---- */
-.guide-page--error {
-  padding-top: var(--space-6);
+.guide-more__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-.guide-page--error .guide-page__error-title {
-  margin: var(--space-6) 0 var(--space-6);
-  font-size: var(--fs-3xl);
-  line-height: var(--lh-tight);
+/* ---- Servis yönlendirme şeridi (Profilo eski şablon): <900 alt alta, üst/alt 20px, aralar 40px; footer'a 40px ---- */
+.guide-service {
+  margin-top: var(--space-10);
+  margin-bottom: 2.5rem;
+  padding-block: 1.25rem;
+}
+
+.guide-more + .guide-service {
+  margin-top: 0;
+}
+
+.guide-service__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 100×100 ikon + 15px + metin; kısa metinli kutu en az ikon + 15px yüksekliğinde (Profilo) */
+.guide-service .guide-service__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9375rem;
+  min-height: 7.1875rem;
+  margin: 0;
+}
+
+.guide-service__image {
+  flex-shrink: 0;
+  width: 6.25rem;
+  height: 6.25rem;
+  object-fit: contain;
+}
+
+.guide-service__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  min-width: 0;
+}
+
+/* Profilo: turuncu 16/20.8 600 başlık, 20px sonra 16/25.6 metin */
+.guide-service .guide-service__title {
+  margin: 0;
+  color: var(--color-primary-strong);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  line-height: 1.3;
+}
+
+.guide-service .guide-service__text {
+  margin: 1.25rem 0 0;
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+/* Metin → bağlantı 10px, altında 10px: dikey iç boşlukla dokunma alanı 44px; ok 10px, etiket 15px içeriden.
+   Eşit yükseklikli sütunlarda (≥900) bağlantılar kutunun altında hizalanır. */
+.guide-service .guide-service__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin-top: auto;
+  padding-block: 0.625rem;
+  color: var(--color-primary-strong);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+  text-decoration: none;
+  transition: color var(--transition-profilo);
+}
+
+@media (hover: hover) {
+  .guide-service .guide-service__link:hover {
+    color: var(--color-primary-dark);
+    text-decoration: underline;
+  }
+}
+
+.guide-service .guide-service__link:active {
+  color: var(--color-primary-pressed);
+}
+
+.guide-service__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 600–899: yatay kart — görsel solda yarım genişlik (sağında kartın %1.389'u boşluk), metin sağda (solunda aynı boşluk) */
+@media (min-width: 600px) {
+  .guide-more__link {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .guide-more__media {
+    flex: 0 0 50%;
+    padding-right: 1.389%;
+  }
+
+  .guide-more__body {
+    flex: 0 0 50%;
+    padding-left: 1.389%;
+  }
 }
 
 @media (min-width: 720px) {
-  .guide-section + .guide-section {
-    margin-top: var(--space-12);
+  .guide-page__header {
+    margin-top: calc(6.375rem - var(--info-section-space, 4rem));
+  }
+
+  .guide-page__inner {
+    margin-top: 2.5rem;
+  }
+
+  .guide-page .guide-page__heading,
+  .guide-page .guide-page__block-title {
+    font-size: 1.375rem;
   }
 
   .guide-page .guide-section__title,
-  .guide-page .guide-page__block-title {
-    font-size: var(--fs-2xl);
+  .guide-table__caption,
+  .guide-page .guide-tips__title,
+  .guide-page .guide-links__label {
+    font-size: 1.125rem;
   }
 
-  .guide-page .guide-checklist {
-    padding: var(--space-8);
-  }
-
-  .guide-checklist .guide-checklist__list {
+  /* Görselli bölüm: iki eşit sütun (ara 2 × min(15px, 1.367vw)); görsel sağda, --media-start'ta solda;
+     tablo, ipuçları ve bağlantılar satırın altında iki sütunu kaplar */
+  .guide-section--media {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: min(1.875rem, 2.734vw);
+    row-gap: 1.25rem;
+    align-items: start;
   }
 
-  .guide-page__products,
-  .guide-page__block {
-    margin-top: var(--space-16);
-  }
-
-  .guide-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1200px) {
-  /* İçerik solda, içindekiler sağda yapışkan yan sütunda */
-  .guide-page__layout {
-    grid-template-columns: minmax(0, 1fr) 18.5rem;
-    column-gap: var(--space-16);
-    margin-top: var(--space-10);
-  }
-
-  .guide-page__aside {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .guide-page__content {
+  .guide-section--media .guide-section__body {
     grid-row: 1;
     grid-column: 1;
   }
 
-  .guide-page__toc {
-    position: sticky;
-    top: calc(var(--header-height-compact) + var(--space-6));
+  .guide-section--media .guide-section__media {
+    grid-row: 1;
+    grid-column: 2;
+    order: 0;
   }
 
-  .guide-grid {
+  .guide-section--media-start .guide-section__body {
+    grid-column: 2;
+  }
+
+  .guide-section--media-start .guide-section__media {
+    grid-column: 1;
+  }
+
+  .guide-section--media > :is(.guide-table, .guide-tips, .guide-links) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ≥900 (Profilo eski şablon): kartlar ve servis şeridi üç sütun — ara kabın %2.856'sı (1440: 30px, 1024: 28.4px);
+   kartta görsel sağdan, metin soldan sütunun %1.389'u kadar içeride */
+@media (min-width: 900px) {
+  .guide-more__list,
+  .guide-service__list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-10) var(--space-8);
+    column-gap: 2.856%;
+  }
+
+  .guide-more__link {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .guide-more__media,
+  .guide-more__body {
+    flex: none;
+  }
+
+  /* Profilo 900–1199'da sütun daraldığı için metin 3 satır */
+  .guide-more .guide-more__text {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .guide-service {
+    padding-block: 2.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .guide-more .guide-more__text {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 }
 </style>

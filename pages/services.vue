@@ -2,709 +2,564 @@
 /**
  * /services — Servis Hizmetlerimiz (info layout + `infoHero`; routeRules prerender → SSG, dev'de SSR).
  *
- * Statik içerik + istemcide çalışan servis talebi formu (ServiceRequestForm → POST /api/service-requests; SİMÜLASYON).
- * Bölümler: kahraman alanı (token renkleriyle çizilmiş dekoratif sahne: mavi kapsül + servis karoları), giriş ve
- * hızlı eylemler, 6 hizmet kartı (InfoCard), "Nasıl işler?" 4 adım, talep formu + takip/destek paneli, sık sorulanlar.
- * Kurulum / onarım / bakım kartları `?type=` ile formdaki talep türünü önceden seçer. Sayfa sonu bilgi kartlarını info
- * layout'u çizer. Gerçek telefon/adres yoktur: telefon CUSTOMER_SERVICE_PHONE (kurgusal).
+ * Profilo spotlight "Servis Hizmetlerimiz" düzeni:
+ * - Kahraman alanı: InfoHero (≥1200 2.333 oranı, altında dikey 0.8 oranı; Profilo "Yetkili Servis" banner'ı, ortalı
+ *   `cover`), başlık kutusu sağ altta.
+ * - Beyaz bölüm (üst boşluk 48 / 64 / 80px, bloklar arası 32 / 64 / 80px):
+ *   1) Başlık + turuncu noktalı 5 madde + turuncu "Size en yakın yetkili servis" düğmesi (/stores; `sm-md`: S → ≥1200 M).
+ *   2) 11 servis ayrıcalığı kartı: SliderTrack (mobil 1 / tablet 2 / masaüstü 3 kart, altta Profilo kaydırma çubuğu),
+ *      oklar kartların sağ üstünde (CarouselControls: saydam Profilo eylem düğmesi, 32px / ≥1200 48px). Kart:
+ *      4:3 görsel alanı (Profilo ikon çizimi, ortalı `cover` — yanlardan kırpılır) + başlık / metin; üç kartta çerçeveli
+ *      CTA (`sm-md-wide`: S → ≥1600 M; kartın tamamı bağlantı). "7/24 Çağrı Merkezi" kartının Profilo görseli CDN'de
+ *      yer tutucu olduğundan "Bize Ulaşın" telefon çizimi kullanılır.
+ * - Klonun işlevsel eki: servis talebi formu (#servis-talebi, ServiceRequestForm → POST /api/service-requests;
+ *   SİMÜLASYON). `?type=installation|repair|maintenance` formdaki talep türünü önceden seçer.
+ * Sayfa sonu bilgi kartlarını info layout'u çizer. Gerçek telefon yoktur: CUSTOMER_SERVICE_PHONE (kurgusal).
+ * Çağrı merkezi Profilo'daki gibi 7/24 açıktır (/contact ile aynı); e-posta ve form da 7/24 alınır.
+ * Metinler Profilo sayfasından yeniden yazılmıştır.
  */
-import type { IconName } from '~/utils/icons'
+import { computed, useTemplateRef } from 'vue'
+import type SliderTrack from '~/components/molecules/SliderTrack.vue'
 import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
 
-definePageMeta({ layout: 'info', infoHero: true })
+definePageMeta({ layout: 'info', infoHero: true, fluidRoot: true })
 
-interface ServiceCard {
-  icon: IconName
-  title: string
-  text: string
-  to: string
-  linkLabel: string
+/** Kart görseli: dosya yolu + gerçek boyut (width/height öznitelikleri) */
+interface ServiceImage {
+  src: string
+  width: number
+  height: number
+  /** Görselin kenarında 1px gri çerçeve var (müşteri hizmetleri karosu çizimi): 4:3 kırpmada üst/alt çizgi görünmesin */
+  framed?: boolean
 }
 
-interface HowStep {
-  icon: IconName
-  title: string
-  text: string
-}
-
-interface FaqEntry {
+interface ServiceHighlight {
   id: string
-  question: string
-  answer: string
+  image: ServiceImage
+  title: string
+  text: string
+  cta?: { label: string; to: string }
 }
 
-const breadcrumb = [
-  { label: 'Ana Sayfa', to: '/' },
-  { label: 'Müşteri Hizmetleri', to: '/customer-service' },
-  { label: 'Servis Hizmetlerimiz' },
+/** Profilo "Yetkili Servis" banner'ı (teknisyen, 2800×1085) */
+const HERO_IMAGE = '/images/banners/hero-servis-hizmetleri.webp'
+const SLIDER_LABEL = 'Servis ayrıcalıklarımız'
+
+/** Servis ayrıcalığı çizimi: /images/services/<ad>.webp (Profilo kart görselleri 500×282 ya da 600×338, açık gri zemin) */
+function serviceImage(name: string, width: 500 | 600): ServiceImage {
+  return { src: `/images/services/${name}.webp`, width, height: width === 500 ? 282 : 338 }
+}
+
+/** Telefon numarası satır sonunda bölünmesin (bölünmez boşluk) */
+const PHONE_TEXT = CUSTOMER_SERVICE_PHONE.replace(/ /g, '\u00A0')
+
+const introItems: readonly string[] = [
+  'Türkiye’nin dört bir yanında 8 fabrika merkez servisi ve 400’e yakın yetkili servis noktasıyla hizmetinizdeyiz.',
+  'Uzman ve eğitimli teknisyenlerimiz her yıl yaklaşık 500 bin montaj ve bilgilendirme ziyareti gerçekleştiriyor; bağımsız araştırmalara göre müşterilerimizin memnuniyeti %98 düzeyinde, hedefimiz ise her ziyarette %100 memnuniyet sağlamak.',
+  'Montaj, ilk kullanım bilgilendirmesi, bakım ve onarımın yanı sıra geçici ürün desteği, küçük ev aletlerini evinizden alıp onarımdan sonra geri getirme, aksesuarlar ile temizlik ve bakım ürünlerini adresinize teslim etme gibi ek hizmetler de sunuyoruz.',
+  'Yetkili servislerimizi tanımak ve size en yakın servis noktasını bulmak için aşağıdaki düğmeyi kullanabilirsiniz.',
+  `Çağrı merkezimize ${PHONE_TEXT} numarasından haftanın 7 günü, günün 24 saati ulaşabilirsiniz.`,
 ]
 
-const phoneHref = `tel:${CUSTOMER_SERVICE_PHONE.replace(/\s/g, '')}`
-
-const cards: readonly ServiceCard[] = [
+const highlights: readonly ServiceHighlight[] = [
   {
-    icon: 'settings',
-    title: 'Kurulum',
-    text: 'Yeni ürününüz yerine yerleştirilir; su, gaz ve elektrik bağlantıları kontrol edilerek ilk çalıştırması yapılır.',
-    to: '/services?type=installation#servis-talebi',
-    linkLabel: 'Kurulum talebi oluşturun',
+    id: 'servis-agi',
+    image: serviceImage('yaygin-servis-agi', 500),
+    title: 'Yaygın Servis Ağı',
+    text: 'Türkiye genelindeki 8 fabrika merkez servisi ve 400’e yakın yetkili servis noktasıyla size her yerde kaliteli hizmet sunuyoruz. En yakın servisi bulmak için bağlantıyı kullanın.',
+    cta: { label: 'Profilo Yetkili Servis', to: '/stores' },
   },
   {
-    icon: 'wrench',
-    title: 'Arıza ve onarım',
-    text: 'Teknisyenlerimiz arızayı yerinde tespit eder; mümkünse onarımı aynı ziyarette tamamlar, gerekirse parçayı sipariş eder.',
-    to: '/services?type=repair#servis-talebi',
-    linkLabel: 'Onarım talebi oluşturun',
+    id: 'randevu',
+    image: serviceImage('iki-saat-randevu', 500),
+    title: '2 Saat Aralığında Randevu',
+    text: 'Bütün gün evde beklemenize gerek yok. Randevunuz iki saatlik bir zaman dilimi için verilir ve teknisyenimiz bu aralıkta kapınızda olur.',
   },
   {
-    icon: 'calendar',
-    title: 'Periyodik bakım',
-    text: 'Filtre temizliği, conta ve hortum kontrolü gibi düzenli bakımlar verimi korur, beklenmedik arızaların önüne geçer.',
-    to: '/services?type=maintenance#servis-talebi',
-    linkLabel: 'Bakım randevusu alın',
+    id: 'cagri-merkezi',
+    image: { src: '/images/customer-service/bize-ulasin.webp', width: 400, height: 237, framed: true },
+    title: '7/24 Profilo Çağrı Merkezi',
+    text: `${PHONE_TEXT} numaralı çağrı merkezimizi haftanın 7 günü, günün 24 saati arayabilir; e-posta ve iletişim formuyla da dilediğiniz an bize yazabilirsiniz.`,
   },
   {
-    icon: 'package',
-    title: 'Orijinal yedek parça',
-    text: 'Onarımlarda yalnızca üretici onaylı yedek parçalar kullanılır; aksesuar ve sarf malzemeleri için de bize yazabilirsiniz.',
-    to: '/contact?subject=product#iletisim-formu',
-    linkLabel: 'Yedek parça için bize yazın',
+    id: 'nobetci-servis',
+    image: serviceImage('acil-nobetci-servis', 500),
+    title: 'Acil Nöbetçi Servis',
+    text: 'Nöbetçi servislerimiz pazar günleri 10.00–22.00, diğer günler 20.00–22.00 arasında çalışır; bayramlarda ve resmî tatillerde de hizmet verir.',
   },
   {
-    icon: 'shield',
-    title: 'Uzatılmış garanti',
-    text: 'Yasal garanti süresi bittikten sonra da ürününüzü güvence altında tutan ek garanti seçeneklerini inceleyin.',
-    to: '/warranty',
-    linkLabel: 'Garanti koşulları',
+    id: 'uzman-teknisyen',
+    image: serviceImage('egitimli-uzman-teknisyen', 500),
+    title: 'Eğitimli Uzman Teknisyen',
+    text: 'Kendi alanında uzmanlaşmış, düzenli eğitim alan teknisyenlerimizle güvenli ve kaliteli hizmet veriyoruz.',
   },
   {
-    icon: 'wifi',
-    title: 'Home Connect uzaktan destek',
-    text: 'Bağlantılı ürünlerde uzaktan tanılama, bazı arızaların teknisyen gelmeden önce belirlenmesine ve ziyaretin kısalmasına yardımcı olur.',
-    to: '/brand/home-connect',
-    linkLabel: 'Home Connect’i keşfedin',
-  },
-]
-
-const steps: readonly HowStep[] = [
-  {
-    icon: 'file-text',
-    title: 'Talebinizi oluşturun',
-    text: 'Formu doldurun ya da çağrı merkezimizi arayın; kayıt numaranız hemen oluşturulur.',
+    id: 'temiz-hizmet',
+    image: serviceImage('temiz-hizmet', 600),
+    title: 'Temiz Hizmet',
+    text: 'Teknisyenlerimiz evinizde temizlik kurallarına özen gösterir; her ziyarette ayakkabı koruyucu (galoş) kullanır.',
   },
   {
-    icon: 'phone',
-    title: 'Randevunuzu teyit edelim',
-    text: 'Ekibimiz 1 iş günü içinde sizi arayarak tercih ettiğiniz gün ve saat aralığını teyit eder.',
+    id: 'yedek-parca',
+    image: serviceImage('orijinal-yedek-parca', 600),
+    title: 'Orijinal Yedek Parça',
+    text: 'Servislerimiz 120.000 çeşit orijinal yedek parçayla destek verir. Değiştirilen parçalar Türkiye genelinde geçerli 1 yıl malzeme ve işçilik garantisi kapsamındadır.',
   },
   {
-    icon: 'wrench',
-    title: 'Teknisyen adresinizde',
-    text: 'Yetkili teknisyen randevu aralığında gelir, işleme başlamadan önce yapılacakları ve varsa ücreti açıklar.',
+    id: 'gecici-urun',
+    image: serviceImage('gecici-urun-temini', 600),
+    title: 'Geçici Ürün Temini',
+    text: 'Buzdolabı ya da ocak gibi her gün kullandığınız bir ürünün atölyede onarılması gerekirse, onarım bitene kadar kullanmanız için benzer bir ürün sağlanır.',
   },
   {
-    icon: 'check-circle',
-    title: 'Süreci takip edin',
-    text: 'Kayıt numaranız ve telefonunuzun son 4 hanesiyle Onarım Takibi sayfasından her adımı izleyin.',
-  },
-]
-
-const faqs: readonly FaqEntry[] = [
-  {
-    id: 'servis-ucret',
-    question: 'Servis ziyareti ücretli mi?',
-    answer:
-      'Garanti süresi içindeki onarımlarda işçilik ve parça için ücret alınmaz. Garanti dışındaki işlemlerde teknisyen, işleme başlamadan önce tahmini bedeli bildirir; onayınız olmadan işlem yapılmaz.',
+    id: 'kapiya-teslim',
+    image: serviceImage('kapiya-teslim', 600),
+    title: 'Küçük Ev Aletlerinde Kapıya Teslim',
+    text: 'Küçük ev aletinizi servise taşımanız gerekmez. Bizi aramanız yeterli: yetkili servis ürünü evinizden alır, onarır ve yeniden kapınıza getirir.',
   },
   {
-    id: 'servis-randevu-degisikligi',
-    question: 'Randevumu değiştirebilir miyim?',
-    answer:
-      'Evet. Randevu teyidi için sizi aradığımızda ya da kayıt numaranızla çağrı merkezimizi arayarak yeni bir gün ve saat aralığı belirleyebilirsiniz.',
+    id: 'garanti',
+    image: serviceImage('garanti-uygulamalari', 600),
+    title: 'Garanti Uygulamaları',
+    text: 'Uzatılmış garanti seçenekleriyle ürününüzü güvenceye alın. Talebinizi yetkili servislerimiz ya da çağrı merkezimiz üzerinden iletebilirsiniz; ayrıntılar bağlantıda.',
+    cta: { label: 'Garanti Uygulamaları', to: '/warranty' },
   },
   {
-    id: 'servis-kayit-numarasi',
-    question: 'Kayıt numaramı bulamıyorum, ne yapmalıyım?',
-    answer:
-      'Çağrı merkezimiz, talepte kullandığınız telefon numarasıyla kaydınızı bulabilir. Numaranızı not almayı unuttuysanız bizi aramanız yeterli.',
-  },
-  {
-    id: 'servis-kurulum-hazirlik',
-    question: 'Kurulum öncesinde nelere dikkat etmeliyim?',
-    answer:
-      'Ürünün yerleşeceği alanı boşaltın; su, gaz ve elektrik bağlantı noktalarının erişilebilir olduğundan emin olun. Ambalajı teknisyen gelmeden açmanız gerekmez.',
+    id: 'eve-teslim',
+    image: serviceImage('aksesuar-eve-teslim', 600),
+    title: 'Aksesuar ve Temizlik & Bakım Ürünlerinde Eve Teslim',
+    text: 'Orijinal aksesuarları ve temizlik-bakım ürünlerini çağrı merkezimizi arayarak kolayca sipariş edebilirsiniz; siparişinizi kapıda ödeme seçeneğiyle adresinize teslim ediyor, ürünlerin kullanımı konusunda da yardımcı oluyoruz.',
+    cta: { label: 'Temizlik ve Bakım Ürünleri', to: '/category/temizlik-bakim' },
   },
 ]
+
+const slider = useTemplateRef<InstanceType<typeof SliderTrack>>('slider')
+const canPrev = computed(() => slider.value?.canPrev ?? false)
+const canNext = computed(() => slider.value?.canNext ?? true)
+const controlsIdle = computed(() => (slider.value ? !slider.value.scrollable : false))
 
 useSeo({
   title: 'Servis Hizmetlerimiz',
   description:
-    'Kurulum, arıza ve onarım, periyodik bakım ve yedek parça için online servis talebi oluşturun; kayıt numaranızla onarım durumunu takip edin.',
+    'Yaygın yetkili servis ağı, 2 saatlik randevu aralığı, 7/24 çağrı merkezi ve orijinal yedek parça; kurulum, bakım ve onarım için servis talebi oluşturun.',
   path: '/services',
+  image: HERO_IMAGE,
 })
 </script>
 
 <template>
-  <article class="info-page services-page">
-    <InfoHero title="Servis Hizmetlerimiz">
-      <div class="services-hero-art">
-        <span class="services-hero-art__pill" />
-        <span class="services-hero-art__ring" />
-        <span class="services-hero-art__tiles">
-          <span class="services-hero-art__tile">
-            <BaseIcon name="wrench" size="5em" :stroke-width="1.5" />
-          </span>
-          <span class="services-hero-art__tile services-hero-art__tile--light">
-            <BaseIcon name="calendar" size="4.75em" :stroke-width="1.5" />
-          </span>
-          <span class="services-hero-art__tile services-hero-art__tile--brand">
-            <BaseIcon name="shield" size="5em" :stroke-width="1.5" />
-          </span>
-          <span class="services-hero-art__tile">
-            <BaseIcon name="settings" size="5em" :stroke-width="1.5" />
-          </span>
-        </span>
-      </div>
-    </InfoHero>
+  <article class="services-page">
+    <InfoHero
+      title="Servis Hizmetlerimiz"
+      box-position="end"
+      :image="HERO_IMAGE"
+      image-alt="Yetkili Servis"
+      :image-width="2800"
+      :image-height="1085"
+    />
 
-    <Breadcrumb :items="breadcrumb" class="info-page__breadcrumb" />
-
-    <section class="services-intro" aria-labelledby="services-intro-title">
-      <h2 id="services-intro-title" class="services-page__title">Ürününüz ilk günkü gibi çalışsın</h2>
-      <p class="services-intro__lead">
-        Kurulumdan periyodik bakıma, arıza onarımından orijinal yedek parçaya kadar tüm servis ihtiyaçlarınız için
-        yetkili servis ekiplerimiz yanınızda. Talebinizi birkaç dakikada oluşturun, randevunuzu biz teyit edelim.
-      </p>
-      <div class="services-intro__actions">
-        <BaseButton to="/services#servis-talebi" icon-left="calendar" aria-current="false">Servis talebi oluşturun</BaseButton>
-        <BaseButton to="/repair" variant="outline" icon-left="search">Onarım durumunu sorgulayın</BaseButton>
-      </div>
-    </section>
-
-    <section class="services-page__section" aria-labelledby="services-cards-title">
-      <h2 id="services-cards-title" class="services-page__title">Hizmetlerimiz</h2>
-      <ul class="services-cards">
-        <li v-for="card in cards" :key="card.title" class="services-cards__item">
-          <InfoCard
-            :icon="card.icon"
-            :title="card.title"
-            :text="card.text"
-            :to="card.to"
-            :link-label="card.linkLabel"
-            :same-page="card.to.startsWith('/services')"
-            class="services-cards__card"
-          />
-        </li>
-      </ul>
-    </section>
-
-    <section class="services-page__section" aria-labelledby="services-how-title">
-      <h2 id="services-how-title" class="services-page__title">Nasıl işler?</h2>
-      <ol class="services-steps">
-        <li v-for="(step, index) in steps" :key="step.title" class="services-steps__item">
-          <span class="services-steps__marker" aria-hidden="true">
-            <BaseIcon :name="step.icon" :size="22" :stroke-width="1.75" />
-          </span>
-          <span class="services-steps__number" aria-hidden="true">{{ index + 1 }}. adım</span>
-          <h3 class="services-steps__title">{{ step.title }}</h3>
-          <p class="services-steps__text">{{ step.text }}</p>
-        </li>
-      </ol>
-    </section>
-
-    <div class="services-page__request">
-      <section id="servis-talebi" class="services-page__form" aria-labelledby="services-form-title">
-        <h2 id="services-form-title" class="services-page__title">Servis talebi oluşturun</h2>
-        <p class="services-page__form-intro">
-          Talep türünü ve ürün grubunu seçin, size uygun gün ve saat aralığını belirtin. Kaydınız oluşturulduğunda
-          verilen numarayla talebinizi Onarım Takibi sayfasından izleyebilirsiniz.
-        </p>
-        <ServiceRequestForm class="services-page__form-body" />
+    <div class="services-page__body">
+      <section class="services-intro" aria-labelledby="services-intro-title">
+        <div class="services-intro__text">
+          <h2 id="services-intro-title" class="services-intro__title">
+            Kurulumdan düzenli bakıma ve onarıma, haftanın 7 günü çağrı merkezinden yerinde servise kadar ürününüzle
+            ilgili her konuda servis hizmetlerimizle yanınızdayız!
+          </h2>
+          <ul class="services-intro__list">
+            <li v-for="item in introItems" :key="item" class="services-intro__item">{{ item }}</li>
+          </ul>
+        </div>
+        <BaseButton to="/stores" size="sm-md" class="services-intro__button">Size en yakın yetkili servis</BaseButton>
       </section>
 
-      <section class="services-help" aria-labelledby="services-help-title">
-        <h2 id="services-help-title" class="services-help__title">Takip ve destek</h2>
-
-        <div class="services-help__block">
-          <h3 class="services-help__heading">
-            <BaseIcon name="search" :size="20" class="services-help__icon" />
-            Onarım durumunu sorgulayın
-          </h3>
-          <p class="services-help__text">
-            Mevcut talebinizin hangi aşamada olduğunu kayıt numaranız ve telefonunuzun son 4 hanesiyle görün.
-          </p>
-          <BaseButton to="/repair" variant="outline" icon-right="arrow-right" class="services-help__cta">
-            Onarım Takibi
-          </BaseButton>
+      <section class="services-highlights" aria-labelledby="services-highlights-title">
+        <div class="services-highlights__head">
+          <h2 id="services-highlights-title" class="visually-hidden">{{ SLIDER_LABEL }}</h2>
+          <CarouselControls
+            class="services-highlights__controls"
+            :class="{ 'services-highlights__controls--idle': controlsIdle }"
+            :can-prev="canPrev"
+            :can-next="canNext"
+            :label="`${SLIDER_LABEL} kaydırma kontrolleri`"
+            @prev="slider?.prev()"
+            @next="slider?.next()"
+          />
         </div>
 
-        <div class="services-help__block">
-          <h3 class="services-help__heading">
-            <BaseIcon name="headset" :size="20" class="services-help__icon" />
-            Telefonla servis kaydı
-          </h3>
-          <p class="services-help__text">
-            <a :href="phoneHref" class="services-help__phone">{{ CUSTOMER_SERVICE_PHONE }}</a>
-          </p>
-          <p class="services-help__text services-help__text--muted">
-            Servis randevuları pazartesiden cumartesiye verilir; pazar günleri randevu yapılmaz. Tercihiniz resmî tatile
-            denk gelirse ekibimiz teyit aramasında size yeni bir gün önerir.
-          </p>
-        </div>
+        <SliderTrack
+          ref="slider"
+          :ariaLabel="SLIDER_LABEL"
+          :per-view="{ mobile: 1, tablet: 2, desktop: 3 }"
+          gap="var(--services-card-gap)"
+          :show-controls="false"
+          progress-variant="thumb"
+        >
+          <article
+            v-for="item in highlights"
+            :key="item.id"
+            class="service-card"
+            :class="{ 'service-card--link': item.cta }"
+            :aria-labelledby="`service-card-${item.id}`"
+          >
+            <BaseImage
+              :src="item.image.src"
+              alt=""
+              :width="item.image.width"
+              :height="item.image.height"
+              ratio="4/3"
+              fit="cover"
+              class="service-card__media"
+              :class="{ 'service-card__media--framed': item.image.framed }"
+            />
+            <div class="service-card__body">
+              <div class="service-card__text">
+                <h3 :id="`service-card-${item.id}`" class="service-card__title">{{ item.title }}</h3>
+                <p class="service-card__desc">{{ item.text }}</p>
+              </div>
+              <BaseButton
+                v-if="item.cta"
+                :to="item.cta.to"
+                variant="outline"
+                size="sm-md-wide"
+                class="service-card__cta"
+                :aria-label="`${item.cta.label}: ${item.title}`"
+              >
+                {{ item.cta.label }}
+              </BaseButton>
+            </div>
+          </article>
+        </SliderTrack>
+      </section>
 
-        <div class="services-help__block">
-          <h3 class="services-help__heading">
-            <BaseIcon name="shield" :size="20" class="services-help__icon" />
-            Garanti kapsamı
-          </h3>
-          <p class="services-help__text">
-            Garanti süresindeki onarımlarda işçilik ve parça için ücret alınmaz. Ayrıntılar için
-            <NuxtLink to="/warranty">Garanti Koşulları</NuxtLink> sayfasına göz atın.
+      <section id="servis-talebi" class="services-request" aria-labelledby="services-request-title">
+        <div class="services-request__head">
+          <h2 id="services-request-title" class="services-request__title">Servis talebi oluşturun</h2>
+          <p class="services-request__intro">
+            Kurulum, bakım ya da onarım için randevu talebinizi iletin; size verilen kayıt numarasıyla
+            <NuxtLink to="/repair" class="services-request__link">onarım takibi</NuxtLink> sayfasından talebinizin
+            durumunu izleyebilirsiniz. Bu form bir demodur, gerçek bir servis kaydı oluşturmaz.
           </p>
         </div>
+        <ServiceRequestForm class="services-request__form" />
       </section>
     </div>
-
-    <section class="services-page__section" aria-labelledby="services-faq-title">
-      <h2 id="services-faq-title" class="services-page__title">Sık sorulanlar</h2>
-      <div class="services-faq">
-        <AccordionItem v-for="faq in faqs" :id="faq.id" :key="faq.id" :title="faq.question" :heading-level="3">
-          <p>{{ faq.answer }}</p>
-        </AccordionItem>
-      </div>
-      <p class="info-page__muted">
-        Aradığınız yanıtı bulamadıysanız <NuxtLink to="/faq">Sıkça Sorulan Sorular</NuxtLink> sayfasına bakın ya da
-        <NuxtLink to="/contact#iletisim-formu">bize yazın</NuxtLink>.
-      </p>
-    </section>
-
-    <AlertBox :live="false" variant="info" title="Demo bilgilendirmesi" class="services-page__note">
-      Bu sayfa eğitim amaçlı bir klon projenin parçasıdır: servis talepleri yalnızca simüle edilir, gerçek bir teknisyen
-      yönlendirilmez, e-posta veya SMS gönderilmez. Kayıtlar demo API'sinin belleğinde tutulur ve sunucu yeniden
-      başladığında silinir.
-    </AlertBox>
   </article>
 </template>
 
 <style scoped>
-/* ---- Ortak bilgi sayfası parçaları (info layout .prose alanı içinde) ---- */
-.info-page {
+/* Profilo bölüm ritmi: beyaz bölüm üstte 48 / 64 / 80px; metin bloğu → slider → form arası 32 / 64 / 80px.
+   Sayfa sonu bilgi kartlarıyla arayı (2 × bölüm boşluğu) info layout'u verir. */
+.services-page__body {
+  --services-section-gap: var(--space-8);
+  --services-card-gap: var(--space-4);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--services-section-gap);
+  padding-top: var(--space-12);
+}
+
+/* ---- 1) Metin bloğu: başlık + turuncu noktalı maddeler + düğme ---- */
+.services-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
   min-width: 0;
 }
 
-.info-page__breadcrumb {
+.services-intro__text {
+  min-width: 0;
+}
+
+.services-page .services-intro__title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: 2rem;
+  hyphens: auto;
+}
+
+.services-page .services-intro__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 var(--space-5);
+  list-style: none;
+}
+
+/* Madde imi: 8px turuncu nokta, satırın 8px altından başlar (Profilo arka plan imi) */
+.services-page .services-intro__item {
+  position: relative;
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
+}
+
+.services-intro__item::before {
+  content: '';
+  position: absolute;
+  top: var(--space-2);
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+
+/* ---- 2) Servis ayrıcalıkları slider'ı ---- */
+.services-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.services-highlights__head {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.services-highlights__controls--idle {
+  visibility: hidden;
+}
+
+/* Kartlarla kaydırma çubuğu arası (Profilo): 16px, ≥720 20px, ≥1200 24px, ≥1600 32px */
+.services-highlights :deep(.slider-track__footer) {
   margin-top: var(--space-4);
 }
 
-.info-page__breadcrumb :deep(.breadcrumb__list) {
+.service-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+/* Görsel alanı (Profilo): 4:3 kutu, 16:9 ikon çizimi ortalı `cover` ile yanlardan kırpılır (BaseImage ratio="4/3") */
+.service-card__media {
+  flex-shrink: 0;
+}
+
+/* Kenarında 1px gri çerçeve olan çizim: üst/alt çizgi kutunun dışına taşsın diye hafif büyütülür (%3) */
+.service-card__media--framed :deep(.base-image__img) {
+  transform: scale(1.03);
+}
+
+.service-card__body {
+  --service-text-gap: var(--space-2);
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  transition: background-color var(--transition-fast);
+}
+
+.service-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--service-text-gap);
+  min-width: 0;
+}
+
+.services-page .service-card__title {
   margin: 0;
-  padding-left: 0;
-}
-
-.info-page__breadcrumb :deep(.breadcrumb__item) {
-  margin-top: 0;
-}
-
-.info-page__breadcrumb :deep(a) {
-  text-decoration: none;
-}
-
-.info-page__muted {
-  margin-top: var(--space-5);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-}
-
-.services-page .services-page__title {
-  margin: 0;
+  color: var(--color-text);
   font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
+  text-wrap: balance;
+  hyphens: auto;
 }
 
-.services-page__section {
-  margin-top: var(--space-12);
-}
-
-.services-page__note {
-  margin-top: var(--space-12);
-}
-
-/* ---- Kahraman alanı çizimi (InfoHero varsayılan slotu; ölçüler em → genişliğe göre ölçeklenir) ---- */
-.services-hero-art {
-  position: absolute;
-  inset: 0;
-  font-size: clamp(0.5rem, 1.12vw, 1rem);
-}
-
-/* Sağ üstten sola alçalan mavi kapsül (karoların arkasında) */
-.services-hero-art__pill {
-  position: absolute;
-  top: 9em;
-  right: -16em;
-  width: 64em;
-  height: 19em;
-  border-radius: var(--radius-pill);
-  background: var(--color-brand);
-  transform: rotate(-24deg);
-  transform-origin: 100% 50%;
-}
-
-/* Kapsülün ucunda ince turuncu halka */
-.services-hero-art__ring {
-  position: absolute;
-  top: 4.5em;
-  right: 33em;
-  width: 7em;
-  height: 7em;
-  border: 1.25em solid var(--color-primary);
-  border-radius: 50%;
-}
-
-.services-hero-art__tiles {
-  position: absolute;
-  top: 7em;
-  right: 9em;
-  display: grid;
-  grid-template-columns: repeat(2, 10.5em);
-  gap: 1em;
-}
-
-.services-hero-art__tile {
-  display: grid;
-  place-items: center;
-  width: 10.5em;
-  height: 10.5em;
-  border-radius: 0.5em;
-  background: var(--color-primary);
-  color: var(--color-brand);
-  box-shadow:
-    inset -0.9em -0.6em 0 color-mix(in srgb, var(--color-primary) 82%, var(--color-text)),
-    0.6em 0.8em 1.6em color-mix(in srgb, var(--color-text) 22%, transparent);
-}
-
-.services-hero-art__tile--light {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  box-shadow:
-    inset -0.9em -0.6em 0 color-mix(in srgb, var(--color-surface) 88%, var(--color-text)),
-    0.6em 0.8em 1.6em color-mix(in srgb, var(--color-text) 22%, transparent);
-  transform: translateY(1.5em);
-}
-
-.services-hero-art__tile--brand {
-  background: var(--color-brand-dark);
-  color: var(--color-text-inverse);
-  box-shadow:
-    inset -0.9em -0.6em 0 color-mix(in srgb, var(--color-brand-dark) 80%, var(--color-text)),
-    0.6em 0.8em 1.6em color-mix(in srgb, var(--color-text) 22%, transparent);
-}
-
-.services-hero-art__tiles > :nth-child(4) {
-  transform: translateY(1.5em);
-}
-
-/* ---- Giriş ---- */
-.services-intro {
-  margin-top: var(--space-8);
-}
-
-.services-page .services-intro__lead {
-  max-width: 48rem;
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-secondary);
+.services-page .service-card__desc {
+  margin: 0;
+  color: var(--color-text);
   font-size: var(--fs-md);
-  line-height: var(--lh-normal);
+  line-height: 1.5rem;
 }
 
-.services-intro__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
+/* Profilo CTA: çerçeveli düğme (size="sm-md-wide": S, ≥1600 M), kartın altında; kartın tamamı bağlantı (::after örtüsü) */
+.services-page .service-card__cta {
+  position: static;
+  margin-top: auto;
 }
 
-/* ---- Hizmet kartları ---- */
-.services-page .services-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.services-page .services-cards__item {
-  display: flex;
-  min-width: 0;
-  margin: 0;
-}
-
-.services-cards .services-cards__card {
-  flex: 1;
-  background: var(--color-surface-alt);
-}
-
-.services-cards :deep(.info-card__title),
-.services-cards :deep(.info-card__text) {
-  margin: 0;
-}
-
-.services-cards :deep(.info-card:not(:hover) .info-card__link) {
-  text-decoration: none;
-}
-
-/* ---- Nasıl işler? ---- */
-.services-page .services-steps {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.services-page .services-steps__item {
-  position: relative;
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  column-gap: var(--space-4);
-  margin: 0;
-}
-
-/* Adımları birleştiren çizgi (mobil: dikey) */
-.services-steps__item:not(:last-child)::after {
+.services-page .service-card__cta::after {
   content: '';
   position: absolute;
-  top: 3.5rem;
-  bottom: calc(-1 * var(--space-6) + 0.5rem);
-  left: calc(1.5rem - 1px);
-  width: 2px;
-  border-radius: 2px;
-  background: var(--color-border-blue);
+  inset: 0;
 }
 
-.services-steps__marker {
-  display: inline-flex;
-  grid-row: 1 / span 3;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
+@media (hover: hover) {
+  .service-card--link:hover .service-card__body {
+    background: var(--color-surface-muted);
+  }
+
+  .services-page .service-card--link:hover .service-card__cta {
+    border-color: var(--btn-border-hover);
+    background: var(--btn-bg-hover);
+    color: var(--btn-fg-hover);
+  }
 }
 
-.services-steps__number {
-  color: var(--color-primary-strong);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.services-page .services-steps__title {
-  margin: var(--space-1) 0 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-}
-
-.services-page .services-steps__text {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
-}
-
-/* ---- Form + destek paneli ---- */
-.services-page__request {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-10);
-  align-items: start;
-  margin-top: var(--space-12);
-}
-
-.services-page__form {
+/* ---- 3) Servis talebi formu (klonun işlevsel eki) ---- */
+.services-request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
   min-width: 0;
   scroll-margin-top: calc(var(--header-height-compact) + var(--space-4));
 }
 
-.services-page .services-page__form-intro {
-  max-width: 48rem;
-  margin: var(--space-4) 0 0;
-}
-
-.services-page__form-body {
-  margin-top: var(--space-6);
-}
-
-.services-help {
+.services-request__head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-5);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-}
-
-.services-page .services-help__title {
-  margin: 0;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-}
-
-.services-help__block {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-2);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-blue);
+  max-width: 50rem;
 }
 
-.services-page .services-help__heading {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.services-page .services-request__title {
   margin: 0;
-  font-size: var(--fs-md);
+  color: var(--color-text);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
 }
 
-.services-help__icon {
-  flex-shrink: 0;
-  color: var(--color-primary-strong);
-}
-
-.services-page .services-help__text {
+.services-page .services-request__intro {
   margin: 0;
+  color: var(--color-text);
   font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
+  line-height: 1.25rem;
 }
 
-.services-page .services-help__text--muted {
-  color: var(--color-text-secondary);
+.services-page .services-request__link {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
-.services-page .services-help__phone {
-  color: var(--color-brand);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  white-space: nowrap;
+.services-page .services-request__link:hover {
+  color: var(--color-primary-dark);
 }
 
-.services-help__cta {
-  margin-top: var(--space-2);
-}
-
-/* ---- SSS ---- */
-.services-faq {
-  margin-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
-.services-faq :deep(.accordion-item__heading) {
-  margin: 0;
-}
-
-.services-faq :deep(.accordion-item__content p) {
-  margin: 0;
+.services-request__form {
+  max-width: 60rem;
 }
 
 @media (min-width: 720px) {
-  .services-page .services-page__title {
+  .services-page__body {
+    --services-section-gap: var(--space-16);
+
+    padding-top: var(--space-16);
+  }
+
+  .services-highlights {
+    gap: var(--space-8);
+  }
+
+  .services-highlights :deep(.slider-track__footer) {
+    margin-top: var(--space-5);
+  }
+
+  .services-request {
+    gap: var(--space-8);
+  }
+
+  .services-page .services-request__title {
     font-size: var(--fs-2xl);
-  }
-
-  .services-page__section,
-  .services-page__request {
-    margin-top: var(--space-16);
-  }
-
-  .services-intro {
-    margin-top: var(--space-10);
-  }
-
-  .services-page .services-intro__lead {
-    font-size: var(--fs-lg);
-  }
-
-  .services-page .services-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
-  }
-
-  .services-page .services-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-8) var(--space-6);
-  }
-
-  .services-steps__item:not(:last-child)::after {
-    content: none;
-  }
-
-  .services-help {
-    padding: var(--space-6);
+    line-height: 2.25rem;
   }
 }
 
 @media (min-width: 1200px) {
-  .services-page .services-page__title {
-    font-size: var(--fs-3xl);
+  .services-page__body {
+    --services-section-gap: var(--space-20);
+    --services-card-gap: var(--space-6);
+
+    padding-top: var(--space-20);
   }
 
-  .services-page__section,
-  .services-page__request {
-    margin-top: var(--space-20);
-  }
-
-  .services-page .services-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
-  }
-
-  /* 4 adım yan yana: numaralı daire üstte, aralarında yatay çizgi */
-  .services-page .services-steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .services-intro {
     gap: var(--space-8);
   }
 
-  .services-page .services-steps__item {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    align-content: start;
+  .services-page .services-intro__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 
-  .services-steps__marker {
-    grid-row: auto;
-    margin-bottom: var(--space-4);
+  .services-page .services-intro__list {
+    margin-top: var(--space-4);
+    padding-left: var(--space-6);
   }
 
-  .services-steps__item:not(:last-child)::after {
-    content: '';
-    top: calc(1.5rem - 1px);
-    right: calc(-1 * var(--space-8) + var(--space-2));
-    bottom: auto;
-    left: calc(3rem + var(--space-2));
-    width: auto;
-    height: 2px;
+  .services-page .services-intro__item {
+    padding-left: var(--space-5);
   }
 
-  /* Form solda geniş sütun, destek paneli sağda (yapışkan) */
-  .services-page__request {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  .services-highlights {
     gap: var(--space-12);
   }
 
-  .services-help {
-    position: sticky;
-    top: calc(var(--header-height-compact) + var(--space-6));
+  .services-highlights :deep(.slider-track__footer) {
+    margin-top: var(--space-6);
+  }
+
+  .services-page .service-card__title {
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
+  }
+
+  .services-request {
+    gap: var(--space-12);
+  }
+
+  .services-page .services-request__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .services-page .services-request__intro {
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
+  }
+}
+
+/* ≥1600 (Profilo geniş ekran): madde metni 16/24; kart metin alanı 32/24, metin grubu aralığı 12px, başlık 32/40
+   (CTA BaseButton `sm-md-wide` ile 48px M); kartlarla kaydırma çubuğu arası 32px */
+@media (min-width: 1600px) {
+  .services-page .services-intro__item {
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
+  }
+
+  .services-highlights :deep(.slider-track__footer) {
+    margin-top: var(--space-8);
+  }
+
+  .service-card__body {
+    --service-text-gap: var(--space-3);
+
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .services-page .service-card__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
   }
 }
 </style>
