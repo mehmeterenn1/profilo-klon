@@ -17,6 +17,8 @@
  *   `:show-date="false"` ile çizilmez (veri ve kampanya detay sayfası korunur). Başlık en çok 3, açıklama en çok 8 satır
  *   (≥720px 7; Profilo satır sınırları; ikisi de satırlara dengeli bölünür). Ölçüler 1200 / 1600 kırılımlarında Profilo'daki gibi büyür.
  * - Kaydırılacak içerik yoksa (kartlar sığıyorsa) başlıktaki oklar gizlenir (yer tutmaya devam eder).
+ * - Yer işaretleri (ProductCarousel gibi): dış `<section>` adı `title`, içteki SliderTrack kaydırıcı bölgesinin adı
+ *   "`title` kaydırıcısı" (iç içe aynı adlı iki bölge oluşmaz).
  * - `campaigns` boşsa hiçbir şey çizilmez (bölümü sayfa yönetir).
  */
 import { computed, useTemplateRef } from 'vue'
@@ -58,7 +60,7 @@ const hasCampaigns = computed(() => props.campaigns.length > 0)
     <SliderTrack
       ref="slider"
       class="campaign-slider__track"
-      :ariaLabel="title"
+      :ariaLabel="`${title} kaydırıcısı`"
       :per-view="{ mobile: 1, tablet: 2, desktop: 3 }"
       gap="var(--campaign-slider-gap)"
       :show-controls="false"

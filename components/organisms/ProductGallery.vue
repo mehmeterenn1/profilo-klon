@@ -7,7 +7,9 @@
  *   Görsel yüksekliği: mobil 382px, 720–1199px 432px (galeri 40rem), ≥1200px görünür yüksekliği doldurur
  *   (`--product-gallery-height` − 13rem). Görseller beyaz zeminde `contain` ile sığar; rozet / büyüteç ipucu yok (Profilo).
  *   Sahne CSS scroll-snap ile yatay kaydırılır (mobilde parmakla kaydırma; masaüstünde oklar/küçük resimler/klavye).
- * - ≥1200px: görselin iki yanında 32px önceki/sonraki okları (1.5rem aralık, 3rem kenar; dokunma alanı 44px).
+ * - ≥1200px: görselin iki yanında 32px önceki/sonraki okları (1.5rem aralık, 3rem kenar; dokunma alanı 44px). İlk / son
+ *   görselde ilgili ok yerel `disabled` yerine `aria-disabled="true"` alır: odakta kalır (odak <body>'ye düşmez),
+ *   görünüm aynıdır ve etkinleştirilince hiçbir şey yapmaz (sahnedeki ←/→ de sınırda etkisizdir).
  * - Görsele tıklamak büyütür: ModalShell (xl) içinde lightbox; ←/→/Home/End ile gezinme (sahneyle aynı klavye modeli),
  *   Esc kapatır (ModalShell).
  * - Sahne odaktayken ←/→/Home/End tuşları önceki/sonraki/ilk/son görsele geçer; değişiklik ekran okuyucuya duyurulur.
@@ -34,6 +36,9 @@ const slides = computed<ProductImage[]>(() =>
 )
 const count = computed(() => slides.value.length)
 const hasMany = computed(() => count.value > 1)
+/** Sınırdaki ok (ilk / son görsel) `aria-disabled` olur */
+const atFirst = computed(() => activeIndex.value <= 0)
+const atLast = computed(() => activeIndex.value >= count.value - 1)
 
 const counterText = computed(() => `${Math.min(activeIndex.value + 1, Math.max(count.value, 1))} / ${count.value}`)
 const liveText = ref('')
@@ -85,11 +90,14 @@ function onSlideFocus(index: number): void {
   if (index !== activeIndex.value) focusActiveSlide()
 }
 
+// Sınırda hiçbir şey yapılmaz: goTo kırpıp aynı görseli yeniden duyurur, sahneyi ve küçük resim şeridini kaydırırdı
 function prev(): void {
+  if (atFirst.value) return
   goTo(activeIndex.value - 1)
 }
 
 function next(): void {
+  if (atLast.value) return
   goTo(activeIndex.value + 1)
 }
 
@@ -258,7 +266,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="product-gallery__arrow product-gallery__arrow--prev"
-          :disabled="activeIndex === 0"
+          :aria-disabled="atFirst ? 'true' : undefined"
           :aria-controls="`${galleryId}-viewport`"
           aria-label="Önceki görsel"
           @click="prev"
@@ -268,7 +276,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="product-gallery__arrow product-gallery__arrow--next"
-          :disabled="activeIndex >= count - 1"
+          :aria-disabled="atLast ? 'true' : undefined"
           :aria-controls="`${galleryId}-viewport`"
           aria-label="Sonraki görsel"
           @click="next"
@@ -518,17 +526,17 @@ onBeforeUnmount(() => {
   grid-column: 3;
 }
 
-/* Pasif ok: Profilo'daki gibi mavi kenarlık + metin rengi ok, %40 opaklık, geçişsiz (slider oklarıyla aynı) */
-.product-gallery__arrow:disabled {
-  border-color: var(--color-accent);
-  color: var(--color-text);
-  opacity: 0.4;
+/* Pasif ok (aria-disabled; odaklanabilir kalır): Profilo'daki gibi mavi kenarlık + metin rengi ok, %40 soluk, geçişsiz
+   (slider oklarıyla aynı). Öğe değil boyası soluklaşır (zemin saydam) → odak halkası tam renkte kalır */
+.product-gallery__arrow[aria-disabled='true'] {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  color: color-mix(in srgb, var(--color-text) 40%, transparent);
   cursor: not-allowed;
   transition: none;
 }
 
 @media (hover: hover) {
-  .product-gallery__arrow:not(:disabled):hover {
+  .product-gallery__arrow:not([aria-disabled='true']):hover {
     border-color: var(--color-primary-dark);
     background: var(--color-primary-soft);
     box-shadow: inset 0 0 0 0.03125rem var(--color-primary-dark);
@@ -537,7 +545,7 @@ onBeforeUnmount(() => {
 }
 
 /* Klavye odağı (genel --focus-ring halkası + saydam outline korunur): hover görünümü */
-.product-gallery__arrow:not(:disabled):focus-visible {
+.product-gallery__arrow:not([aria-disabled='true']):focus-visible {
   border-color: var(--color-primary-dark);
   background: var(--color-primary-soft);
   box-shadow:
@@ -546,7 +554,7 @@ onBeforeUnmount(() => {
   color: var(--color-primary-dark);
 }
 
-.product-gallery__arrow:not(:disabled):active {
+.product-gallery__arrow:not([aria-disabled='true']):active {
   border-color: var(--color-primary-pressed);
   background: var(--color-primary-soft-2);
   box-shadow: inset 0 0 0 0.0625rem var(--color-primary-pressed);

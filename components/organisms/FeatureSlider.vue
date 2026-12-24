@@ -14,6 +14,8 @@
  *   8 satır — ≥720px 7 —, 1200 / 1600 kırılımlarında büyüyen başlık ve iç boşluk).
  * - `title` verilmezse Profilo'daki gibi görünür başlık çizilmez; bölüm yine de görünmez bir h2 ile adlandırılır
  *   (başlık hiyerarşisi ve ekran okuyucu gezinmesi için).
+ * - Yer işaretleri (ProductCarousel gibi): dış `<section>` adı `title` (yoksa "Öne çıkan özellikler"), içteki
+ *   SliderTrack kaydırıcı bölgesinin adı "<ad> kaydırıcısı" (iç içe aynı adlı iki bölge oluşmaz).
  * - `banners` boşsa hiçbir şey çizilmez.
  */
 import { computed, useTemplateRef } from 'vue'
@@ -77,7 +79,7 @@ function ctaLabelFor(banner: Banner): string | undefined {
 
     <SliderTrack
       ref="slider"
-      :ariaLabel="label"
+      :ariaLabel="`${label} kaydırıcısı`"
       :per-view="{ mobile: 1, tablet: 2, desktop: 3 }"
       gap="var(--feature-slider-gap)"
       :show-controls="false"

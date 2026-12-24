@@ -21,6 +21,8 @@
  *   ≥720 başlık satırının sağında saydam kare oklar (CarouselControls; Profilo'daki gibi kaydırılacak yoksa da
  *   görünür, ikisi de pasif).
  *   Alt kategori yoksa isteğe bağlı `related` (ör. kardeş kategoriler) "İlgili kategoriler" başlığıyla gösterilir.
+ *   Yer işaretleri (ProductCarousel gibi): `<section>` adını h2 başlığı verir, içteki SliderTrack kaydırıcı bölgesinin
+ *   adı "<başlık> kaydırıcısı" (iç içe aynı adlı iki bölge oluşmaz).
  * - "Toplam N Ürün" (h2) — `total` verilirse.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
@@ -194,7 +196,7 @@ function toggleDescription(): void {
       <SliderTrack
         ref="slider"
         class="category-header__slider"
-        :ariaLabel="tilesTitle"
+        :ariaLabel="`${tilesTitle} kaydırıcısı`"
         :per-view="TILES_PER_VIEW"
         sizing="swiper"
         step="page"
