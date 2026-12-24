@@ -34,6 +34,12 @@ export interface GuideImage {
 /** Görselli bölümde görselin tarafı (≥720 iki sütunlu satır): 'start' sol, 'end' sağ */
 export type GuideMediaSide = 'start' | 'end'
 
+/**
+ * Detay sayfasının Profilo şablonu: 'classic' eski şablon (mavi başlık, altında tam genişlik banner, 1050px sütun),
+ * 'spotlight' yeni şablon (tam genişlik kahraman görseli, üstünde beyaz başlık kutusu, 1304px içerik).
+ */
+export type GuideTemplate = 'classic' | 'spotlight'
+
 /** Rehberin bir bölümü — `id` sayfa içi çapa (TOC) olarak kullanılır, rehber içinde benzersizdir */
 export interface GuideSection {
   id: string
@@ -62,6 +68,11 @@ export interface BuyingGuide {
   cardTitle?: string
   /** Liste satırının metni ve detay sayfasının giriş paragrafı; yoksa `summary` */
   intro?: string
+  /**
+   * Detaydaki giriş bölümünün başlığı; yoksa bütün rehberlerin ortak başlığı kullanılır. `null`: başlık çizilmez, metin
+   * doğrudan başlar (Profilo'da ankastre / solo farkı sayfası).
+   */
+  introTitle?: string | null
   /** Liste satırının bağlantı metni (ör. "Buzdolabı rehberi için tıklayın"); yoksa bileşenin varsayılanı */
   cardCta?: string
   /**
@@ -75,7 +86,12 @@ export interface BuyingGuide {
   imageAlt: string
   imageWidth: number
   imageHeight: number
-  /** Detay sayfasında başlığın altındaki tam genişlik banner; yoksa sayfanın varsayılan bannerı */
+  /** Detay sayfasının Profilo şablonu; yoksa 'classic' */
+  template?: GuideTemplate
+  /**
+   * Detay sayfasının başlık görseli: 'classic' şablonda başlığın altındaki tam genişlik banner (doğal oranında; yoksa
+   * sayfanın varsayılan bannerı), 'spotlight' şablonda kahraman görseli (zorunlu).
+   */
   banner?: GuideImage
   /**
    * İçindekiler listesinin görünür başlığı (Profilo'da yalnız bazı rehberlerde, ör. bulaşık makinesi ve ocak). Yoksa
@@ -98,8 +114,11 @@ export interface BuyingGuide {
   checklist: string[]
 }
 
-/** Liste yanıtındaki özet: bölümler, kontrol listesi, detay bannerı, içindekiler başlığı ve görsel yerleşimi çıkarılır */
-export type BuyingGuideSummary = Omit<BuyingGuide, 'sections' | 'checklist' | 'banner' | 'tocTitle' | 'firstMediaSide'>
+/** Liste yanıtındaki özet: bölümler, kontrol listesi ve yalnız detay sayfasını ilgilendiren alanlar çıkarılır */
+export type BuyingGuideSummary = Omit<
+  BuyingGuide,
+  'sections' | 'checklist' | 'introTitle' | 'template' | 'banner' | 'tocTitle' | 'firstMediaSide'
+>
 
 /** "Bu rehberde" içindekiler öğesi (bölüm çapası) */
 export interface GuideTocItem {

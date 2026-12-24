@@ -46,11 +46,13 @@ describe('okuma süresi', () => {
     expect(countGuideWords(GUIDE)).toBe(33)
   })
 
-  it('countGuideWords sayfada gösterilen giriş paragrafını (intro) özetin yerine, içindekiler başlığını da sayar', () => {
-    // özet (4) yerine giriş paragrafı (7); içindekiler başlığı +3
+  it('countGuideWords sayfada gösterilen giriş paragrafını (intro) özetin yerine, giriş ve içindekiler başlığını da sayar', () => {
+    // özet (4) yerine giriş paragrafı (7); içindekiler başlığı +3, giriş başlığı +2 (null: başlıksız)
     const withIntro = { ...GUIDE, intro: 'Bu giriş paragrafı yedi kelimeden oluşuyor burada.' }
     expect(countGuideWords(withIntro)).toBe(33 - 4 + 7)
     expect(countGuideWords({ ...withIntro, tocTitle: 'Öne çıkan konular' })).toBe(33 - 4 + 7 + 3)
+    expect(countGuideWords({ ...withIntro, introTitle: 'Merak ettikleriniz' })).toBe(33 - 4 + 7 + 2)
+    expect(countGuideWords({ ...withIntro, introTitle: null })).toBe(33 - 4 + 7)
   })
 
   it('formatGuideTableCell sayıyı birimiyle bölünmez boşlukla birleştirir, aralık tirelerine dokunmaz', () => {

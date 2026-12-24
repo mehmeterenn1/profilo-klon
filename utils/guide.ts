@@ -43,13 +43,15 @@ function countWords(text: string): number {
 
 /**
  * Rehber sayfasında okunan veri metninin kelime sayısı: başlık, giriş paragrafı (sayfada gösterilen `intro`; yoksa
- * `summary`), içindekiler başlığı (varsa), bölüm başlıkları, paragraflar, ipuçları, tablolar, kontrol listesi.
+ * `summary`), giriş ve içindekiler başlığı (veride varsa), bölüm başlıkları, paragraflar, ipuçları, tablolar, kontrol
+ * listesi.
  * `intro` varken `summary` yalnız meta açıklamasıdır (sayfada görünmez) → sayılmaz.
  */
 export function countGuideWords(
-  guide: Pick<BuyingGuide, 'title' | 'summary' | 'intro' | 'tocTitle' | 'sections' | 'checklist'>,
+  guide: Pick<BuyingGuide, 'title' | 'summary' | 'intro' | 'introTitle' | 'tocTitle' | 'sections' | 'checklist'>,
 ): number {
-  let total = countWords(guide.title) + countWords(guide.intro ?? guide.summary) + countWords(guide.tocTitle ?? '')
+  let total = countWords(guide.title) + countWords(guide.intro ?? guide.summary)
+  total += countWords(guide.introTitle ?? '') + countWords(guide.tocTitle ?? '')
   for (const section of guide.sections) {
     total += countWords(section.title)
     for (const text of [...section.paragraphs, ...(section.tips ?? [])]) total += countWords(text)
