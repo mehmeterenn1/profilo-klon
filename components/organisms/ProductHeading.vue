@@ -2,7 +2,7 @@
 /**
  * ProductHeading — ürün detayının başlık bloğu (Profilo: sağ sütunun üstü; 1200px altında galerinin üstünde).
  *
- * İçerik: mobilde üst kategoriye "‹ geri" bağlantısı, ≥720px'te Breadcrumb; yıldızlar + değerlendirme sayısı (→ #yorumlar),
+ * İçerik: 1200px altında üst kategoriye "‹ geri" bağlantısı, ≥1200px'te Breadcrumb (Profilo); yıldızlar + değerlendirme sayısı (→ #yorumlar),
  * mavi ürün başlığı (**sayfanın tek H1'i**) ve ürün kodu.
  *
  * DOM sırası = görsel sıra: sayfa bu bloğu galeriden ÖNCE çizer (başlık → galeri → satın alma); ≥1200px'te sayfa ızgarası
@@ -25,7 +25,7 @@ const props = withDefaults(
   { ratingSummary: null },
 )
 
-/** Mobil "‹ Üst kategori" bağlantısı: yolun bağlantılı son öğesi (ana sayfa hariç) */
+/** 1200px altı "‹ Üst kategori" bağlantısı: yolun bağlantılı son öğesi (ana sayfa hariç) */
 const backLink = computed<BreadcrumbItem | null>(() => {
   const linked = props.breadcrumb.filter((item) => item.to && item.to !== '/')
   return linked[linked.length - 1] ?? null
@@ -67,16 +67,14 @@ function goToReviews(event: MouseEvent): void {
 <template>
   <div class="product-heading">
     <NuxtLink v-if="backLink?.to" :to="backLink.to" class="product-heading__back">
-      <BaseIcon name="chevron-left" :size="18" :stroke-width="2" />
+      <BaseIcon name="chevron-left" :size="16" :stroke-width="2" />
       <span class="product-heading__back-text">{{ backLink.label }}</span>
     </NuxtLink>
     <Breadcrumb class="product-heading__breadcrumb" :items="breadcrumb" />
 
     <a class="product-heading__rating" href="#yorumlar" :aria-label="ratingLinkLabel" @click="goToReviews">
       <BaseRating :value="shown.score" size="md" aria-hidden="true" />
-      <span class="product-heading__rating-text" aria-hidden="true">
-        {{ ratingText }} ({{ shown.count }} Değerlendirme)
-      </span>
+      <span class="product-heading__rating-text" aria-hidden="true">{{ ratingText }} ({{ shown.count }})</span>
     </a>
 
     <h1 class="product-heading__title">{{ product.name }}</h1>
@@ -85,26 +83,42 @@ function goToReviews(event: MouseEvent): void {
 </template>
 
 <style scoped>
+/*
+ * Profilo ölçüleri (375 / 768 / 1024 / 1440 aynı): geri bağlantısı (<1200) ya da breadcrumb (≥1200) → 24px → puan satırı
+ * (24px yıldızlar) → 12px → başlık (24px / 32px) → 12px → kod (16px / 24px). 44px dokunma alanlı bağlantılar negatif
+ * dikey boşlukla görünen satır yüksekliği kadar yer kaplar.
+ */
 .product-heading {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
 }
 
+/* Üst kategoriye geri bağlantısı (Profilo 1200px altı): 16px şevron + 14px / 20px metin, %40 turuncu 0.5px alt çizgi */
 .product-heading__back {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 2.75rem;
+  margin-block: -0.75rem 0;
   color: var(--color-text);
   font-size: var(--fs-sm);
+  line-height: 1.25rem;
 }
 
 .product-heading__back-text {
-  padding-bottom: 0.125rem;
-  border-bottom: 1px solid var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--color-link-underline);
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 0.5rem;
+}
+
+@media (hover: hover) {
+  .product-heading__back:hover .product-heading__back-text {
+    text-decoration-color: var(--color-primary-strong);
+  }
 }
 
 .product-heading__breadcrumb {
@@ -117,9 +131,17 @@ function goToReviews(event: MouseEvent): void {
   align-items: center;
   gap: var(--space-2);
   min-height: 2.75rem;
+  margin-block: -0.625rem;
   color: var(--color-text);
   font-size: var(--fs-xs);
+  line-height: 1rem;
   border-radius: var(--radius-sm);
+}
+
+/* Profilo: 24px turuncu çerçeveli yıldızlar, 8px aralık */
+.product-heading__rating :deep(.base-rating) {
+  --star-size: 1.5rem;
+  --star-gap: var(--space-2);
 }
 
 .product-heading__rating-text {
@@ -137,37 +159,93 @@ function goToReviews(event: MouseEvent): void {
   color: var(--color-brand);
   font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: 1.3;
+  line-height: 2rem;
   overflow-wrap: anywhere;
 }
 
-/* Ürün kodu: ikincil mavi METİN token'ı (--color-accent beyazda 4.28:1 kalıyordu; bu 5.5:1) */
+/*
+ * Ürün kodu: ikincil mavi METİN token'ı (Profilo'nun %80 opak marka mavisine yakın; beyazda 5.5:1).
+ * Profilo her kırılımda 16px / 24px.
+ */
 .product-heading__code {
   color: var(--color-accent-text);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-tight);
+  font-size: var(--fs-md);
+  line-height: var(--lh-normal);
   letter-spacing: 0.01em;
 }
 
-@media (min-width: 720px) {
+/*
+ * ≥1200px: geri bağlantısı yerine breadcrumb (Profilo: 16px ev ikonu ve şevronlar, 12px aralıklar; bağlantılar 14px / 20px
+ * koyu metin + %40 turuncu alt çizgi; son öğe normal ağırlıkta %80 opak). Satırlar 24px dokunma yüksekliğinde, 8px aralıkla
+ * Profilo'daki 32px satır adımını verir; breadcrumb'dan puana 24px.
+ */
+@media (min-width: 1200px) {
   .product-heading__back {
     display: none;
   }
 
   .product-heading__breadcrumb {
     display: block;
-    margin-bottom: var(--space-2);
+    /* 24px satırda 20px metin: görünen aralık 2px + bu boşluk + 12px (gap) = 24px */
+    margin-bottom: calc(var(--space-6) - var(--space-3) - 0.125rem);
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__list) {
+    row-gap: var(--space-2);
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__separator) {
+    width: 1rem;
+    height: 1rem;
+    margin-inline: var(--space-3);
+    color: var(--color-text);
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__home) {
+    min-width: 1.5rem;
+    color: var(--color-text);
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__home svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__link),
+  .product-heading__breadcrumb :deep(.breadcrumb__text),
+  .product-heading__breadcrumb :deep(.breadcrumb__current) {
+    min-height: 1.5rem;
+    padding-inline: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__link) {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-link-underline);
+    text-decoration-thickness: 0.5px;
+    text-underline-offset: 0.5rem;
+  }
+
+  .product-heading__breadcrumb :deep(.breadcrumb__current) {
+    color: var(--color-text);
+    font-weight: var(--fw-regular);
+    opacity: 0.8;
+  }
+}
+
+/*
+ * ≥1600px (Profilo 2560 ölçüleri): breadcrumb ile başlık bloğu arası 2rem; başlık 28px / 36px.
+ */
+@media (min-width: 1600px) {
+  .product-heading__breadcrumb {
+    margin-bottom: calc(var(--space-8) - var(--space-3) - 0.125rem);
   }
 
   .product-heading__title {
     font-size: var(--fs-2xl);
-  }
-}
-
-@media (min-width: 1200px) {
-  .product-heading__title {
-    font-size: var(--fs-xl);
-    line-height: 1.35;
+    line-height: 2.25rem;
   }
 }
 </style>

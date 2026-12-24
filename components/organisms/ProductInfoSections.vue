@@ -6,13 +6,22 @@
  * - Bölüm id'leri `PRODUCT_SECTION_IDS` (utils/product-detail) ile StickyProductBar sekmeleriyle aynıdır.
  *   Bölüm başlıkları `data-section-heading` + tabindex=-1 taşır (sekmeden gelince odak başlığa taşınır).
  * - Her bölüm kendi `.container-wide` kabını çizer; `after-specs` yuvasına sayfa tam genişlik bir bant
- *   (ör. "Benzer Ürünler") koyabilir.
+ *   (ör. "Benzer ürünler") koyabilir. Bölümler arası boşluk sayfanın `--pdp-section-gap` değişkenidir.
+ * - Bölüm ritmi (Profilo): başlık satırı 20px dikey boşluklu (mobil 24px / 32px, tablet 28px / 36px, ≥1200 32px / 40px),
+ *   başlık satırı → içerik → düğme arası 24 / 32 / 48px.
+ * - Özet Teknik Bilgi ilk 4 özelliği gösterir (Profilo: masaüstünde tek satır); tamamı Ek Ürün Bilgileri'ndedir.
  * - "Tüm ürün bilgileri": Ek Ürün Bilgileri akordeonlarının tümünü açar ve o bölüme kaydırır.
+ * - Öne Çıkanlar ilk 6 kutucuğu gösterir; "Tüm öne çıkanları göster" kalanları açar (düğme kaybolur, odak ilk yeni
+ *   kutucuğa geçer). Kutucuk tıklanınca açıklama + ayrıntı ModalShell penceresinde gösterilir.
+ * - Sertifikalar: Profilo'daki gibi tek rozet kartı; Profilo'nun CE uygunluk işareti görseli
+ *   (`/images/badges/ce-isareti.webp`, 200 × 143) kare kutuya sığdırılır, ekranın altında olduğundan tembel yüklenir.
+ * - Ek Ürün Bilgileri: akordeon satırları arasında 1px ayırıcı (ilk satırın üstünde ve son satırın altında çizgi yok);
+ *   açılan grupta özellikler mobilde tek, ≥720 iki sütunlu (16px aralık) etiket + değer listesi, her öğenin altında çizgi.
  * - "Ürün bilgisi ara": Türkçe harf / büyük-küçük harf duyarsız; eşleşen gruplar açılır, eşleşmeyenler gizlenir,
  *   eşleşen satırlar ve kelimeler vurgulanır; sonuç sayısı ekran okuyucuya duyurulur.
- * - Doküman kartları demo bildirimi gösterir (gerçek dosya indirilmez).
+ * - Doküman kartları demo bildirimi (toast) gösterir (gerçek dosya indirilmez).
  */
-import type { Product, ProductDocument } from '~/types'
+import type { Product, ProductDocument, ProductHighlight } from '~/types'
 import { PRODUCT_SECTION_IDS, highlightSearchMatches, searchSpecGroups } from '~/utils/product-detail'
 
 const props = defineProps<{
@@ -23,11 +32,34 @@ const toast = useToast()
 const ids = PRODUCT_SECTION_IDS
 const uid = useId()
 
-const HIGHLIGHT_LIMIT = 4
+/** Profilo: Özet Teknik Bilgi'de 4 özellik, Öne Çıkanlar'da ilk 6 kutucuk */
+const SUMMARY_LIMIT = 4
+const HIGHLIGHT_LIMIT = 6
+
+const summarySpecs = computed(() => props.product.summarySpecs.slice(0, SUMMARY_LIMIT))
 
 // ── Öne çıkanlar ─────────────────────────────────────────────────────────────
 const showAllHighlights = ref(false)
 const hasMoreHighlights = computed(() => props.product.highlights.length > HIGHLIGHT_LIMIT)
+const highlightList = ref<HTMLElement | null>(null)
+const highlightOpen = ref(false)
+/** Pencerede gösterilen öğe; kapanış geçişi sırasında başlık boşalmasın diye kapanınca silinmez */
+const activeHighlight = ref<ProductHighlight | null>(null)
+
+/** Kalan kutucukları açar; düğme kaybolduğu için odak ilk yeni kutucuğa taşınır */
+function revealHighlights(): void {
+  showAllHighlights.value = true
+  void nextTick(() => highlightList.value?.children[HIGHLIGHT_LIMIT]?.querySelector<HTMLElement>('button')?.focus())
+}
+
+function openHighlight(highlight: ProductHighlight): void {
+  activeHighlight.value = highlight
+  highlightOpen.value = true
+}
+
+function closeHighlight(): void {
+  highlightOpen.value = false
+}
 
 // ── Ek ürün bilgileri: akordeon durumu + arama ─────────────────────────────────
 const openGroups = ref<boolean[]>([])
@@ -52,6 +84,7 @@ function resetGroups(): void {
   beforeSearch = null
   query.value = ''
   showAllHighlights.value = false
+  highlightOpen.value = false
 }
 
 // Ürün değişince (varyant geçişi) durum sıfırlanır
@@ -112,30 +145,20 @@ function showAllSpecs(): void {
 function onDocumentOpen(document: ProductDocument): void {
   toast.info(`Demo: "${document.title}" dokümanı bu eğitim amaçlı klonda indirilemez.`)
 }
-
-const certificateCount = computed(
-  () => 2 + (props.product.energyClass ? 1 : 0) + (props.product.homeConnect ? 1 : 0),
-)
 </script>
 
 <template>
   <div class="product-info">
     <!-- Özet Teknik Bilgi -->
     <section
-      v-if="product.summarySpecs.length"
+      v-if="summarySpecs.length"
       :id="ids.summary"
       class="product-info__section container-wide"
       :aria-labelledby="`${uid}-summary`"
     >
       <h2 :id="`${uid}-summary`" class="product-info__title" tabindex="-1" data-section-heading>Özet Teknik Bilgi</h2>
-      <SpecGrid class="product-info__summary" :specs="product.summarySpecs" :columns="4" />
-      <BaseButton
-        v-if="product.specGroups.length"
-        class="product-info__more"
-        variant="outline"
-        icon-right="chevron-down"
-        @click="showAllSpecs"
-      >
+      <SpecGrid class="product-info__summary" :specs="summarySpecs" :columns="4" />
+      <BaseButton v-if="product.specGroups.length" class="product-info__more" variant="outline" @click="showAllSpecs">
         Tüm ürün bilgileri
       </BaseButton>
     </section>
@@ -148,62 +171,52 @@ const certificateCount = computed(
       :aria-labelledby="`${uid}-highlights`"
     >
       <h2 :id="`${uid}-highlights`" class="product-info__title" tabindex="-1" data-section-heading>Öne Çıkanlar</h2>
-      <ul :id="`${uid}-highlight-list`" class="product-info__highlights">
+      <ul :id="`${uid}-highlight-list`" ref="highlightList" class="product-info__highlights">
         <li
           v-for="(highlight, index) in product.highlights"
           v-show="showAllHighlights || index < HIGHLIGHT_LIMIT"
           :key="`${index}-${highlight.title}`"
           class="product-info__highlight"
         >
-          <HighlightCard :highlight="highlight" />
+          <HighlightCard :highlight="highlight" @open="openHighlight" />
         </li>
       </ul>
       <BaseButton
-        v-if="hasMoreHighlights"
+        v-if="hasMoreHighlights && !showAllHighlights"
         class="product-info__more"
         variant="outline"
-        :icon-right="showAllHighlights ? 'chevron-up' : 'chevron-down'"
-        :aria-expanded="showAllHighlights ? 'true' : 'false'"
         :aria-controls="`${uid}-highlight-list`"
-        @click="showAllHighlights = !showAllHighlights"
+        @click="revealHighlights"
       >
-        {{ showAllHighlights ? 'Daha az göster' : 'Tüm öne çıkanları göster' }}
+        Tüm öne çıkanları göster
       </BaseButton>
+
+      <ModalShell :open="highlightOpen" :title="activeHighlight?.title ?? ''" size="xl" @close="closeHighlight">
+        <div v-if="activeHighlight" class="product-info__dialog">
+          <p class="product-info__dialog-text">{{ activeHighlight.description }}</p>
+          <p v-if="activeHighlight.detail" class="product-info__dialog-text">{{ activeHighlight.detail }}</p>
+        </div>
+      </ModalShell>
     </section>
 
-    <!-- Sertifikalar -->
+    <!-- Sertifikalar (Profilo: tek rozet kartı) -->
     <section
       :id="ids.certificates"
       class="product-info__section container-wide"
       :aria-labelledby="`${uid}-certificates`"
     >
       <h2 :id="`${uid}-certificates`" class="product-info__title" tabindex="-1" data-section-heading>Sertifikalar</h2>
-      <ul class="product-info__certificates" :aria-label="`${certificateCount} sertifika ve güvence`">
-        <li v-if="product.energyClass" class="product-info__certificate">
-          <span class="product-info__certificate-visual">
-            <BaseEnergyLabel :energy-class="product.energyClass" size="lg" />
-          </span>
-          <span class="product-info__certificate-title">Enerji verimliliği sınıfı {{ product.energyClass }}</span>
-          <span class="product-info__certificate-desc">AB enerji etiketi ölçeğine göre</span>
-        </li>
-        <li class="product-info__certificate">
-          <span class="product-info__certificate-visual product-info__certificate-visual--mark" aria-hidden="true">CE</span>
-          <span class="product-info__certificate-title">CE uygunluk işareti</span>
-          <span class="product-info__certificate-desc">Avrupa güvenlik ve sağlık gereklilikleri</span>
-        </li>
-        <li class="product-info__certificate">
-          <span class="product-info__certificate-visual product-info__certificate-visual--icon" aria-hidden="true">
-            <BaseIcon name="shield" :size="44" :stroke-width="1.5" />
-          </span>
-          <span class="product-info__certificate-title">{{ product.warranty }}</span>
-          <span class="product-info__certificate-desc">Yetkili servis güvencesiyle</span>
-        </li>
-        <li v-if="product.homeConnect" class="product-info__certificate">
-          <span class="product-info__certificate-visual product-info__certificate-visual--icon" aria-hidden="true">
-            <BaseIcon name="wifi" :size="44" :stroke-width="1.5" />
-          </span>
-          <span class="product-info__certificate-title">Home Connect uyumlu</span>
-          <span class="product-info__certificate-desc">Uygulama ile uzaktan kontrol</span>
+      <ul class="product-info__awards">
+        <li class="product-info__award">
+          <BaseImage
+            class="product-info__award-image"
+            src="/images/badges/ce-isareti.webp"
+            alt="CE uygunluk işareti"
+            width="200"
+            height="143"
+            ratio="1/1"
+            fit="contain"
+          />
         </li>
       </ul>
     </section>
@@ -219,7 +232,6 @@ const certificateCount = computed(
         <h2 :id="`${uid}-specs`" class="product-info__title" tabindex="-1" data-section-heading>Ek Ürün Bilgileri</h2>
         <div class="product-info__search" role="search">
           <label class="visually-hidden" :for="`${uid}-search`">Ürün bilgisi ara</label>
-          <BaseIcon class="product-info__search-icon" name="search" :size="20" />
           <BaseInput
             :id="`${uid}-search`"
             v-model="query"
@@ -241,6 +253,7 @@ const certificateCount = computed(
           >
             <BaseIcon name="close" :size="18" :stroke-width="2" />
           </button>
+          <BaseIcon v-else class="product-info__search-icon" name="search" :size="20" />
         </div>
       </div>
 
@@ -314,35 +327,35 @@ const certificateCount = computed(
           <DocumentCard :document="document" @open="onDocumentOpen" />
         </li>
       </ul>
-      <p class="product-info__note">
-        <BaseIcon name="info" :size="16" />
-        Dokümanlar eğitim amaçlı bu demoda temsilidir; indirme yapılmaz.
-      </p>
     </section>
   </div>
 </template>
 
 <style scoped>
+/* Bölümler arasında çizgi yok (Profilo): yalnız dikey boşlukla ayrılır (sayfanın --pdp-section-gap değeri) */
 .product-info {
+  --product-info-content-gap: var(--space-6);
+
   display: flex;
   flex-direction: column;
+  gap: var(--pdp-section-gap, var(--space-12));
 }
 
-/* Bölümler arasında çizgi yok (Profilo): yalnız dikey boşlukla ayrılır */
 .product-info__section {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-6);
-  padding-block: var(--space-10);
+  gap: var(--product-info-content-gap);
   scroll-margin-top: var(--product-bar-offset, 0px);
 }
 
+/* Başlık satırı: 20px dikey boşluk + başlık (mobil 72px) */
 .product-info__title {
+  padding-block: var(--space-5);
   color: var(--color-text);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
   border-radius: var(--radius-sm);
 }
 
@@ -354,6 +367,7 @@ const certificateCount = computed(
   box-shadow: var(--focus-ring);
 }
 
+/* Profilo: 48px yüksek, 14px / 20px yarı kalın turuncu çerçeveli düğme (ikonsuz; BaseButton outline varsayılanı) */
 .product-info__more {
   align-self: flex-start;
 }
@@ -369,66 +383,53 @@ const certificateCount = computed(
   min-width: 0;
 }
 
-/* ---- Sertifikalar ---- */
-.product-info__certificates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.product-info__dialog {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-4);
 }
 
-.product-info__certificate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-6) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  text-align: center;
+.product-info__dialog-text {
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
 }
 
-.product-info__certificate-visual {
+/*
+ * ---- Sertifikalar: beyaz kare kart, 1px %70 açık mavi kenarlık, 8px köşe; Profilo CE görseli (200 × 143) kartın iç
+ * boşluklu alanında kare kutuya `contain` ile sığar (Profilo: kart 144 / 176 / 232px, iç boşluk 16 / 24 / 32px → görsel
+ * kutusu 110 / 126 / 166px; mobil / 720–1199 / ≥1200).
+ */
+.product-info__awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.product-info__award {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 4.5rem;
-  margin-bottom: var(--space-2);
+  width: 9rem;
+  height: 9rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-.product-info__certificate-visual--mark {
-  color: var(--color-text);
-  font-size: 3.25rem;
-  font-weight: var(--fw-bold);
-  letter-spacing: -0.06em;
-  font-family: var(--font-sans);
+.product-info__award-image {
+  flex: 1 1 auto;
 }
 
-.product-info__certificate-visual--icon {
-  color: var(--color-brand);
-}
-
-.product-info__certificate-title {
-  color: var(--color-text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
-  overflow-wrap: anywhere;
-}
-
-.product-info__certificate-desc {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-}
-
-/* ---- Ek ürün bilgileri ---- */
+/*
+ * ---- Ek ürün bilgileri: mobilde arama başlık satırının 24px altında, ≥720 sağında ve başlık satırıyla üstten hizalı
+ * (Profilo: 344px genişlik) ----
+ */
 .product-info__specs-head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--product-info-content-gap);
 }
 
 .product-info__search {
@@ -436,19 +437,11 @@ const certificateCount = computed(
   width: 100%;
 }
 
-.product-info__search-icon {
-  position: absolute;
-  top: 50%;
-  left: var(--space-4);
-  z-index: 1;
-  color: var(--color-text-secondary);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
+/* Profilo arama kutusu: 48px, #eff3f9 zemin, saydam kenarlık, 16px iç boşluk; büyüteç sağda */
 .product-info__search-input :deep(.base-input__field) {
+  height: 3rem;
   padding-right: 3rem;
-  padding-left: 3rem;
+  padding-left: var(--space-4);
   border-color: transparent;
   background: var(--color-surface-alt);
 }
@@ -456,6 +449,16 @@ const certificateCount = computed(
 .product-info__search-input :deep(.base-input__field:focus) {
   border-color: var(--color-accent);
   background: var(--color-surface);
+}
+
+.product-info__search-icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  z-index: 1;
+  color: var(--color-text);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .product-info__search-clear {
@@ -479,7 +482,6 @@ const certificateCount = computed(
 }
 
 .product-info__search-status {
-  margin-top: calc(var(--space-4) * -1);
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
 }
@@ -507,45 +509,55 @@ const certificateCount = computed(
   text-underline-offset: 0.2em;
 }
 
-.product-info__groups {
-  border-top: 1px solid var(--color-border);
+/*
+ * Akordeon ayırıcıları (Profilo): satırlar (AccordionItem: 48 / 60 / 80px) arasında %70 opak açık mavi 1px çizgi; listenin
+ * üstünde ve son satırın altında çizgi yok. AccordionItem kök öğesi bu bileşenin kapsamını da taşır (:deep gerekmez).
+ */
+.product-info__groups > :last-child {
+  border-bottom: 0;
 }
 
+/*
+ * Açılan grubun içeriği (Profilo): etiket (12px / 16px yarı kalın) + 4px altında değer (12px / 16px), öğe altında 16px
+ * boşluk ve 1px çizgi; öğeler arası 16px. Grubun alt boşluğu AccordionItem içeriğinden gelir (12 / 16 / 24px).
+ */
 .product-info__spec-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
   margin: 0;
-  padding-bottom: var(--space-4);
 }
 
 .product-info__spec-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-3);
+  min-width: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+/* Arama eşleşmesi (klon): açık turuncu zemin; gölge yayılımı metni kaydırmadan zemini 4px dışa taşır */
+.product-info__spec-row--match {
   border-radius: var(--radius-sm);
-}
-
-.product-info__spec-row:nth-child(odd) {
-  background: var(--color-surface-alt);
-}
-
-.product-info__spec-row--match,
-.product-info__spec-row--match:nth-child(odd) {
   background: var(--color-primary-soft);
-  box-shadow: inset 3px 0 0 var(--color-primary);
+  box-shadow: 0 0 0 var(--space-1) var(--color-primary-soft);
 }
 
 .product-info__spec-label {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-normal);
+  color: var(--color-text);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .product-info__spec-value {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-normal);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-regular);
+  line-height: 1rem;
   overflow-wrap: anywhere;
 }
 
@@ -556,62 +568,83 @@ const certificateCount = computed(
   color: inherit;
 }
 
-/* ---- Dokümanlar ---- */
+/* ---- Dokümanlar: mobil tek sütun, kartlar arası 12px (≥1200 16px) ---- */
 .product-info__documents {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.product-info__note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--fs-xs);
+  gap: var(--space-3);
 }
 
 @media (min-width: 720px) {
-  .product-info__section {
-    gap: var(--space-8);
-    padding-block: var(--space-12);
+  .product-info {
+    --product-info-content-gap: var(--space-8);
   }
 
   .product-info__title {
-    font-size: var(--fs-3xl);
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
   }
 
   .product-info__highlights {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
   }
 
-  /* Profilo: doküman kartları arası 16px */
   .product-info__documents {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-
-  .product-info__certificates {
-    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 14.5rem));
-    gap: var(--space-6);
   }
 
   .product-info__specs-head {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
+    gap: var(--space-6);
   }
 
   .product-info__search {
-    width: min(24rem, 45%);
     flex-shrink: 0;
+    width: 21.5rem;
   }
 
-  .product-info__spec-row {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  .product-info__award {
+    width: 11rem;
+    height: 11rem;
+    padding: var(--space-6);
+  }
+
+  .product-info__spec-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .product-info {
+    --product-info-content-gap: var(--space-12);
+  }
+
+  .product-info__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .product-info__highlights {
     gap: var(--space-6);
-    padding-inline: var(--space-4);
+  }
+
+  .product-info__documents {
+    gap: var(--space-4);
+  }
+
+  .product-info__award {
+    width: 14.5rem;
+    height: 14.5rem;
+    padding: var(--space-8);
+  }
+
+  /* Profilo 1440 / 2560: etiket ve değer 14px / 20px */
+  .product-info__spec-label,
+  .product-info__spec-value {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
   }
 }
 </style>

@@ -1,11 +1,14 @@
 <script setup lang="ts">
 /**
- * ReviewSection — ürün detayı "Değerlendirmeler" bölümü (id="yorumlar").
+ * ReviewSection — ürün detayı "Yorumlar" bölümü (id="yorumlar"; Profilo başlığı).
  *
  * - Yorumlar Firestore'dan (useReviews) yalnız istemcide yüklenir: SSR'da ve hidrasyonda iskelet çizilir,
  *   `onMounted` sonrası Firebase durumu netleşince liste gelir → hidrasyon uyuşmazlığı olmaz.
- * - Sol: RatingSummary (dağılım) + "Değerlendirme yaz" / "Değerlendirmenizi düzenleyin".
- *   Sağ: yıldız filtresi (çipler), sıralama (En yeni / En yüksek puan / En düşük puan), ReviewItem listesi (5'erli).
+ * - Henüz yorum yoksa (Profilo boş durumu): açık mavi-gri kutuda "İlk yorumu yazan siz olun!", kısa açıklama ve eylemler
+ *   ("Değerlendirme yaz", "Yardım için bize ulaşın" → /services, "Yorumlarla ilgili önemli bilgi" penceresi).
+ * - Yorum varsa: solda RatingSummary (dağılım) + "Değerlendirme yaz" / "Değerlendirmenizi düzenleyin";
+ *   sağda yıldız filtresi (çipler), sıralama (En yeni / En yüksek puan / En düşük puan), ReviewItem listesi (5'erli).
+ * - Bölüm ritmi ürün detayının diğer bölümleriyle aynı: başlık satırı 20px dikey boşluklu, içerik 24 / 32 / 48px altta.
  * - Giriş yoksa "Değerlendirme yaz" → giriş modalı (`reason` ile); giriş yapılınca form kendiliğinden açılır.
  *   Kullanıcının yorumu varsa form düzenleme modunda açılır (ürün başına tek yorum).
  * - Kendi yorumunda Düzenle / Sil (ui.confirm onayı). Yararlı oyu yalnız yereldir (ReviewItem).
@@ -53,6 +56,9 @@ let pendingWrite = false
 
 const formCard = ref<HTMLElement | null>(null)
 const writeButtonWrap = ref<HTMLElement | null>(null)
+/** Boş durum kutusundaki eylemler (yorum yokken form kapanınca odak buradaki "Değerlendirme yaz" düğmesine döner) */
+const emptyActions = ref<HTMLElement | null>(null)
+const infoOpen = ref(false)
 
 const SORT_OPTIONS: SelectOption[] = [
   { value: 'newest', label: 'En yeni' },
@@ -107,12 +113,6 @@ const editingInitial = computed<ReviewInput | undefined>(() => {
 
 const writeLabel = computed(() => (auth.isLoggedIn && myReview.value ? 'Değerlendirmenizi düzenleyin' : 'Değerlendirme yaz'))
 
-/** API puanı var ama sitede yazılmış değerlendirme yoksa kısa açıklama */
-const catalogRatingNote = computed(() => {
-  if (reviews.value.length > 0 || props.product.reviewCount <= 0) return ''
-  return `Ürün puanı (${props.product.rating.toFixed(1)}, ${props.product.reviewCount} değerlendirme) katalog verisinden gelir; burada yalnız bu sitede yazılan değerlendirmeler listelenir.`
-})
-
 watch([sort, starFilter], () => {
   visibleCount.value = PAGE_SIZE
 })
@@ -156,7 +156,7 @@ function openForm(): void {
 function closeForm(): void {
   formOpen.value = false
   editingId.value = null
-  void nextTick(() => writeButtonWrap.value?.querySelector<HTMLElement>('button')?.focus())
+  void nextTick(() => (writeButtonWrap.value ?? emptyActions.value)?.querySelector<HTMLElement>('button')?.focus())
 }
 
 function onWriteClick(): void {
@@ -273,7 +273,8 @@ onMounted(async () => {
 <template>
   <section :id="PRODUCT_SECTION_IDS.reviews" class="review-section" :aria-labelledby="`${uid}-title`">
     <div class="review-section__head">
-      <h2 :id="`${uid}-title`" class="review-section__title" tabindex="-1" data-section-heading>Değerlendirmeler</h2>
+      <!-- Profilo bölüm başlığı "Yorumlar" (bölüm id'si de yorumlar) -->
+      <h2 :id="`${uid}-title`" class="review-section__title" tabindex="-1" data-section-heading>Yorumlar</h2>
     </div>
 
     <!-- SSR / hidrasyon / ilk yükleme: iskelet -->
@@ -305,8 +306,27 @@ onMounted(async () => {
       @retry="reload"
     />
 
-    <div v-else class="review-section__layout">
-      <aside class="review-section__summary" aria-label="Puan özeti">
+    <!-- Profilo boş durumu: henüz yorum yokken (form kapalıyken) -->
+    <div v-else-if="!reviews.length && !formOpen" class="review-section__empty">
+      <h3 class="review-section__empty-title">İlk yorumu yazan siz olun!</h3>
+      <p class="review-section__empty-text">
+        Ürünü kullandıysanız görüşlerinizi paylaşın; değerlendirmeniz başka kullanıcıların seçim yapmasını kolaylaştırır.
+      </p>
+      <div ref="emptyActions" class="review-section__empty-actions">
+        <BaseButton variant="outline" :aria-controls="`${uid}-form`" aria-expanded="false" @click="onWriteClick">
+          {{ writeLabel }}
+        </BaseButton>
+        <BaseButton variant="outline" to="/services">Yardım için bize ulaşın</BaseButton>
+        <button type="button" class="review-section__info-link" aria-haspopup="dialog" @click="infoOpen = true">
+          <BaseIcon name="info" :size="16" />
+          <span class="review-section__info-text">Yorumlarla ilgili önemli bilgi</span>
+        </button>
+      </div>
+      <p v-if="!auth.isLoggedIn" class="review-section__write-hint">Değerlendirme yazmak için üye girişi gerekir.</p>
+    </div>
+
+    <div v-else class="review-section__layout" :class="{ 'review-section__layout--single': !reviews.length }">
+      <aside v-if="reviews.length" class="review-section__summary" aria-label="Puan özeti">
         <RatingSummary :breakdown="breakdown">
           <template #actions>
             <div ref="writeButtonWrap" class="review-section__write">
@@ -401,38 +421,121 @@ onMounted(async () => {
           </BaseButton>
         </template>
 
-        <EmptyState
-          v-else-if="!formOpen"
-          icon="message"
-          title="Henüz değerlendirme yok"
-          description="Bu ürünü kullandıysanız deneyiminizi paylaşan ilk kişi siz olun."
-        >
-          <p v-if="catalogRatingNote" class="review-section__note">{{ catalogRatingNote }}</p>
-        </EmptyState>
-
         <p v-if="loading && loadedOnce" class="review-section__refreshing" role="status">
           <BaseSpinner size="sm" label="Güncelleniyor" /> Güncelleniyor…
         </p>
       </div>
     </div>
+
+    <ModalShell :open="infoOpen" title="Yorumlarla ilgili önemli bilgi" @close="infoOpen = false">
+      <div class="review-section__info">
+        <p>
+          Değerlendirmeler, ürünü kullanan üyelerin kendi deneyimlerini yansıtır ve ürün başına bir değerlendirme
+          yazılabilir.
+        </p>
+        <p>
+          Kişisel bilgi, reklam, hakaret ya da ürünle ilgisi olmayan içerik barındıran değerlendirmeler yayımlanmaz.
+          Ürününüzle ilgili bir sorun için yorum yerine müşteri hizmetlerine başvurun.
+        </p>
+      </div>
+    </ModalShell>
   </section>
 </template>
 
 <style scoped>
+/* Bölüm ritmi (Profilo): başlık satırı 20px dikey boşluklu, içerik 24 / 32 / 48px altta; bölüm aralığını sayfa verir */
 .review-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding-block: var(--space-10);
   scroll-margin-top: var(--product-bar-offset, 0px);
 }
 
 .review-section__title {
+  padding-block: var(--space-5);
   color: var(--color-text);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 2rem;
   border-radius: var(--radius-sm);
+}
+
+/*
+ * ---- Boş durum (Profilo): #eff3f9 kutu, 24px 16px iç boşluk (≥1200px 32px 24px). Mobil: 20px / 28px başlık, 4px altta
+ * 14px / 20px metin, 16px altta alt alta eylemler; ≥720px: 24px / 32px başlık, 16px / 24px metin, 24px altta yan yana
+ * eylemler; ≥1200px metin başlıktan 8px aşağıda ----
+ */
+.review-section__empty {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+}
+
+.review-section__empty-title {
+  color: var(--color-text);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: 1.75rem;
+}
+
+.review-section__empty-text {
+  margin-top: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
+}
+
+.review-section__empty-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/*
+ * "ⓘ Yorumlarla ilgili önemli bilgi": 16px ikon + 14px / 20px metin. 44px dokunma alanı negatif dikey boşlukla yalnız
+ * metin satırı (20px) kadar yer kaplar.
+ */
+.review-section__info-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  margin-block: -0.75rem;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
+}
+
+.review-section__info-text {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25rem;
+  transition: text-decoration-color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .review-section__info-link:hover .review-section__info-text {
+    text-decoration-color: currentColor;
+  }
+}
+
+.review-section__empty .review-section__write-hint {
+  margin-top: var(--space-3);
+  text-align: start;
+}
+
+.review-section__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
 }
 
 .review-section__title:focus,
@@ -590,13 +693,6 @@ onMounted(async () => {
   align-self: flex-start;
 }
 
-.review-section__note {
-  max-width: 36rem;
-  color: var(--color-text-muted);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-}
-
 .review-section__refreshing {
   display: flex;
   align-items: center;
@@ -607,11 +703,12 @@ onMounted(async () => {
 
 @media (min-width: 720px) {
   .review-section {
-    padding-block: var(--space-12);
+    gap: var(--space-8);
   }
 
   .review-section__title {
-    font-size: var(--fs-3xl);
+    font-size: var(--fs-2xl);
+    line-height: 2.25rem;
   }
 
   .review-section__toolbar {
@@ -619,17 +716,57 @@ onMounted(async () => {
     align-items: center;
     justify-content: space-between;
   }
+
+  .review-section__empty-title {
+    font-size: var(--fs-xl);
+    line-height: 2rem;
+  }
+
+  .review-section__empty-text {
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
+  }
+
+  .review-section__empty-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: var(--space-6);
+  }
 }
 
 @media (min-width: 1200px) {
+  .review-section {
+    gap: var(--space-12);
+  }
+
+  .review-section__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .review-section__empty {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .review-section__empty-text {
+    margin-top: var(--space-2);
+  }
+
   .review-section__layout {
     grid-template-columns: 22rem minmax(0, 1fr);
     gap: var(--space-12);
   }
 
+  /* Yorum yokken form açılırsa özet sütunu çizilmez → form tam genişlikte */
+  .review-section__layout--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .review-section__summary {
     position: sticky;
-    top: calc(var(--header-height-compact) + var(--product-bar-offset, 0px) + var(--space-4));
+    /* Ürün çubuğunun 1rem altında (sayfa `--product-bar-height` verir; yoksa kompakt header'ın altında) */
+    top: calc(var(--product-bar-height, var(--header-height-compact)) + var(--space-4));
   }
 }
 </style>

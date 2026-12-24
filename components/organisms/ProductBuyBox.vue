@@ -3,13 +3,14 @@
  * ProductBuyBox — ürün detayının satın alma kutusu (Profilo §6.1). Başlık bloğu (breadcrumb, puan, H1, kod) ayrı
  * organizmadır: `ProductHeading`; sayfa ikisini galeriyle birlikte yerleştirir (DOM sırası = görsel sıra).
  *
- * Sıra (Profilo referansı: fiyat → enerji etiketi → özellik satırı → hemen "Sepete Ekle"):
- *   fiyat (20px, "KDV dahil" alt satırda) + stok → enerji etiketi + "AB Ürün Bilgi Formu" → ana özellik (düz 12px satır) →
- *   `#product-buy-box-cta`: adet seçici + turuncu "Sepete Ekle" aynı satırda (altında "En fazla N adet") →
- *   varyantlar (kapasite / renk) → "Karşılaştırın" (24px turuncu kutu) + favori →
- *   bilgi satırları (Teslimat Süresi · Bakım Fırsatları · Ek Garanti Fırsatları; her birinin sonunda ⓘ düğmesi kısa bilgiyi
- *   açar/kapatır — aria-expanded, Esc kapatır) → "Taksit Seçenekleri" kartı (→ taksit modalı). Garanti süresi
- *   (`product.warranty`) "Ek Garanti Fırsatları" bilgisindedir (ayrı garanti kartı yok).
+ * Sıra ve ölçüler Profilo'daki gibidir (bloklar arası 24px; 1440 / 1024 / 768 / 375 ölçüleri):
+ *   fiyat (20px / 28px, "KDV dahil" alt satırda) + stok → enerji etiketi + "AB Ürün Bilgi Formu" →
+ *   `#product-buy-box-cta`: tam genişlik 48px turuncu "Sepete Ekle" → "Karşılaştırın" (24px turuncu kutu) satırı →
+ *   bilgi satırları (Teslimat Süresi · Bakım Fırsatları · Ek Garanti Fırsatları; 20px ikon + 12px yarı kalın metin, sonunda
+ *   ⓘ düğmesi kısa bilgiyi açar/kapatır — aria-expanded, Esc kapatır) → "Taksit Seçenekleri" kartı (→ taksit modalı).
+ *   Garanti süresi (`product.warranty`) "Ek Garanti Fırsatları" bilgisindedir (ayrı garanti kartı yok).
+ * Ders gereği klonda kalan, Profilo'da olmayan denetimler gerçek düzeni bozmayacak yerdedir: adet seçici (sm) ve favori
+ *   kalbi "Karşılaştırın" satırının sağında (satır 24px yer kaplar); varyantlar (renk / kapasite) kutunun en altında.
  * "Sepete Ekle" alanının id'si `product-buy-box-cta` (StickyProductBar bu alan görünümden çıkınca belirir).
  *
  * Favori / karşılaştırma durumu yerel depolamadan gelir: SSR'da ve hidrasyonda boştur, hidrasyon bitince (`app:suspense:resolve`) dolar
@@ -153,32 +154,10 @@ function openInstallments(): void {
       <BaseEnergyLabel :energy-class="product.energyClass" size="lg" show-info-link @info-click="onEnergyInfo" />
     </div>
 
-    <p v-if="product.keySpec" class="product-buy-box__key-spec">{{ product.keySpec.label }}: {{ product.keySpec.value }}</p>
-
     <div id="product-buy-box-cta" class="product-buy-box__purchase">
-      <div class="product-buy-box__purchase-row">
-        <QuantitySelector
-          v-model="quantity"
-          class="product-buy-box__quantity"
-          :min="1"
-          :max="Math.max(1, maxQuantity)"
-          :disabled="!canBuy"
-          :item-label="product.name"
-        />
-        <BaseButton class="product-buy-box__add" icon-left="cart" :disabled="!canBuy" @click="addToCart">
-          {{ canBuy ? 'Sepete Ekle' : 'Stokta yok' }}
-        </BaseButton>
-      </div>
-      <p v-if="canBuy" class="product-buy-box__quantity-hint">En fazla {{ maxQuantity }} adet</p>
-    </div>
-
-    <div v-if="product.variants.length" class="product-buy-box__variants">
-      <VariantSelector
-        v-for="group in product.variants"
-        :key="group.name"
-        :group="group"
-        :current-id="product.id"
-      />
+      <BaseButton class="product-buy-box__add" size="md" icon-left="cart" :disabled="!canBuy" @click="addToCart">
+        {{ canBuy ? 'Sepete Ekle' : 'Stokta yok' }}
+      </BaseButton>
     </div>
 
     <div class="product-buy-box__actions">
@@ -190,23 +169,31 @@ function openInstallments(): void {
           @update:model-value="onCompareChange"
         />
       </div>
-      <BaseButton
-        class="product-buy-box__favorite"
-        :class="{ 'product-buy-box__favorite--active': isFavorite }"
-        variant="ghost"
-        size="sm"
-        :icon-left="isFavorite ? 'heart-filled' : 'heart'"
-        :aria-pressed="isFavorite ? 'true' : 'false'"
-        @click="toggleFavorite"
-      >
-        {{ isFavorite ? 'Favorilerimde' : 'Favorilere ekle' }}
-      </BaseButton>
+      <div class="product-buy-box__extras">
+        <QuantitySelector
+          v-model="quantity"
+          class="product-buy-box__quantity"
+          size="sm"
+          :min="1"
+          :max="Math.max(1, maxQuantity)"
+          :disabled="!canBuy"
+          :item-label="product.name"
+        />
+        <BaseIconButton
+          class="product-buy-box__favorite"
+          :class="{ 'product-buy-box__favorite--active': isFavorite }"
+          :icon="isFavorite ? 'heart-filled' : 'heart'"
+          label="Favorilere ekle"
+          :pressed="isFavorite"
+          @click="toggleFavorite"
+        />
+      </div>
     </div>
 
     <ul class="product-buy-box__info">
       <li v-for="item in infoItems" :key="item.id" class="product-buy-box__info-item">
         <div class="product-buy-box__info-row">
-          <BaseIcon :name="item.icon" :size="20" class="product-buy-box__info-icon" />
+          <BaseIcon :name="item.icon" size="var(--product-buy-box-info-icon)" class="product-buy-box__info-icon" />
           <span class="product-buy-box__info-label">{{ item.label }}</span>
           <button
             type="button"
@@ -230,22 +217,44 @@ function openInstallments(): void {
     <button type="button" class="product-buy-box__card" @click="openInstallments">
       <span class="product-buy-box__card-text">
         <span class="product-buy-box__card-title">Taksit Seçenekleri</span>
-        <span class="product-buy-box__card-desc">Peşin fiyatına 3 taksit; 12 aya varan seçenekleri görüntüleyin.</span>
+        <span class="product-buy-box__card-desc">Taksit seçeneklerini görüntüleyin.</span>
       </span>
-      <BaseIcon name="chevron-right" :size="22" :stroke-width="2" class="product-buy-box__card-chevron" />
+      <span class="product-buy-box__card-chevron" aria-hidden="true">
+        <BaseIcon name="chevron-right" size="var(--product-buy-box-chevron)" :stroke-width="2" />
+      </span>
     </button>
+
+    <div v-if="product.variants.length" class="product-buy-box__variants">
+      <VariantSelector
+        v-for="group in product.variants"
+        :key="group.name"
+        :group="group"
+        :current-id="product.id"
+      />
+    </div>
   </div>
 </template>
 
 <style scoped>
+/*
+ * Profilo ölçüleri (1440 / 1024 / 768 / 375 aynı): bloklar arası 24px; fiyat bloğu 80px, enerji satırı 32px, düğme 48px,
+ * "Karşılaştırın" satırı 24px, bilgi listesi 108px (20px satır, 24px aralık), taksit kartı 70px.
+ */
 .product-buy-box {
+  /* BaseIcon boyutları (≥1600'de büyür) */
+  --product-buy-box-info-icon: 1.25rem;
+  --product-buy-box-chevron: 1rem;
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
   min-width: 0;
 }
 
-/* ---- Fiyat + stok (Profilo: sakin 20px fiyat, altında KDV; stok 12px gri + yeşil nokta) ---- */
+/*
+ * ---- Fiyat + stok (Profilo: 20px / 28px fiyat, 4px altında 12px / 16px "KDV dahil"; 16px sonra 16px stok satırı,
+ * metni %80 opak koyu) → blok 80px ----
+ */
 .product-buy-box__price-block {
   display: flex;
   flex-direction: column;
@@ -253,54 +262,84 @@ function openInstallments(): void {
   gap: var(--space-4);
 }
 
+.product-buy-box__price-block :deep(.product-price__amount) {
+  line-height: 1.75rem;
+}
+
+.product-buy-box__price-block :deep(.product-price__vat) {
+  color: var(--color-text);
+  line-height: 1rem;
+}
+
 .product-buy-box__price-block :deep(.base-stock-status) {
   font-size: var(--fs-xs);
   font-weight: var(--fw-regular);
+  line-height: 1rem;
 }
 
 .product-buy-box__price-block :deep(.base-stock-status--in_stock) {
-  color: var(--color-text-secondary);
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
 }
 
 .product-buy-box__energy {
   display: flex;
+  min-height: 2rem;
+  align-items: center;
 }
 
-/* Ana özellik: çip değil, düz küçük satır (Profilo) */
-.product-buy-box__key-spec {
-  color: var(--color-text);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
-}
-
-/* ---- Adet + Sepete Ekle (aynı satır) ---- */
+/*
+ * ---- "Sepete Ekle": tam genişlik, kart turuncusu (#de6805); boyut BaseButton md (M: 48px, 14px / 20px yarı kalın, 20px
+ * ikon, 6px aralık). Profilo ≥1600'de L'ye (64px, 16px / 24px, 24px ikon, 8px aralık, 2px çerçeve) geçer — BaseButton'da
+ * M → L (≥1600) boyutu yok (`responsive` L'ye 1200'de, `sm-md-wide` S → M geçer), bu yüzden L değerleri aşağıda yereldir ----
+ */
 .product-buy-box__purchase {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   scroll-margin-top: var(--space-20);
 }
 
-.product-buy-box__purchase-row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-3);
-}
-
-.product-buy-box .product-buy-box__quantity {
-  flex-shrink: 0;
-}
-
 .product-buy-box .product-buy-box__add {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 3rem;
+  --btn-bg: var(--color-cta-card);
+  --btn-border: var(--color-cta-card);
+  --btn-fg: var(--color-text-inverse);
+  --btn-bg-hover: var(--color-cta-card-hover);
+  --btn-border-hover: var(--color-cta-card-hover);
+  --btn-bg-active: var(--color-cta-card-pressed);
+  --btn-border-active: var(--color-cta-card-pressed);
+
+  width: 100%;
 }
 
-.product-buy-box__quantity-hint {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-tight);
+/* ---- Karşılaştır + (klon) adet ve favori: 44px dokunma satırı negatif boşlukla 24px yer kaplar ---- */
+.product-buy-box__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 2.75rem;
+  margin-block: -0.625rem;
+}
+
+/* "Karşılaştırın": BaseCheckbox tone="primary" (24px turuncu kutu, 14px / 20px yarı kalın etiket, 12px aralık) */
+.product-buy-box__compare :deep(.base-checkbox) {
+  min-height: 2.75rem;
+  align-items: center;
+  padding-block: 0;
+}
+
+.product-buy-box__extras {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.product-buy-box .product-buy-box__favorite {
+  color: var(--color-text);
+}
+
+.product-buy-box .product-buy-box__favorite--active {
+  color: var(--color-primary-strong);
 }
 
 .product-buy-box__variants {
@@ -309,39 +348,17 @@ function openInstallments(): void {
   gap: var(--space-4);
 }
 
-/* ---- Karşılaştır + favori ---- */
-.product-buy-box__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-/* "Karşılaştırın": BaseCheckbox tone="primary" (24px turuncu kutu, yarı kalın etiket); yalnız 44px dokunma yüksekliği */
-.product-buy-box__compare :deep(.base-checkbox) {
-  min-height: 2.75rem;
-}
-
-.product-buy-box .product-buy-box__favorite {
-  --btn-height: 2.75rem;
-  --btn-padding-x: var(--space-3);
-}
-
-.product-buy-box .product-buy-box__favorite--active {
-  --btn-fg: var(--color-primary-strong);
-}
-
-/* ---- Bilgi satırları (ikon + 13px yarı kalın metin + ⓘ) ---- */
+/* ---- Bilgi satırları: 20px ikon + 12px / 16px yarı kalın metin + ⓘ; 44px dokunma satırı, görünen adım 44px ---- */
 .product-buy-box__info {
   display: flex;
   flex-direction: column;
+  margin-block: -0.75rem;
 }
 
 .product-buy-box__info-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-height: 2.75rem;
 }
 
@@ -353,12 +370,12 @@ function openInstallments(): void {
 .product-buy-box__info-label {
   min-width: 0;
   color: var(--color-text);
-  font-size: 0.8125rem;
+  font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1rem;
 }
 
-/* Görünen ikon 16px, metnin hemen ardında; dokunma alanı 44px */
+/* Görünen ikon 16px, metnin hemen ardında (Profilo 30px kutu); dokunma alanı 44px */
 .product-buy-box__info-toggle {
   display: inline-flex;
   flex-shrink: 0;
@@ -366,7 +383,7 @@ function openInstallments(): void {
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-inline-start: -1.125rem;
+  margin-inline: -0.875rem -0.875rem;
   border-radius: var(--radius-sm);
   color: var(--color-text);
 }
@@ -383,7 +400,7 @@ function openInstallments(): void {
 
 .product-buy-box__info-detail {
   margin-bottom: var(--space-2);
-  padding-inline-start: 2rem;
+  padding-inline-start: 1.75rem;
   color: var(--color-text-secondary);
   font-size: var(--fs-xs);
   line-height: var(--lh-normal);
@@ -397,15 +414,15 @@ function openInstallments(): void {
   white-space: nowrap;
 }
 
-/* ---- Taksit kartı (ikonsuz: başlık + açıklama + turuncu şevron) ---- */
+/* ---- Taksit kartı (Profilo: 70px, 16px 12px 16px 16px iç boşluk; 12px / 16px başlık + açıklama; 32px şevron kutusu) ---- */
 .product-buy-box__card {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 4.5rem;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
+  min-height: 4.375rem;
+  padding: var(--space-4) var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-text);
@@ -425,24 +442,114 @@ function openInstallments(): void {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .product-buy-box__card-title {
-  font-size: 0.8125rem;
+  font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  line-height: 1rem;
 }
 
 .product-buy-box__card-desc {
-  color: var(--color-text-secondary);
+  color: var(--color-text);
   font-size: var(--fs-xs);
-  line-height: var(--lh-normal);
+  line-height: 1rem;
 }
 
 .product-buy-box__card-chevron {
+  display: inline-flex;
   flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
   color: var(--color-primary-strong);
+}
+
+/*
+ * ≥1600px (Profilo 2560 ölçüleri): bloklar arası 2rem; fiyat 24px / 32px; enerji etiketi ile bağlantı arası 0.75rem;
+ * "Sepete Ekle" 4rem yüksek, 16px / 24px etiket ve 24px ikon; bilgi satırları 24px ikon + 14px / 20px metin, 56px adım
+ * (44px dokunma satırı + 0.75rem aralık; liste negatif boşlukla 24px satır gibi hizalanır); taksit kartı 14px metin,
+ * 24px şevron 4rem'lik kutuda (kart 98px).
+ */
+@media (min-width: 1600px) {
+  .product-buy-box {
+    --product-buy-box-info-icon: 1.5rem;
+    --product-buy-box-chevron: 1.5rem;
+
+    gap: var(--space-8);
+  }
+
+  .product-buy-box__price-block :deep(.product-price--lg .product-price__amount) {
+    font-size: var(--fs-xl);
+    line-height: 2rem;
+  }
+
+  /* Profilo'da 32px etiket görseli satır içi durur → satır 36px, görsel üstte */
+  .product-buy-box__energy {
+    min-height: 2.25rem;
+    align-items: flex-start;
+  }
+
+  .product-buy-box__energy :deep(.base-energy-label) {
+    column-gap: var(--space-3);
+  }
+
+  .product-buy-box__energy :deep(.base-energy-label--lg .base-energy-label__info) {
+    font-size: var(--fs-xs);
+  }
+
+  /* BaseButton lg (L) değerlerinin tamamı — yalnız ≥1600'de (bkz. yukarıdaki not) */
+  .product-buy-box .product-buy-box__add {
+    --btn-height: 4rem;
+    --btn-padding-x: var(--space-8);
+    --btn-gap: var(--space-2);
+    --btn-icon: 1.5rem;
+    --btn-border-width: 0.125rem;
+
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
+  }
+
+  .product-buy-box__info {
+    gap: var(--space-3);
+    margin-block: -0.625rem;
+  }
+
+  .product-buy-box__info-row {
+    gap: var(--space-3);
+  }
+
+  .product-buy-box__info-label {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
+  }
+
+  .product-buy-box__info-detail {
+    padding-inline-start: 2.25rem;
+  }
+
+  .product-buy-box__card {
+    gap: var(--space-4);
+    min-height: calc(4rem + 2 * var(--space-4) + 2px);
+    padding: var(--space-4) var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  .product-buy-box__card-text {
+    gap: 0.125rem;
+  }
+
+  .product-buy-box__card-title,
+  .product-buy-box__card-desc {
+    font-size: var(--fs-sm);
+    line-height: 1.25rem;
+  }
+
+  .product-buy-box__card-chevron {
+    width: 4rem;
+    height: 4rem;
+  }
 }
 </style>

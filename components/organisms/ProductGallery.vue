@@ -1,27 +1,23 @@
 <script setup lang="ts">
 /**
- * ProductGallery — ürün detayı galerisi (Profilo: sol sütun).
+ * ProductGallery — ürün detayı galerisi (Profilo: sol sütun; mobilde başlık ile satın alma kutusu arasında).
  *
- * - Ana sahne: beyaz zeminde sabit en-boy oranlı kutu (mobil 1:1, 720–1199px 4:3); ≥1200px sabit 32rem yükseklik, görsel en çok
- *   30rem (Profilo: geniş sol sütunda ortalanmış ürün görseli). Görseller `contain` ile sığar.
+ * - Yerleşim (Profilo ölçüleri): üstte sağa yaslı "1 / 3" sayacı (12px / 16px), 24px altında görsel, en altta mobilde ince
+ *   çizgi göstergesi, ≥720px'te küçük resim şeridi (104×80, 12px aralık, ortalı; etkin olan turuncu kenarlıklı).
+ *   Görsel yüksekliği: mobil 382px, 720–1199px 432px (galeri 40rem), ≥1200px görünür yüksekliği doldurur
+ *   (`--product-gallery-height` − 13rem). Görseller beyaz zeminde `contain` ile sığar; rozet / büyüteç ipucu yok (Profilo).
  *   Sahne CSS scroll-snap ile yatay kaydırılır (mobilde parmakla kaydırma; masaüstünde oklar/küçük resimler/klavye).
- * - Sol üstte rozetler, sağ üstte "1 / 3" sayacı, sütun kenarlarında 32px önceki/sonraki okları (≥720px; dokunma alanı 44px).
- * - ≥720px: altta küçük resim şeridi (etkin olan turuncu kenarlıklı); mobilde nokta (çizgi) göstergesi.
+ * - ≥1200px: görselin iki yanında 32px önceki/sonraki okları (1.5rem aralık, 3rem kenar; dokunma alanı 44px).
  * - Görsele tıklamak büyütür: ModalShell (xl) içinde lightbox; ←/→/Home/End ile gezinme (sahneyle aynı klavye modeli),
  *   Esc kapatır (ModalShell).
  * - Sahne odaktayken ←/→/Home/End tuşları önceki/sonraki/ilk/son görsele geçer; değişiklik ekran okuyucuya duyurulur.
  */
-import type { ProductBadge, ProductImage } from '~/types'
-import { isIconName, type IconName } from '~/utils/icons'
+import type { ProductImage } from '~/types'
 
-const props = withDefaults(
-  defineProps<{
-    images: ProductImage[]
-    badges?: ProductBadge[]
-    productName: string
-  }>(),
-  { badges: () => [] },
-)
+const props = defineProps<{
+  images: ProductImage[]
+  productName: string
+}>()
 
 const viewport = ref<HTMLElement | null>(null)
 const thumbList = ref<HTMLElement | null>(null)
@@ -38,16 +34,6 @@ const slides = computed<ProductImage[]>(() =>
 )
 const count = computed(() => slides.value.length)
 const hasMany = computed(() => count.value > 1)
-
-const badgeList = computed<{ key: string; label: string; variant: ProductBadge['variant']; icon: IconName | undefined }[]>(
-  () =>
-    props.badges.map((badge, index) => ({
-      key: `${index}-${badge.label}`,
-      label: badge.label,
-      variant: badge.variant,
-      icon: isIconName(badge.icon) ? badge.icon : undefined,
-    })),
-)
 
 const counterText = computed(() => `${Math.min(activeIndex.value + 1, Math.max(count.value, 1))} / ${count.value}`)
 const liveText = ref('')
@@ -225,12 +211,6 @@ onBeforeUnmount(() => {
 <template>
   <section class="product-gallery" :aria-label="`${productName} görselleri`">
     <div class="product-gallery__stage" :class="{ 'product-gallery__stage--single': !hasMany }">
-      <ul v-if="badgeList.length" class="product-gallery__badges" aria-label="Ürün etiketleri">
-        <li v-for="badge in badgeList" :key="badge.key">
-          <BaseBadge :variant="badge.variant" :icon="badge.icon">{{ badge.label }}</BaseBadge>
-        </li>
-      </ul>
-
       <p v-if="hasMany" class="product-gallery__counter" aria-hidden="true">{{ counterText }}</p>
 
       <div
@@ -274,10 +254,6 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <span v-if="slides.length" class="product-gallery__zoom-hint" aria-hidden="true">
-        <BaseIcon name="zoom-in" :size="20" />
-      </span>
-
       <template v-if="hasMany">
         <button
           type="button"
@@ -287,7 +263,7 @@ onBeforeUnmount(() => {
           aria-label="Önceki görsel"
           @click="prev"
         >
-          <BaseIcon name="chevron-left" :size="20" :stroke-width="2" />
+          <BaseIcon name="chevron-left" size="var(--product-gallery-arrow-icon)" :stroke-width="2" />
         </button>
         <button
           type="button"
@@ -297,14 +273,14 @@ onBeforeUnmount(() => {
           aria-label="Sonraki görsel"
           @click="next"
         >
-          <BaseIcon name="chevron-right" :size="20" :stroke-width="2" />
+          <BaseIcon name="chevron-right" size="var(--product-gallery-arrow-icon)" :stroke-width="2" />
         </button>
       </template>
     </div>
 
     <p class="visually-hidden" role="status" aria-live="polite">{{ liveText }}</p>
 
-    <!-- Mobil: nokta (çizgi) göstergesi -->
+    <!-- Mobil: ince çizgi göstergesi (Profilo: 184×2px, ortalı; her görsel bir parça) -->
     <div v-if="hasMany" class="product-gallery__dots" role="group" aria-label="Görsel seçimi">
       <button
         v-for="(image, index) in slides"
@@ -331,7 +307,7 @@ onBeforeUnmount(() => {
           :aria-current="index === activeIndex ? 'true' : undefined"
           @click="goTo(index)"
         >
-          <BaseImage :src="image.src" alt="" fit="contain" ratio="5/4" draggable="false" />
+          <BaseImage :src="image.src" alt="" fit="contain" ratio="7/5" draggable="false" />
         </button>
       </li>
     </ul>
@@ -389,20 +365,30 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/*
+ * Profilo ölçüleri: mobil (375) 0 üst boşluk + sayaç satırı 16 + 24 + görsel 382 + 24 + çizgi 2 + 32 = 480;
+ * 720–1199 32 + 16 + 24 + görsel 432 + 32 + küçük resimler 80 + 24 = 640 (40rem);
+ * ≥1200 aynı dizilim, görsel = --product-gallery-height − 13rem (1440×900: 676 − 208 = 468).
+ */
 .product-gallery {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-6);
   min-width: 0;
+  padding-bottom: var(--space-8);
 }
 
-/* ---- Sahne ---- */
+/* ---- Sahne: üstte sayaç satırı, altında görsel (≥1200 iki yanında oklar) ---- */
 .product-gallery__stage {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-6);
+  padding-inline: var(--gutter);
   background: var(--color-surface);
 }
 
 .product-gallery__viewport {
+  grid-row: 2;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
@@ -410,6 +396,11 @@ onBeforeUnmount(() => {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   border-radius: var(--radius-sm);
+}
+
+/* Tek görselde sayaç yok → görsel ilk satıra çıkar */
+.product-gallery__stage--single .product-gallery__viewport {
+  grid-row: 1;
 }
 
 .product-gallery__viewport::-webkit-scrollbar {
@@ -437,8 +428,8 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  padding: var(--space-6) var(--space-4);
+  height: 23.875rem;
+  padding: 0;
   background: var(--color-surface);
   cursor: zoom-in;
 }
@@ -471,70 +462,45 @@ onBeforeUnmount(() => {
   aspect-ratio: auto !important;
 }
 
-/* Rozetler — sol üst */
-.product-gallery__badges {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  max-width: calc(100% - 6rem);
-  pointer-events: none;
-}
-
-/* Sayaç — sağ üst */
+/* Sayaç — sağa yaslı kendi satırında (Profilo: 12px / 16px normal ağırlık) */
 .product-gallery__counter {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  z-index: 2;
+  grid-row: 1;
+  justify-self: end;
   color: var(--color-text);
   font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-tight);
+  font-weight: var(--fw-regular);
+  line-height: 1rem;
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 
-.product-gallery__zoom-hint {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  z-index: 2;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  box-shadow: var(--shadow-sm);
-  pointer-events: none;
-}
-
-/* Oklar (≥720px) — Profilo: kare, ince kenarlıklı; etkin olan turuncu */
+/*
+ * Oklar (≥1200px) — Profilo eylem düğmesi (bsh-button-action, kaydırıcı oklarıyla aynı): 32px kare, 4px köşe, saydam
+ * zemin, 1px turuncu kenarlık + 16px ok; hover / odak #fef4e1 zemin, #d36200 kenarlık/ok + 0.5px iç çizgi; basılı
+ * #f9e3bf, #ba5700, 1px iç çizgi, %98 ölçek; 600ms geçiş.
+ */
 .product-gallery__arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
+  --product-gallery-arrow-icon: 1rem;
+
+  position: relative;
   display: none;
+  grid-row: 2;
+  align-self: center;
   align-items: center;
   justify-content: center;
   width: 2rem;
   height: 2rem;
+  padding: 0;
   border: 1px solid var(--color-primary-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-primary-strong);
-  transform: translateY(-50%);
+  cursor: pointer;
   transition:
-    background-color var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
+    color var(--transition-profilo),
+    background-color var(--transition-profilo),
+    border-color var(--transition-profilo),
+    box-shadow var(--transition-profilo),
+    transform var(--transition-profilo);
 }
 
 /* 44px dokunma alanı (görünen kutu 32px) */
@@ -545,58 +511,95 @@ onBeforeUnmount(() => {
 }
 
 .product-gallery__arrow--prev {
-  left: 0;
+  grid-column: 1;
 }
 
 .product-gallery__arrow--next {
-  right: 0;
+  grid-column: 3;
 }
 
+/* Pasif ok: Profilo'daki gibi mavi kenarlık + metin rengi ok, %40 opaklık, geçişsiz (slider oklarıyla aynı) */
 .product-gallery__arrow:disabled {
-  border-color: var(--color-border-strong);
-  color: var(--color-text-muted);
-  cursor: default;
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  opacity: 0.4;
+  cursor: not-allowed;
+  transition: none;
 }
 
 @media (hover: hover) {
   .product-gallery__arrow:not(:disabled):hover {
+    border-color: var(--color-primary-dark);
     background: var(--color-primary-soft);
+    box-shadow: inset 0 0 0 0.03125rem var(--color-primary-dark);
+    color: var(--color-primary-dark);
   }
 }
 
-/* ---- Mobil noktalar ---- */
+/* Klavye odağı (genel --focus-ring halkası + saydam outline korunur): hover görünümü */
+.product-gallery__arrow:not(:disabled):focus-visible {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+  box-shadow:
+    inset 0 0 0 0.03125rem var(--color-primary-dark),
+    var(--focus-ring);
+  color: var(--color-primary-dark);
+}
+
+.product-gallery__arrow:not(:disabled):active {
+  border-color: var(--color-primary-pressed);
+  background: var(--color-primary-soft-2);
+  box-shadow: inset 0 0 0 0.0625rem var(--color-primary-pressed);
+  color: var(--color-primary-pressed);
+  transform: scale(0.98);
+}
+
+/* ---- Mobil çizgi göstergesi: 184×2px, her görsel eşit parça; dokunma alanı 44px (komşu boşluklara taşar) ---- */
 .product-gallery__dots {
   display: flex;
-  justify-content: center;
-  gap: 0;
-  margin-top: calc(var(--space-2) * -1);
+  align-self: center;
+  width: 11.5rem;
+  height: 2px;
 }
 
 .product-gallery__dot {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 0;
   align-items: center;
-  justify-content: center;
-  width: 2.75rem;
+  min-width: 0;
   height: 2.75rem;
+  margin-block: -1.3125rem;
 }
 
 .product-gallery__dot-mark {
   display: block;
-  width: 1.75rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--color-border);
+  width: 100%;
+  height: 2px;
+  background: var(--color-border-blue);
   transition: background-color var(--transition-fast);
 }
 
-.product-gallery__dot--active .product-gallery__dot-mark {
-  background: var(--color-text);
+.product-gallery__dot:first-child .product-gallery__dot-mark {
+  border-radius: 1px 0 0 1px;
 }
 
-/* ---- Küçük resimler ---- */
+.product-gallery__dot:last-child .product-gallery__dot-mark {
+  border-radius: 0 1px 1px 0;
+}
+
+.product-gallery__dot--active .product-gallery__dot-mark {
+  background: var(--color-accent);
+}
+
+.product-gallery__dot:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* ---- Küçük resimler (Profilo: 104×80 kutu, 12px aralık, şerit sığıyorsa ortalı) ---- */
 .product-gallery__thumbs {
   display: none;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: 0.25rem;
   margin: -0.25rem;
   overflow-x: auto;
@@ -607,19 +610,28 @@ onBeforeUnmount(() => {
   flex: 0 0 auto;
 }
 
+/* Otomatik kenar boşlukları şeridi ortalar; sığmayınca sıfırlanır (justify-content: center gibi başı kırpmaz) */
+.product-gallery__thumb-item:first-child {
+  margin-inline-start: auto;
+}
+
+.product-gallery__thumb-item:last-child {
+  margin-inline-end: auto;
+}
+
+/* 2px kenarlık: pasifte %40 opak açık mavi, etkinde turuncu (Profilo) */
 .product-gallery__thumb {
   display: block;
   width: 6.5rem;
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 2px solid color-mix(in srgb, var(--color-border-blue) 40%, transparent);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   transition: border-color var(--transition-fast);
 }
 
 .product-gallery__thumb--active {
-  border: 2px solid var(--color-primary);
-  padding: calc(var(--space-2) - 1px);
+  border-color: var(--color-primary);
 }
 
 @media (hover: hover) {
@@ -707,20 +719,21 @@ onBeforeUnmount(() => {
   width: 5rem;
 }
 
+/* 720–1199px (Profilo 1024 / 768): galeri 40rem — 32 üst, sayaç, 24, görsel 432, 32, küçük resimler 80, 24 alt */
 @media (min-width: 720px) {
   .product-gallery {
-    gap: var(--space-5);
+    gap: var(--space-8);
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-6);
+  }
+
+  .product-gallery__stage {
+    padding-inline: var(--space-8);
   }
 
   .product-gallery__zoom,
   .product-gallery__empty {
-    aspect-ratio: 4 / 3;
-    padding: var(--space-8) var(--space-12);
-  }
-
-  .product-gallery__arrow,
-  .product-gallery__zoom-hint {
-    display: inline-flex;
+    height: 27rem;
   }
 
   .product-gallery__dots {
@@ -740,27 +753,54 @@ onBeforeUnmount(() => {
   }
 }
 
+/*
+ * ≥1200px (Profilo 1440): galeri görünür yüksekliği doldurur — max(100dvh − 14rem, 600px); görsel bu değerden 13rem
+ * eksik. Sahne ızgaradır: üstte sağa yaslı sayaç, altında 2rem ok | görsel | 2rem ok (1.5rem aralık, 3rem kenar).
+ */
 @media (min-width: 1200px) {
-  /* Profilo: geniş sol sütunda sabit yükseklikli sahne, görsel en çok 30rem; oklar sütun kenarlarında, sayaç sağ üstte */
-  .product-gallery__zoom,
-  .product-gallery__empty {
-    aspect-ratio: auto;
-    height: 32rem;
-    padding: var(--space-4) var(--space-16);
+  .product-gallery {
+    --product-gallery-height: max(100dvh - 14rem, 600px);
   }
 
-  .product-gallery__image {
-    max-height: 30rem;
+  .product-gallery__stage {
+    grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+    column-gap: var(--space-6);
+    padding-inline: var(--space-12);
   }
 
   .product-gallery__counter {
-    top: 0;
-    right: 0;
+    grid-column: 1 / -1;
   }
 
-  .product-gallery__badges {
-    top: 0;
-    left: 0;
+  .product-gallery__viewport {
+    grid-column: 2;
+  }
+
+  .product-gallery__zoom,
+  .product-gallery__empty {
+    height: calc(var(--product-gallery-height) - 13rem);
+  }
+
+  .product-gallery__arrow {
+    display: inline-flex;
+  }
+}
+
+/*
+ * ≥1600px (Profilo 2560): galeri sütun içinde 87.5rem'de ortalanır (3rem iç boşluk + sahnenin 3rem kenarı) ve alt boşluk
+ * 3.5rem olur → görsel yüksekliği --product-gallery-height değerinden 15rem eksik.
+ */
+@media (min-width: 1600px) {
+  .product-gallery {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-12) calc(var(--space-8) + var(--space-6));
+  }
+
+  .product-gallery__zoom,
+  .product-gallery__empty {
+    height: calc(var(--product-gallery-height) - 15rem);
   }
 }
 </style>
