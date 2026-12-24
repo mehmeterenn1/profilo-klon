@@ -88,7 +88,11 @@ const child = spawn(process.execPath, [BINARIES[command], ...args], {
   env: process.env,
 })
 
-child.on('exit', (code) => {
+child.on('exit', (code, signal) => {
   stopApi()
+  if (code !== 0) {
+    // Bellek yetmeyince işletim sistemi süreci sessizce sonlandırabilir: günlük hata iletisi olmadan yarıda kalır
+    console.error(`[with-api] ${command} ${args.join(' ')} tamamlanmadı (çıkış: ${code ?? signal}). Yukarıda hata iletisi yoksa bilgisayarın belleği yetmemiş olabilir; açık programları kapatıp yeniden deneyin.`)
+  }
   process.exit(code ?? 1)
 })
