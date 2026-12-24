@@ -4,7 +4,9 @@
  *
  * - `q` boşsa istek atılmaz; yönlendirici boş durum (klon) gösterilir. Profilo gibi tek harfle de aranır (API 1–100).
  * - Aksi halde GET /api/search?q=…&<filtreler> (useAsyncData; anahtar q + filtre sorgusuna bağlı → URL değişince
- *   yeniden çekilir; istemci gezinmesinde lazy). API'nin 400 yanıtı (ör. çok uzun terim) mesajıyla gösterilir.
+ *   yeniden çekilir; istemci gezinmesinde lazy). API'nin 400 yanıtı (ör. 100 karakterden uzun terim) mesajıyla
+ *   gösterilir; H1 ve sayfa başlığı o zaman boş terimdeki gibi nötr "Ürün arama"dır (sonuç sayısı yazılmaz).
+ *   SearchBar terimi zaten 100 karakterle sınırlar (daha uzun terim ancak doğrudan URL'den gelir).
  * - Üstte SearchBar (gönderince yalnız `q` ile yeni arama — filtreler sıfırlanır), eşleşen kategori çipleri,
  *   "N eşleşen ürün" (h2) + FilterBar + ProductGrid + "Daha fazla görüntüle" (ListingLoadMore; URL'de `page` = yüklenen
  *   sayfa sayısı, istek ilk page × 12 sonucu alır). Boş terim durumunda arama katmanıyla aynı "En çok arananlar"
@@ -19,6 +21,8 @@
  * - Profilo görünümü (her genişlikte): beyaz başlık bandı (H1, altında sekme satırı — klonda yalnız ürün araması
  *   olduğundan tek, etkin "Ürünler (N)" sekmesi), sonuç varken / sonuç yokken sayfa içi arama kutusu ve kategori çipleri
  *   gizli (arama header'daki kutudan yapılır; yalnız boş terim durumunda kutu kalır); altta açık mavi-gri bantta liste.
+ *   Sayfa içi kutudan aranınca kutu gizlenir; odak <body>'ye düşmesin diye sonuç sayısı belli olunca H1'e taşınır
+ *   (tabindex -1). Yeni terim yüklenirken başlık önceki terimin sayısını değil "“q” aranıyor…" gösterir.
  *   Ölçüler mobil · 720–1199 · ≥1200: H1 24/32 · 28/36 · 32/40 bandın 48 · 64 · 80px altında; sekme satırı H1'den
  *   24 · 32 · 48px sonra, 48 · 48 · 64px yüksek; liste bandı 48 · 64 · 80px iç boşluklu; h2 → filtre düğmeleri
  *   16 · 16 · 24px.
@@ -116,15 +120,23 @@ watch(q, (value) => {
   searchText.value = value
 })
 
-function onSearch(value: string): void {
+/** H1 kimliği: sayfa içi aramadan sonra odak hedefi */
+const TITLE_ID = 'search-page-title'
+/** Sayfa içi kutudan arandı; sonuçlar yüklenince odak (kutu gizlendiyse) H1'e taşınacak */
+const focusTitleAfterSearch = ref(false)
+
+async function onSearch(value: string): Promise<void> {
   const term = value.trim().replace(/\s+/g, ' ')
   // Yeni arama: filtreler, sıralama ve sayfa sıfırlanır (geri tuşu önceki aramaya döner)
-  void navigateTo({ path: '/search', query: term ? { q: term } : {} })
+  await navigateTo({ path: '/search', query: term ? { q: term } : {} })
+  focusTitleAfterSearch.value = true
 }
 
 // ---- Liste durumu ----
 const loading = computed(() => !tooShort.value && (pending.value || status.value === 'idle'))
 const meta = computed(() => response.value?.meta ?? null)
+/** Yanıt bu terime ait mi: yeni terim yüklenirken önceki yanıt durur → "0 sonuç <yeni terim>" yanıltıcı olurdu */
+const metaCurrent = computed(() => meta.value !== null && meta.value.query === q.value)
 const products = computed<ProductSummary[]>(() => response.value?.data ?? [])
 const facets = computed(() => meta.value?.facets ?? [])
 const priceRange = computed(() => meta.value?.priceRange ?? { min: 0, max: 0 })
@@ -143,20 +155,33 @@ const noResults = computed(
 /** Sonuç var ya da filtreler daraltıyor → liste (FilterBar + ızgara) gösterilir */
 const showListing = computed(() => !tooShort.value && !badRequest.value && !noResults.value)
 
+/** Arama yapılmadı: terim boş ya da API reddetti (400, ör. çok uzun terim) → "0 sonuç <terim>" yanıltıcı olurdu */
+const notSearched = computed(() => tooShort.value || badRequest.value)
+
 const heading = computed(() => {
-  if (tooShort.value) return 'Ürün arama'
-  if (loading.value && !meta.value) return `“${q.value}” aranıyor…`
+  if (notSearched.value) return 'Ürün arama'
+  if (loading.value && !metaCurrent.value) return `“${q.value}” aranıyor…`
   return `${total.value.toLocaleString('tr-TR')} sonuç ${q.value}`
 })
-/** Profilo başlığı "83 sonuç buzdolabı": sayı normal, terim kalın (sonuç bilinince) */
+/** Profilo başlığı "83 sonuç buzdolabı": sayı normal, terim kalın (sonuç bilinince; arama yapılmadıysa sayı yok) */
 const headingCount = computed(() =>
-  tooShort.value || (loading.value && !meta.value) ? '' : `${total.value.toLocaleString('tr-TR')} sonuç`,
+  notSearched.value || (loading.value && !metaCurrent.value) ? '' : `${total.value.toLocaleString('tr-TR')} sonuç`,
 )
 const totalLabel = computed(() => total.value.toLocaleString('tr-TR'))
 /** Sonuç sayısı henüz bilinmiyor (istemci gezinmesinde ilk yükleme): "0 eşleşen ürün" yanıltıcı olurdu */
-const countPending = computed(() => loading.value && !meta.value)
+const countPending = computed(() => loading.value && !metaCurrent.value)
 const countHeading = computed(() => (countPending.value ? 'Sonuçlar yükleniyor…' : `${totalLabel.value} eşleşen ürün`))
 const productsTabLabel = computed(() => (countPending.value ? 'Ürünler' : `Ürünler (${totalLabel.value})`))
+
+// Sonuç / sonuç yok görünümünde sayfa içi kutu gizlenir (CSS) → odağı kaybolduysa sayı belli olunca H1'e taşınır;
+// kutu görünür kaldıysa (boş ya da reddedilen terim) odak kutuda kalır
+watch([focusTitleAfterSearch, loading], async ([wanted, busy]) => {
+  if (!wanted || busy) return
+  focusTitleAfterSearch.value = false
+  await nextTick()
+  const active = document.activeElement
+  if (!active || active === document.body) document.getElementById(TITLE_ID)?.focus()
+})
 
 const listing = ref<HTMLElement | null>(null)
 const productCount = computed(() => products.value.length)
@@ -173,9 +198,9 @@ function popularSearchLink(term: string): { path: string; query: { q: string } }
 }
 
 useSeo(() => ({
-  // Profilo sonuçsuz arama sayfasının başlığı "Arama sonucu yok"
-  title: tooShort.value ? 'Ürün arama' : noResults.value ? 'Arama sonucu yok' : `“${q.value}” arama sonuçları`,
-  description: tooShort.value
+  // Profilo sonuçsuz arama sayfasının başlığı "Arama sonucu yok"; boş ya da reddedilen terimde nötr başlık
+  title: notSearched.value ? 'Ürün arama' : noResults.value ? 'Arama sonucu yok' : `“${q.value}” arama sonuçları`,
+  description: notSearched.value
     ? 'Profilo ürünleri arasında arama yapın.'
     : `Profilo ürünleri arasında “${q.value}” için arama sonuçları.`,
   path: '/search',
@@ -192,7 +217,7 @@ useSeo(() => ({
             class="search-page__header"
             :class="{ 'search-page__header--results': showListing, 'search-page__header--empty': noResults }"
           >
-            <BaseHeading :level="1" size="3xl" class="search-page__title">
+            <BaseHeading :id="TITLE_ID" :level="1" size="3xl" class="search-page__title" tabindex="-1">
               <template v-if="noResults">
                 Sonuç bulunamadı: <strong class="search-page__term">{{ q }}</strong>
               </template>
