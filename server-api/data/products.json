@@ -820,7 +820,31 @@
         "detail": "Arka duvardaki fan ve ısıtıcı sıcak havayı her rafa dengeli şekilde ulaştırır. Farklı tepsiler birbirine koku ya da tat geçirmeden pişer."
       }
     ],
-    "variants": [],
+    "variants": [
+      {
+        "name": "Renk",
+        "options": [
+          {
+            "productId": "FRMA356G",
+            "label": "Platin gri",
+            "swatch": "#808080",
+            "inStock": true
+          },
+          {
+            "productId": "FRMA356C",
+            "label": "Beyaz",
+            "swatch": "#ffffff",
+            "inStock": true
+          },
+          {
+            "productId": "FRMA356T",
+            "label": "Siyah",
+            "swatch": "#000000",
+            "inStock": true
+          }
+        ]
+      }
+    ],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -836,7 +860,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "davlumbaz-hediye"
     ],
     "tags": [
       "ankastre fırın",
@@ -1119,15 +1144,21 @@
         "name": "Renk",
         "options": [
           {
+            "productId": "FRMA356T",
+            "label": "Siyah",
+            "swatch": "#000000",
+            "inStock": true
+          },
+          {
             "productId": "FRMA356C",
             "label": "Beyaz",
             "swatch": "#ffffff",
             "inStock": true
           },
           {
-            "productId": "FRMA356T",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
+            "productId": "FRMA356G",
+            "label": "Platin gri",
+            "swatch": "#808080",
             "inStock": true
           }
         ]
@@ -1438,9 +1469,15 @@
             "inStock": true
           },
           {
+            "productId": "FRMA356G",
+            "label": "Platin gri",
+            "swatch": "#808080",
+            "inStock": true
+          },
+          {
             "productId": "FRMA356T",
             "label": "Siyah",
-            "swatch": "#1f1f1f",
+            "swatch": "#000000",
             "inStock": true
           }
         ]
@@ -1461,7 +1498,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "davlumbaz-hediye"
     ],
     "tags": [
       "ankastre fırın",
@@ -1713,25 +1751,7 @@
         "detail": "Kaplama, pişirme sırasında oluşan yağ partiküllerini emerek parçalanmasına yardımcı olur. Fırının içi uzun süre temiz kalır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FXSA344C",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FXSA344T",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -1747,7 +1767,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "davlumbaz-hediye"
     ],
     "tags": [
       "ankastre fırın",
@@ -1943,25 +1964,7 @@
         "detail": "Ateşleme sistemi düğmeye entegre olduğu için çakmak ya da kibrit gerekmez. Tek elle hızlı ve pratik kullanım sunar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "ON28Q2P11D",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "ON28Q6P11D",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -2173,25 +2176,7 @@
         "detail": "Ateşleme sistemi düğmeye entegre olduğu için çakmak ya da kibrit gerekmez. Tek elle hızlı ve pratik kullanım sunar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "ON28Q2P11D",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "ON28Q6P11D",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -2406,7 +2391,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "davlumbaz-hediye"
     ],
     "tags": [
       "ankastre ocak",
@@ -2845,7 +2831,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "davlumbaz-hediye"
     ],
     "tags": [
       "ankastre ocak",
@@ -3095,25 +3082,7 @@
         "detail": "Üst ızgara ile fan birlikte çalışarak dışı kızarmış, içi sulu sonuçlar verir. Fırında ızgara lezzetini kolayca yakalarsınız."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FXSA243B",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FXSA243S",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -3381,25 +3350,7 @@
         "detail": "Üst ızgara ile fan birlikte çalışarak dışı kızarmış, içi sulu sonuçlar verir. Fırında ızgara lezzetini kolayca yakalarsınız."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FXSA243B",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FXSA243S",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -3703,8 +3654,8 @@
     "categorySlug": "ankastre-firin",
     "brandSlug": "ankastre-serisi",
     "price": 31700,
-    "oldPrice": 36000,
-    "discountRate": 12,
+    "oldPrice": 36300,
+    "discountRate": 13,
     "rating": 0,
     "reviewCount": 0,
     "stock": 15,
@@ -3933,25 +3884,7 @@
         "detail": "Kaplama, pişirme sırasında oluşan yağ partiküllerini emerek parçalanmasına yardımcı olur. Fırının içi uzun süre temiz kalır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FXSA344C",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FXSA344T",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -3967,7 +3900,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "ankastre fırın",
@@ -3994,8 +3928,8 @@
     "categorySlug": "ankastre-firin",
     "brandSlug": "ankastre-serisi",
     "price": 29200,
-    "oldPrice": 32800,
-    "discountRate": 11,
+    "oldPrice": 36400,
+    "discountRate": 20,
     "rating": 4.3,
     "reviewCount": 7,
     "stock": 60,
@@ -4235,7 +4169,9 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "aralik-beyaz-esya",
+      "davlumbaz-hediye"
     ],
     "tags": [
       "ankastre fırın",
@@ -4262,8 +4198,8 @@
     "categorySlug": "ankastre-firin",
     "brandSlug": "ankastre-serisi",
     "price": 23000,
-    "oldPrice": 25000,
-    "discountRate": 8,
+    "oldPrice": 28600,
+    "discountRate": 20,
     "rating": 3.9,
     "reviewCount": 36,
     "stock": 17,
@@ -4492,31 +4428,7 @@
         "detail": "Tabana dökülen su kısa bir ısıtma programıyla buhara dönüşerek yapışmış kalıntıları gevşetir. Ardından iç yüzeyleri nemli bir bezle silmeniz yeterlidir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FRMA234B",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FRMA234G",
-            "label": "Platin gri",
-            "swatch": "#9da3a9",
-            "inStock": true
-          },
-          {
-            "productId": "FRMA234S",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -4532,7 +4444,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "ankastre fırın",
@@ -4560,8 +4473,8 @@
     "categorySlug": "ankastre-firin",
     "brandSlug": "ankastre-serisi",
     "price": 23000,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 28600,
+    "discountRate": 20,
     "rating": 5,
     "reviewCount": 1,
     "stock": 44,
@@ -4785,31 +4698,7 @@
         "detail": "Süre dolduğunda fırın sesli uyarı verir ve pişirmeyi sonlandırır. Dijital ekranda seçili fonksiyon ve kalan süre bir bakışta görülür."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FRMA234B",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FRMA234G",
-            "label": "Platin gri",
-            "swatch": "#9da3a9",
-            "inStock": true
-          },
-          {
-            "productId": "FRMA234S",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -4825,7 +4714,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "ankastre fırın",
@@ -4852,8 +4742,8 @@
     "categorySlug": "ankastre-firin",
     "brandSlug": "ankastre-serisi",
     "price": 23000,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 28600,
+    "discountRate": 20,
     "rating": 5,
     "reviewCount": 1,
     "stock": 58,
@@ -5072,31 +4962,7 @@
         "detail": "Süre dolduğunda fırın sesli uyarı verir ve pişirmeyi sonlandırır. Dijital ekranda seçili fonksiyon ve kalan süre bir bakışta görülür."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "FRMA234B",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "FRMA234G",
-            "label": "Platin gri",
-            "swatch": "#9da3a9",
-            "inStock": true
-          },
-          {
-            "productId": "FRMA234S",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -5112,7 +4978,8 @@
       }
     ],
     "campaignSlugs": [
-      "ankastre-set-5000"
+      "ankastre-set-5000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "ankastre fırın",
@@ -5322,8 +5189,8 @@
     "categorySlug": "temizlik-bakim",
     "brandSlug": "temiz-ev-serisi",
     "price": 1500,
-    "oldPrice": 1600,
-    "discountRate": 6,
+    "oldPrice": null,
+    "discountRate": null,
     "rating": 0,
     "reviewCount": 0,
     "stock": 18,
@@ -5486,7 +5353,7 @@
       }
     ],
     "campaignSlugs": [
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "temizlik ve bakım ürünleri",
@@ -5865,7 +5732,7 @@
       }
     ],
     "campaignSlugs": [
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "temizlik ve bakım ürünleri",
@@ -6074,8 +5941,8 @@
     "categorySlug": "temizlik-bakim",
     "brandSlug": "temiz-ev-serisi",
     "price": 950,
-    "oldPrice": 1100,
-    "discountRate": 14,
+    "oldPrice": null,
+    "discountRate": null,
     "rating": 3.8,
     "reviewCount": 26,
     "stock": 12,
@@ -6251,7 +6118,7 @@
       }
     ],
     "campaignSlugs": [
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "temizlik ve bakım ürünleri",
@@ -6452,7 +6319,7 @@
       }
     ],
     "campaignSlugs": [
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "temizlik ve bakım ürünleri",
@@ -6645,7 +6512,7 @@
       }
     ],
     "campaignSlugs": [
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "temizlik ve bakım ürünleri",
@@ -7384,7 +7251,7 @@
       }
     ],
     "campaignSlugs": [
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "temizlik ve bakım ürünleri",
@@ -7409,8 +7276,8 @@
     "categorySlug": "bulasik-makinesi",
     "brandSlug": "home-connect",
     "price": 43400,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 50900,
+    "discountRate": 15,
     "rating": 4.8,
     "reviewCount": 35,
     "stock": 16,
@@ -7672,7 +7539,9 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [],
+    "campaignSlugs": [
+      "aralik-beyaz-esya"
+    ],
     "tags": [
       "bulaşık makinesi",
       "beyaz eşya",
@@ -7955,15 +7824,15 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "BMS622V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
+            "productId": "BMS682V1",
+            "label": "Kolay Temizlenebilir Inox",
+            "swatch": "#cfd4d9",
             "inStock": true
           },
           {
-            "productId": "BMS682V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
+            "productId": "BMS622V1",
+            "label": "Beyaz",
+            "swatch": "#ffffff",
             "inStock": true
           }
         ]
@@ -8266,25 +8135,7 @@
         "detail": "Az kirli bardaklardan yağlı tencerelere kadar her yük için uygun ayar seçilir. Size yalnızca başlat tuşuna basmak kalır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS624V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS684V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -8586,25 +8437,7 @@
         "detail": "Az kirli bardaklardan yağlı tencerelere kadar her yük için uygun ayar seçilir. Size yalnızca başlat tuşuna basmak kalır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS624V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS684V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -8619,9 +8452,7 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [
-      "aralik-beyaz-esya"
-    ],
+    "campaignSlugs": [],
     "tags": [
       "bulaşık makinesi",
       "beyaz eşya",
@@ -8913,8 +8744,8 @@
           },
           {
             "productId": "BMS682V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
+            "label": "Kolay Temizlenebilir Inox",
+            "swatch": "#cfd4d9",
             "inStock": true
           }
         ]
@@ -9217,25 +9048,7 @@
         "detail": "Üst sepeti yukarı aldığınızda alt bölümde yüksek kaplar için ek alan oluşur. Kalabalık sofralardan sonra tek seferde daha fazla kap yıkanır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS623V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS683V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -9250,9 +9063,7 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [
-      "aralik-beyaz-esya"
-    ],
+    "campaignSlugs": [],
     "tags": [
       "bulaşık makinesi",
       "beyaz eşya",
@@ -9279,8 +9090,8 @@
     "categorySlug": "bulasik-makinesi",
     "brandSlug": "home-connect",
     "price": 37100,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 43500,
+    "discountRate": 15,
     "rating": 4.5,
     "reviewCount": 15,
     "stock": 52,
@@ -9532,25 +9343,7 @@
         "detail": "Bir sorun yaşadığınızda uygulama üzerinden destek talebi oluşturabilirsiniz. Birçok durum teknisyen ziyaretine gerek kalmadan çözülür."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS623V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS683V7",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -9566,7 +9359,8 @@
       }
     ],
     "campaignSlugs": [
-      "secili-2li-5000"
+      "secili-2li-5000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "bulaşık makinesi",
@@ -9819,25 +9613,7 @@
         "detail": "Plastik kaplar gibi zor kuruyan parçalarda fark yaratır. Program bitiminde dolaba kaldırmaya hazır bulaşıklar elde edersiniz."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BM6320MA",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BM6380MA",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -10131,25 +9907,7 @@
         "detail": "Üst sepeti yukarı aldığınızda alt bölümde yüksek kaplar için ek alan oluşur. Kalabalık sofralardan sonra tek seferde daha fazla kap yıkanır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS623V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS683V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -10416,25 +10174,7 @@
         "detail": "Plastik kaplar gibi zor kuruyan parçalarda fark yaratır. Program bitiminde dolaba kaldırmaya hazır bulaşıklar elde edersiniz."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BM6320MA",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BM6380MA",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -10478,8 +10218,8 @@
     "categorySlug": "bulasik-makinesi",
     "brandSlug": "home-connect",
     "price": 43400,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 50900,
+    "discountRate": 15,
     "rating": 4.2,
     "reviewCount": 26,
     "stock": 18,
@@ -10731,25 +10471,7 @@
         "detail": "Opsiyon seçildiğinde son durulama sıcaklığı yükseltilir ve yıkama süresi uzatılır. Biberon ve kesme tahtası gibi hijyen gerektiren eşyalar için idealdir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS623V5",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS683V1",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -10764,7 +10486,9 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [],
+    "campaignSlugs": [
+      "aralik-beyaz-esya"
+    ],
     "tags": [
       "bulaşık makinesi",
       "beyaz eşya",
@@ -11043,25 +10767,7 @@
         "detail": "Opsiyon seçildiğinde son durulama sıcaklığı yükseltilir ve yıkama süresi uzatılır. Biberon ve kesme tahtası gibi hijyen gerektiren eşyalar için idealdir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BMS622V1",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BMS682V7",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -11105,8 +10811,8 @@
     "categorySlug": "buzdolabi",
     "brandSlug": "home-connect",
     "price": 101700,
-    "oldPrice": 127100,
-    "discountRate": 20,
+    "oldPrice": null,
+    "discountRate": null,
     "rating": 0,
     "reviewCount": 0,
     "stock": 24,
@@ -11117,10 +10823,6 @@
         "label": "Home Connect",
         "variant": "blue",
         "icon": "wifi"
-      },
-      {
-        "label": "İndirim",
-        "variant": "purple"
       }
     ],
     "isNew": false,
@@ -11331,53 +11033,73 @@
     ],
     "highlights": [
       {
-        "title": "Üç çekmeceli dondurucu",
+        "title": "Dondurucudaki üç ayrı çekmece sayesinde dondurulmuş yiyeceklerinizi kolaylıkla sınıflandırabilirsiniz.",
         "description": "Ayrı çekmeceler sayesinde dondurulmuş gıdaları türlerine göre düzenleyebilirsiniz.",
         "detail": "Et, sebze ve hamur işlerini farklı çekmecelerde saklamak aradığınızı bulmayı kolaylaştırır. Çekmeceler çıkarılarak büyük paketlere de alan açılır."
       },
       {
-        "title": "4D soğuk hava dağılımı",
+        "title": "4D soğutma teknolojisi, soğuk havayı buzdolabının tamamına eşit dağıtarak yiyeceklerinizin tazeliğini uzun süre korur.",
         "description": "Soğuk hava kabinin her köşesine eşit dağıtılarak yiyeceklerin tazeliği korunur.",
         "detail": "Çok noktalı hava kanalları raflar arasındaki sıcaklık farkını en aza indirir. Kapı rafındaki ürünler bile ideal sıcaklıkta kalır."
       },
       {
-        "title": "Esnek dondurucu bölmesi",
+        "title": "Daha fazla soğutucu alanına ihtiyaç duyduğunuzda dondurucu bölmesini buzdolabı moduna alarak ek saklama alanı kazanın.",
         "description": "Gerektiğinde dondurucu bölmesini soğutucu olarak kullanarak ek saklama alanı kazanırsınız.",
         "detail": "Kalabalık davetler öncesinde içecek ve mezeler için ekstra alan oluşur. İhtiyaç bittiğinde bölmeyi yeniden dondurucu moduna alabilirsiniz."
       },
       {
-        "title": "Dondurucu aydınlatması",
+        "title": "Dondurucu bölmesine yerleştirilen ışık sayesinde çekmecelerdeki yiyecekleri ilk bakışta görebilirsiniz.",
         "description": "Dondurucu bölmesindeki ışık çekmecelerin içini net biçimde görmenizi sağlar.",
         "detail": "Aradığınız ürünü kapağı uzun süre açık tutmadan bulursunuz. Bu da soğuk kaybını ve enerji tüketimini azaltır."
       },
       {
-        "title": "Akıllı sessizlik modu",
+        "title": "Sessizliğe ihtiyaç duyduğunuz saatlerde Akıllı Sessizlik Modu'nu açın; buzdolabınız çok daha sessiz çalışsın.",
         "description": "Gece saatlerinde ya da dinlenirken buzdolabını daha sessiz çalıştırabilirsiniz.",
         "detail": "Mod etkinleştiğinde kompresör ve fan daha düşük devirde çalışır. Açık mutfaklı evlerde huzurlu bir ortam sağlar."
-      }
-    ],
-    "variants": [
+      },
       {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BD3186WCFP",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BD3186ICFP",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
-            "inStock": true
-          }
-        ]
+        "title": "İkili soğutma sistemi sayesinde soğutucu ve dondurucu bölmeleri ayrı ayrı soğutulur, kokular birbirine karışmaz.",
+        "description": "Soğutucu ve dondurucu için ayrı hava devreleri, her bölmenin kendi nem ve sıcaklık dengesini korur.",
+        "detail": "Böylece dondurucudaki kokular soğutucuya geçmez, sebze ve meyveler kurumaz."
+      },
+      {
+        "title": "ExtraFresh Comfort sebzeliği nem dengesini koruyarak meyve ve sebzelerinizin tazeliğini çok daha uzun süre korur.",
+        "description": "Nem ayarlı sebzelik, meyve ve sebzelerin ihtiyaç duyduğu nemli ortamı sağlar.",
+        "detail": "Sürgülü nem kontrolüyle çekmecedeki havayı sakladığınız ürünlere göre ayarlayabilirsiniz."
+      },
+      {
+        "title": "BigBox çekmecesi, büyük boyutlu donmuş gıdalar için geniş bir saklama alanı sunar.",
+        "description": "Derin çekmece, büyük et paketlerini ve dondurulmuş hazır gıdaları rahatça sığdırır.",
+        "detail": "Çekmecenin yüksekliği sayesinde ürünleri üst üste yerleştirerek alanı verimli kullanırsınız."
+      },
+      {
+        "title": "İyi konumlandırılmış LED aydınlatma, soğutucu bölmenin içini her köşesiyle aydınlık tutar.",
+        "description": "LED ışık az enerji harcar ve uzun ömürlüdür.",
+        "detail": "Raflar dolu olsa bile ışık her bölmeye ulaşır; aradığınız ürünü kapıyı uzun süre açık tutmadan bulursunuz."
+      },
+      {
+        "title": "Yüksekliği ayarlanabilen cam raflar sayesinde şişe ve tencere gibi farklı boyuttaki kaplara göre iç düzeni kolayca değiştirirsiniz.",
+        "description": "Raf yüksekliklerini birkaç saniyede değiştirerek uzun şişelere ya da büyük tencerelere yer açabilirsiniz.",
+        "detail": "Cam yüzeyler kolayca silinir ve hijyenik bir saklama alanı sağlar."
+      },
+      {
+        "title": "AirFresh filtresi istenmeyen kokuları tutarak buzdolabının içindeki havanın temiz ve ferah kalmasına yardımcı olur.",
+        "description": "Filtre, buzdolabındaki hava dolaşımıyla birlikte çalışarak kokuları azaltır.",
+        "detail": "Peynir, balık gibi kokusu güçlü yiyecekleri saklarken diğer gıdaların kokudan etkilenmesini önler."
       }
     ],
+    "variants": [],
     "documents": [
       {
-        "title": "Kullanım Kılavuzu",
+        "title": "Dijital Kullanım Kılavuzu",
+        "kind": "pdf"
+      },
+      {
+        "title": "Onarım İpuçları",
+        "kind": "pdf"
+      },
+      {
+        "title": "Kullanma Kılavuzu",
         "kind": "pdf"
       },
       {
@@ -11385,12 +11107,15 @@
         "kind": "pdf"
       },
       {
-        "title": "Montaj Talimatı",
+        "title": "AB Enerji Etiketi",
+        "kind": "pdf"
+      },
+      {
+        "title": "Uygunluk Beyanı",
         "kind": "pdf"
       }
     ],
     "campaignSlugs": [
-      "aralik-beyaz-esya",
       "secili-2li-5000",
       "aile-genclik-fonu"
     ],
@@ -11673,15 +11398,15 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "BD3076WCAP",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
+            "productId": "BD3076ICAP",
+            "label": "Paslanmaz çelik",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
-            "productId": "BD3076ICAP",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "productId": "BD3076WCAP",
+            "label": "High-gloss",
+            "swatch": "#ffffff",
             "inStock": true
           }
         ]
@@ -11984,15 +11709,15 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "BD3086WCFP",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
+            "productId": "BD3086ICFP",
+            "label": "Paslanmaz çelik",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
-            "productId": "BD3086ICFP",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "productId": "BD3086WCFP",
+            "label": "High-gloss",
+            "swatch": "#ffffff",
             "inStock": true
           }
         ]
@@ -12286,25 +12011,7 @@
         "detail": "Et, sebze ve hamur işlerini farklı çekmecelerde saklamak aradığınızı bulmayı kolaylaştırır. Çekmeceler çıkarılarak büyük paketlere de alan açılır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "BD3186WCFP",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "BD3186ICFP",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -12576,15 +12283,15 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "BD3086WECN",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
+            "productId": "BD3086IECN",
+            "label": "Paslanmaz çelik",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
-            "productId": "BD3086IECN",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "productId": "BD3086WECN",
+            "label": "High-gloss",
+            "swatch": "#ffffff",
             "inStock": true
           }
         ]
@@ -13148,14 +12855,14 @@
         "options": [
           {
             "productId": "BD3076WCAP",
-            "label": "Beyaz",
+            "label": "High-gloss",
             "swatch": "#ffffff",
             "inStock": true
           },
           {
             "productId": "BD3076ICAP",
             "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "swatch": "#c0c0c0",
             "inStock": true
           }
         ]
@@ -13459,14 +13166,14 @@
         "options": [
           {
             "productId": "BD3086WCFP",
-            "label": "Beyaz",
+            "label": "High-gloss",
             "swatch": "#ffffff",
             "inStock": true
           },
           {
             "productId": "BD3086ICFP",
             "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "swatch": "#c0c0c0",
             "inStock": true
           }
         ]
@@ -13743,15 +13450,15 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "BD3076WECN",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
+            "productId": "BD3076IECN",
+            "label": "Paslanmaz çelik",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
-            "productId": "BD3076IECN",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "productId": "BD3076WECN",
+            "label": "High-gloss",
+            "swatch": "#ffffff",
             "inStock": true
           }
         ]
@@ -14032,14 +13739,14 @@
         "options": [
           {
             "productId": "BD3086WECN",
-            "label": "Beyaz",
+            "label": "High-gloss",
             "swatch": "#ffffff",
             "inStock": true
           },
           {
             "productId": "BD3086IECN",
             "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "swatch": "#c0c0c0",
             "inStock": true
           }
         ]
@@ -14059,9 +13766,7 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [
-      "aralik-beyaz-esya"
-    ],
+    "campaignSlugs": [],
     "tags": [
       "buzdolabı",
       "beyaz eşya",
@@ -14318,15 +14023,15 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "BD3076WECN",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
+            "productId": "BD3076IEVN",
+            "label": "Paslanmaz çelik",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
-            "productId": "BD3076IEVN",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "productId": "BD3076WECN",
+            "label": "Beyaz",
+            "swatch": "#ffffff",
             "inStock": true
           }
         ]
@@ -14605,14 +14310,14 @@
         "options": [
           {
             "productId": "BD3076WECN",
-            "label": "Beyaz",
+            "label": "High-gloss",
             "swatch": "#ffffff",
             "inStock": true
           },
           {
             "productId": "BD3076IECN",
             "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
+            "swatch": "#c0c0c0",
             "inStock": true
           }
         ]
@@ -14633,7 +14338,6 @@
       }
     ],
     "campaignSlugs": [
-      "aralik-beyaz-esya",
       "secili-2li-5000",
       "aile-genclik-fonu"
     ],
@@ -14662,8 +14366,8 @@
     "categorySlug": "camasir-makinesi",
     "brandSlug": "home-connect",
     "price": 58200,
-    "oldPrice": 63300,
-    "discountRate": 8,
+    "oldPrice": null,
+    "discountRate": null,
     "rating": 0,
     "reviewCount": 0,
     "stock": 35,
@@ -14971,7 +14675,6 @@
       }
     ],
     "campaignSlugs": [
-      "aralik-beyaz-esya",
       "camasir-kurutma-15000"
     ],
     "tags": [
@@ -16336,8 +16039,8 @@
     "categorySlug": "camasir-makinesi",
     "brandSlug": "home-connect",
     "price": 45600,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 53500,
+    "discountRate": 15,
     "rating": 4.8,
     "reviewCount": 21,
     "stock": 50,
@@ -16641,7 +16344,8 @@
       }
     ],
     "campaignSlugs": [
-      "camasir-kurutma-15000"
+      "camasir-kurutma-15000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "çamaşır makinesi",
@@ -16946,10 +16650,9 @@
       }
     ],
     "campaignSlugs": [
-      "aralik-beyaz-esya",
       "secili-2li-5000",
       "camasir-kurutma-15000",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "çamaşır makinesi",
@@ -16977,8 +16680,8 @@
     "categorySlug": "camasir-makinesi",
     "brandSlug": "home-connect",
     "price": 44600,
-    "oldPrice": 51300,
-    "discountRate": 13,
+    "oldPrice": 55600,
+    "discountRate": 20,
     "rating": 4.2,
     "reviewCount": 9,
     "stock": 47,
@@ -17294,7 +16997,7 @@
       "secili-2li-5000",
       "camasir-kurutma-15000",
       "aile-genclik-fonu",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "çamaşır makinesi",
@@ -17596,7 +17299,6 @@
       }
     ],
     "campaignSlugs": [
-      "aralik-beyaz-esya",
       "camasir-kurutma-15000"
     ],
     "tags": [
@@ -17624,8 +17326,8 @@
     "categorySlug": "camasir-makinesi",
     "brandSlug": "home-connect",
     "price": 42700,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 53200,
+    "discountRate": 20,
     "rating": 0,
     "reviewCount": 0,
     "stock": 14,
@@ -17928,7 +17630,8 @@
       }
     ],
     "campaignSlugs": [
-      "camasir-kurutma-15000"
+      "camasir-kurutma-15000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "çamaşır makinesi",
@@ -17955,8 +17658,8 @@
     "categorySlug": "camasir-makinesi",
     "brandSlug": "home-connect",
     "price": 42700,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 50100,
+    "discountRate": 15,
     "rating": 3.9,
     "reviewCount": 26,
     "stock": 42,
@@ -18259,7 +17962,7 @@
       "secili-2li-5000",
       "camasir-kurutma-15000",
       "aile-genclik-fonu",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "çamaşır makinesi",
@@ -18822,8 +18525,8 @@
     "categorySlug": "derin-dondurucu",
     "brandSlug": "xxl-seri",
     "price": 38200,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 47100,
+    "discountRate": 19,
     "rating": 5,
     "reviewCount": 2,
     "stock": 35,
@@ -19032,7 +18735,9 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [],
+    "campaignSlugs": [
+      "aralik-beyaz-esya"
+    ],
     "tags": [
       "derin dondurucu",
       "beyaz eşya",
@@ -19058,8 +18763,8 @@
     "categorySlug": "derin-dondurucu",
     "brandSlug": "xxl-seri",
     "price": 35000,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 43100,
+    "discountRate": 19,
     "rating": 5,
     "reviewCount": 2,
     "stock": 23,
@@ -19269,7 +18974,8 @@
       }
     ],
     "campaignSlugs": [
-      "aile-genclik-fonu"
+      "aile-genclik-fonu",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "derin dondurucu",
@@ -19296,8 +19002,8 @@
     "categorySlug": "derin-dondurucu",
     "brandSlug": "xxl-seri",
     "price": 33000,
-    "oldPrice": 35500,
-    "discountRate": 7,
+    "oldPrice": 38800,
+    "discountRate": 15,
     "rating": 0,
     "reviewCount": 0,
     "stock": 42,
@@ -19764,8 +19470,8 @@
     "categorySlug": "derin-dondurucu",
     "brandSlug": "xxl-seri",
     "price": 26100,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 32200,
+    "discountRate": 19,
     "rating": 5,
     "reviewCount": 2,
     "stock": 36,
@@ -19974,7 +19680,9 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [],
+    "campaignSlugs": [
+      "aralik-beyaz-esya"
+    ],
     "tags": [
       "derin dondurucu",
       "beyaz eşya",
@@ -20212,9 +19920,7 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [
-      "aralik-beyaz-esya"
-    ],
+    "campaignSlugs": [],
     "tags": [
       "fırın",
       "beyaz eşya",
@@ -20664,25 +20370,7 @@
         "detail": "Taşan yemek ya da hava akımı nedeniyle sönen alevlerde gaz kaçağı önlenir. Mutfakta güvenli bir kullanım sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "F0TS113LBD",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "F0TS113DIL",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -20916,25 +20604,7 @@
         "detail": "Taşan yemek ya da hava akımı nedeniyle sönen alevlerde gaz kaçağı önlenir. Mutfakta güvenli bir kullanım sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "F0TS113LBD",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "F0TS113DIL",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -21171,25 +20841,7 @@
         "detail": "Taşan yemek ya da hava akımı nedeniyle sönen alevlerde gaz kaçağı önlenir. Mutfakta güvenli bir kullanım sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "F0TSR13DBD",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "F0TS113DIL",
-            "label": "Inox",
-            "swatch": "#b4b7ba",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -21205,7 +20857,6 @@
       }
     ],
     "campaignSlugs": [
-      "aralik-beyaz-esya",
       "aile-genclik-fonu"
     ],
     "tags": [
@@ -21628,7 +21279,7 @@
     ],
     "campaignSlugs": [
       "aralik-kahve-cay",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "çay makinesi",
@@ -21849,7 +21500,7 @@
     "campaignSlugs": [
       "aralik-kahve-cay",
       "kadin-isi-girisim",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "çay makinesi",
@@ -22060,25 +21711,7 @@
         "detail": "Kahve kademeli ısıtılarak aromasını tam olarak bırakır. Kadifemsi ve kalıcı bir köpük elde edilir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "TKP2001",
-            "label": "Gümüş",
-            "swatch": "#c0c2c4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP2002",
-            "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -22087,7 +21720,7 @@
     ],
     "campaignSlugs": [
       "aralik-kahve-cay",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "türk kahve makinesi",
@@ -22297,25 +21930,7 @@
         "detail": "Demleme tam zamanında durdurulduğu için köpük fincana bol gelir. Makinenin çevresi de temiz kalır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "TKP2001",
-            "label": "Gümüş",
-            "swatch": "#c0c2c4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP2002",
-            "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -22325,7 +21940,7 @@
     "campaignSlugs": [
       "aralik-kahve-cay",
       "kadin-isi-girisim",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "türk kahve makinesi",
@@ -23185,43 +22800,7 @@
         "detail": "Kahve, su ve şekeri cezveye koyup başlatmanız yeterlidir. Kahveniz hazır olduğunda sesli uyarıyla haber verilir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "TKP1004",
-            "label": "Bakır",
-            "swatch": "#b87333",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1001",
-            "label": "Gümüş",
-            "swatch": "#c0c2c4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1002",
-            "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1005",
-            "label": "Mavi, Mor",
-            "swatch": "#5b4fc4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1003",
-            "label": "Pembe",
-            "swatch": "#f2a7bc",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -23443,33 +23022,21 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "TKP1004",
-            "label": "Bakır",
-            "swatch": "#b87333",
+            "productId": "TKP1003",
+            "label": "rose gold",
+            "swatch": "#ffc0cb",
             "inStock": true
           },
           {
             "productId": "TKP1001",
             "label": "Gümüş",
-            "swatch": "#c0c2c4",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
             "productId": "TKP1002",
             "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1005",
-            "label": "Mavi, Mor",
-            "swatch": "#5b4fc4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1003",
-            "label": "Pembe",
-            "swatch": "#f2a7bc",
+            "swatch": "#ff0000",
             "inStock": true
           }
         ]
@@ -23697,31 +23264,19 @@
           {
             "productId": "TKP1004",
             "label": "Bakır",
-            "swatch": "#b87333",
+            "swatch": "#ff0000",
             "inStock": true
           },
           {
             "productId": "TKP1001",
             "label": "Gümüş",
-            "swatch": "#c0c2c4",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
             "productId": "TKP1002",
             "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1005",
-            "label": "Mavi, Mor",
-            "swatch": "#5b4fc4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1003",
-            "label": "Pembe",
-            "swatch": "#f2a7bc",
+            "swatch": "#ff0000",
             "inStock": true
           }
         ]
@@ -23952,33 +23507,21 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "TKP1004",
-            "label": "Bakır",
-            "swatch": "#b87333",
-            "inStock": true
-          },
-          {
             "productId": "TKP1001",
             "label": "Gümüş",
-            "swatch": "#c0c2c4",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
             "productId": "TKP1002",
             "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1005",
-            "label": "Mavi, Mor",
-            "swatch": "#5b4fc4",
+            "swatch": "#ff0000",
             "inStock": true
           },
           {
             "productId": "TKP1003",
-            "label": "Pembe",
-            "swatch": "#f2a7bc",
+            "label": "rose gold",
+            "swatch": "#ffc0cb",
             "inStock": true
           }
         ]
@@ -23991,7 +23534,8 @@
       }
     ],
     "campaignSlugs": [
-      "aralik-kahve-cay"
+      "aralik-kahve-cay",
+      "tv-kahve-hediye"
     ],
     "tags": [
       "türk kahve makinesi",
@@ -24205,33 +23749,21 @@
         "name": "Renk",
         "options": [
           {
-            "productId": "TKP1004",
-            "label": "Bakır",
-            "swatch": "#b87333",
+            "productId": "TKP1002",
+            "label": "Kırmızı",
+            "swatch": "#ff0000",
             "inStock": true
           },
           {
             "productId": "TKP1001",
             "label": "Gümüş",
-            "swatch": "#c0c2c4",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1002",
-            "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "TKP1005",
-            "label": "Mavi, Mor",
-            "swatch": "#5b4fc4",
+            "swatch": "#c0c0c0",
             "inStock": true
           },
           {
             "productId": "TKP1003",
-            "label": "Pembe",
-            "swatch": "#f2a7bc",
+            "label": "rose gold",
+            "swatch": "#ffc0cb",
             "inStock": true
           }
         ]
@@ -24499,50 +24031,7 @@
         "detail": "R-32, küresel ısınma potansiyeli düşük yeni nesil bir soğutucudur. Hem faturanızı hem çevresel etkiyi azaltmaya yardımcı olur."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX24XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": true
-          },
-          {
-            "productId": "KSX24VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09XB32N",
-            "label": "9.000 BTU/h",
-            "inStock": true
-          },
-          {
-            "productId": "KSX12XB32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18XB32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24XB32N",
-            "label": "24.000 BTU/h",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -24555,7 +24044,7 @@
     ],
     "campaignSlugs": [
       "klima-btu",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "klima",
@@ -24812,50 +24301,7 @@
         "detail": "R-32, küresel ısınma potansiyeli düşük yeni nesil bir soğutucudur. Hem faturanızı hem çevresel etkiyi azaltmaya yardımcı olur."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX09XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": true
-          },
-          {
-            "productId": "KSX09VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09XB32N",
-            "label": "9.000 BTU/h",
-            "inStock": true
-          },
-          {
-            "productId": "KSX12XB32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18XB32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24XB32N",
-            "label": "24.000 BTU/h",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -25427,50 +24873,7 @@
         "detail": "Evaporatör kurutularak küf ve kötü koku oluşumu önlenir. Daha temiz ve sağlıklı bir iç ortam havası elde edilir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX12XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": false
-          },
-          {
-            "productId": "KSX12VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09VW32N",
-            "label": "9.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX12VW32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18VW32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24VW32N",
-            "label": "24.000 BTU/h",
-            "inStock": false
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -25734,50 +25137,7 @@
         "detail": "Evaporatör kurutularak küf ve kötü koku oluşumu önlenir. Daha temiz ve sağlıklı bir iç ortam havası elde edilir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX18XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09VW32N",
-            "label": "9.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX12VW32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18VW32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24VW32N",
-            "label": "24.000 BTU/h",
-            "inStock": false
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -26041,50 +25401,7 @@
         "detail": "Evaporatör kurutularak küf ve kötü koku oluşumu önlenir. Daha temiz ve sağlıklı bir iç ortam havası elde edilir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX24XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": true
-          },
-          {
-            "productId": "KSX24VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09VW32N",
-            "label": "9.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX12VW32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18VW32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24VW32N",
-            "label": "24.000 BTU/h",
-            "inStock": false
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -26348,50 +25665,7 @@
         "detail": "R-32, küresel ısınma potansiyeli düşük yeni nesil bir soğutucudur. Hem faturanızı hem çevresel etkiyi azaltmaya yardımcı olur."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX12XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": false
-          },
-          {
-            "productId": "KSX12VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09XB32N",
-            "label": "9.000 BTU/h",
-            "inStock": true
-          },
-          {
-            "productId": "KSX12XB32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18XB32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24XB32N",
-            "label": "24.000 BTU/h",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -26655,50 +25929,7 @@
         "detail": "R-32, küresel ısınma potansiyeli düşük yeni nesil bir soğutucudur. Hem faturanızı hem çevresel etkiyi azaltmaya yardımcı olur."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "KSX18XB32N",
-            "label": "Antrasit",
-            "swatch": "#3a3f45",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18VW32N",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": false
-          }
-        ]
-      },
-      {
-        "name": "Kapasite",
-        "options": [
-          {
-            "productId": "KSX09XB32N",
-            "label": "9.000 BTU/h",
-            "inStock": true
-          },
-          {
-            "productId": "KSX12XB32N",
-            "label": "12.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX18XB32N",
-            "label": "18.000 BTU/h",
-            "inStock": false
-          },
-          {
-            "productId": "KSX24XB32N",
-            "label": "24.000 BTU/h",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -26931,7 +26162,7 @@
     ],
     "campaignSlugs": [
       "aralik-kahve-cay",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "tost makinesi",
@@ -27145,7 +26376,7 @@
     "campaignSlugs": [
       "aralik-kahve-cay",
       "kadin-isi-girisim",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "tost makinesi",
@@ -27356,7 +26587,7 @@
     "campaignSlugs": [
       "aralik-kahve-cay",
       "kadin-isi-girisim",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "tost makinesi",
@@ -27683,8 +26914,8 @@
     "categorySlug": "kurutma-makinesi",
     "brandSlug": "home-connect",
     "price": 48900,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 60200,
+    "discountRate": 19,
     "rating": 4.1,
     "reviewCount": 26,
     "stock": 32,
@@ -27970,7 +27201,7 @@
       "secili-2li-5000",
       "camasir-kurutma-15000",
       "aile-genclik-fonu",
-      "oh-be-profilo"
+      "ucretsiz-teslimat-iade"
     ],
     "tags": [
       "kurutma makinesi",
@@ -28278,8 +27509,8 @@
     "categorySlug": "kurutma-makinesi",
     "brandSlug": "home-connect",
     "price": 47100,
-    "oldPrice": null,
-    "discountRate": null,
+    "oldPrice": 58000,
+    "discountRate": 19,
     "rating": 3.9,
     "reviewCount": 21,
     "stock": 16,
@@ -28545,7 +27776,8 @@
       }
     ],
     "campaignSlugs": [
-      "camasir-kurutma-15000"
+      "camasir-kurutma-15000",
+      "aralik-beyaz-esya"
     ],
     "tags": [
       "kurutma makinesi",
@@ -29140,8 +28372,8 @@
     "categorySlug": "kurutma-makinesi",
     "brandSlug": "home-connect",
     "price": 43700,
-    "oldPrice": 52000,
-    "discountRate": 16,
+    "oldPrice": 54500,
+    "discountRate": 20,
     "rating": 4.4,
     "reviewCount": 28,
     "stock": 8,
@@ -30125,25 +29357,7 @@
         "detail": "Taşan yemek ya da hava akımı nedeniyle sönen alevlerde gaz kaçağı önlenir. Mutfakta güvenli bir kullanım sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "OD30P2B80D",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "OD30P5B80D",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -30154,9 +29368,7 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [
-      "aralik-beyaz-esya"
-    ],
+    "campaignSlugs": [],
     "tags": [
       "set üstü ocak",
       "beyaz eşya",
@@ -30354,25 +29566,7 @@
         "detail": "Düğmelerin konumu hangi gözün hangi kademede çalıştığını kolayca gösterir. Modern mutfaklarla uyumlu sade bir tasarım sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "OD30P2B80D",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "OD30P5B80D",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -30585,25 +29779,7 @@
         "detail": "Taşan yemek ya da hava akımı nedeniyle sönen alevlerde gaz kaçağı önlenir. Mutfakta güvenli bir kullanım sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "OD30P2B80L",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "OD30P5B80D",
-            "label": "Paslanmaz çelik",
-            "swatch": "#a8acb0",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -30614,9 +29790,7 @@
         "kind": "pdf"
       }
     ],
-    "campaignSlugs": [
-      "aralik-beyaz-esya"
-    ],
+    "campaignSlugs": [],
     "tags": [
       "set üstü ocak",
       "beyaz eşya",
@@ -31247,25 +30421,7 @@
         "detail": "Optimize edilmiş kanatlar enerjiyi verimli şekilde emiş gücüne dönüştürür. Halılarda ve sert zeminlerde derinlemesine temizlik sağlar."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "PSP5UPOW",
-            "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "PSP5U200",
-            "label": "Mavi",
-            "swatch": "#2a6fdb",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -31472,25 +30628,7 @@
         "detail": "Hortum yapısı bükülmelere karşı dayanıklıdır. Mobilyaların etrafında dolaşırken hava akışı kesintiye uğramaz."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "PSU7HIJ",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "PSU7POW",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -31904,25 +31042,7 @@
         "detail": "Temizlenen hava filtreden geçerek odaya geri verilir. Filtre daha geç kirlendiği için bakım ihtiyacı azalır."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "PSP5UPOW",
-            "label": "Kırmızı",
-            "swatch": "#c8102e",
-            "inStock": true
-          },
-          {
-            "productId": "PSP5U200",
-            "label": "Mavi",
-            "swatch": "#2a6fdb",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",
@@ -32346,25 +31466,7 @@
         "detail": "Büyük evlerde birkaç temizlik boyunca torba değiştirmeden kullanılabilir. Doluluk göstergesi değişim zamanını bildirir."
       }
     ],
-    "variants": [
-      {
-        "name": "Renk",
-        "options": [
-          {
-            "productId": "PSU7HIJ",
-            "label": "Beyaz",
-            "swatch": "#ffffff",
-            "inStock": true
-          },
-          {
-            "productId": "PSU7POW",
-            "label": "Siyah",
-            "swatch": "#1f1f1f",
-            "inStock": true
-          }
-        ]
-      }
-    ],
+    "variants": [],
     "documents": [
       {
         "title": "Kullanım Kılavuzu",

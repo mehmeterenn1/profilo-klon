@@ -3,9 +3,10 @@
     "id": "home-hero-1",
     "placement": "home-hero",
     "title": "Oh be Profilo yapmış!",
-    "text": "Lekeye, kırışıklığa ve uzun yıkama sürelerine veda edin; çamaşır günleri artık çok daha kolay.",
+    "text": "Lekeye, kırışıklığa ve uzun yıkama sürelerine veda edin; Profilo ile çamaşır günleri artık çok daha kolay.",
     "image": "/images/banners/hero-camasir.webp",
     "mobileImage": "/images/banners/hero-camasir-mobile.webp",
+    "tabletImage": "/images/banners/hero-camasir-tablet.webp",
     "ctaLabel": "Hemen Keşfet!",
     "link": "/category/camasir-makinesi",
     "order": 1
@@ -17,6 +18,7 @@
     "text": "11 kg kapasiteye varan çamaşır makineleriyle nevresimden battaniyeye her şeyi bir kerede yıkayın.",
     "image": "/images/banners/hero-camasir-2.webp",
     "mobileImage": null,
+    "tabletImage": null,
     "ctaLabel": "Modelleri İncele",
     "link": "/campaigns/camasir-kurutma-15000",
     "order": 2
@@ -28,6 +30,7 @@
     "text": "Home Connect ile cihazlarınızı uygulamadan başlatın, takip edin ve yeni programlar indirin.",
     "image": "/images/banners/hero-homeconnect.webp",
     "mobileImage": null,
+    "tabletImage": null,
     "ctaLabel": "Home Connect Ürünleri",
     "link": "/brand/home-connect",
     "order": 3
@@ -35,10 +38,11 @@
   {
     "id": "home-feature-1",
     "placement": "home-feature",
-    "title": "XXL buzdolapları",
-    "text": "Geniş iç hacim ve nem kontrollü çekmecelerle haftalık alışverişiniz tek seferde yerleşsin.",
+    "title": "Bol iç hacimle her şeye fazlasıyla yer var!",
+    "text": "XXL buzdolaplarının ferah iç hacmi alışverişlerinizi kolayca sığdırır.",
     "image": "/images/features/xxl-buzdolabi.webp",
     "mobileImage": null,
+    "tabletImage": null,
     "ctaLabel": "Keşfet",
     "link": "/brand/xxl-seri",
     "order": 1
@@ -46,10 +50,11 @@
   {
     "id": "home-feature-2",
     "placement": "home-feature",
-    "title": "Kendini temizleyen filtre",
-    "text": "Her yıkamada kendini temizleyen filtreyle bulaşık makinenizin bakımı çok daha kolay.",
+    "title": "Kendini temizleyen filtreyle bakım derdine son verin!",
+    "text": "Bulaşık makinelerimizdeki kendini temizleyen filtre, her programda artıkları ayıklayarak yıkama performansını korur ve elle temizleme ihtiyacını azaltır.",
     "image": "/images/features/kendini-temizleyen-filtre.webp",
     "mobileImage": null,
+    "tabletImage": null,
     "ctaLabel": "Keşfet",
     "link": "/category/bulasik-makinesi",
     "order": 2
@@ -57,10 +62,11 @@
   {
     "id": "home-feature-3",
     "placement": "home-feature",
-    "title": "11 kg kapasite",
-    "text": "Kalabalık ailelerin çamaşır yükü için geniş tamburlu modeller.",
+    "title": "Büyük kapasiteyle çamaşır günleri kısalıyor!",
+    "text": "11 kg kapasiteli makinelerimiz kalabalık bir ailenin çamaşırını bir defada yıkar.",
     "image": "/images/features/11kg-kapasite.webp",
     "mobileImage": null,
+    "tabletImage": null,
     "ctaLabel": "Keşfet",
     "link": "/category/camasir-makinesi?capacity=11-kg",
     "order": 3
@@ -68,11 +74,12 @@
   {
     "id": "home-feature-4",
     "placement": "home-feature",
-    "title": "Fiyat listeleri",
-    "text": "Tüm ürünlerin güncel fiyatlarını tek sayfada karşılaştırın.",
+    "title": "Fiyat Listeleri",
+    "text": "Ev aletlerinin güncel fiyatlarını tek yerde görmek ve bütçenize uygun Profilo ürününü seçmek için fiyat listemize göz atın.",
     "image": "/images/features/fiyat-listeleri.webp",
     "mobileImage": null,
-    "ctaLabel": "Tüm Ürünler",
+    "tabletImage": null,
+    "ctaLabel": "Ayrıntılı Bilgi",
     "link": "/products",
     "order": 4
   },
@@ -80,9 +87,10 @@
     "id": "home-promo-1",
     "placement": "home-promo",
     "title": "Benim Profilom",
-    "text": "Üye olun; siparişlerinizi takip edin, favorilerinizi kaydedin ve size özel fırsatlardan ilk siz haberdar olun.",
+    "text": "Benim Profilom hesabınızla Profilo dünyasındaki yenilikleri yakından izleyin, ürünlerinizin kullanım bilgilerine tek yerden kolayca ulaşın. Size özel fırsatları, ürününüzle uyumlu aksesuarları ve garanti uzatma paketlerini kaçırmayın.",
     "image": "/images/features/benimprofilom.webp",
     "mobileImage": null,
+    "tabletImage": null,
     "ctaLabel": "Hemen üye ol!",
     "link": "/register",
     "order": 1
@@ -91,9 +99,10 @@
     "id": "campaigns-hero-1",
     "placement": "campaigns-hero",
     "title": "Kampanyalar",
-    "text": "Beyaz eşyadan küçük ev aletlerine, size özel fırsatları kaçırmayın.",
+    "text": "Oh be dedirten fırsatlar bu ay Profilo’da sizinle!",
     "image": "/images/banners/hero-kampanya.webp",
     "mobileImage": "/images/banners/hero-kampanya-mobile.webp",
+    "tabletImage": null,
     "ctaLabel": "Fırsatları Gör",
     "link": "/campaigns",
     "order": 1

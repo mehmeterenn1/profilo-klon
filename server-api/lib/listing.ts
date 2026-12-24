@@ -10,7 +10,11 @@ import type { ProductFilters } from './query'
 import { ALL_FACET_KEYS, PRODUCT_SORTS, computeFacets, computePriceRange, filterProducts, paginate, sortProducts, toSummary } from './query'
 
 export const DEFAULT_LIMIT = 12
-export const MAX_LIMIT = 48
+/**
+ * Tek istekte en fazla ürün. Listeleme sayfalarındaki "Daha fazla görüntüle" yüklenen sayfa sayısını URL'de tutar
+ * (`page=N`) ve ilk N × 12 ürünü tek istekte ister (derin bağlantı / SSR) → 20 sayfa = 240 ürün (katalogdan fazla).
+ */
+export const MAX_LIMIT = 240
 /** Tek facet için kabul edilen en fazla değer sayısı */
 const MAX_FACET_VALUES = 30
 const MAX_PRICE = 100_000_000
@@ -28,8 +32,9 @@ export interface ListingParams {
  *  - 'popularity' → recommended (popülerlik azalan)
  *  - 'given'      → `ids` parametresindeki sıra (sort verilirse o uygulanır)
  *  - 'relevance'  → arama puanı; `sort=recommended` da alaka sırasını korur
+ *  - 'curated'    → kampanyanın kendi ürün sırası (productIds); `sort=recommended` da bu sırayı korur
  */
-export type NaturalOrder = 'popularity' | 'given' | 'relevance'
+export type NaturalOrder = 'popularity' | 'given' | 'relevance' | 'curated'
 
 export interface ListingContext {
   /** Kategori/seri/kampanya/arama/ids uygulanmış bağlam kümesi (facet seçenekleri ve fiyat aralığı buradan) */
@@ -87,7 +92,8 @@ export function resolveFacetContext(
 }
 
 function orderProducts(context: ListingContext, products: readonly Product[], sort: ProductSort | undefined): Product[] {
-  if (context.naturalOrder === 'relevance' && (sort === undefined || sort === 'recommended')) return [...products]
+  const keepsOwnOrder = context.naturalOrder === 'relevance' || context.naturalOrder === 'curated'
+  if (keepsOwnOrder && (sort === undefined || sort === 'recommended')) return [...products]
   if (context.naturalOrder === 'given' && sort === undefined) return [...products]
   return sortProducts(products, sort ?? 'recommended')
 }

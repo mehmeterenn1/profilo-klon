@@ -1,153 +1,239 @@
 [
   {
-    "slug": "siparis-ve-teslimat",
-    "title": "Sipariş ve Teslimat",
+    "slug": "iade-sartlari",
+    "title": "İade Şartları",
     "items": [
       {
-        "question": "Siparişimi nasıl takip edebilirim?",
-        "answer": "Siparişinizin durumunu Hesabım > Siparişlerim sayfasından izleyebilirsiniz. Siparişiniz kargoya verildiğinde ayrıca e-posta ile bilgilendirilirsiniz."
+        "question": "Satın aldığım ürünü iade etmek istiyorum, nasıl ilerlemeliyim?",
+        "answer": "Ürünü teslim aldığınız günden itibaren 14 gün içinde gerekçe göstermeden iade edebilirsiniz. Çağrı merkezimizi arayın ya da iletişim formunda “İade ve değişim” konusunu seçerek sipariş numaranızı ve iade etmek istediğiniz ürünü bildirin. Talebiniz onaylandığında ürün adresinizden ücretsiz olarak teslim alınır; depodaki kontrolün ardından ücret iadesi 3 iş günü içinde kartınıza başlatılır. Ürünün kullanılmamış olması ve aksesuarları, kullanım kılavuzu ve faturasıyla eksiksiz gönderilmesi gerekir; ayrıntılar İade Koşulları sayfasındadır."
       },
       {
-        "question": "Teslimat ne kadar sürer?",
-        "answer": "Küçük ev aletleri ve bakım ürünleri genellikle 1-3 iş günü içinde teslim edilir. Beyaz eşya, ankastre ürünler ve klimalarda teslimat süresi bölgenize ve stok durumuna göre 2-20 gün arasında değişebilir."
+        "question": "Taksitli aldığım ürünü iade edersem ödeme nasıl geri yapılır?",
+        "answer": "İade tutarı, ödemede kullandığınız kredi kartına geri yapılır. Taksitli alışverişlerde bankanız tutarı, alışverişteki taksit sayısına bağlı olarak taksitler hâlinde kartınıza yansıtabilir. Tek çekim ödemelerde ve banka kartlarında iadenin hesabınıza yansıması bankanıza göre 2–10 iş günü sürer. Tüm iadeler, cayma bildiriminizin bize ulaştığı tarihten itibaren en geç 14 gün içinde yapılır."
+      }
+    ]
+  },
+  {
+    "slug": "garanti",
+    "title": "Garanti",
+    "items": [
+      {
+        "question": "Online mağazadan aldığım ürünlerin garanti süresi ne kadar?",
+        "answer": "Online mağazadan aldığınız tüm ürünler, size teslim edildiği tarihten itibaren en az 2 yıl garantilidir; garanti süresince yapılan onarımlarda işçilik ve parça ücreti alınmaz. Seçili buzdolabı modellerinde kompresöre, seçili çamaşır makinesi ve elektrikli süpürge modellerinde motora 10 yıla varan ek garanti sunulur; ek garantisi olan modellerde bu bilgi ürün sayfasında ayrıca belirtilir."
       },
       {
-        "question": "Kargo ücreti ne kadar?",
-        "answer": "2.000 TL ve üzeri siparişlerde standart teslimat ücretsizdir; bu tutarın altındaki siparişlerde 99,90 TL teslimat ücreti uygulanır. Hızlı teslimat ve randevulu teslimat seçeneklerinin ücretleri ödeme adımında gösterilir."
+        "question": "Ürünüm arızalandı, ne yapmalıyım?",
+        "answer": "Servis Hizmetlerimiz sayfasındaki formdan çevrim içi servis talebi oluşturabilir, çağrı merkezimizi arayabilir ya da iletişim formunda “Garanti ve teknik servis” konusunu seçebilirsiniz. Talep oluştururken ürün etiketindeki model ve seri numarasını hazır bulundurun. Garanti kapsamındaki arızalar, servise bildirim tarihinden itibaren en fazla 20 iş günü içinde ücretsiz onarılır; onarımınızın durumunu kayıt numaranızla Onarım Takibi sayfasından izleyebilirsiniz."
       },
       {
-        "question": "Büyük ev aletlerinde kurulum hizmeti var mı?",
-        "answer": "Randevulu teslimat ve kurulum seçeneğini tercih ederseniz ürününüz belirlediğiniz gün teslim edilir ve kurulumu yetkili servis tarafından yapılır. 10.000 TL ve üzeri siparişlerde bu hizmet ücretsizdir."
+        "question": "Yeni aldığım ürün arızalı çıktı, ne yapabilirim?",
+        "answer": "Kutudan çıkardığınızda ya da ilk kullanımda fark ettiğiniz arızaları çağrı merkezimize veya iletişim formundan “Garanti ve teknik servis” konusuyla bildirin; kurulum gerektiren ürünleri kendiniz çalıştırmayın. Yetkili servisin üretim kaynaklı olduğunu tespit ettiği arızalarda ürününüz ücretsiz onarılır ya da değiştirilir. Aynı arıza garanti süresi içinde tekrarlanırsa ürünün değiştirilmesini veya bedel iadesini talep edebilirsiniz."
+      }
+    ]
+  },
+  {
+    "slug": "site-ile-ilgili-aksakliklar",
+    "title": "Site ile ilgili aksaklıklar",
+    "items": [
+      {
+        "question": "Sitede gezinirken ya da sipariş verirken bir sorun yaşarsam bunu nereye bildirmeliyim?",
+        "answer": "Sayfanın açılmaması, sepete ürün eklenememesi ya da ödeme adımında hata almak gibi sorunları çağrı merkezimize bildirebilir veya iletişim formunda “Öneri ve şikâyet” konusunu seçerek bize yazabilirsiniz. Sorunu yaşadığınız sayfayı, kullandığınız cihaz ve tarayıcıyı ve gördüğünüz hata mesajını eklemeniz çözümü hızlandırır. Bu site eğitim amaçlı hazırlanmış bir demodur; siparişler, ödemeler ve teslimatlar yalnızca simüle edilir."
+      },
+      {
+        "question": "Ödeme adımında bir hata aldım ve siparişim oluşmadı, fakat tutar kartımdan çekilmiş görünüyor; bu durumda ne yapmalıyım?",
+        "answer": "Bu demo sitede kartınızdan gerçek bir tutar çekilmez; ödeme adımı yalnızca simüle edilir. Gerçek bir alışverişte sipariş tamamlanmadan bankanızın ayırdığı tutar (provizyon), ödeme onaylanmadığı için bankanıza göre birkaç iş günü içinde kendiliğinden kalkar. Siparişinizin oluşup oluşmadığını Hesabım > Siparişlerim sayfasından kontrol edebilirsiniz; emin olamazsanız kart bilgilerinizi paylaşmadan, e-posta adresinizle bize yazın."
+      }
+    ]
+  },
+  {
+    "slug": "uyelik-islemleri",
+    "title": "Üyelik İşlemleri",
+    "items": [
+      {
+        "question": "Şifremi unuttum, ne yapmalıyım?",
+        "answer": "Giriş sayfasındaki “Şifremi unuttum” bağlantısına tıklayıp üyelik e-posta adresinizi yazın; şifrenizi yenilemeniz için adresinize güvenli bir bağlantı gönderilir. Oturumunuz açıkken de Hesabım > Profilim sayfasındaki “Şifre ve güvenlik” bölümünden yenileme bağlantısı isteyebilirsiniz."
+      },
+      {
+        "question": "Üyelik bilgilerimi nasıl güncelleyebilirim?",
+        "answer": "Hesabım > Profilim sayfasındaki “Kişisel bilgiler” bölümünden adınızı, soyadınızı ve cep telefonu numaranızı güncelleyebilirsiniz. E-posta adresiniz giriş bilginiz olduğu için bu sayfadan değiştirilemez; değiştirmek isterseniz iletişim formunda “Üyelik ve hesap” konusunu seçerek bize yazabilirsiniz."
+      },
+      {
+        "question": "Kişisel bilgilerimi ve adreslerimi nereye girerim?",
+        "answer": "Ad, soyad, e-posta ve cep telefonu bilgilerinizi üye olurken kayıt formuna girersiniz; bu bilgileri daha sonra Hesabım > Profilim sayfasından düzenleyebilirsiniz. Teslimat ve fatura adreslerinizi Hesabım > Adreslerim sayfasından ya da ödeme adımında yeni adres ekleyerek kaydedebilir, varsayılan adresinizi istediğiniz zaman değiştirebilirsiniz."
+      },
+      {
+        "question": "Neden T.C. kimlik numaram isteniyor?",
+        "answer": "Bireysel siparişlerde T.C. kimlik numaranızı istemiyoruz. Kurumsal fatura seçtiğinizde faturanın yasal olarak düzenlenebilmesi için firma adı ve vergi dairesiyle birlikte 10 haneli vergi kimlik numarası (VKN) ya da şahıs şirketleri için 11 haneli T.C. kimlik numarası (TCKN) gerekir. Bu demo sitede numara yalnızca biçim olarak denetlenir; gerçek bilgilerinizi girmeyin."
+      }
+    ]
+  },
+  {
+    "slug": "odeme-ve-fatura-islemleri",
+    "title": "Ödeme ve Fatura İşlemleri",
+    "items": [
+      {
+        "question": "Ödeme yaptığımda tutar kartımdan hemen çekilir mi?",
+        "answer": "Siparişinizi onayladığınızda tutar kartınızdan tahsil edilir; tek çekim ödemeler hesap özetinize bankanıza göre birkaç gün içinde yansır, taksitli alışverişlerde ise her taksit ilgili ayın hesap özetinde yer alır. Bu demo sitede gerçek tahsilat yapılmaz, ödeme adımı simüle edilir."
+      },
+      {
+        "question": "Sanal kartımla alışveriş yapabilir miyim?",
+        "answer": "Evet. Visa veya Mastercard logolu ve internet alışverişine açık sanal kartlarla ödeme yapabilirsiniz. Sanal kartınızın limiti, teslimat ücreti dahil sipariş tutarını karşılamalıdır."
+      },
+      {
+        "question": "Ürün fiyatlarına KDV dahil mi, ayrıca vergi öder miyim?",
+        "answer": "Evet. Ürün sayfalarında, sepette ve ödeme adımında gösterilen tüm fiyatlara KDV dahildir; ödeme sırasında ayrıca vergi eklenmez. Teslimat ücreti ve seçtiğiniz taksitte varsa vade farkı, sipariş özetinde ayrıca gösterilir."
+      },
+      {
+        "question": "Havale veya EFT ile ödeme yapabilir miyim?",
+        "answer": "Hayır. Online mağazamızda ödemeler yalnızca Visa veya Mastercard logolu kredi kartları ve banka kartlarıyla alınır; havale/EFT ile ödeme seçeneği bulunmaz."
+      },
+      {
+        "question": "Siparişimin ödemesini teslimatta kapıda yapabilir miyim?",
+        "answer": "Hayır, kapıda nakit ya da kartla ödeme seçeneğimiz yoktur. Siparişinizin ödemesini, siparişin son adımında kredi kartınız veya banka kartınızla yaparsınız."
+      },
+      {
+        "question": "Ödeme sırasında girdiğim kart bilgilerim güvende mi?",
+        "answer": "Ödeme sayfasındaki bilgiler, tarayıcınız ile sunucu arasında şifrelenmiş bağlantı üzerinden iletilir. Kart numarası, son kullanma tarihi ve güvenlik kodu kaydedilmez; siparişinizde yalnızca kartın son 4 hanesi ve markası tutulur. Bu demo sitede ödeme formuna gerçek kart bilgilerinizi girmeyin, formda gösterilen test kartını kullanın."
+      },
+      {
+        "question": "Kredi kartımla taksitli alışveriş yapabilir miyim?",
+        "answer": "Evet. Kredi kartınızla 2, 3, 6, 9 ve 12 taksit seçeneklerinden birini seçebilirsiniz. 3 taksite kadar vade farkı uygulanmaz; 6, 9 ve 12 taksitte aylık %1,5 vade farkı eklenir ve ödeyeceğiniz toplam tutar ödeme adımında gösterilir. Banka kartlarıyla yalnızca tek çekim ödeme yapılır."
+      },
+      {
+        "question": "Taksit için hangi kredi kartlarını kullanabilirim?",
+        "answer": "Visa veya Mastercard logolu tüm kredi kartlarıyla taksitli ödeme yapabilirsiniz; taksit seçenekleri bankaya göre değişmez. Ürün sayfasındaki “Taksit Seçenekleri” kartından, ürünün fiyatına göre aylık taksit tutarlarını ve toplam ödemeyi önceden görebilirsiniz."
+      },
+      {
+        "question": "Sipariş verdikten sonra fatura bilgilerimi değiştirebilir miyim?",
+        "answer": "Faturanız, siparişte seçtiğiniz fatura adresi ve bilgileriyle düzenlenir ve ürün tesliminden sonra e-posta adresinize gönderilir. Düzeltme talebinizi, siparişiniz hazırlanma aşamasına geçmeden önce çağrı merkezimizi arayarak ya da iletişim formunda “Sipariş ve teslimat” konusunu seçerek iletebilirsiniz; kargoya verilmiş siparişlerde fatura bilgileri değiştirilemez."
+      }
+    ]
+  },
+  {
+    "slug": "3d-secure",
+    "title": "3D Secure",
+    "items": [
+      {
+        "question": "3D Secure ne işe yarar?",
+        "answer": "3D Secure, internetten kartla yapılan ödemelerde kart sahibinin kimliğini bankası aracılığıyla doğrulayan ek bir güvenlik adımıdır. Ödeme, bankanızın kayıtlı cep telefonunuza gönderdiği tek kullanımlık şifreyle onaylanır; böylece kart bilgileriniz başkasının eline geçse bile onayınız olmadan kullanılamaz."
+      },
+      {
+        "question": "3D Secure ile ödeme yapmak güvenli mi?",
+        "answer": "Evet. Doğrulama ekranı doğrudan bankanız tarafından gösterilir ve tek kullanımlık şifre yalnızca o işlem için geçerlidir; şifre mağazayla paylaşılmaz ve kaydedilmez. Bu demo sitede bankaya bağlanılmaz; 3D Secure dahil tüm ödeme adımları simüle edilir."
+      },
+      {
+        "question": "3D Secure ile nasıl ödeme yaparım?",
+        "answer": "Gerçek bir alışverişte kart bilgilerinizi girip siparişi onayladığınızda bankanızın doğrulama ekranı açılır; telefonunuza gelen tek kullanımlık şifreyi bu ekrana yazdığınızda ödeme tamamlanır. Şifre gelmezse bankanızda kayıtlı telefon numaranızın güncel olup olmadığını kontrol edin. Bu demo sitede doğrulama ekranı gösterilmez; ödeme, formda gösterilen test kartıyla simüle edilir."
+      }
+    ]
+  },
+  {
+    "slug": "tuketici-bilgisi",
+    "title": "Tüketici Bilgisi",
+    "items": [
+      {
+        "question": "Teslimat ve fatura adresim farklı olabilir mi?",
+        "answer": "Evet. Ödeme adımında teslimat adresinizi seçtikten sonra “Fatura adresim teslimat adresiyle aynı” seçeneğinin işaretini kaldırarak farklı bir fatura adresi seçebilirsiniz. Kurumsal fatura için adres formunda firma adı, vergi dairesi ve vergi numarası alanlarını doldurmanız gerekir."
       },
       {
         "question": "Teslimat adresimi değiştirebilir miyim?",
-        "answer": "Siparişiniz hazırlanma aşamasına geçmeden önce müşteri hizmetleriyle iletişime geçerek adres değişikliği talep edebilirsiniz. Kargoya verilmiş siparişlerde adres değiştirilemez."
+        "answer": "Siparişiniz hazırlanma aşamasına geçmeden önce çağrı merkezimizi arayarak ya da iletişim formunu kullanarak teslimat adresinizi değiştirebilirsiniz. Siparişler genellikle 1 iş günü içinde hazırlandığı için talebinizi olabildiğince erken iletin; kargoya verilmiş siparişlerde adres değişikliği yapılamaz."
       }
     ]
   },
   {
-    "slug": "odeme-ve-taksit",
-    "title": "Ödeme ve Taksit",
+    "slug": "siparis-bilgisi",
+    "title": "Sipariş Bilgisi",
     "items": [
       {
-        "question": "Hangi ödeme yöntemlerini kullanabilirim?",
-        "answer": "Visa ve Mastercard logolu kredi ve banka kartlarıyla ödeme yapabilirsiniz. Kart bilgileriniz güvenli bağlantı üzerinden iletilir ve sistemde saklanmaz."
+        "question": "“Sepetim” sayfası ne işe yarar?",
+        "answer": "Sepetim, satın almak istediğiniz ürünleri siparişi tamamlamadan önce topladığınız sayfadır. Burada ürün adetlerini değiştirebilir, ürün çıkarabilir, indirim kodunuzu uygulayabilir ve ücretsiz teslimata ne kadar kaldığını görebilirsiniz. Siparişi tamamlamak için “Alışverişi Tamamla” düğmesine basmanız yeterlidir; ödeme adımlarına geçmek için üye girişi yapmanız gerekir."
       },
       {
-        "question": "Taksitli alışveriş yapabilir miyim?",
-        "answer": "Kredi kartınızla 2, 3, 6, 9 ve 12 taksit seçeneklerinden yararlanabilirsiniz. 3 taksite kadar vade farkı uygulanmaz; daha uzun vadelerde aylık vade farkı ödeme adımında açıkça gösterilir."
+        "question": "Siparişlerimi nasıl takip edebilirim?",
+        "answer": "Hesabım > Siparişlerim sayfasında tüm siparişlerinizi ve her birinin güncel durumunu görebilirsiniz: Sipariş alındı, Hazırlanıyor, Kargoda ve Teslim edildi. Siparişin ayrıntısında ürünleri, teslimat adresini ve ödeme özetini bulabilirsiniz; siparişiniz yola çıktığında ayrıca e-posta ile bilgilendirilirsiniz."
       },
       {
-        "question": "Kupon kodumu nasıl kullanırım?",
-        "answer": "Sepet sayfasındaki kupon alanına kodunuzu yazıp Uygula düğmesine basmanız yeterlidir. Kuponun geçerli olması için sepet tutarının kuponda belirtilen alt limiti karşılaması gerekir."
+        "question": "Verdiğim siparişe yeni ürün ekleyebilir miyim?",
+        "answer": "Onaylanmış bir siparişe sonradan ürün eklenemez. Eklemek istediğiniz ürünler için yeni bir sipariş oluşturmanız gerekir; ücretsiz teslimat eşiği her sipariş için ayrı hesaplanır."
       },
       {
-        "question": "Ödemem neden reddedildi?",
-        "answer": "Yetersiz kart limiti, hatalı girilen kart bilgileri veya bankanızın güvenlik kontrolleri ödemenin reddedilmesine yol açabilir. Bilgilerinizi kontrol ettikten sonra tekrar deneyebilir ya da bankanızla görüşebilirsiniz."
+        "question": "Siparişlerim hangi yolla gönderiliyor?",
+        "answer": "Küçük ev aletleri, aksesuarlar ve bakım ürünleri anlaşmalı kargo firmasıyla gönderilir. Buzdolabı, çamaşır makinesi, bulaşık makinesi, ankastre ürünler ve klimalar gibi büyük ev aletlerini ise lojistik ekibimiz ya da yetkili satıcılarımız adresinize getirir. Teslimat süresini ve ücretini, ödeme adımında seçtiğiniz teslimat yöntemi belirler."
       },
       {
-        "question": "Faturamı nereden görüntüleyebilirim?",
-        "answer": "Siparişinize ait fatura ürün tesliminden sonra e-posta adresinize gönderilir. Sipariş detaylarına Hesabım > Siparişlerim sayfasından da ulaşabilirsiniz."
+        "question": "Satın aldığım ürünler bana nasıl teslim edilir?",
+        "answer": "Küçük ev aletleri kargo görevlisi tarafından kapınıza teslim edilir. Büyük ev aletlerinde teslimattan önce randevu için aranırsınız ve ürün adresinize kadar taşınır; “Randevulu teslimat ve kurulum” seçeneğinde kurulum da aynı ziyarette yetkili servis tarafından yapılır. Ankastre ürünlerde dolap ölçülerinin teslimattan önce hazır olması gerekir."
+      },
+      {
+        "question": "Hediye olarak gönderdiğim siparişte fiyat görünür mü?",
+        "answer": "Siparişinizi ödeme adımında hediye edeceğiniz kişinin adresine gönderebilirsiniz. Faturanız ürün tesliminden sonra e-posta adresinize gönderildiği ve pakete basılı fatura eklenmediği için alıcı ürünün fiyatını görmez. Online mağazamızda hediye paketi ya da not ekleme seçeneği bulunmaz."
+      },
+      {
+        "question": "Sipariş verdiğim ürünler ne kadar sürede elime ulaşır?",
+        "answer": "Teslimat süresi seçtiğiniz yönteme göre değişir: standart teslimatta 1-3 iş günü, hızlı teslimatta 1 iş günü, randevulu teslimat ve kurulumda ise seçtiğiniz güne göre 2-20 gün. Siparişler genellikle 1 iş günü içinde hazırlanır; kampanya dönemlerinde ve resmî tatillerde süreler uzayabilir."
+      },
+      {
+        "question": "Siparişim neden onaylanmadı, şimdi ne yapmalıyım?",
+        "answer": "Siparişinizin oluşması için ödemenin bankanızca onaylanması gerekir. Yetersiz kart limiti, hatalı girilen kart bilgileri ya da bankanızın güvenlik kontrolleri ödemenin reddedilmesine yol açabilir; bu durumda sipariş oluşmaz ve ürünleriniz sepetinizde kalır. Bilgilerinizi kontrol edip yeniden deneyebilir, sorun sürerse bankanızla görüşebilirsiniz."
+      },
+      {
+        "question": "Hediye çekimi veya indirim kodumu nasıl kullanırım?",
+        "answer": "Sepetim sayfasındaki “İndirim kodu” alanına kodunuzu yazıp “Uygula” düğmesine basın; indirim tutarı sipariş özetinde ayrıca gösterilir. Bir siparişte tek kod kullanılabilir ve kodun geçerli olması için sepet tutarının kodun alt limitini karşılaması gerekir. Ücretsiz teslimat eşiği, indirim düşülmeden önceki ürün toplamına göre hesaplanır."
+      },
+      {
+        "question": "Siparişimi iptal edebilir miyim?",
+        "answer": "Siparişiniz kargoya verilmeden önce çağrı merkezimizi arayarak ya da iletişim formunda “Sipariş ve teslimat” konusunu seçerek iptal talebinde bulunabilirsiniz; iptal edilen siparişin ödemesi kartınıza iade edilir. Kargoya verilmiş bir siparişi ise teslim aldıktan sonra 14 gün içinde cayma hakkınızı kullanarak iade edebilirsiniz."
+      },
+      {
+        "question": "Paketimden ürün eksik çıktı, ne yapmalıyım?",
+        "answer": "Bir siparişteki ürünler farklı paketlerde ya da farklı günlerde gelebilir; önce Hesabım > Siparişlerim sayfasından siparişinizin durumunu kontrol edin. Teslim aldığınız pakette eksik ürün ya da aksesuar varsa ambalajı atmayın ve durumu 48 saat içinde sipariş numaranızla çağrı merkezimize veya iletişim formundan bildirin."
+      },
+      {
+        "question": "Siparişimden farklı bir ürün geldi, ne yapmalıyım?",
+        "answer": "Gelen ürünü kullanmadan ve kurulumunu yaptırmadan ambalajıyla birlikte saklayın, ardından durumu sipariş numaranızla çağrı merkezimize ya da iletişim formundan bildirin. Yanlış gönderilen ürün adresinizden ücretsiz olarak teslim alınır ve siparişinizdeki doğru ürün size yeniden gönderilir."
+      },
+      {
+        "question": "Siparişim neden iptal edilmiş olabilir, ödememe ne olur?",
+        "answer": "Ödemenin onaylanmaması, ürünün stokta kalmaması ya da teslimat adresine ulaşılamaması gibi durumlarda siparişler iptal edilebilir. İptal edilen siparişin durumu Hesabım > Siparişlerim sayfasında “İptal edildi” olarak görünür; tahsil edilen tutarın tamamı kartınıza iade edilir."
       }
     ]
   },
   {
-    "slug": "iade-ve-degisim",
-    "title": "İade ve Değişim",
+    "slug": "kargo-ve-teslimat",
+    "title": "Kargo ve Teslimat",
     "items": [
       {
-        "question": "Ürünü hangi süre içinde iade edebilirim?",
-        "answer": "Teslim aldığınız tarihten itibaren 14 gün içinde, kullanılmamış ve ambalajı açılmamış ürünler için iade talebi oluşturabilirsiniz."
+        "question": "Siparişimin teslimatı için ayrıca bir ücret ödemem gerekir mi?",
+        "answer": "2.000 TL ve üzeri siparişlerde standart teslimat ücretsizdir; bu tutarın altındaki siparişlerden 99,90 TL kargo ücreti alınır. Hızlı teslimat 249,90 TL, randevulu teslimat ve kurulum 149,90 TL’dir; randevulu teslimat 10.000 TL ve üzeri siparişlerde ücretsizdir. Ücretsiz teslimat eşiği, indirim kodu düşülmeden önceki ürün toplamına göre hesaplanır."
       },
       {
-        "question": "İade sürecini nasıl başlatırım?",
-        "answer": "Müşteri hizmetlerini arayarak veya Bize Ulaşın formunu doldurarak iade talebinizi iletebilirsiniz. Talebiniz onaylandığında ürün adresinizden teslim alınır."
+        "question": "Siparişimi hangi kargo firması getirecek, nasıl haber alırım?",
+        "answer": "Küçük ev aletleri ve aksesuarlar anlaşmalı kargo firmamızla, büyük ev aletleri ise lojistik ekibimiz ya da yetkili satıcılarımız tarafından gönderilir. Siparişiniz yola çıktığında gönderiyi taşıyan firma ve takip bilgisi e-posta adresinize iletilir."
       },
       {
-        "question": "İade ücretim ne zaman hesabıma geçer?",
-        "answer": "İade edilen ürün depomuza ulaşıp kontrol edildikten sonra ücret iadesi 3 iş günü içinde başlatılır. Tutarın kartınıza yansıma süresi bankanıza göre değişebilir."
+        "question": "Yurt dışındaki bir adrese de sipariş gönderebilir miyim?",
+        "answer": "Hayır. Online mağazamızdan yalnızca Türkiye’deki adreslere teslimat yapılır; adres formunda da yalnızca Türkiye’deki iller seçilebilir. Yurt dışında yaşıyorsanız Türkiye’deki bir yakınınızın adresini teslimat adresi olarak kullanabilirsiniz."
       },
       {
-        "question": "Hasarlı gelen ürün için ne yapmalıyım?",
-        "answer": "Teslimat sırasında ambalajda hasar fark ederseniz tutanak tutulmasını isteyerek ürünü teslim almayabilirsiniz. Sonradan fark edilen hasarları 48 saat içinde müşteri hizmetlerine bildirmeniz gerekir."
+        "question": "Siparişimin kargoya verildiğini nasıl öğrenirim?",
+        "answer": "Siparişiniz depodan çıktığında e-posta ile bilgilendirilirsiniz ve Hesabım > Siparişlerim sayfasında siparişinizin durumu “Kargoda” olarak güncellenir. Büyük ev aletlerinde ayrıca teslimattan önce randevu için aranırsınız."
       },
       {
-        "question": "Kurulumu yapılmış ürünü değiştirebilir miyim?",
-        "answer": "Kurulumu yapılmış ürünlerde değişim, yetkili servisin tespit ettiği üretim kaynaklı arızalarda mümkündür."
-      }
-    ]
-  },
-  {
-    "slug": "garanti-ve-servis",
-    "title": "Garanti ve Servis",
-    "items": [
-      {
-        "question": "Ürünlerin garanti süresi ne kadar?",
-        "answer": "Tüm ürünler en az 2 yıl garanti kapsamındadır. Bazı modellerde motor veya kompresör için 10 yıla varan ek garanti sunulur; bu bilgi ürün sayfasında yer alır."
+        "question": "Kargoyu teslim alırken nelere dikkat etmeliyim?",
+        "answer": "Paketi teslim almadan önce görevlinin yanında ambalajı dışarıdan kontrol edin. Ezik, yırtık ya da ıslaklık görürseniz hasar tespit tutanağı düzenletin ve ürünü teslim almayın; ambalaj sağlam olsa da sonradan fark ettiğiniz hasarları 48 saat içinde bize bildirin. Ambalajın açılması garantiyi etkilemez, ancak kurulum gerektiren ürünleri kendiniz çalıştırmayın."
       },
       {
-        "question": "Garanti belgemi kaybettim, ne yapmalıyım?",
-        "answer": "Garanti kaydınız ürünün seri numarası üzerinden takip edilir. Fatura veya sipariş numaranızla müşteri hizmetlerine başvurarak garanti durumunuzu öğrenebilirsiniz."
+        "question": "Kargo görevlisi beni adresimde bulamazsa ne olur?",
+        "answer": "Adresinizde bulunamazsanız size kısa mesajla bilgi verilir ve ikinci bir teslimat denemesi planlanır. İki denemede de teslim edilemeyen siparişler için sizinle iletişime geçilir; uygun bir teslimat günü belirlemek için çağrı merkezimizi de arayabilirsiniz."
       },
       {
-        "question": "Servis talebi nasıl oluşturabilirim?",
-        "answer": "Servis Hizmetlerimiz sayfasındaki çevrim içi formu doldurarak, müşteri hizmetleri hattını arayarak veya Bize Ulaşın formunu kullanarak servis talebi oluşturabilirsiniz. Talebiniz bölgenizdeki yetkili servise yönlendirilir; kaydınızın durumunu kayıt numaranız ve telefonunuzun son 4 hanesiyle Onarım Takibi sayfasından izleyebilirsiniz."
+        "question": "Adresime yakın bir kargo şubesi yoksa siparişim nasıl gelir?",
+        "answer": "Teslimat, Türkiye’nin her yerinde doğrudan adresinize yapılır; paketinizi şubeden almanız gerekmez. Dağıtım noktalarına uzak bölgelerde teslimat süresi 1-2 iş günü uzayabilir. Büyük ev aletleri ise lojistik ekibimiz ya da bölgenizdeki yetkili satıcımız tarafından getirilir."
       },
       {
-        "question": "Garanti kapsamı dışında kalan durumlar nelerdir?",
-        "answer": "Kullanım kılavuzuna aykırı kullanım, yetkisiz kişilerin müdahalesi ve taşıma sırasında oluşan hasarlar garanti kapsamı dışındadır."
-      },
-      {
-        "question": "Ürünümün kurulumunu kim yapar?",
-        "answer": "Kurulum gerektiren ürünlerde kurulum yetkili servis tarafından yapılır. Randevulu teslimatı seçmediyseniz ürün teslim edildikten sonra servis randevusu oluşturabilirsiniz."
-      }
-    ]
-  },
-  {
-    "slug": "uyelik-ve-hesap",
-    "title": "Üyelik ve Hesap",
-    "items": [
-      {
-        "question": "Nasıl üye olabilirim?",
-        "answer": "Sağ üst köşedeki kullanıcı simgesine tıklayıp kayıt formunu doldurabilirsiniz. Üyeliğinizle siparişlerinizi takip edebilir, favori ürünlerinizi kaydedebilirsiniz."
-      },
-      {
-        "question": "Şifremi unuttum, ne yapmalıyım?",
-        "answer": "Giriş sayfasındaki Şifremi Unuttum bağlantısını kullanarak e-posta adresinize şifre sıfırlama bağlantısı gönderebilirsiniz."
-      },
-      {
-        "question": "Adres bilgilerimi nasıl güncellerim?",
-        "answer": "Hesabım > Adreslerim sayfasından yeni adres ekleyebilir, mevcut adreslerinizi düzenleyebilir veya varsayılan adresinizi değiştirebilirsiniz."
-      },
-      {
-        "question": "Üyeliğimi nasıl silebilirim?",
-        "answer": "Üyeliğinizin silinmesi için Bize Ulaşın formundan talepte bulunabilirsiniz. Talebiniz kişisel verilerin korunması mevzuatına uygun şekilde işleme alınır."
-      }
-    ]
-  },
-  {
-    "slug": "site-kullanimi",
-    "title": "Site Kullanımı",
-    "items": [
-      {
-        "question": "Aradığım ürünü nasıl bulabilirim?",
-        "answer": "Üst menüdeki arama alanına ürün adı, model kodu veya kategori yazarak arama yapabilirsiniz. Kategori sayfalarındaki filtrelerle sonuçları kapasite, renk ve enerji sınıfına göre daraltabilirsiniz."
-      },
-      {
-        "question": "Favori listemi nasıl kullanırım?",
-        "answer": "Ürün kartlarındaki kalp simgesine tıklayarak ürünleri favorilerinize ekleyebilirsiniz. Favorilerinize Hesabım > Favorilerim sayfasından ulaşabilirsiniz."
-      },
-      {
-        "question": "Fiyatlar neden değişiyor?",
-        "answer": "Ürün fiyatları kampanya dönemlerine ve stok durumuna göre güncellenebilir. Sepetinizdeki ürünlerin güncel fiyatı ödeme adımında yeniden kontrol edilir."
-      },
-      {
-        "question": "Yetkili satıcıları nasıl bulabilirim?",
-        "answer": "Yetkili Satıcılar sayfasında şehir seçerek veya mağaza adıyla arama yaparak size en yakın satış noktasını bulabilirsiniz."
-      },
-      {
-        "question": "Bu site gerçek alışveriş için mi kullanılıyor?",
-        "answer": "Hayır. Bu site eğitim amaçlı hazırlanmış bir demodur; siparişler, ödemeler ve teslimatlar yalnızca simüle edilir."
+        "question": "Taksitli alışverişte teslimat ücreti de taksitlendirilir mi?",
+        "answer": "Evet. Teslimat ücreti sipariş toplamına eklenir ve kartınızdan seçtiğiniz taksit sayısına bölünerek tahsil edilir; ücretsiz teslimat kazanılan siparişlerde bu satır “Ücretsiz” olarak görünür. Vade farkı uygulanan taksitlerde vade farkı, teslimat ücreti dahil toplam tutar üzerinden hesaplanır."
       }
     ]
   }

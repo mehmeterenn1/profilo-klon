@@ -79,6 +79,10 @@
           {
             "label": "Tost Makinesi",
             "to": "/category/tost-makinesi"
+          },
+          {
+            "label": "Elektrikli Süpürge",
+            "to": "/category/elektrikli-supurge"
           }
         ]
       },
@@ -88,73 +92,36 @@
         "icon": "home"
       },
       {
-        "label": "Klima",
-        "to": "/category/klima",
-        "icon": "sun"
+        "label": "Türk Kahve Makinesi",
+        "to": "/category/turk-kahve-makinesi",
+        "icon": "bolt"
       },
       {
-        "label": "Temizlik ve Bakım Ürünleri",
+        "label": "Çay Makinesi",
+        "to": "/category/cay-makinesi",
+        "icon": "bolt"
+      },
+      {
+        "label": "Aksesuarlar / Temizlik ve Bakım Ürünleri",
         "to": "/category/temizlik-bakim",
         "icon": "droplet"
       },
       {
-        "label": "Tüm Ürünler",
-        "to": "/products",
-        "icon": "list"
+        "label": "Klima",
+        "to": "/category/klima",
+        "icon": "sun"
       }
     ]
   },
   {
+    "label": "Satın Alma Rehberleri",
+    "to": "/buying-guides",
+    "icon": "file-text"
+  },
+  {
     "label": "Kampanyalar",
     "to": "/campaigns",
-    "icon": "percent",
-    "children": [
-      {
-        "label": "Tüm Kampanyalar",
-        "to": "/campaigns",
-        "icon": "tag"
-      },
-      {
-        "label": "Aralık Ayına Özel Beyaz Eşya Fırsatları",
-        "to": "/campaigns/aralik-beyaz-esya"
-      },
-      {
-        "label": "Aralık Kahve ve Çay Keyfi",
-        "to": "/campaigns/aralik-kahve-cay"
-      },
-      {
-        "label": "Aralık Süpürge Günleri",
-        "to": "/campaigns/aralik-supurge"
-      },
-      {
-        "label": "Seçili 2'li Alımlarda 5.000 TL İndirim",
-        "to": "/campaigns/secili-2li-5000"
-      },
-      {
-        "label": "Ankastre Setlerde 5.000 TL İndirim",
-        "to": "/campaigns/ankastre-set-5000"
-      },
-      {
-        "label": "Çamaşır ve Kurutma Setinde 15.000 TL'ye Varan İndirim",
-        "to": "/campaigns/camasir-kurutma-15000"
-      },
-      {
-        "label": "Klimada Kapasiteye Göre Peşin Fiyatına Taksit",
-        "to": "/campaigns/klima-btu"
-      },
-      {
-        "label": "Aile ve Gençlik Fonu ile Yeni Evlere Avantaj",
-        "to": "/campaigns/aile-genclik-fonu"
-      },
-      {
-        "label": "Kadın Girişimcilere Özel Ayrıcalıklar",
-        "to": "/campaigns/kadin-isi-girisim"
-      },
-      {
-        "label": "\"Oh be Profilo Yapmış!\" Fırsatları",
-        "to": "/campaigns/oh-be-profilo"
-      }
-    ]
+    "icon": "percent"
   },
   {
     "label": "Müşteri Hizmetleri",
@@ -162,19 +129,24 @@
     "icon": "headset",
     "children": [
       {
-        "label": "Müşteri Hizmetleri",
-        "to": "/customer-service",
-        "icon": "headset"
-      },
-      {
         "label": "Bize Ulaşın",
         "to": "/contact",
         "icon": "mail"
       },
       {
-        "label": "Servis Hizmetlerimiz",
+        "label": "Yetkili Servis Hizmetlerimiz",
         "to": "/services",
         "icon": "wrench"
+      },
+      {
+        "label": "Sık Sorulan Sorular",
+        "to": "/faq",
+        "icon": "help-circle"
+      },
+      {
+        "label": "Temizlik ve Bakım Ürünleri",
+        "to": "/category/temizlik-bakim",
+        "icon": "droplet"
       },
       {
         "label": "Onarım Takibi",
@@ -182,14 +154,9 @@
         "icon": "clock"
       },
       {
-        "label": "Satın Alma Rehberleri",
-        "to": "/buying-guides",
-        "icon": "file-text"
-      },
-      {
-        "label": "Sıkça Sorulan Sorular",
-        "to": "/faq",
-        "icon": "help-circle"
+        "label": "Garanti Koşulları",
+        "to": "/warranty",
+        "icon": "shield"
       },
       {
         "label": "Kargo ve Teslimat",
@@ -200,11 +167,6 @@
         "label": "İade ve Değişim",
         "to": "/returns",
         "icon": "refresh"
-      },
-      {
-        "label": "Garanti Koşulları",
-        "to": "/warranty",
-        "icon": "shield"
       },
       {
         "label": "Ödeme Seçenekleri",
@@ -229,7 +191,7 @@
     "icon": "award",
     "children": [
       {
-        "label": "Hakkımızda",
+        "label": "Kurumsal",
         "to": "/about",
         "icon": "info"
       },
@@ -257,11 +219,14 @@
   },
   {
     "label": "Öne Çıkanlar",
-    "to": "/brand/home-connect",
     "icon": "star",
     "children": [
       {
-        "label": "Home Connect",
+        "label": "Kadın İşi Girişim",
+        "to": "/campaigns/kadin-isi-girisim"
+      },
+      {
+        "label": "Home Connect Teknolojisi",
         "to": "/brand/home-connect"
       },
       {
@@ -304,34 +269,14 @@
     "icon": "user",
     "children": [
       {
-        "label": "Üyelik Avantajları",
-        "to": "/member-benefits",
-        "icon": "gift"
-      },
-      {
-        "label": "Profilim",
-        "to": "/account",
+        "label": "Üye Ol / Oturum Aç",
+        "to": "/login",
         "icon": "user"
       },
       {
-        "label": "Siparişlerim",
-        "to": "/account/orders",
-        "icon": "package"
-      },
-      {
-        "label": "Adreslerim",
-        "to": "/account/addresses",
-        "icon": "map-pin"
-      },
-      {
-        "label": "Favorilerim",
-        "to": "/account/favorites",
-        "icon": "heart"
-      },
-      {
-        "label": "Değerlendirmelerim",
-        "to": "/account/reviews",
-        "icon": "star"
+        "label": "Üyelik Avantajları",
+        "to": "/member-benefits",
+        "icon": "gift"
       }
     ]
   }

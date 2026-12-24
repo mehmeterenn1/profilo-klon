@@ -10,7 +10,7 @@ describe('GET /api/navigation', () => {
   it('3 seviyeli menü döndürür', async () => {
     const navigation = await getData<NavItem[]>('/api/navigation')
     expect(navigation.map((item) => item.label)).toEqual([
-      'Ürünler', 'Kampanyalar', 'Müşteri Hizmetleri', 'Profilo Dünyası', 'Öne Çıkanlar', 'BenimProfilom',
+      'Ürünler', 'Satın Alma Rehberleri', 'Kampanyalar', 'Müşteri Hizmetleri', 'Profilo Dünyası', 'Öne Çıkanlar', 'BenimProfilom',
     ])
     expect(depthOf(navigation)).toBe(3)
     expect(navigation.every((item) => typeof item.icon === 'string')).toBe(true)

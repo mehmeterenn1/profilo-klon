@@ -19,6 +19,19 @@ describe('GET /api/banners', () => {
     expect(hero[0]?.link.startsWith('/')).toBe(true)
   })
 
+  it('mobil ve tablet görselleri: yanıtta her zaman bulunur (yoksa null)', async () => {
+    const banners = await getData<Banner[]>('/api/banners')
+    for (const banner of banners) {
+      expect(banner).toHaveProperty('mobileImage')
+      expect(banner).toHaveProperty('tabletImage')
+      if (banner.tabletImage !== null) expect(banner.tabletImage.startsWith('/images/')).toBe(true)
+    }
+    // Ana sayfa hero'su: Profilo'daki gibi tablette (720–1199) kişileri ortalayan ayrı kırpım
+    const [hero] = await getData<Banner[]>('/api/banners', { placement: 'home-hero' })
+    expect(hero?.mobileImage).toBe('/images/banners/hero-camasir-mobile.webp')
+    expect(hero?.tabletImage).toBe('/images/banners/hero-camasir-tablet.webp')
+  })
+
   it('geçersiz placement → 400', async () => {
     const error = await getError('/api/banners', 400, { placement: 'sidebar' })
     expect(error.code).toBe('BAD_REQUEST')

@@ -12,6 +12,7 @@ import type {
   BannerPlacement,
   Brand,
   Campaign,
+  CampaignListKey,
   Category,
   Coupon,
   DealerStore,
@@ -29,6 +30,8 @@ const ENERGY_CLASSES = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const
 const STOCK_STATUSES = ['in_stock', 'low_stock', 'out_of_stock'] as const
 const BADGE_VARIANTS = ['orange', 'blue', 'purple', 'green', 'grey'] as const
 const CAMPAIGN_CHANNELS = ['online', 'store', 'all'] as const
+/** Kampanya listeleri (Campaign.listing anahtarları, GET /api/campaigns?list=) */
+export const CAMPAIGN_LISTS: readonly CampaignListKey[] = ['home', 'campaigns']
 const SHIPPING_IDS = ['standard', 'express', 'scheduled'] as const
 const COUPON_TYPES = ['percent', 'fixed'] as const
 const DOCUMENT_KINDS = ['pdf', 'link'] as const
@@ -215,9 +218,18 @@ function assertCampaign(value: unknown, where: string): asserts value is Campaig
   str(r.endDate, `${where}.endDate`)
   oneOf(r.channel, `${where}.channel`, CAMPAIGN_CHANNELS)
   nullableStr(r.badge, `${where}.badge`)
-  str(r.ctaLabel, `${where}.ctaLabel`)
+  // null → düğmesiz kart (Profilo); metin verilirse boş olamaz
+  if (r.ctaLabel !== null) nonEmpty(r.ctaLabel, `${where}.ctaLabel`)
   strList(r.productIds, `${where}.productIds`)
   bool(r.isActive, `${where}.isActive`)
+  // Liste sırası: her liste için 1'den başlayan tam sayı ya da null (o listede yok)
+  const listing = record(r.listing, `${where}.listing`)
+  for (const key of CAMPAIGN_LISTS) {
+    const position = listing[key]
+    if (position !== null && !(typeof position === 'number' && Number.isInteger(position) && position > 0)) {
+      fail(`${where}.listing.${key}`, "1'den büyük ya da eşit tam sayı veya null")
+    }
+  }
 }
 
 function assertBanner(value: unknown, where: string): asserts value is Banner {
@@ -228,6 +240,7 @@ function assertBanner(value: unknown, where: string): asserts value is Banner {
   str(r.text, `${where}.text`)
   nonEmpty(r.image, `${where}.image`)
   nullableStr(r.mobileImage, `${where}.mobileImage`)
+  nullableStr(r.tabletImage, `${where}.tabletImage`)
   nullableStr(r.ctaLabel, `${where}.ctaLabel`)
   nonEmpty(r.link, `${where}.link`)
   num(r.order, `${where}.order`)
@@ -370,6 +383,21 @@ export function loadCatalog(dir: URL = DATA_DIR): Catalog {
     const missing = campaign.productIds.find((id) => !productById.has(id))
     if (missing !== undefined) {
       throw new Error(`Veri dosyası hatalı: campaigns.json "${campaign.slug}" ürünü "${missing}" bulunamadı.`)
+    }
+  }
+  // Aynı listede iki kampanya aynı sırayı paylaşamaz
+  for (const key of CAMPAIGN_LISTS) {
+    const seen = new Map<number, string>()
+    for (const campaign of campaigns) {
+      const position = campaign.listing[key]
+      if (position === null) continue
+      const other = seen.get(position)
+      if (other !== undefined) {
+        throw new Error(
+          `Veri dosyası hatalı: campaigns.json "${other}" ve "${campaign.slug}" aynı listing.${key} sırasını (${position}) kullanıyor.`,
+        )
+      }
+      seen.set(position, campaign.slug)
     }
   }
 

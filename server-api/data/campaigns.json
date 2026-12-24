@@ -2,8 +2,8 @@
   {
     "slug": "aralik-beyaz-esya",
     "title": "Aralık Ayına Özel Beyaz Eşya Fırsatları",
-    "summary": "Seçili buzdolabı, çamaşır, kurutma ve bulaşık makinelerinde yıl sonuna özel indirimler.",
-    "description": "Yılın son ayı beyaz eşyalarınızı yenilemek için iyi bir fırsat. Kampanya kapsamındaki buzdolabı, çamaşır makinesi, kurutma makinesi ve bulaşık makinesi modellerinde indirimli fiyatlar sepette otomatik olarak uygulanır.",
+    "summary": "Kurutma, çamaşır ve bulaşık makineleri, derin dondurucular ve ankastre fırınlarda yıl sonuna özel indirimli fiyatlar.",
+    "description": "Yılın son ayı beyaz eşyalarınızı yenilemek için iyi bir fırsat. Kampanya kapsamındaki kurutma makinesi, çamaşır makinesi, bulaşık makinesi, derin dondurucu ve ankastre fırın modellerinde indirimli fiyatlar sepette otomatik olarak uygulanır.",
     "terms": [
       "Kampanya 1-31 Aralık 2026 tarihleri arasında geçerlidir.",
       "İndirimli fiyatlar kampanya sayfasında listelenen ürünler için geçerlidir.",
@@ -19,30 +19,36 @@
     "badge": "%20'ye varan indirim",
     "ctaLabel": "Hemen Keşfet",
     "productIds": [
-      "CGK242ZXTR",
-      "BD3186ICFP",
-      "KM09611JTR",
-      "F0TSR13DBD",
-      "F0MS144HBL",
-      "CGK264Y0TR",
-      "BMS624V1",
-      "BMS683V1",
-      "OD30P2B80L",
-      "BD3086WECN",
-      "DF1033WEVV",
-      "OD30P5B80D",
-      "CGK252Z1TR",
-      "CGA252X3TR",
       "KM10611JTR",
-      "CGA25203TR",
-      "BD3076WECN"
+      "KM0961CKTR",
+      "CGK254Y0TR",
+      "CGK242ZXTR",
+      "KM09611JTR",
+      "BMS613V5",
+      "BMS623V5",
+      "CGK242Z0TR",
+      "CGK252Z1TR",
+      "DF1133WENN",
+      "BMS683V7",
+      "DF1033LEVV",
+      "DF1033WEVV",
+      "FXSA344C",
+      "FXSA344G",
+      "DF1024WEVV",
+      "FRMA234S",
+      "FRMA234G",
+      "FRMA234B"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 1,
+      "campaigns": 1
+    }
   },
   {
     "slug": "aralik-kahve-cay",
-    "title": "Aralık Kahve ve Çay Keyfi",
-    "summary": "Türk kahve makineleri, çay ve tost makinelerinde kış akşamlarına özel fiyatlar.",
+    "title": "Kahve ve Çay Keyfine Aralık Ayı Fırsatı",
+    "summary": "Türk kahve, çay ve tost makinelerinde aralık boyunca online fiyatlar; 1.000 TL üzeri sepette KAHVE15 ile ek %15 indirim.",
     "description": "Soğuk kış akşamlarında sıcak içecek keyfini yanınıza alın. Kampanyaya dahil Türk kahve makineleri, çay makineleri ve tost makinelerinde aralık ayı boyunca avantajlı fiyatlardan yararlanabilirsiniz.",
     "terms": [
       "Kampanya 1-31 Aralık 2026 tarihleri arasında online alışverişlerde geçerlidir.",
@@ -75,12 +81,16 @@
       "TTP4703",
       "TKP1002"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 2,
+      "campaigns": 3
+    }
   },
   {
     "slug": "aralik-supurge",
-    "title": "Aralık Süpürge Günleri",
-    "summary": "Şarjlı ve kablolu elektrikli süpürgelerde aralık ayına özel avantajlar.",
+    "title": "Elektrikli Süpürgelerde Aralık Fırsatı",
+    "summary": "Şarjlı dikey, toz torbalı ve toz torbasız süpürgelerde online siparişlere özel fiyatlarla yeni yıla tertemiz girin.",
     "description": "Yeni yıla tertemiz bir evle girmek için süpürgenizi yenileyin. Şarjlı dikey, toz torbalı ve toz torbasız süpürge modellerinde online kanala özel fiyatlar sizi bekliyor.",
     "terms": [
       "Kampanya 1-31 Aralık 2026 tarihleri arasında geçerlidir.",
@@ -107,12 +117,16 @@
       "PSP6U630",
       "PSP5U200"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 3,
+      "campaigns": 2
+    }
   },
   {
     "slug": "secili-2li-5000",
-    "title": "Seçili 2'li Alımlarda 5.000 TL İndirim",
-    "summary": "Kampanyalı beyaz eşyalardan ikisini birlikte alın, sepette 5.000 TL indirim kazanın.",
+    "title": "Kampanyalı Beyaz Eşyalarda 2'li Alıma 5.000 TL İndirim",
+    "summary": "Evinizi baştan donatırken iki ürünü birlikte almak daha avantajlı. Kampanya listesindeki buzdolabı, çamaşır makinesi, kurutma makinesi, bulaşık makinesi ve fırın modellerinden herhangi ikisini aynı siparişte satın aldığınızda sepetinize 5.000 TL indirim tanımlanır. Kampanya 20 Kasım 2026 – 31 Ocak 2027 tarihleri arasında geçerlidir.",
     "description": "Evinizi baştan donatırken ikili alımlarda tasarruf edin. Kampanya listesindeki ürünlerden herhangi ikisini aynı siparişte satın aldığınızda sepetinize 5.000 TL indirim tanımlanır.",
     "terms": [
       "Kampanya 20 Kasım 2026 - 31 Ocak 2027 tarihleri arasında geçerlidir.",
@@ -128,7 +142,7 @@
     "endDate": "2027-01-31",
     "channel": "all",
     "badge": "5.000 TL İndirim",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": null,
     "productIds": [
       "CGK242ZXTR",
       "CGK252Z1TR",
@@ -143,12 +157,16 @@
       "BM6320MA",
       "BMS683V7"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 4,
+      "campaigns": 4
+    }
   },
   {
     "slug": "ankastre-set-5000",
-    "title": "Ankastre Setlerde 5.000 TL İndirim",
-    "summary": "Ankastre fırın, ocak ve bulaşık makinesini birlikte alana 5.000 TL indirim.",
+    "title": "Ankastre Fırın, Ocak ve Bulaşıkta 5.000 TL İndirim",
+    "summary": "Mutfağınızı birbiriyle uyumlu ankastre ürünlerle tamamlamanın tam zamanı. Kampanya kapsamındaki ankastre fırın, ankastre ocak ve ankastre bulaşık makinesi modellerinden en az iki farklı kategoriden ürünü aynı siparişte satın aldığınızda sepetinize 5.000 TL indirim uygulanır. Ürünlerinizin kurulumu yetkili servis tarafından ücretsiz yapılır; teslimat ve montaj günü sipariş sonrasında sizinle birlikte planlanır. Kampanya 1 Aralık 2026 – 28 Şubat 2027 tarihleri arasında geçerlidir, stoklarla sınırlıdır ve aynı ürün için geçerli diğer indirimlerle birleştirilemez.",
     "description": "Mutfağınızı uyumlu ankastre ürünlerle tamamlayın. Kampanyalı ankastre fırın, ocak ve bulaşık makinesi modellerinden en az ikisini birlikte aldığınızda 5.000 TL indirim kazanırsınız.",
     "terms": [
       "Kampanya 1 Aralık 2026 - 28 Şubat 2027 tarihleri arasında geçerlidir.",
@@ -163,7 +181,7 @@
     "endDate": "2027-02-28",
     "channel": "all",
     "badge": "5.000 TL İndirim",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": null,
     "productIds": [
       "FXSA344G",
       "FRMA234S",
@@ -185,12 +203,16 @@
       "ON28Q2P11D",
       "FRMA234G"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 5,
+      "campaigns": 5
+    }
   },
   {
     "slug": "camasir-kurutma-15000",
-    "title": "Çamaşır ve Kurutma Setinde 15.000 TL'ye Varan İndirim",
-    "summary": "Çamaşır ve kurutma makinesini birlikte alın, 15.000 TL'ye varan indirimden yararlanın.",
+    "title": "Çamaşır Makinesi ile Kurutma Makinesini Aynı Siparişte Alana 15.000 TL'ye Varan İndirim",
+    "summary": "Yıkama ve kurutmayı birlikte planlayanlara özel bir avantaj. Kampanyalı çamaşır makinesi ile kurutma makinesini aynı siparişte satın aldığınızda set tutarına göre artan oranda, 15.000 TL'ye varan indirim sepette otomatik olarak uygulanır. Kampanya 5 Aralık 2026 – 31 Ocak 2027 tarihleri arasında geçerlidir ve stoklarla sınırlıdır.",
     "description": "Yıkama ve kurutmayı aynı anda planlayanlara özel bir avantaj. Kampanyalı çamaşır makinesi ile kurutma makinesini aynı siparişte aldığınızda set tutarına göre artan oranda indirim uygulanır.",
     "terms": [
       "Kampanya 5 Aralık 2026 - 31 Ocak 2027 tarihleri arasında geçerlidir.",
@@ -205,7 +227,7 @@
     "endDate": "2027-01-31",
     "channel": "all",
     "badge": "15.000 TL'ye varan indirim",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": null,
     "productIds": [
       "CGK242ZXTR",
       "CGK252Z1TR",
@@ -228,26 +250,32 @@
       "KM10611CTR",
       "KM8612HTR"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 6,
+      "campaigns": 6
+    }
   },
   {
     "slug": "davlumbaz-hediye",
-    "title": "Ankastre Fırın ve Ocak Alana Davlumbaz Hediye",
-    "summary": "Seçili ankastre fırın ve ocağı birlikte alanlara davlumbaz hediye edilen kampanya.",
-    "description": "Kampanya süresince seçili ankastre fırın ve ocak modellerini birlikte satın alan müşterilerimize davlumbaz hediye edildi. Kampanya sona ermiştir; güncel fırsatlar için kampanyalar sayfasını inceleyebilirsiniz.",
+    "title": "Ankastre Fırın ve Ocağı Birlikte Alana Davlumbaz Hediye",
+    "summary": "Mutfağınızı tamamlamak için güzel bir fırsat: kampanyalı ankastre fırın ve ankastre ocak modellerini aynı alışverişte satın aldığınızda size bir davlumbaz hediye ediyoruz. Hediye davlumbaz, yetkili satıcılarımızdan yapılan alımlarda ürünlerinizle birlikte teslim edilir ve kurulumu yetkili servis tarafından yapılır. Hediye ürün nakde çevrilemez, başka bir ürünle değiştirilemez. Kampanya 1 Aralık 2026 – 31 Ocak 2027 tarihleri arasında geçerlidir ve stoklarla sınırlıdır.",
+    "description": "Seçili ankastre fırın ve ocak modellerini birlikte satın alan müşterilerimize davlumbaz hediye ediyoruz. Hediye, yetkili satıcılardan yapılan alımlarda ürünlerle birlikte teslim edilir.",
     "terms": [
-      "Kampanya 1 Eylül - 30 Kasım 2026 tarihleri arasında geçerliydi.",
-      "Hediye davlumbaz, yetkili satıcılardan yapılan alımlarda teslim edildi.",
-      "Hediye ürün nakde çevrilemez.",
+      "Kampanya 1 Aralık 2026 - 31 Ocak 2027 tarihleri arasında geçerlidir.",
+      "Hediye davlumbaz için kampanyalı ankastre fırın ve ocağın aynı alışverişte alınması gerekir.",
+      "Hediye davlumbaz, yetkili satıcılardan yapılan alımlarda ürünlerle birlikte teslim edilir.",
+      "Hediye ürün nakde çevrilemez ve başka bir ürünle değiştirilemez.",
+      "Kampanya stoklarla sınırlıdır.",
       "Profilo kampanya koşullarında değişiklik yapma hakkını saklı tutar."
     ],
     "image": "/images/campaigns/davlumbaz-hediye.webp",
     "heroImage": "/images/campaigns/davlumbaz-hediye.webp",
-    "startDate": "2026-09-01",
-    "endDate": "2026-11-30",
+    "startDate": "2026-12-01",
+    "endDate": "2027-01-31",
     "channel": "store",
     "badge": "Davlumbaz Hediye",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": null,
     "productIds": [
       "FRMA356G",
       "FXSA344T",
@@ -256,40 +284,44 @@
       "OI06ET010",
       "ON28Q9P11D"
     ],
-    "isActive": false
+    "isActive": true,
+    "listing": {
+      "home": 7,
+      "campaigns": 7
+    }
   },
   {
     "slug": "tv-kahve-hediye",
-    "title": "Seçili Buzdolaplarında Televizyon veya Kahve Makinesi Hediye",
-    "summary": "Kampanyalı buzdolabı alımlarında televizyon veya Türk kahve makinesi hediye edilen kampanya.",
-    "description": "Kampanya döneminde seçili buzdolabı modellerini satın alan müşterilerimiz televizyon veya Türk kahve makinesi hediyelerinden birini seçebildi. Kampanya sona ermiştir.",
+    "title": "Seçili Profilo TV Alımına Profilo Tekli Türk Kahve Makinesi Hediye",
+    "summary": "Kampanyalı Profilo televizyon modellerinden birini yetkili satıcılarımızdan satın aldığınızda, tek fincanlık Profilo Türk kahve makinesi bizden hediye. Hediye makine televizyonunuzla birlikte teslim edilir; nakde çevrilemez ve başka bir ürünle değiştirilemez. Kampanyaya dahil televizyon modellerini yetkili satıcılarımızdan öğrenebilirsiniz. Kampanya 1 Aralık 2026 – 31 Ocak 2027 tarihleri arasında geçerlidir ve stoklarla sınırlıdır.",
+    "description": "Seçili Profilo televizyonlardan birini alan müşterilerimize Türk kahve makinesi hediye ediyoruz. Televizyonlar yetkili satıcılarımızda satılır; bu sayfada hediye edilen kahve makinesini inceleyebilirsiniz.",
     "terms": [
-      "Kampanya 1 Ekim - 30 Kasım 2026 tarihleri arasında geçerliydi.",
-      "Hediye seçimi satın alma sırasında yapıldı.",
-      "Hediye ürün başka bir ürünle değiştirilemez ve nakde çevrilemez.",
-      "Profilo kampanya koşullarında değişiklik yapma hakkını saklı tutar."
+      "Kampanya 1 Aralık 2026 - 31 Ocak 2027 tarihleri arasında geçerlidir.",
+      "Kampanya, yetkili satıcılardan kampanyalı Profilo televizyon modellerinin alımında geçerlidir.",
+      "Hediye Türk kahve makinesi televizyonla birlikte teslim edilir.",
+      "Hediye ürün nakde çevrilemez ve başka bir ürünle değiştirilemez.",
+      "Kampanya stoklarla sınırlıdır."
     ],
     "image": "/images/campaigns/tv-kahve-hediye.webp",
     "heroImage": "/images/campaigns/tv-kahve-hediye.webp",
-    "startDate": "2026-10-01",
-    "endDate": "2026-11-30",
+    "startDate": "2026-12-01",
+    "endDate": "2027-01-31",
     "channel": "store",
     "badge": "Hediye",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": null,
     "productIds": [
-      "BD3186ICFP",
-      "BD3076WECN",
-      "BD3076IEVN",
-      "BD3186WCFP",
-      "BD3086IECN",
-      "BD3076ICAP"
+      "TKP1001"
     ],
-    "isActive": false
+    "isActive": true,
+    "listing": {
+      "home": 8,
+      "campaigns": 8
+    }
   },
   {
     "slug": "klima-btu",
-    "title": "Klimada Kapasiteye Göre Peşin Fiyatına Taksit",
-    "summary": "Duvar tipi klimalarda BTU kapasitesine göre peşin fiyatına 9 aya varan taksit.",
+    "title": "Klimanızı Odanıza Göre Seçin, Peşin Fiyatına Taksitle Alın",
+    "summary": "Odanızın büyüklüğüne uygun BTU kapasitesini seçin; kampanyalı duvar tipi klimalarda 18.000 BTU/h ve üzeri modellerde 9, diğerlerinde 6 aya varan vade farksız taksit.",
     "description": "Yaz gelmeden klimanızı şimdiden planlayın. Kampanyalı duvar tipi klimalarda seçtiğiniz kapasiteye göre peşin fiyatına taksit imkânından yararlanabilirsiniz.",
     "terms": [
       "Kampanya 1 Aralık 2026 - 31 Mart 2027 tarihleri arasında geçerlidir.",
@@ -304,7 +336,7 @@
     "endDate": "2027-03-31",
     "channel": "online",
     "badge": "Peşin fiyatına 9 taksit",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": "Modelleri inceleyin",
     "productIds": [
       "KSX24XB32N",
       "KSX09XB32N",
@@ -315,12 +347,16 @@
       "KSX18XB32N",
       "KSX24VW32N"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 9,
+      "campaigns": null
+    }
   },
   {
     "slug": "aile-genclik-fonu",
-    "title": "Aile ve Gençlik Fonu ile Yeni Evlere Avantaj",
-    "summary": "Yeni evlenecek çiftler için seçili beyaz eşyalarda avantajlı ödeme koşulları.",
+    "title": "Aile ve Gençlik Fonu",
+    "summary": "Yeni evlenecek çiftlere seçili beyaz eşyalarda fon desteğiyle avantajlı koşullar.",
     "description": "Yeni bir yuva kuran çiftler için beyaz eşya seçimini kolaylaştırıyoruz. Fon desteğinden yararlanan çiftler, kampanyaya dahil buzdolabı, çamaşır makinesi, bulaşık makinesi ve fırın modellerini yetkili satıcılarımızdan avantajlı koşullarla edinebilir.",
     "terms": [
       "Kampanya 1 Haziran 2026 - 31 Mayıs 2027 tarihleri arasında geçerlidir.",
@@ -335,7 +371,7 @@
     "endDate": "2027-05-31",
     "channel": "store",
     "badge": "Yeni evlilere özel",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": "Detayları inceleyin",
     "productIds": [
       "BD3186ICFP",
       "BD3076WECN",
@@ -350,12 +386,16 @@
       "F0TSR13DBD",
       "F0TS113DIL"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 10,
+      "campaigns": null
+    }
   },
   {
     "slug": "kadin-isi-girisim",
-    "title": "Kadın Girişimcilere Özel Ayrıcalıklar",
-    "summary": "Kadın girişimcilerin işletmelerine özel, seçili küçük ev aletlerinde indirim.",
+    "title": "Kadın Girişimcilere Özel İndirim",
+    "summary": "Girişimci belgesine sahip kadınların işletmeleri, seçili küçük ev aletlerini yetkili satıcılardan özel indirimle alabilir.",
     "description": "Kendi işini kuran kadın girişimcileri destekliyoruz. Girişimci belgesine sahip işletmeler, seçili küçük ev aletlerini yetkili satıcılarımızdan özel indirimle satın alabilir.",
     "terms": [
       "Kampanya 15 Eylül 2026 - 15 Mart 2027 tarihleri arasında geçerlidir.",
@@ -370,7 +410,7 @@
     "endDate": "2027-03-15",
     "channel": "store",
     "badge": "Girişimcilere özel",
-    "ctaLabel": "Hemen Keşfet",
+    "ctaLabel": "Detayları inceleyin",
     "productIds": [
       "TKP1005",
       "TKP1004",
@@ -383,24 +423,71 @@
       "PSU5BPOW",
       "PSM62GAC"
     ],
-    "isActive": true
+    "isActive": true,
+    "listing": {
+      "home": 11,
+      "campaigns": null
+    }
+  },
+  {
+    "slug": "ucretsiz-teslimat-iade",
+    "title": "Online Siparişlerde Ücretsiz Teslimat ve Koşulsuz İade",
+    "summary": "Sitemizden verdiğiniz tüm siparişlerde teslimat ücretsizdir; ürününüzü 14 gün içinde koşulsuz iade edebilirsiniz.",
+    "description": "Online mağazamızdan verdiğiniz siparişlerde teslimat için ek ücret ödemezsiniz. Ürününüzü teslim aldığınız günden itibaren 14 gün içinde iade etmek isterseniz talebinizi çağrı merkezimize ya da iletişim formuna iletmeniz yeterlidir. Ayrıcalık tüm ürünlerde geçerlidir; aşağıda öne çıkan ürünlerden bazılarını bulabilirsiniz.",
+    "terms": [
+      "Ücretsiz teslimat, online mağazadan verilen tüm siparişlerde geçerlidir.",
+      "İade süresi, ürünün teslim alındığı günden itibaren 14 gündür.",
+      "İade talepleri çağrı merkezi ve iletişim formu üzerinden alınır.",
+      "Bu sayfa eğitim amaçlı bir demodur; gerçek bir satış, teslimat ya da iade taahhüdü içermez."
+    ],
+    "image": "/images/campaigns/oh-be-profilo.webp",
+    "heroImage": "/images/campaigns/oh-be-profilo.webp",
+    "startDate": "2026-01-01",
+    "endDate": "2027-12-31",
+    "channel": "online",
+    "badge": "Tüm online siparişlerde",
+    "ctaLabel": null,
+    "productIds": [
+      "CGA252X3TR",
+      "TKP2001",
+      "TTP4803",
+      "TKP2002",
+      "TGC210R",
+      "TGC210B",
+      "TGC410I",
+      "TTP4813",
+      "17007846",
+      "00312474",
+      "00311964",
+      "00311903",
+      "00312488",
+      "00312507",
+      "CGK242ZXTR",
+      "CGK252Z1TR",
+      "KSX24XB32N",
+      "KM10611JTR"
+    ],
+    "isActive": true,
+    "listing": {
+      "home": null,
+      "campaigns": 9
+    }
   },
   {
     "slug": "oh-be-profilo",
     "title": "\"Oh be Profilo Yapmış!\" Fırsatları",
-    "summary": "Yeni ürünlerde ve akıllı Home Connect modellerinde online'a özel avantajlar.",
-    "description": "Yeni ürünleri ve bağlantılı cihazları keşfetmenin tam zamanı. Kampanya sayfasındaki yeni modellerde, Home Connect destekli ürünlerde ve seçili bakım ürünlerinde online kanala özel fiyatlar uygulanır.",
+    "summary": "Kasım ayı boyunca yeni ürünlerde, Home Connect destekli akıllı modellerde ve seçili bakım ürünlerinde online siparişlere özel fiyatlar sunuldu.",
+    "description": "Kampanya süresince yeni modellerde, Home Connect destekli ürünlerde ve seçili bakım ürünlerinde online kanala özel fiyatlar uygulandı. Kampanya sona ermiştir; güncel fırsatlar için kampanyalar sayfasına göz atabilirsiniz.",
     "terms": [
-      "Kampanya 1 Kasım 2026 - 31 Ocak 2027 tarihleri arasında geçerlidir.",
-      "Avantajlı fiyatlar yalnızca online siparişlerde geçerlidir.",
+      "Kampanya 1 - 30 Kasım 2026 tarihleri arasında geçerliydi.",
+      "Avantajlı fiyatlar yalnızca online siparişlerde geçerliydi.",
       "Home Connect özelliklerinin kullanımı için cihazın Wi-Fi ağına bağlanması gerekir.",
-      "Kampanya stoklarla sınırlıdır.",
       "Bu sayfa eğitim amaçlı bir demodur; gerçek bir satış ya da taahhüt içermez."
     ],
     "image": "/images/campaigns/oh-be-profilo.webp",
     "heroImage": "/images/campaigns/oh-be-profilo.webp",
     "startDate": "2026-11-01",
-    "endDate": "2027-01-31",
+    "endDate": "2026-11-30",
     "channel": "online",
     "badge": "Online'a Özel",
     "ctaLabel": "Hemen Keşfet",
@@ -424,6 +511,10 @@
       "KSX24XB32N",
       "KM10611JTR"
     ],
-    "isActive": true
+    "isActive": false,
+    "listing": {
+      "home": null,
+      "campaigns": null
+    }
   }
 ]

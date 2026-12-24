@@ -3,22 +3,63 @@ import { catalog } from '../../server-api/lib/data'
 import type { Campaign, CampaignDetail } from '../../types'
 import { getData, getError, getPage } from './helpers'
 
+/** Profilo ana sayfa "Öne Çıkan Yenilikler" slider'ının 11 slaytı (sırasıyla) */
+const HOME_SLIDER = [
+  'aralik-beyaz-esya', 'aralik-kahve-cay', 'aralik-supurge', 'secili-2li-5000', 'ankastre-set-5000', 'camasir-kurutma-15000',
+  'davlumbaz-hediye', 'tv-kahve-hediye', 'klima-btu', 'aile-genclik-fonu', 'kadin-isi-girisim',
+]
+
+/** Profilo kampanyalar sayfasının satırları (9. satır "ücretsiz teslimat ve koşulsuz iade" katalogda yok) */
+const CAMPAIGNS_PAGE = [
+  'aralik-beyaz-esya', 'aralik-supurge', 'aralik-kahve-cay', 'secili-2li-5000', 'ankastre-set-5000', 'camasir-kurutma-15000',
+  'davlumbaz-hediye', 'tv-kahve-hediye', 'ucretsiz-teslimat-iade',
+]
+
 describe('GET /api/campaigns', () => {
   it('sayfalı liste; aktif kampanyalar önce', async () => {
     const page = await getPage<Campaign>('/api/campaigns')
-    expect(page.meta).toMatchObject({ page: 1, limit: 12, total: 12, totalPages: 1 })
-    const flags = page.data.map((campaign) => campaign.isActive)
-    expect(flags.slice(-2)).toEqual([false, false])
-    expect(flags.slice(0, 10).every(Boolean)).toBe(true)
-    expect(page.data.every((campaign) => campaign.productIds.length > 0)).toBe(true)
+    expect(page.meta).toMatchObject({ page: 1, limit: 12, total: 13, totalPages: 2 })
+    expect(page.data.every((campaign) => campaign.isActive)).toBe(true)
+    const all = await getPage<Campaign>('/api/campaigns', { limit: 24 })
+    const flags = all.data.map((campaign) => campaign.isActive)
+    expect(flags.slice(-1)).toEqual([false])
+    expect(flags.slice(0, 12).every(Boolean)).toBe(true)
+    expect(all.data.every((campaign) => campaign.productIds.length > 0)).toBe(true)
   })
 
   it('active=true yalnız aktifleri, active=false sona erenleri döndürür', async () => {
     const active = await getPage<Campaign>('/api/campaigns', { active: 'true' })
-    expect(active.meta.total).toBe(10)
+    expect(active.meta.total).toBe(12)
     expect(active.data.every((campaign) => campaign.isActive)).toBe(true)
     const ended = await getPage<Campaign>('/api/campaigns', { active: 'false' })
-    expect(ended.data.map((campaign) => campaign.slug).sort()).toEqual(['davlumbaz-hediye', 'tv-kahve-hediye'])
+    expect(ended.data.map((campaign) => campaign.slug)).toEqual(['oh-be-profilo'])
+  })
+
+  it("list=home Profilo ana sayfa slider'ını, list=campaigns kampanyalar sayfası satırlarını sırasıyla döndürür", async () => {
+    const home = await getPage<Campaign>('/api/campaigns', { active: 'true', list: 'home' })
+    expect(home.data.map((campaign) => campaign.slug)).toEqual(HOME_SLIDER)
+    const rows = await getPage<Campaign>('/api/campaigns', { active: 'true', list: 'campaigns', limit: 48 })
+    expect(rows.meta.total).toBe(CAMPAIGNS_PAGE.length)
+    expect(rows.data.map((campaign) => campaign.slug)).toEqual(CAMPAIGNS_PAGE)
+    // sort verilirse liste sırasından önce uygulanır; süzme yine listeye göredir
+    const byEnd = await getPage<Campaign>('/api/campaigns', { list: 'campaigns', sort: 'endDate' })
+    const ends = byEnd.data.map((campaign) => campaign.endDate)
+    expect(byEnd.meta.total).toBe(CAMPAIGNS_PAGE.length)
+    expect(ends).toEqual([...ends].sort())
+  })
+
+  it('ctaLabel: düğmesiz kampanyalarda null, diğerlerinde boş olmayan etiket', async () => {
+    const page = await getPage<Campaign>('/api/campaigns')
+    const withoutButton = page.data.filter((campaign) => campaign.ctaLabel === null).map((campaign) => campaign.slug)
+    expect(withoutButton.sort()).toEqual(
+      [
+        'ankastre-set-5000', 'camasir-kurutma-15000', 'davlumbaz-hediye', 'secili-2li-5000', 'tv-kahve-hediye',
+        'ucretsiz-teslimat-iade',
+      ].sort(),
+    )
+    for (const campaign of page.data) {
+      if (campaign.ctaLabel !== null) expect(campaign.ctaLabel.trim()).not.toBe('')
+    }
   })
 
   it('sort=endDate bitişi en yakın olanı, sort=newest en yeni başlayanı önce getirir', async () => {
@@ -33,13 +74,14 @@ describe('GET /api/campaigns', () => {
   it('page/limit ile sayfalama', async () => {
     const page = await getPage<Campaign>('/api/campaigns', { page: 2, limit: 5 })
     expect(page.data).toHaveLength(5)
-    expect(page.meta).toMatchObject({ page: 2, limit: 5, total: 12, totalPages: 3, hasNext: true, hasPrev: true })
+    expect(page.meta).toMatchObject({ page: 2, limit: 5, total: 13, totalPages: 3, hasNext: true, hasPrev: true })
   })
 
-  it('geçersiz sort / active → 400', async () => {
+  it('geçersiz sort / active / limit / list → 400', async () => {
     expect((await getError('/api/campaigns', 400, { sort: 'popular' })).code).toBe('BAD_REQUEST')
     expect((await getError('/api/campaigns', 400, { active: 'bazen' })).code).toBe('BAD_REQUEST')
     expect((await getError('/api/campaigns', 400, { limit: 100 })).code).toBe('BAD_REQUEST')
+    expect((await getError('/api/campaigns', 400, { list: 'footer' })).code).toBe('BAD_REQUEST')
   })
 })
 
@@ -53,9 +95,11 @@ describe('GET /api/campaigns/:slug', () => {
     expect(detail.products[0]).not.toHaveProperty('description')
   })
 
-  it('sona eren kampanya da görüntülenebilir', async () => {
-    const detail = await getData<CampaignDetail>('/api/campaigns/davlumbaz-hediye')
+  it('sona eren kampanya listelerde yer almaz ama bağlantısıyla görüntülenebilir', async () => {
+    const detail = await getData<CampaignDetail>('/api/campaigns/oh-be-profilo')
     expect(detail.isActive).toBe(false)
+    expect(detail.listing).toEqual({ home: null, campaigns: null })
+    expect(detail.products.length).toBeGreaterThan(0)
   })
 
   it('bilinmeyen kampanya → 404', async () => {

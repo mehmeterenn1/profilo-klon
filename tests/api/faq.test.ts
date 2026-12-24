@@ -3,14 +3,30 @@ import type { FaqGroup } from '../../types'
 import { getData, getError } from './helpers'
 
 describe('GET /api/faq', () => {
-  it('5-6 grup, her grupta soru-cevaplar', async () => {
+  it('Profilo SSS düzeni: 9 grup, 46 soru; her grupta soru-cevaplar, sorular benzersiz', async () => {
     const groups = await getData<FaqGroup[]>('/api/faq')
-    expect(groups.length).toBeGreaterThanOrEqual(5)
-    expect(groups.length).toBeLessThanOrEqual(6)
+    expect(groups.map((group) => group.slug)).toEqual([
+      'iade-sartlari',
+      'garanti',
+      'site-ile-ilgili-aksakliklar',
+      'uyelik-islemleri',
+      'odeme-ve-fatura-islemleri',
+      '3d-secure',
+      'tuketici-bilgisi',
+      'siparis-bilgisi',
+      'kargo-ve-teslimat',
+    ])
+    expect(groups.map((group) => group.items.length)).toEqual([2, 3, 2, 4, 9, 3, 2, 13, 8])
     for (const group of groups) {
-      expect(group.items.length).toBeGreaterThan(0)
       expect(group.title.trim()).not.toBe('')
+      for (const item of group.items) {
+        expect(item.question.trim()).not.toBe('')
+        expect(item.answer.trim()).not.toBe('')
+      }
     }
+    const questions = groups.flatMap((group) => group.items.map((item) => item.question))
+    expect(questions).toHaveLength(46)
+    expect(new Set(questions).size).toBe(questions.length)
   })
 
   it('q ile soru/cevapta arar, eşleşmeyen grupları çıkarır (Türkçe karakter duyarsız)', async () => {

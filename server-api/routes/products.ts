@@ -82,8 +82,14 @@ export function productsRouter(): Router {
         base = base.filter((product) => productInBrand(product, brandSlug))
       }
       if (campaignSlug !== undefined) {
-        const members = new Set(catalog.campaignBySlug.get(campaignSlug)?.productIds ?? [])
-        base = base.filter((product) => members.has(product.id))
+        // Kampanyanın kendi sırası (Profilo kampanya listesinin varsayılan sırası): productIds sırası korunur
+        const byId = new Map(base.map((product) => [product.id, product]))
+        const members = catalog.campaignBySlug.get(campaignSlug)?.productIds ?? []
+        base = members.flatMap((id) => {
+          const product = byId.get(id)
+          return product ? [product] : []
+        })
+        naturalOrder = 'curated'
       }
       if (ids.length > 0) {
         const byId = new Map(base.map((product) => [product.id.toUpperCase(), product]))

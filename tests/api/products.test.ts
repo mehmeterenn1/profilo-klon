@@ -9,6 +9,7 @@ type ListMeta = ProductListMeta
 const SUMMARY_KEYS = [
   'id', 'name', 'nameParts', 'categorySlug', 'brandSlug', 'price', 'oldPrice', 'discountRate', 'rating', 'reviewCount', 'stock',
   'stockStatus', 'energyClass', 'badges', 'isNew', 'homeConnect', 'color', 'keySpec', 'image', 'facets', 'createdAt', 'popularity',
+  'colorOptions', 'ceMark',
 ].sort()
 
 const isNonIncreasing = (values: readonly number[]): boolean => values.every((value, index) => index === 0 || values[index - 1]! >= value)
@@ -28,6 +29,26 @@ describe('GET /api/products', () => {
   it('katalog uçları 60 sn önbelleklenebilir', async () => {
     const res = await get('/api/products').expect(200)
     expect(res.headers['cache-control']).toBe('public, max-age=60')
+  })
+
+  it('kart alanları: colorOptions "Renk" varyantlarından (var olan ürünlere bağlanır), ceMark bakım ürünlerinde false', async () => {
+    // Veriden bağımsız: "Renk" grubunda en az iki seçeneği olan ilk ürün
+    const colorGroup = (item: Product) => item.variants.find((group) => group.name === 'Renk')
+    const colored = catalog.products.find((item) => (colorGroup(item)?.options.length ?? 0) > 1)
+    expect(colored).toBeDefined()
+    const [summary] = (await getPage<ProductSummary, ListMeta>('/api/products', { ids: colored!.id })).data
+    expect(summary?.colorOptions).toEqual(
+      colorGroup(colored!)!.options.map(({ productId, label, swatch }) => ({ productId, label, swatch })),
+    )
+
+    const fridges = await getPage<ProductSummary, ListMeta>('/api/products', { category: 'buzdolabi', limit: 48 })
+    expect(fridges.data.every((item) => item.ceMark === true && Array.isArray(item.colorOptions))).toBe(true)
+    const linked = fridges.data.flatMap((item) => item.colorOptions ?? []).map((option) => option.productId)
+    expect(linked.every((id) => catalog.productById.has(id))).toBe(true)
+
+    const care = await getPage<ProductSummary, ListMeta>('/api/products', { category: 'temizlik-bakim', limit: 48 })
+    expect(care.data.length).toBeGreaterThan(0)
+    expect(care.data.every((item) => item.ceMark === false)).toBe(true)
   })
 
   it('kategori filtresi alt kategorileri de kapsar', async () => {
@@ -68,6 +89,21 @@ describe('GET /api/products', () => {
       const byName = await getPage<ProductSummary, ListMeta>('/api/products', { category: 'klima', sort: 'name-asc' })
       const names = byName.data.map((product) => product.name)
       expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'tr', { numeric: true, sensitivity: 'base' })))
+    })
+
+    it('best-selling (sentetik popülerlik) ve most-reviewed (değerlendirme sayısı)', async () => {
+      const bestSelling = await getPage<ProductSummary, ListMeta>('/api/products', { sort: 'best-selling', limit: 48 })
+      expect(isNonIncreasing(bestSelling.data.map((product) => product.popularity))).toBe(true)
+      expect(bestSelling.meta.sort).toBe('best-selling')
+      const mostReviewed = await getPage<ProductSummary, ListMeta>('/api/products', { sort: 'most-reviewed', limit: 48 })
+      expect(isNonIncreasing(mostReviewed.data.map((product) => product.reviewCount))).toBe(true)
+      expect(mostReviewed.meta.sort).toBe('most-reviewed')
+    })
+
+    it('limit en fazla 240: "Daha fazla görüntüle" yüklenen sayfaları tek istekte ister', async () => {
+      const page = await getPage<ProductSummary, ListMeta>('/api/products', { limit: 240 })
+      expect(page.meta).toMatchObject({ page: 1, limit: 240, totalPages: 1 })
+      expect(page.data).toHaveLength(Math.min(240, page.meta.total))
     })
 
     it('geçersiz sort → 400', async () => {
@@ -157,6 +193,13 @@ describe('GET /api/products', () => {
       const campaign = catalog.campaignBySlug.get('klima-btu')
       const page = await getPage<ProductSummary, ListMeta>('/api/products', { campaign: 'klima-btu', limit: 48 })
       expect(page.meta.total).toBe(campaign?.productIds.length)
+      // kampanya sırası: sort verilmezse ya da recommended ise productIds sırası; başka sort verilirse o uygulanır
+      expect(page.data.map((product) => product.id)).toEqual(campaign?.productIds)
+      const recommended = await getPage<ProductSummary, ListMeta>('/api/products', { campaign: 'klima-btu', sort: 'recommended', limit: 48 })
+      expect(recommended.data.map((product) => product.id)).toEqual(campaign?.productIds)
+      const cheapest = await getPage<ProductSummary, ListMeta>('/api/products', { campaign: 'klima-btu', sort: 'price-asc', limit: 48 })
+      const prices = cheapest.data.map((product) => product.price)
+      expect(prices).toEqual([...prices].sort((a, b) => a - b))
     })
 
     it('ids: verilen sıra korunur, bilinmeyenler atlanır; sort verilirse sıralanır', async () => {
@@ -171,6 +214,15 @@ describe('GET /api/products', () => {
       expect(page.meta.total).toBe(catalog.products.filter((product) => product.categorySlug === 'klima').length)
     })
 
+    it('q çekim eki ve büyük/küçük I duyarsızdır: "ocaklar" = "ocak", "KLIMALAR" = "klima"', async () => {
+      const plural = await getPage<ProductSummary, ListMeta>('/api/products', { q: 'ocaklar', limit: 48 })
+      const singular = await getPage<ProductSummary, ListMeta>('/api/products', { q: 'ocak', limit: 48 })
+      expect(plural.meta.total).toBeGreaterThan(0)
+      expect(plural.data.map((product) => product.id).sort()).toEqual(singular.data.map((product) => product.id).sort())
+      const upper = await getPage<ProductSummary, ListMeta>('/api/products', { q: 'KLIMALAR' })
+      expect(upper.meta.total).toBe(catalog.products.filter((product) => product.categorySlug === 'klima').length)
+    })
+
     it('bilinmeyen kategori boş liste döndürür', async () => {
       const page = await getPage<ProductSummary, ListMeta>('/api/products', { category: 'olmayan-kategori' })
       expect(page.data).toEqual([])
@@ -179,7 +231,7 @@ describe('GET /api/products', () => {
 
     const invalidQueries: [QueryParams, string][] = [
       [{ limit: 0 }, 'limit'],
-      [{ limit: 49 }, 'limit'],
+      [{ limit: 241 }, 'limit'],
       [{ limit: 'abc' }, 'limit'],
       [{ page: 0 }, 'page'],
       [{ page: -1 }, 'page'],

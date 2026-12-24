@@ -10,7 +10,7 @@ describe('GET /api/health', () => {
     expect(health.counts.products).toBeGreaterThanOrEqual(100)
     expect(health.counts.categories).toBeGreaterThanOrEqual(10)
     expect(health.counts.brands).toBeGreaterThanOrEqual(8)
-    expect(health.counts.campaigns).toBe(12)
+    expect(health.counts.campaigns).toBe(13)
     expect(health.counts.stores).toBeGreaterThanOrEqual(10)
     expect(health.counts.coupons).toBe(3)
     expect(health.counts.shippingMethods).toBe(3)
