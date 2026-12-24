@@ -17,6 +17,8 @@ export type { StoreFilters }
  *   `filters` prop'u URL'deki değerdir; tarayıcı geri/ileri ile değişince alanlar eşitlenir (tekrar olay yayılmaz).
  * - Yükleniyor: eski sonuçlar soluklaşır, 150 ms'yi aşan yüklemede iskelet satırlar; sonuç yoksa sade EmptyState +
  *   filtreleri temizle.
+ * - Odak: "Aramayı temizle" ve iki "Filtreleri temizle" düğmesi (sonuç satırı / boş sonuç) işlemden sonra DOM'dan
+ *   kalktığı için odak, çizimden sonra (nextTick) her zaman yerinde kalan arama alanına taşınır.
  * - Liste tek sütundur (satırlar ince çizgiyle ayrılır). Kapsayıcı yükseklik verirse (≥720 sayfa paneli) arama alanı
  *   sabit kalır, liste kendi içinde kayar; yeni sonuçlar gelince liste başa döner. `footer` slotu listenin sonuna
  *   (kayan alanın içine) eklenir — sayfa sayfalamayı buraya koyar.
@@ -24,7 +26,7 @@ export type { StoreFilters }
  * - Başlık düzeni (Faz 3 KAL-13): sonuçların önünde görünmez h2 "Yetkili satıcı listesi" → sayfa H1'inden StoreCard'ların
  *   h3'üne atlama olmaz; boş sonuçta EmptyState başlığı da h2'dir.
  */
-import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import type { DealerStore, SelectOption } from '~/types'
 
 const props = withDefaults(
@@ -96,15 +98,22 @@ function submitSearch(): void {
   emitFilters({ city: city.value, q: search.value.trim() })
 }
 
+/** Temizleme düğmeleri kendilerini v-if ile kaldırır (odak boşa düşerdi): odak her zaman DOM'da kalan arama alanına */
+function focusSearch(): void {
+  document.getElementById(searchId)?.focus()
+}
+
 function clearSearch(): void {
   search.value = ''
   emitFilters({ city: city.value, q: '' })
+  void nextTick(focusSearch)
 }
 
 function clearFilters(): void {
   city.value = ''
   search.value = ''
   emitFilters({ city: '', q: '' })
+  void nextTick(focusSearch)
 }
 
 watch(debouncedSearch, (value) => {

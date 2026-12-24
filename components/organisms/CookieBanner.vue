@@ -18,6 +18,11 @@
  *   BackToTop/ToastContainer ikisinin de üstüne yerleşir; main.css `html { scroll-padding-bottom }` Tab ile odaklanan
  *   öğeyi bandın üstüne kaydırır — WCAG 2.4.11); `#teleports`'a çizilen boşluk öğesi sayfa sonunun bant altında kalmasını önler.
  * - app.vue / error.vue'da sayfadan (NuxtLayout) ÖNCE yer alır: klavye kullanıcısı karara ilk Tab'da ulaşır.
+ * - Odak: ilk ziyarette (bant yüklenince görünür) odak taşınmaz. Sayfa açıkken yeniden açılınca (/privacy "Çerez
+ *   tercihlerimi değiştir") bant DOM'da kullanıcının gerisinde kalacağı için odak bandın kendisine (tabindex="-1" bölge)
+ *   taşınır. Karar verilince odak banda gelmeden önceki öğeye (yeniden açan düğme dahil; v-if ile yeniden
+ *   oluşturulduysa aynı sayfadaki aynı id'li yeni öğeye), o da yoksa `#main`'e döner.
+ *   Başka sekmede sıfırlanınca (belge odakta değil) bant görünür ama odak taşınmaz.
  */
 import { useId } from 'vue'
 import type { CookieConsent, OptionalCookieCategory } from '~/types'
@@ -141,21 +146,68 @@ watch(
 const bannerRef = ref<HTMLElement | null>(null)
 /** Banda gelmeden önce odaklı olan sayfa öğesi (karar verilince odak oraya döner) */
 let returnFocusTo: HTMLElement | null = null
+/** O öğenin id'si: öğe v-if ile yeniden oluşturulursa (ör. /privacy "Çerez tercihlerimi değiştir") yenisi bununla bulunur */
+let returnFocusId = ''
+/** id yalnız aynı sayfada aranır: başka sayfada aynı id (ör. useId) ilgisiz bir öğeye ait olabilir */
+let returnFocusPath = ''
+/** Bant sayfa açıkken yeniden açıldı → çizilince odak bandın kendisine taşınır */
+let focusOnShow = false
+
+function rememberReturnTarget(element: HTMLElement | null): void {
+  returnFocusTo = element
+  returnFocusId = element?.id ?? ''
+  returnFocusPath = route.path
+}
+
+// Yeniden açılma: kayıtlı karar mount'tan SONRA `null` oldu (`ready` yalnız istemcide true → SSR'da document'a erişilmez).
+// sync: tetikleyici düğme (kararı sıfırlayan sayfanın yeniden çiziminde DOM'dan kalkacak) henüz odaklıyken yakalanır.
+// İlk ziyarette bant `ready` ile görünür ve karar değişmez → bu izleyici çalışmaz, odak eskisi gibi yerinde kalır.
+// Karar başka sekmede sıfırlandıysa (useLocalStorage storage olayı; bu belge odakta değil) bant görünür ama odak
+// taşınmaz ve dönüş hedefi değişmez: kullanıcı bu sekmede bir şey yapmadı, arka plandaki sekmenin odağı korunur.
+watch(
+  consent,
+  (value, previous) => {
+    if (!ready.value || value !== null || previous === null || !document.hasFocus()) return
+    const active = document.activeElement
+    rememberReturnTarget(active instanceof HTMLElement && active !== document.body ? active : null)
+    focusOnShow = true
+  },
+  { flush: 'sync' },
+)
+
+// Yeniden açılan bant çizilince odak bölgeye taşınır: ekran okuyucu "Çerez kullanımı" bölgesini okur, sonraki Tab bandın
+// ilk bağlantısına gider (bant DOM'da sayfadan önce olduğundan aksi hâlde Tab sayfanın geri kalanında ilerlerdi)
+watch(
+  bannerRef,
+  (element) => {
+    if (!element || !focusOnShow) return
+    focusOnShow = false
+    element.focus({ preventScroll: true })
+  },
+  { flush: 'post' },
+)
 
 function onFocusIn(event: FocusEvent): void {
   const from = event.relatedTarget
   const banner = bannerRef.value
   // Pencere/çekmece içindeki öğeler (kapanırken DOM'dan kalkacak) dönüş hedefi olmaz
   if (from instanceof HTMLElement && banner && !banner.contains(from) && !from.closest('[role="dialog"]')) {
-    returnFocusTo = from
+    rememberReturnTarget(from)
   }
+}
+
+/** Dönüş hedefi: banda gelmeden önceki öğe → DOM'dan kalktıysa aynı sayfadaki aynı id'li yeni öğe → ana içerik */
+function resolveReturnTarget(): HTMLElement | null {
+  if (returnFocusTo?.isConnected) return returnFocusTo
+  const recreated = returnFocusId && route.path === returnFocusPath ? document.getElementById(returnFocusId) : null
+  return recreated ?? document.getElementById('main')
 }
 
 function restoreFocus(banner: HTMLElement | null): void {
   const active = document.activeElement
   const lost = !active || active === document.body || (banner !== null && banner.contains(active))
-  const target = returnFocusTo?.isConnected ? returnFocusTo : document.getElementById('main')
-  returnFocusTo = null
+  const target = resolveReturnTarget()
+  rememberReturnTarget(null)
   if (lost) target?.focus({ preventScroll: true })
 }
 
@@ -198,6 +250,7 @@ onBeforeUnmount(() => {
       <div v-if="visible" class="cookie-banner__spacer" aria-hidden="true" />
     </Teleport>
 
+    <!-- tabindex="-1": yeniden açılınca odak programla bölgeye taşınır (Tab sırasına girmez) -->
     <Transition name="cookie-banner">
       <section
         v-if="visible"
@@ -205,6 +258,7 @@ onBeforeUnmount(() => {
         class="cookie-banner"
         role="region"
         :aria-labelledby="titleId"
+        tabindex="-1"
         @focusin="onFocusIn"
       >
         <div class="cookie-banner__inner container-wide">
@@ -303,6 +357,17 @@ onBeforeUnmount(() => {
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-lg);
+}
+
+/* Yeniden açılınca programla odaklanan bölge (klavyeyle gelindiyse): bant ekran kenarlarına dayandığı için halka içe
+   çizilir, genel :focus-visible kuralının köşe yuvarlatması uygulanmaz; saydam `outline` da içe alınır → forced-colors
+   modunda sistem rengiyle bandın içinde görünür */
+.cookie-banner:focus-visible {
+  border-radius: 0;
+  outline-offset: -2px;
+  box-shadow:
+    inset 0 0 0 2px var(--color-brand),
+    var(--shadow-lg);
 }
 
 .cookie-banner__inner {
