@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { NitroConfig, NitroRouteConfig } from 'nitropack/types'
 
 // Profilo klonu — Nuxt 3 yapılandırması.
@@ -114,6 +115,17 @@ export default defineNuxtConfig({
           if (dependency && !dependency.isEntry) dependency.prefetch = false
         }
       }
+    },
+    // Geliştirme sunucusunun ilk açılışında (temiz klon ya da build sonrası) Nuxt 3.21'in istemci derlemesi
+    // `#app-manifest` dosyasını Nitro yazmadan önce arar ve terminale zararsız ama kırmızı "Pre-transform error"
+    // blokları basar. Dosya baştan boş oluşturulur; Nitro açılırken üzerine yazar (build'de Nuxt bunu kendisi yapar).
+    ready(nuxt) {
+      if (!nuxt.options.dev) return
+      const directory = join(nuxt.options.buildDir, 'manifest/meta')
+      const file = join(directory, `${nuxt.options.buildId}.json`)
+      if (existsSync(file)) return
+      mkdirSync(directory, { recursive: true })
+      writeFileSync(file, '{}')
     },
     'nitro:config'(nitroConfig) {
       Object.assign(nitroConfig, { compressPublicAssets: true } satisfies Pick<NitroConfig, 'compressPublicAssets'>)
