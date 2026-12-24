@@ -235,9 +235,10 @@
 /* Profilo kök yazı boyutu: 375px altında her sayfada 4.27vw, üstünde 16px. Ana sayfa, kampanyalar, sepet / ödeme ve içerik
    sayfaları (SSS, iletişim, yasal metinler, rehberler, servis, onarım) ek olarak akışkandır: 720–833px'te 1.92vw,
    1200–1279px'te 1.25vw, 1600–1791px'te 0.9vw (768px'te kök 14.75px → bütün rem ölçüleri aynı oranda küçülür). Kategori,
-   ürün, kampanya listesi, bayi, Benim Profilom, hesap ve 404 sayfaları 16px'te kalır (2026-12-24 ölçümü). Akışkan sayfalar
-   `definePageMeta({ fluidRoot: true })` ile seçer; app.vue <html>'e `root-fluid` sınıfını ekler. min(100%, …) kullanıcının
-   tarayıcı yazı boyutu tercihini aşmaz. */
+   ürün, kampanya listesi, bayi, Benim Profilom, hesap ve 404 sayfalarıyla eski şablonlu rehber detayları 16px'te kalır
+   (2026-12-24 ölçümü). Akışkan sayfalar `definePageMeta({ fluidRoot: true })` ile seçer; app.vue <html>'e `root-fluid`
+   sınıfını ekler (yeni şablonlu rehber detayı aynı sınıfı kendi useHead'iyle ekler). min(100%, …) kullanıcının tarayıcı
+   yazı boyutu tercihini aşmaz. */
 html {
   font-size: min(100%, 4.27vw);
   -webkit-text-size-adjust: 100%;

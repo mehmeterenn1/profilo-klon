@@ -11,7 +11,8 @@
  *   `infoHeroEnd: true`: içeriğin alt bölüm boşluğu kalkar → kahraman ile kartlar arası tek X (kartların üst boşluğu).
  * - `infoCards: false`: sayfa sonundaki bilgi kartları ve `<main>`'in alt boşluğu çizilmez; footer'a kadarki boşluğu
  *   sayfanın son bölümü belirler (Profilo eski şablon satın alma rehberi detayları kartsızdır, kendi 3'lü servis
- *   yönlendirme şeridiyle biter). Gerçek sitedeki diğer bilgi sayfalarının hepsinde 4'lü kart bandı vardır.
+ *   yönlendirme şeridiyle biter; yeni şablonlu — `spotlight` — rehberde kartları sayfa kendisi çizer). Gerçek
+ *   sitedeki diğer bilgi sayfalarının hepsinde 4'lü kart bandı vardır.
  * - Ortak zengin metin (Profilo "rich text") ve sayfa başlığı stilleri burada tanımlanır; sayfalar yalnız yapı kurar.
  * - Kahramanlı sayfaların metin / görsel satırları (`.info-rows` > `.info-row`; /contact, /about) da burada:
  *   Profilo'da <1200 alt alta (16:9 görsel üstte tam genişlik, 16px ara), ≥1200 iki eşit sütun (metin 616 + görsel

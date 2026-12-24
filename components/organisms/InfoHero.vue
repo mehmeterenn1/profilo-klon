@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * InfoHero — bilgi sayfalarının tam genişlik kahraman alanı (Profilo spotlight "stage" deseni; /contact, /about,
- * /buying-guides, /services, /member-benefits — docs/ARCHITECTURE.md §13.3).
+ * /buying-guides, /services, /member-benefits ve `spotlight` şablonlu rehber detayları — docs/ARCHITECTURE.md §13.3).
  *
  * - Header'ın hemen altında viewport genişliğinde sahne; yükseklik Profilo banner'ı gibi genişliğe bağlıdır:
  *   <1200 dikey 0.8 oranı (en az 35rem, ≥720 en az 50rem), ≥1200 2.333 oranı (en az 42rem)
@@ -16,10 +16,12 @@
  *   <720'de tarayıcı bu dosyayı indirir (`<picture>` + `<source media="(max-width: 719.98px)">`), ≥720'de `image`.
  *   Görsel yüklenemezse masaüstü görseli BaseImage ile (o da yoksa BaseImage yer tutucusu) gösterilir.
  * - Sol altta, sayfa içerik kenarına hizalı beyaz kutuda sayfa başlığı (h1): sahnenin dikey iç boşluğu 48+16 / 32 / 48px,
- *   kutu 20 / 22-20-24 / 28-24-32px (≥1200 en çok 50rem), başlık 32/40 → 36/44 → 42/56. Kutu akıştadır; yalnız sahne
+ *   kutu 20 / 22-20-24 / 28-24-32px (≥1200 en çok 50rem), başlık 32/40 → 36/44 → 42/56 (≥1200 en çok 42rem, satırları
+ *   dengeli bölünür). Kutu akıştadır; yalnız sahne
  *   `left: calc(50% - 50vw)` ile kapsayıcıdan taşar (kaydırma çubuğu genişliği başlık hizasını bozmaz).
  * - info layout'unda kullanılır: sayfa `definePageMeta({ layout: 'info', infoHero: true })` ile layout'un üst boşluğunu
- *   kapatır; layout `<main>`'i `overflow-x: clip` olduğundan 100vw sahne yatay taşma üretmez.
+ *   kapatır (rehber detayında şablon veriden geldiği için sayfa bu boşluğu kendi negatif kenarıyla geri alır);
+ *   layout `<main>`'i `overflow-x: clip` olduğundan 100vw sahne yatay taşma üretmez.
  * - Seçenekler: `boxPosition="end"` (kutu sağda; mobilde tam genişlik kutuda başlık sağa yaslı), `boxAlign="center"`
  *   (kutu dikeyde ortada), `titleTag="h2"` (sayfadaki ikinci kahraman alanı), `#content` slotu (başlığın altında metin +
  *   düğme; kutu içeriğe göre genişler, en çok 45rem; başlık → içerik 13 / 15 / 19px, içerik öğeleri arası 24 / 32 / 48px
@@ -321,8 +323,10 @@ const heroStyle = computed(() => ({
   }
 
   .info-hero .info-hero__title {
+    max-width: 42rem;
     font-size: var(--fs-5xl);
     line-height: 3.5rem;
+    text-wrap: balance;
   }
 
   .info-hero.info-hero--rich .info-hero__box {

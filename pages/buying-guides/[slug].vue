@@ -2,15 +2,29 @@
 /**
  * /buying-guides/:slug — satın alma rehberi (info layout; routeRules prerender → SSG, dev'de SSR).
  *
- * Profilo'nun eski rehber şablonu (ör. /tr/one-cikanlar/camasir-makinesi-rehberi), kök yazı boyutu her genişlikte 16px
- * (akışkan kök yok): 1050px ortalı sütun (dar ekranda genişliğin %97,27'si → 375: 5, 768: 10.5, 1024: 14px kenar);
- * header'ın 102px (mobilde 50px) altında mavi h1 (25/32.5) → 30px sonra tam genişlik banner (2400×929 oranı; rehberin
- * kendi bannerı yoksa "Satın Alma Rehberleri" bannerı) → giriş (h2 + `intro`) → 50px sonra gri düğme görünümlü
+ * Profilo'da rehberler iki şablondadır; hangisinin çizileceği veriden gelir (`BuyingGuide.template`):
+ *
+ * 1) `spotlight` — yeni şablon (buzdolabı, derin dondurucu, kurutma makinesi, ankastre / solo farkı, SSS): /contact ve
+ *    /about ile aynı ritim. Header'ın hemen altında tam genişlik kahraman görseli ve sol altta beyaz kutuda h1
+ *    (InfoHero, görsel `banner`) → giriş → ortalı içindekiler satırı (GuideToc `layout="row"`) → 1304px genişlikte
+ *    bölümler: koyu 24/32 → ≥1200 32/40 başlık (çizgisiz), 14/20 → ≥1600 16/24 gövde, bölümler arası 32 / 64 / 80px;
+ *    metin + görsel satırı <1200 alt alta (görsel üstte), ≥1200 metin 616 + görsel 640px; tablosu ve ipucu olmayan satırda
+ *    bağlantılar da metin sütunundadır → sonda 4'lü bilgi kartları.
+ *    Bu sayfalar Profilo'nun öbür spotlight sayfaları gibi akışkan kök kullanır (useHead → `root-fluid`).
+ *
+ * 2) `classic` — eski şablon (varsayılan; ör. /tr/one-cikanlar/camasir-makinesi-rehberi). Aşağıdaki ayrıntılar bu
+ *    şablonundur; bölüm yapısı (tablo, ipuçları, bağlantılar, kaydırıcı) iki şablonda da aynıdır.
+ *
+ * Kök yazı boyutu her genişlikte 16px (akışkan kök yok): 1050px ortalı sütun (dar ekranda genişliğin %97,27'si → 375: 5,
+ * 768: 10.5, 1024: 14px kenar); header'ın 102px (mobilde 50px) altında mavi h1 (25/32.5) → 30px sonra tam genişlik
+ * banner (doğal oranında: çoğu 2400×929, davlumbaz 16:9; kendi bannerı olmayan klima rehberinde "Satın Alma Rehberleri"
+ * bannerı) → giriş (h2 + `intro`) → 50px sonra gri düğme görünümlü
  * içindekiler (GuideToc; Profilo'daki gibi çoğu rehberde görünür başlıksız — erişilebilir adı "Bu rehberde" —, yalnız
  * `tocTitle` olan rehberlerde, ör. bulaşık makinesi ve ocak, mavi liste başlığıyla) → bölümler → kontrol listesi →
  * "Bu rehberle ilgili ürünler" (ProductCarousel; yalnız kategorisi olan rehberlerde) → sayfa sonunda üç görselli
  * bağlantı kartı (diğer rehberler) → 3'lü servis yönlendirme şeridi → footer.
- * - Profilo eski şablonunda layout'un 4'lü bilgi kartları yoktur: `definePageMeta({ infoCards: false })`.
+ * - Profilo eski şablonunda layout'un 4'lü bilgi kartları yoktur: `definePageMeta({ infoCards: false })`. Meta sayfa
+ *   dosyası için sabittir; spotlight rehberde kartları sayfa kendisi çizer (InfoCardsSection).
  * - Bloklar (bölümler, kontrol listesi, ilgili ürünler, sayfa sonu kartları) Profilo'daki gibi her genişlikte 40px
  *   arayla.
  * - Sayfa sonu kartları (Profilo teaser'ı; görsel + 20/26 mavi başlık + 2 satır özet + turuncu "› Keşfedin"; her kartın
@@ -43,6 +57,7 @@ import type {
   BuyingGuideSummary,
   GuideImage,
   GuideSection,
+  GuideTemplate,
   PaginatedResponse,
   ProductListMeta,
   ProductSummary,
@@ -53,16 +68,20 @@ definePageMeta({ layout: 'info', infoCards: false })
 const RELATED_LIMIT = 8
 /** Rehber yüklenemediğinde (API hatası) başlık, JSON-LD kırıntısının son öğesi ve sayfa başlığı */
 const ERROR_TITLE = 'Satın Alma Rehberi'
-/** Giriş bölümünün başlığı (Profilo'daki slogan yerine özgün ifade) */
+/** Giriş bölümünün ortak başlığı (Profilo'daki slogan yerine özgün ifade); rehber `introTitle` ile değiştirir ya da kaldırır */
 const INTRO_TITLE = 'Size uygun seçim için öneriler'
-/** Kendi bannerı olmayan rehberlerde başlığın altındaki görsel: "Satın Alma Rehberleri" bannerı */
+/** Kendi bannerı olmayan rehberde (klima) başlığın altındaki görsel: "Satın Alma Rehberleri" bannerı */
 const DEFAULT_BANNER: GuideImage = {
   src: '/images/banners/hero-satin-alma-rehberleri.webp',
   alt: 'Profilo ürünlerinden kolaj: ankastre fırın ve mikrodalga, çamaşır ve kurutma makinesi, buzdolabı, ocak, bulaşık makinesi ve “Oh be Profilo yapmış!” yazısı',
   width: 1599,
   height: 619,
 }
-const MEDIA_SIZES = '(min-width: 1200px) 510px, (min-width: 720px) 50vw, 100vw'
+/** Bölüm görselinin genişliği: eski şablon ≥720 yarım sütun, yeni şablon ≥1200 640px */
+const MEDIA_SIZES = {
+  classic: '(min-width: 1200px) 510px, (min-width: 720px) 50vw, 100vw',
+  spotlight: '(min-width: 1200px) 640px, 100vw',
+} as const satisfies Record<GuideTemplate, string>
 /** Sayfa sonu kartı görselinin genişliği: ≥900 sütun (~325px), 600–899 kartın yarısı, <600 tam genişlik */
 const MORE_SIZES = '(min-width: 900px) 330px, (min-width: 600px) 50vw, 100vw'
 
@@ -116,9 +135,15 @@ if (getApiErrorStatus(error.value) === 404) {
 
 const guide = computed<BuyingGuide | null>(() => data.value?.data ?? null)
 const errorMessage = computed(() => getApiErrorMessage(error.value, 'Rehber yüklenemedi. Lütfen tekrar deneyin.'))
+const template = computed<GuideTemplate>(() => guide.value?.template ?? 'classic')
+const isSpotlight = computed(() => template.value === 'spotlight')
 
-// ---- Diğer rehberler (sunucuda da çekilir → SSG çıktısında yer alır; gezinmeyi bekletmez) ----
-const { data: listData } = useLazyAsyncData('buying-guide-others', () => api<ApiResponse<BuyingGuideSummary[]>>('/guides'))
+// ---- Diğer rehberler (yalnız eski şablon; sunucuda da çekilir → SSG çıktısında yer alır; gezinmeyi bekletmez) ----
+const { data: listData } = useLazyAsyncData(
+  'buying-guide-others',
+  () => api<ApiResponse<BuyingGuideSummary[]>>('/guides'),
+  { immediate: !isSpotlight.value },
+)
 const otherGuides = computed(() => pickOtherGuides(listData.value?.data ?? [], slug.value, 3))
 
 // ---- İlgili ürünler (yalnız istemcide) ----
@@ -154,7 +179,11 @@ const toc = computed(() => (guide.value ? buildGuideToc(guide.value) : []))
 const breadcrumb = computed(() => buildGuideBreadcrumb(guide.value ?? { title: ERROR_TITLE }))
 const categoryPath = computed(() => `/category/${encodeURIComponent(relatedCategory.value)}`)
 const banner = computed<GuideImage>(() => guide.value?.banner ?? DEFAULT_BANNER)
+/** Eski şablonun bannerı Profilo'daki gibi kırpılmadan, doğal oranında çizilir */
+const bannerRatio = computed(() => `${banner.value.width}/${banner.value.height}`)
 const introText = computed(() => guide.value?.intro ?? guide.value?.summary ?? '')
+/** `null`: rehberin girişi başlıksızdır (ankastre / solo farkı) */
+const introTitle = computed(() => (guide.value?.introTitle === undefined ? INTRO_TITLE : guide.value.introTitle))
 
 /** Tablo genişliği: dar ekranda sütun başına ~7rem altına inmez → kendi kabında yatay kayar (sayfa taşmaz) */
 function tableMinWidth(columns: number): string {
@@ -182,10 +211,19 @@ const mediaStartIds = computed(() => {
   return ids
 })
 
-/** 16:9 kareye yakın görseller doldurur; ürün çekimi gibi farklı oranlı görseller kırpılmadan sığdırılır */
+/** 4:3–16:9 sahne fotoğrafları kutuyu doldurur; ürün çekimi gibi farklı oranlı görseller kırpılmadan sığdırılır */
 function imageFit(image: GuideImage): 'cover' | 'contain' {
   const ratio = image.width / image.height
-  return ratio >= 1.6 && ratio <= 1.95 ? 'cover' : 'contain'
+  return ratio >= 1.3 && ratio <= 1.95 ? 'cover' : 'contain'
+}
+
+/**
+ * Yeni şablon: tablosu ve ipucu olmayan görselli satırda bağlantılar metnin hemen altındadır; listenin başlığı o zaman
+ * yalnız ekran okuyucular içindir (Profilo satırı: başlık, metin, turuncu bağlantı).
+ */
+function hasInlineLinks(section: GuideSection): boolean {
+  if (!isSpotlight.value || sectionImages(section).length === 0 || section.table) return false
+  return (section.links?.length ?? 0) > 0 && (section.tips?.length ?? 0) === 0
 }
 
 // Kaydırıcı konumları (bölüm kimliğine göre; ilk render'da hepsi ilk görsel)
@@ -220,8 +258,9 @@ function observeSections(): void {
       const current = toc.value.find((item) => visible.has(item.id))
       if (current) activeId.value = current.id
     },
-    // Görünüm alanının üst bandı (header altından ekranın ~%40'ına kadar) "okunan bölüm" sayılır
-    { rootMargin: '-72px 0px -60% 0px' },
+    // Görünüm alanının üst bandı (≥720'de 96px'lik kompakt header'ın 16px altından ekranın ~%40'ına kadar) "okunan bölüm"
+    // sayılır; önceki bölümün header arkasında kalan sonu sayılmaz
+    { rootMargin: '-112px 0px -60% 0px' },
   )
   for (const item of toc.value) {
     const element = document.getElementById(item.id)
@@ -254,6 +293,9 @@ useSeo(() => ({
 
 const siteUrl = String(config.public.siteUrl || '').replace(/\/+$/, '')
 useHead(() => ({
+  // Akışkan kök şablona, yani veriye bağlıdır: `definePageMeta({ fluidRoot })` sabit olduğundan aynı sınıf buradan eklenir
+  // (unhead, app.vue'nun <html> sınıflarıyla birleştirir)
+  htmlAttrs: { class: { 'root-fluid': isSpotlight.value } },
   script: guide.value
     ? [
         {
@@ -272,30 +314,40 @@ useHead(() => ({
 </script>
 
 <template>
-  <article class="info-page guide-page" :class="{ 'guide-page--error': !guide }">
+  <article class="info-page guide-page" :class="{ 'guide-page--error': !guide, 'guide-page--spotlight': isSpotlight }">
     <template v-if="guide">
-      <header class="guide-page__header">
-        <h1 class="guide-page__title">{{ guide.title }}</h1>
-      </header>
+      <InfoHero
+        v-if="isSpotlight"
+        :title="guide.title"
+        :image="banner.src"
+        :image-alt="banner.alt"
+        :image-width="banner.width"
+        :image-height="banner.height"
+      />
+      <template v-else>
+        <header class="guide-page__header">
+          <h1 class="guide-page__title">{{ guide.title }}</h1>
+        </header>
 
-      <div class="guide-page__banner">
-        <BaseImage
-          :src="banner.src"
-          :alt="banner.alt"
-          :width="banner.width"
-          :height="banner.height"
-          ratio="2400/929"
-          fit="cover"
-          loading="eager"
-          fetchpriority="high"
-          sizes="100vw"
-          class="guide-page__banner-image"
-        />
-      </div>
+        <div class="guide-page__banner">
+          <BaseImage
+            :src="banner.src"
+            :alt="banner.alt"
+            :width="banner.width"
+            :height="banner.height"
+            :ratio="bannerRatio"
+            fit="cover"
+            loading="eager"
+            fetchpriority="high"
+            sizes="100vw"
+            class="guide-page__banner-image"
+          />
+        </div>
+      </template>
 
       <div class="guide-page__inner">
-        <section class="guide-page__intro" aria-labelledby="guide-intro-title">
-          <h2 id="guide-intro-title" class="guide-page__heading">{{ INTRO_TITLE }}</h2>
+        <section class="guide-page__intro" :aria-labelledby="introTitle ? 'guide-intro-title' : undefined">
+          <h2 v-if="introTitle" id="guide-intro-title" class="guide-page__heading">{{ introTitle }}</h2>
           <p class="guide-section__text guide-page__lead">{{ introText }}</p>
         </section>
 
@@ -304,6 +356,7 @@ useHead(() => ({
           :active-id="activeId"
           :title="guide.tocTitle"
           :show-title="guide.tocTitle !== undefined"
+          :layout="isSpotlight ? 'row' : 'columns'"
           class="guide-page__toc"
         />
 
@@ -316,6 +369,7 @@ useHead(() => ({
             :class="{
               'guide-section--media': sectionImages(section).length > 0,
               'guide-section--media-start': mediaStartIds.has(section.id),
+              'guide-section--inline-links': hasInlineLinks(section),
             }"
             :aria-labelledby="`${section.id}-baslik`"
           >
@@ -337,7 +391,7 @@ useHead(() => ({
                 :height="image.height"
                 ratio="16/9"
                 :fit="imageFit(image)"
-                :sizes="MEDIA_SIZES"
+                :sizes="MEDIA_SIZES[template]"
                 class="guide-section__image"
               />
             </div>
@@ -368,7 +422,7 @@ useHead(() => ({
                         :height="image.height"
                         ratio="16/9"
                         :fit="imageFit(image)"
-                        :sizes="MEDIA_SIZES"
+                        :sizes="MEDIA_SIZES[template]"
                         class="guide-section__image"
                       />
                     </div>
@@ -431,7 +485,13 @@ useHead(() => ({
             </div>
 
             <div v-if="section.links && section.links.length > 0" class="guide-links">
-              <p :id="`${section.id}-baglantilar`" class="guide-links__label">İlgili sayfalar</p>
+              <p
+                :id="`${section.id}-baglantilar`"
+                class="guide-links__label"
+                :class="{ 'visually-hidden': hasInlineLinks(section) }"
+              >
+                İlgili sayfalar
+              </p>
               <ul class="guide-links__list" :aria-labelledby="`${section.id}-baglantilar`">
                 <li v-for="link in section.links" :key="link.to" class="guide-links__item">
                   <NuxtLink :to="link.to" class="guide-links__link">{{ link.label }}</NuxtLink>
@@ -485,9 +545,14 @@ useHead(() => ({
         />
       </div>
 
-      <!-- Profilo: sayfa sonunda üç görselli bağlantı kartı (aksesuarlar, bakım, SSS) — klonda diğer rehberler.
+      <!-- Profilo eski şablonu: sayfa sonunda üç görselli bağlantı kartı (aksesuarlar, bakım, SSS) — klonda diğer rehberler.
            Kartın adı başlığı, açıklaması özeti; "Keşfedin" yalnız görseldir (bağlantının kendisi kartın tamamı). -->
-      <section v-if="otherGuides.length > 0" :id="GUIDE_OTHERS_ID" class="guide-more" aria-labelledby="guide-others-title">
+      <section
+        v-if="!isSpotlight && otherGuides.length > 0"
+        :id="GUIDE_OTHERS_ID"
+        class="guide-more"
+        aria-labelledby="guide-others-title"
+      >
         <h2 id="guide-others-title" class="visually-hidden">Diğer rehberler</h2>
         <ul class="guide-more__list">
           <li v-for="item in otherGuides" :key="item.slug" class="guide-more__item">
@@ -532,8 +597,9 @@ useHead(() => ({
       </div>
     </template>
 
-    <!-- Profilo eski şablonu: footer'dan önce 3'lü servis yönlendirme şeridi (layout'un bilgi kartları yerine) -->
-    <section class="guide-service" aria-labelledby="guide-service-title">
+    <!-- Yeni şablon öbür spotlight sayfaları gibi 4'lü bilgi kartlarıyla, eski şablon 3'lü servis şeridiyle biter -->
+    <InfoCardsSection v-if="isSpotlight" class="guide-page__cards" />
+    <section v-else class="guide-service" aria-labelledby="guide-service-title">
       <h2 id="guide-service-title" class="visually-hidden">Size nasıl yardımcı olabiliriz?</h2>
       <ul class="guide-service__list">
         <li v-for="link in SERVICE_LINKS" :key="link.to" class="guide-service__item">
@@ -885,27 +951,35 @@ useHead(() => ({
   line-height: 1.3;
 }
 
-/* .prose (info layout) liste/başlık/bağlantı kuralları ürün kartlarına sızmasın */
-.guide-page__products {
+/* .prose (info layout) liste/başlık/bağlantı kuralları ürün ve bilgi kartlarına sızmasın */
+.guide-page__products,
+.guide-page__cards {
   line-height: var(--lh-normal);
 }
 
-.guide-page__products :deep(ul) {
+.guide-page__products :deep(ul),
+.guide-page__cards :deep(ul) {
   margin: 0;
   padding-left: 0;
   list-style: none;
 }
 
-.guide-page__products :deep(li + li) {
+.guide-page__products :deep(li + li),
+.guide-page__cards :deep(li + li) {
   margin-top: 0;
 }
 
-.guide-page__products :deep(a) {
+.guide-page__products :deep(a),
+.guide-page__cards :deep(a) {
   text-decoration: none;
 }
 
 .guide-page__products :deep(h3) {
   margin-bottom: 0;
+}
+
+.guide-page__cards :deep(h3) {
+  margin: 0;
 }
 
 /* ---- Sayfa sonu kartları (Profilo teaser'ı): son bloktan 40px (Profilo'da her genişlikte); her kartın altında 30px
@@ -1199,6 +1273,177 @@ useHead(() => ({
   .guide-more .guide-more__text {
     -webkit-line-clamp: 2;
     line-clamp: 2;
+  }
+}
+
+/*
+ * ==== Yeni (spotlight) şablon ====
+ * Kurallar eski şablonunkilerden sonra gelir ve aynı özgüllükte onları geçersiz kılar. Ölçüler info layout'un
+ * metin / görsel satırlarıyla (`.info-row`) aynıdır: bölümler arası 32 / 64 / 80px, öbür bloklar arası
+ * `--info-section-space` (48 / 64 / 80px), bölümün parçaları (metin, tablo, ipuçları, bağlantılar) arası 16 → ≥1200 32px.
+ */
+.guide-page--spotlight {
+  --guide-part-gap: var(--space-4);
+
+  /* Kahraman alanı doğrudan header'ın altında: layout'un üst boşluğu geri alınır; içerik kabın kendi kenarında kalır */
+  margin-top: calc(-1 * var(--info-section-space, 3rem));
+  margin-inline: 0;
+}
+
+.guide-page--spotlight :is(.guide-page__inner, .guide-page__products) {
+  width: 100%;
+  margin-top: var(--info-section-space, 3rem);
+}
+
+.guide-page--spotlight .guide-page__inner {
+  gap: var(--info-section-space, 3rem);
+}
+
+.guide-page--spotlight .guide-page__toc {
+  margin-top: 0;
+}
+
+/* Son bölümden kartlara 2X, kartlardan footer'a X (info layout'undaki kart bandıyla aynı) */
+.guide-page__cards {
+  margin-block: calc(2 * var(--info-section-space, 3rem)) var(--info-section-space, 3rem);
+}
+
+.guide-page--spotlight .guide-section + .guide-section {
+  margin-top: var(--space-8);
+}
+
+@media (min-width: 720px) {
+  .guide-page--spotlight .guide-section + .guide-section {
+    margin-top: var(--info-section-space, 4rem);
+  }
+}
+
+.guide-page--spotlight :is(.guide-page__heading, .guide-section__title, .guide-page__block-title) {
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--fs-xl);
+  line-height: 2rem;
+}
+
+.guide-page--spotlight :is(.guide-page__heading, .guide-section__title)::after {
+  content: none;
+}
+
+.guide-page--spotlight :is(.guide-section__text, .guide-tips__item, .guide-checklist__item, .guide-table__table) {
+  font-size: var(--fs-sm);
+  line-height: 1.25rem;
+}
+
+.guide-page--spotlight .guide-section__text:not(:last-child) {
+  margin-bottom: var(--space-3);
+}
+
+.guide-page--spotlight :is(.guide-table__caption, .guide-tips__title, .guide-links__label) {
+  color: var(--color-text);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+}
+
+/* Bağlantılar öbür spotlight sayfalarındaki gibi her genişlikte 16/24, turuncu ve altı çizili (`.info-row__links`) */
+.guide-page--spotlight .guide-links__link {
+  color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .guide-page--spotlight .guide-links__link:hover {
+    color: var(--color-primary-dark);
+  }
+}
+
+/* Metin + görsel satırı: <1200 görsel üstte, 16px sonra metin */
+.guide-page--spotlight .guide-section--media {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--guide-part-gap);
+}
+
+.guide-page--spotlight .guide-section__media {
+  order: -1;
+}
+
+.guide-page--spotlight .guide-section:not(.guide-section--media) > :is(.guide-table, .guide-tips, .guide-links) {
+  margin-top: var(--guide-part-gap);
+}
+
+/* Metnin hemen altındaki bağlantılar <1200 24px sonra (`.info-row__text`) */
+.guide-page--spotlight .guide-section--inline-links > .guide-links {
+  margin-top: var(--space-2);
+}
+
+/* ≥1200: iki eşit sütun, 24px ara; metnin görsele bakan 24px iç boşluğu sütunun içinde (616 + 24 + 24 + 640) */
+@media (min-width: 1200px) {
+  .guide-page--spotlight {
+    --guide-part-gap: var(--space-8);
+  }
+
+  /* Profilo'da içindekiler satırı komşularından blok aralığından 12px daha uzaktır (2560'ta 92 / 93px) */
+  .guide-page--spotlight .guide-page__toc {
+    margin-block: var(--space-3);
+  }
+
+  .guide-page--spotlight :is(.guide-page__heading, .guide-section__title, .guide-page__block-title) {
+    margin-bottom: var(--space-4);
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+
+  .guide-page--spotlight .guide-section__text:not(:last-child) {
+    margin-bottom: var(--space-4);
+  }
+
+  .guide-page--spotlight .guide-section--media {
+    display: grid;
+    align-items: start;
+    gap: var(--guide-part-gap) var(--space-6);
+  }
+
+  .guide-page--spotlight .guide-section__media {
+    order: 0;
+  }
+
+  .guide-page--spotlight .guide-section--media .guide-section__body {
+    padding-right: var(--space-6);
+  }
+
+  .guide-page--spotlight .guide-section--media-start .guide-section__body {
+    padding-right: 0;
+    padding-left: var(--space-6);
+  }
+
+  /* Bağlantılar metin sütununda: görsel iki satıra yayılır, metin ilk satırda, bağlantılar kalan yerdedir */
+  .guide-page--spotlight .guide-section--inline-links {
+    grid-template-rows: auto 1fr;
+  }
+
+  .guide-page--spotlight .guide-section--inline-links .guide-section__media {
+    grid-row: 1 / span 2;
+  }
+
+  .guide-page--spotlight .guide-section--inline-links > .guide-links {
+    grid-row: 2;
+    grid-column: 1;
+    margin-top: 0;
+    padding-right: var(--space-6);
+  }
+
+  .guide-page--spotlight .guide-section--inline-links.guide-section--media-start > .guide-links {
+    grid-column: 2;
+    padding-right: 0;
+    padding-left: var(--space-6);
+  }
+}
+
+/* ≥1600 (Profilo geniş ekran): gövde metni 16/24 */
+@media (min-width: 1600px) {
+  .guide-page--spotlight :is(.guide-section__text, .guide-tips__item, .guide-checklist__item, .guide-table__table) {
+    font-size: var(--fs-md);
+    line-height: 1.5rem;
   }
 }
 </style>
