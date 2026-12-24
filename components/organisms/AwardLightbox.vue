@@ -21,11 +21,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>()
 
-/**
- * ProductCard'daki rozetle aynı görsel (Profilo'nun CE işareti, 200 × 143). Profilo bu pencerede 800 × 572'lik büyük
- * sürümü gösterir; o dosya depoda yok → küçük görsel `contain` ile büyütülür.
- */
-const CE_MARK_IMAGE = '/images/badges/ce-isareti.webp'
+/** ProductCard'daki rozetin (200 × 143) Profilo'nun bu pencerede gösterdiği 800 × 572'lik büyük sürümü */
+const CE_MARK_IMAGE = '/images/badges/ce-isareti-800.webp'
 
 const open = computed(() => props.product !== null)
 const title = computed(() =>
@@ -40,9 +37,9 @@ const title = computed(() =>
         <BaseImage
           class="award-lightbox__image"
           :src="CE_MARK_IMAGE"
-          alt="Ödülün görsel rozeti"
-          :width="200"
-          :height="143"
+          alt="CE uygunluk işareti"
+          :width="800"
+          :height="572"
           fit="contain"
           loading="eager"
         />

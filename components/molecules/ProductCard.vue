@@ -139,7 +139,7 @@ const showSpecRow = computed(() => props.layout === 'grid' && (spinSpeedSpec.val
 
 /** CE işareti: alan yoksa gösterilir; temizlik/bakım (sarf) ürünlerinde toSummary false verir */
 const showCeMark = computed(() => props.product.ceMark !== false)
-/** Profilo'nun CE rozeti görseli (200 × 143; kutuda 30 × 30 contain). AwardLightbox aynı görseli büyük gösterir. */
+/** Profilo'nun CE rozeti görseli (200 × 143; kutuda 30 × 30 contain). AwardLightbox 800 × 572'lik sürümünü gösterir. */
 const CE_MARK_IMAGE = '/images/badges/ce-isareti.webp'
 /** Profilo'daki alt metinler: listeleme kartı "Ödülün görsel rozeti", ürün slider kartı "Ödül rozeti görseli" */
 const awardAlt = computed(() => (props.layout === 'grid' ? 'Ödülün görsel rozeti' : 'Ödül rozeti görseli'))
