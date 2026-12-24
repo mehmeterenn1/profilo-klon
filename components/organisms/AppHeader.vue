@@ -11,7 +11,10 @@
  *   alanı 44px), ≥720 48px (20px ikon); 4px köşe, hover #fef4e1, basılı #f9e3bf (BaseIconButton `variant="action"`).
  * - 200px kaydırınca kompakt tek satıra (mobil 64px: logo + ikonlar; ≥720 96px: hamburger · logo · ayraç · menü ·
  *   ikonlar) küçülür ve sayfa en üste dönene dek kompakt kalır (histerezis) → küçülmenin belge akışını kısaltması
- *   eşik çevresinde titreşim yaratmaz (tarayıcının kaydırma sabitlemesi konumu korur).
+ *   eşik çevresinde titreşim yaratmaz (tarayıcının kaydırma sabitlemesi konumu korur). Sayfa ortasında açılınca
+ *   (çapalı bağlantı, yenileme) montajdaki küçülmede sabitleme birkaç kare kapatılır: konum tam boy header'a göre
+ *   ayarlanmıştır, içerik küçülme kadar yukarı kayar (utils/scroll-anchoring.ts; anlık geçişleri app/router.options.ts
+ *   aynı yolla yapar).
  * - Kompakt moddayken bir sayfa çubuğu `ui.hideHeader(key)` ile isterse (listeleme filtre çubuğu sabitlenince, ürün
  *   sayfasının yapışkan çubuğu görününce) header Profilo gibi 0.3s'de yukarı kayarak gizlenir; içine klavye odağı
  *   gelirse yeniden görünür.
@@ -21,6 +24,7 @@
  * Kullanıcı menüsü ve sepet sayacı yalnız istemcide çizilir (<ClientOnly>).
  */
 import type { NavItem } from '~/types'
+import { holdDocumentScrollAnchoring } from '~/utils/scroll-anchoring'
 
 /** Katalog API'sine ulaşılamazsa gösterilecek asgari menü */
 const FALLBACK_NAV: NavItem[] = [
@@ -43,6 +47,10 @@ const hydrated = useHydrated()
 
 /** Profilo: 200px'i geçince kompakt moda girer, sayfa en üste (scrollY 0) dönünce tam başlığa döner */
 const COMPACT_ENTER_PX = 200
+// Sayfa ortasında açılış (ilk montajda scrollY > eşik): montajdaki küçülme kaydırma sabitlemesiyle telafi edilmez
+onMounted(() => {
+  if (window.scrollY > COMPACT_ENTER_PX) holdDocumentScrollAnchoring()
+})
 const { isCompact: pastEnterOffset } = useStickyHeader(COMPACT_ENTER_PX)
 const { isCompact: scrolledAway } = useStickyHeader(0)
 const isCompact = ref(false)
