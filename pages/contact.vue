@@ -19,6 +19,8 @@ import { CUSTOMER_SERVICE_PHONE } from '~/utils/constants'
 definePageMeta({ layout: 'info', infoHero: true, fluidRoot: true })
 
 const HERO_IMAGE = '/images/banners/hero-iletisim.webp'
+/** Çağrı merkezi çizimi (telefon ahizesi): Profilo'da ilk iki satırın görseli aynıdır */
+const PHONE_IMAGE = '/images/info/cagri-merkezi.webp'
 /** Satır görseli: <1200 tam genişlik (alt alta), ≥1200 640px sütun */
 const IMAGE_SIZES = '(min-width: 1200px) 640px, 100vw'
 const SUPPORT_EMAIL = 'destek@profiloklon.example'
@@ -58,13 +60,13 @@ useSeo({
         </div>
         <div class="info-row__media">
           <BaseImage
-            src="/images/customer-service/bize-ulasin.webp"
+            :src="PHONE_IMAGE"
             alt=""
             ratio="16/9"
-            :width="400"
-            :height="237"
+            :width="600"
+            :height="338"
             :sizes="IMAGE_SIZES"
-            class="info-row__image contact-page__icon-image"
+            class="info-row__image"
           />
         </div>
       </section>
@@ -94,13 +96,13 @@ useSeo({
         </div>
         <div class="info-row__media">
           <BaseImage
-            src="/images/customer-service/bize-ulasin.webp"
+            :src="PHONE_IMAGE"
             alt=""
             ratio="16/9"
-            :width="400"
-            :height="237"
+            :width="600"
+            :height="338"
             :sizes="IMAGE_SIZES"
-            class="info-row__image contact-page__icon-image"
+            class="info-row__image"
           />
         </div>
       </section>
@@ -155,12 +157,6 @@ useSeo({
 }
 
 /* Satır stilleri info layout'ta (.info-rows / .info-row) */
-
-/* Telefon ikonu paneli (400×237, 1px gri çerçeveli kaynak): Profilo'daki 16:9 panelde ikon genişliğin ~%24'ü, bizim
-   kaynağımızda ~%19,5 → görsel 1.22 kat büyütülüp kutuda kırpılır; kaynaktaki çerçeve de kutunun dışında kalır */
-.contact-page__icon-image :deep(img) {
-  transform: scale(1.22);
-}
 
 .contact-page__form-row {
   scroll-margin-top: calc(var(--header-height-compact) + var(--space-4));

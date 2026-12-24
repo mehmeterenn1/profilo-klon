@@ -10,9 +10,9 @@
  *   2) 11 servis ayrıcalığı kartı: SliderTrack (mobil 1 / tablet 2 / masaüstü 3 kart, altta Profilo kaydırma çubuğu),
  *      oklar kartların sağ üstünde (CarouselControls: saydam Profilo eylem düğmesi, 32px / ≥1200 48px). Kart:
  *      4:3 görsel alanı (Profilo ikon çizimi, ortalı `cover` — yanlardan kırpılır) + başlık / metin; üç kartta çerçeveli
- *      CTA (`sm-md-wide`: S → ≥1600 M; kartın tamamı bağlantı). "7/24 Çağrı Merkezi" kartının Profilo görseli CDN'de
- *      yer tutucu olduğundan "Bize Ulaşın" telefon çizimi kullanılır. Bölümün adı görünmez h2 (SLIDER_LABEL), içteki
- *      kaydırıcı bölgesinin adı "SLIDER_LABEL kaydırıcısı" (ProductCarousel gibi; iç içe aynı adlı iki bölge oluşmaz).
+ *      CTA (`sm-md-wide`: S → ≥1600 M; kartın tamamı bağlantı). "7/24 Çağrı Merkezi" kartı /contact ile aynı telefon
+ *      çizimini kullanır. Bölümün adı görünmez h2 (SLIDER_LABEL), içteki kaydırıcı bölgesinin adı "SLIDER_LABEL
+ *      kaydırıcısı" (ProductCarousel gibi; iç içe aynı adlı iki bölge oluşmaz).
  * - Klonun işlevsel eki: servis talebi formu (#servis-talebi, ServiceRequestForm → POST /api/service-requests;
  *   SİMÜLASYON). `?type=installation|repair|maintenance` formdaki talep türünü önceden seçer.
  * Sayfa sonu bilgi kartlarını info layout'u çizer. Gerçek telefon yoktur: CUSTOMER_SERVICE_PHONE (kurgusal).
@@ -30,8 +30,6 @@ interface ServiceImage {
   src: string
   width: number
   height: number
-  /** Görselin kenarında 1px gri çerçeve var (müşteri hizmetleri karosu çizimi): 4:3 kırpmada üst/alt çizgi görünmesin */
-  framed?: boolean
 }
 
 interface ServiceHighlight {
@@ -78,7 +76,7 @@ const highlights: readonly ServiceHighlight[] = [
   },
   {
     id: 'cagri-merkezi',
-    image: { src: '/images/customer-service/bize-ulasin.webp', width: 400, height: 237, framed: true },
+    image: { src: '/images/info/cagri-merkezi.webp', width: 600, height: 338 },
     title: '7/24 Profilo Çağrı Merkezi',
     text: `${PHONE_TEXT} numaralı çağrı merkezimizi haftanın 7 günü, günün 24 saati arayabilir; e-posta ve iletişim formuyla da dilediğiniz an bize yazabilirsiniz.`,
   },
@@ -210,7 +208,6 @@ useSeo({
               ratio="4/3"
               fit="cover"
               class="service-card__media"
-              :class="{ 'service-card__media--framed': item.image.framed }"
             />
             <div class="service-card__body">
               <div class="service-card__text">
@@ -349,11 +346,6 @@ useSeo({
 /* Görsel alanı (Profilo): 4:3 kutu, 16:9 ikon çizimi ortalı `cover` ile yanlardan kırpılır (BaseImage ratio="4/3") */
 .service-card__media {
   flex-shrink: 0;
-}
-
-/* Kenarında 1px gri çerçeve olan çizim: üst/alt çizgi kutunun dışına taşsın diye hafif büyütülür (%3) */
-.service-card__media--framed :deep(.base-image__img) {
-  transform: scale(1.03);
 }
 
 .service-card__body {
