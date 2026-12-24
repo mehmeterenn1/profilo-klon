@@ -252,6 +252,15 @@ html {
   );
 }
 
+/* Üst pay header'ın o anki yüksekliğini izler: tam boy AppHeader varken (henüz kompakt değilken) tam yükseklik + 1rem.
+   Yumuşak kaydırma hedefini geçişin başında hesaplar; header kaydırma sırasında kompakt moda küçülürse (mobil 40,
+   tablet 52, masaüstü 72px) içerik de o kadar yukarı kayar ve hedef yine kompakt header'ın 1rem (+ kendi
+   scroll-margin-top'u) altına oturur. Header hiç küçülmezse hedef tam boy header'ın altında kalır. Kompakt header'la
+   başlayan geçişler ve AppHeader'sız düzenler (auth, checkout) yukarıdaki kompakt değeri kullanır. */
+html:has(.app-header-shell:not(.app-header-shell--compact)) {
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
 @media (min-width: 720px) {
   html.root-fluid {
     font-size: min(100%, 1.92vw);
@@ -388,7 +397,8 @@ fieldset {
   padding-inline: var(--gutter);
 }
 
-/* Ürün detayı, liste sayfaları, sepet/ödeme/hesap, footer gibi geniş alanlar (1440'ta içerik x=68–1372) */
+/* Ürün detayı, liste sayfaları, ödeme/hesap ve bilgi sayfaları gibi geniş alanlar (1440'ta içerik x=68–1372; sepet
+   kendi --container-max kabını, footer --container-content sütununu kullanır) */
 .container-wide {
   width: 100%;
   max-width: calc(var(--container-wide) + 2 * var(--container-wide-pad));
@@ -396,60 +406,8 @@ fieldset {
   padding-inline: var(--container-wide-pad);
 }
 
-.container-max {
-  width: 100%;
-  max-width: calc(var(--container-max) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
-
-.section {
-  padding-block: var(--space-10);
-}
-
-@media (min-width: 1200px) {
-  .section {
-    padding-block: var(--space-12);
-  }
-}
-
-.section-title {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  margin-bottom: var(--space-6);
-}
-
-@media (min-width: 720px) {
-  .section-title {
-    font-size: var(--fs-2xl);
-  }
-}
-
-/* Profilo ana sayfa bölüm başlıkları ≥1200: 32px / 40px, 600, --color-text */
-@media (min-width: 1200px) {
-  .section-title {
-    font-size: var(--fs-3xl);
-    line-height: 2.5rem;
-  }
-}
-
-.page-title {
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-semibold);
-}
-
-@media (min-width: 720px) {
-  .page-title {
-    font-size: var(--fs-4xl);
-  }
-}
-
 .bg-alt {
   background: var(--color-surface-alt);
-}
-
-.text-muted {
-  color: var(--color-text-secondary);
 }
 
 .visually-hidden {
