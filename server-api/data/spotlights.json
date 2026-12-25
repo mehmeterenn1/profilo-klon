@@ -4893,7 +4893,7 @@
             ],
             "image": {
               "src": "/images/lifestyle/buzdolabi-xxl.webp",
-              "alt": "Açık buzdolabının önünde alışveriş torbasındaki meyveleri yerleştiren kadın ve adam",
+              "alt": "Açık buzdolabının önünde alışverişi birlikte yerleştiren kadın ve adam",
               "width": 800,
               "height": 450
             }
@@ -4902,7 +4902,7 @@
             "title": "Buzdolabının dondurucusu yeter mi?",
             "paragraphs": [
               "Buzdolaplarımızda dondurucu bölmesi modele göre 132, 135 ya da 193 litredir. Haftalık alışverişten artan et, ekmek ve hazır yemek için bu alan çoğu evde yeterlidir.",
-              "Dondurucunuz her mevsim doluysa, kışlık sebzeye yer bulamıyorsanız ayrı bir derin dondurucu düşünün. İkinci cihaz elektrik tüketimini de artırır: derin dondurucularımız hacimlerine göre yılda 235 ile 290 kWh arasında elektrik harcar."
+              "Dondurucunuz her mevsim doluysa ya da kışlık sebzeye yer bulamıyorsanız ayrı bir derin dondurucu düşünün. İkinci cihaz elektrik faturasını da artırır: derin dondurucularımız hacimlerine göre yılda 235 ile 290 kWh harcar."
             ],
             "links": [
               {
@@ -4953,7 +4953,7 @@
             ],
             "bullets": [
               "0 °C bölmesi: et, balık ve şarküteriyi donma noktasına yakın sıcaklıkta saklar.",
-              "Buzmatik: buzu döner haznede hazırlar, buz kalıbı doldurmanız gerekmez.",
+              "Buzmatik: döner haznesinde buz hazırlar, kalabalık sofralarda işe yarar.",
               "AirFresh filtresi: buzdolabının içindeki kokuları tutar.",
               "Akıllı Sessizlik Modu: gece ya da dinlenirken cihazı daha sessiz çalıştırır.",
               "Dondurucu aydınlatması: çekmecelerin içini kapıyı açar açmaz gösterir."
@@ -4966,7 +4966,7 @@
             ],
             "image": {
               "src": "/images/lifestyle/buzdolabi-extrafresh.webp",
-              "alt": "Buzdolabının şeffaf çekmecelerinde ayrı ayrı duran et, balık, sebze ve meyve",
+              "alt": "Buzdolabının şeffaf çekmecelerinde ayrı ayrı duran tavuk, balık, sebze ve meyve",
               "width": 800,
               "height": 450
             }
@@ -5014,7 +5014,7 @@
             "title": "Buzdolapları",
             "image": {
               "src": "/images/lifestyle/buzdolabi-1.webp",
-              "alt": "Yeşil mutfakta, açık buzdolabının önünde meyve ve alışveriş torbası tutan çift",
+              "alt": "Yeşil mutfakta, açık buzdolabının yanında elinde meyve tutan kadın",
               "width": 799,
               "height": 393
             },
@@ -5083,7 +5083,7 @@
       "width": 1600,
       "height": 686
     },
-    "heroPosition": "82% 50%",
+    "heroPosition": "86% 50%",
     "intro": [
       "Çamaşır makinelerimiz 9, 10 ve 11 kg, kurutma makinelerimiz 8, 9 ve 10 kg kapasitelidir. Buradaki bilgiler iki makineyi birlikte alacaklara da çamaşır makinesinin yanına sonradan kurutma makinesi ekleyeceklere de yol gösterir."
     ],
@@ -5126,7 +5126,7 @@
             ],
             "image": {
               "src": "/images/lifestyle/kurutma-2.webp",
-              "alt": "Yan yana duran çamaşır ve kurutma makinesinin önünde beyaz bir tişörte bakan kadın",
+              "alt": "Yan yana duran çamaşır ve kurutma makinesinin önünde beyaz bir giysiye bakan kadın",
               "width": 800,
               "height": 450
             }
@@ -5157,8 +5157,8 @@
           {
             "title": "Yan yana mı, üst üste mi?",
             "paragraphs": [
-              "İki makine de 59,8 cm genişliğindedir. Yan yana koyarsanız yaklaşık 120 cm genişlik gerekir. Üst üste koyarsanız tek makinelik yer yeter, yükseklik ise birleştirme kiti hariç 169 cm olur.",
-              "Üstte her zaman kurutma makinesi durur ve üreticinin onayladığı kitle sabitlenir. Paneli yaklaşık 160 cm yükseklikte kalır; evde makineyi kullanacak herkesin rahat uzanabildiğinden emin olun."
+              "Çamaşır ve kurutma makinelerimizin hepsi 59,8 cm genişliğindedir. Yan yana koyarsanız yaklaşık 120 cm genişlik gerekir. Üst üste koyarsanız tek makinelik yer yeter, toplam yükseklik ise birleştirme kiti hariç 169 cm olur.",
+              "Kurutma makinesi her zaman üstte durur ve üreticinin onayladığı birleştirme kitiyle sabitlenir. Paneli yaklaşık 160 cm yükseklikte kalır; evde makineyi kullanacak herkesin rahat uzanabildiğinden emin olun."
             ],
             "bullets": [
               "Derinliği büyük olan makineye göre hesaplayın: çamaşır makineleri 59 ile 63,5 cm, kurutma makineleri 61,3 ya da 65,2 cm derinliğindedir.",
@@ -5275,7 +5275,7 @@
         "items": [
           {
             "question": "Kurutma makinesi için su bağlantısı gerekir mi?",
-            "answer": "Hayır, kurutma makinesi su musluğuna bağlanmaz. Çamaşırdan çıkan su haznede toplanır, hazne dolunca makine sizi uyarır. Yakında bir gider varsa suyu tahliye hortumuyla doğrudan gidere de verebilirsiniz."
+            "answer": "Hayır, kurutma makinesi su musluğuna bağlanmaz. Çamaşırdan çıkan su haznede toplanır, hazne dolunca makine sizi uyarır. Suyu hortumla doğrudan gidere vermek istiyorsanız modelinizin buna uygun olup olmadığını kurulum kılavuzundan kontrol edin."
           },
           {
             "question": "Kurutma makinesinin haznesindeki suyu kullanabilir miyim?",
@@ -5287,7 +5287,7 @@
           },
           {
             "question": "Çamaşır ve kurutma makinesi aynı seriden olmak zorunda mı?",
-            "answer": "Hayır, farklı serilerden iki makineyi birlikte kullanabilirsiniz. Akıllı kurutma için iki makinenin de Home Connect özellikli olması gerekir. Üst üste koyacaksanız birleştirme kitinin iki modele de uyduğunu yetkili satıcınıza sorun."
+            "answer": "Hayır, farklı serilerden iki makineyi birlikte kullanabilirsiniz. Akıllı kurutma için iki makinenin de Home Connect özellikli olması gerekir. Üst üste koyacaksanız birleştirme kitinin iki modele de uyup uymadığını yetkili satıcınıza sorun."
           }
         ]
       }
@@ -5311,7 +5311,7 @@
           {
             "title": "Solo ve ankastre modeller nerede ayrılır?",
             "paragraphs": [
-              "Solo makine kendi gövdesiyle durur, taşınırken yanınızda götürürsünüz. Ankastre makine mutfak dolaplarının arasına yerleşir ve önüne dolap kapağı takılır. Tipler donanımda da birbirinden ayrılır:"
+              "Solo makine kendi gövdesiyle durur, taşınırken yanınızda götürürsünüz. Ankastre makine mutfak dolaplarının arasına yerleşir ve önüne dolap kapağı takılır. Donanımları da farklıdır:"
             ],
             "facts": [
               {
@@ -5417,7 +5417,7 @@
             "bullets": [
               "Tuz haznesine yalnız bulaşık makinesi tuzu koyun; sofra tuzu yumuşatma sistemine zarar verebilir.",
               "Tuzu program başlatmadan hemen önce ekleyin, taşan tuzlu su makinenin içinde beklemesin.",
-              "Parlatıcıyı gösterge uyarınca tamamlayın; su yüzeylerden daha kolay akar.",
+              "Gösterge yandığında parlatıcı ekleyin; bulaşığın üzerindeki su daha kolay akar.",
               "Çamaşır makineniz de mutfaktaysa her makineye ayrı bir topraklı priz ayırın."
             ],
             "links": [
@@ -5447,11 +5447,11 @@
             "title": "Solo Bulaşık Makineleri",
             "image": {
               "src": "/images/guides/ankastre-solo.webp",
-              "alt": "Solda dolapların arasında solo bulaşık makinesi, sağda tezgâh altında ankastre fırın",
+              "alt": "Ahşap tezgâhın altında, kapağı aralık gri solo bulaşık makinesi",
               "width": 600,
               "height": 338
             },
-            "imagePosition": "8% 50%",
+            "imagePosition": "5% 50%",
             "to": "/category/bulasik-makinesi"
           },
           {
@@ -5542,7 +5542,7 @@
                 "to": "/category/firin?type=midi-firin"
               },
               {
-                "label": "Dolaba yerleşen modeller için ankastre ürünler",
+                "label": "Ankastre ürünler",
                 "to": "/spotlight/ankastre-urunler"
               }
             ],
@@ -5556,7 +5556,7 @@
           {
             "title": "4, 6 ya da 8 fonksiyon ne değiştirir?",
             "paragraphs": [
-              "Ocaklı solo fırınların hepsinde ızgara bulunur. Fanlı pişirme 6 ve 8 fonksiyonlu modellerdedir; ısı fırının içine daha eşit dağılır. Haftada bir iki kez börek ya da güveç yapıyorsanız 4 fonksiyonlu bir model işinizi görür.",
+              "Ocaklı solo fırınların hepsinde ızgara bulunur. 6 ve 8 fonksiyonlu modellerde fanlı pişirme de vardır; fan, ısıyı fırının içine daha eşit dağıtır. Haftada bir iki kez börek ya da güveç yapıyorsanız 4 fonksiyonlu bir model işinizi görür.",
               "Zamanlayıcı 8 fonksiyonlu modelde dijital, diğerlerinde mekaniktir. Midi fırında 4 fonksiyon, fan ve 120 dakikalık zamanlayıcı vardır; süre bitince fırın kendiliğinden kapanır."
             ],
             "links": [
@@ -5602,7 +5602,7 @@
             "title": "Güç değeri ne anlatır?",
             "paragraphs": [
               "Ocaklı solo fırınlarımız A enerji sınıfındadır. Midi fırının ve set üstü ocakların ürün sayfasında enerji sınıfı yer almaz, bunları güç değerleriyle karşılaştırabilirsiniz.",
-              "Güç, cihazın en çok ne kadar enerji çektiğini gösterir. 1800 W'lık midi fırın bir saat boyunca tam güçte çalışsa 1,8 kWh harcar. Ayarlanan sıcaklığa ulaşınca ısıtıcı aralıklı çalıştığı için gerçek tüketim bundan düşüktür."
+              "Güç, cihazın bir anda en çok ne kadar enerji çektiğini gösterir. 1800 W'lık midi fırın bir saat boyunca tam güçte çalışsa 1,8 kWh harcar. Ayarlanan sıcaklığa ulaşınca ısıtıcı aralıklı çalıştığı için gerçek tüketim bundan düşüktür."
             ],
             "facts": [
               {
@@ -5672,23 +5672,23 @@
           {
             "title": "Set Üstü Ocaklar",
             "image": {
-              "src": "/images/guides/ocak.webp",
-              "alt": "İki gözü yanan, dört gözlü siyah gazlı ocak",
-              "width": 600,
-              "height": 338
-            },
-            "imagePosition": "55% 50%",
-            "to": "/category/set-ustu-ocak"
-          },
-          {
-            "title": "Ocak Satın Alma Rehberi",
-            "image": {
               "src": "/images/guides/ocak-banner.webp",
               "alt": "Üzerinde tencere ve tavalar olan ocağın başında yemek pişiren kadın",
               "width": 1200,
               "height": 465
             },
             "imagePosition": "42% 50%",
+            "to": "/category/set-ustu-ocak"
+          },
+          {
+            "title": "Ocak Satın Alma Rehberi",
+            "image": {
+              "src": "/images/guides/ocak.webp",
+              "alt": "İki gözü yanan, dört gözlü siyah gazlı ocak",
+              "width": 600,
+              "height": 338
+            },
+            "imagePosition": "55% 50%",
             "to": "/buying-guides/ocak-secimi"
           }
         ]
@@ -5727,7 +5727,7 @@
     "summary": "Ankastre fırın, ocak ve bulaşık makinesi seçerken izlenecek sıra, fırın özelliklerinin modellere dağılımı, elektrik ihtiyacı ve servis için erişim.",
     "hero": {
       "src": "/images/guides/firin-banner.webp",
-      "alt": "Sofradaki ailesine yemek getiren kadın, arkada dolap kolonunda siyah ankastre fırın",
+      "alt": "Sofrada toplanan aile, arkada dolap kolonuna yerleştirilmiş siyah ankastre fırın",
       "width": 1200,
       "height": 465
     },
@@ -5801,7 +5801,7 @@
           {
             "title": "Fırında buhar mı, Home Connect mi?",
             "paragraphs": [
-              "Bütün özellikler tek bir ankastre fırında toplanmaz. Buhar desteği ile Home Connect aynı modelde bulunmaz; hangisini daha çok kullanacağınıza baştan karar verin."
+              "3D sıcak hava, ankastre fırınlarımızın hepsinde vardır. Buhar desteği ile Home Connect ise aynı modelde bulunmaz; hangisini daha çok kullanacağınıza baştan karar verin."
             ],
             "facts": [
               {
@@ -5814,7 +5814,7 @@
               },
               {
                 "label": "Buhar destekli, 6 fonksiyonlu",
-                "value": "3D Plus sıcak hava, emaye iç yüzey"
+                "value": "Emaye iç yüzey; 3D Fry tepsisi yok"
               },
               {
                 "label": "5 fonksiyonlu modeller",
@@ -5912,7 +5912,7 @@
             "title": "Bütün Ankastre Ürünler",
             "image": {
               "src": "/images/categories/ankastre-setler.webp",
-              "alt": "Mavi dolapta beyaz ankastre fırın ve mikrodalga, yanda ocak ve davlumbaz",
+              "alt": "Mavi dolaba yerleştirilmiş beyaz mikrodalga ve altında kapağı açık ankastre fırın",
               "width": 600,
               "height": 337
             },
@@ -5923,7 +5923,7 @@
             "title": "Ankastre ve Solo Ürünler Arasındaki Fark",
             "image": {
               "src": "/images/guides/ankastre-solo.webp",
-              "alt": "Solda solo bulaşık makinesi, sağda mavi dolaba yerleştirilmiş ankastre fırın",
+              "alt": "Mavi mutfak dolabına yerleştirilmiş ankastre fırın, üstünde gazlı ocak",
               "width": 600,
               "height": 338
             },
