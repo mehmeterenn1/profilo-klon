@@ -243,8 +243,10 @@ html {
   font-size: min(100%, 4.27vw);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height-compact) + var(--space-4));
+  /* Kaydırma çizgisi: kompakt header varken çapa hedefinin ve klavyeyle odaklanan öğenin ekranın üstünden uzaklığı.
+     Kendi yapışkan çubuğu olan sayfa (rehber, ürün detayı) çizgiyi çubuğunun altına alır (WCAG 2.4.11). */
+  --scroll-line: calc(var(--header-height-compact) + var(--space-4));
+  scroll-padding-top: var(--scroll-line);
   /* WCAG 2.4.11: Tab ile odaklanan öğe alttaki sabit katmanların (çerez bandı, karşılaştırma çubuğu, başa dön düğmesi)
      altında kalmasın — değişkenleri katmanlar görünürken yayınlar (§17.3), gizliyken 0 */
   scroll-padding-bottom: calc(
@@ -253,13 +255,19 @@ html {
   );
 }
 
-/* Üst pay header'ın o anki yüksekliğini izler: tam boy AppHeader varken (henüz kompakt değilken) tam yükseklik + 1rem.
+/* Sayfa içi çapalara yumuşak geçiş. Sınıfı app.vue hidrasyondan sonra ekler: çapalı adres doğrudan açılırken tarayıcı
+   bölüme animasyonla gitmez, süren animasyon yönlendiricinin konumlandırmasını kaydırmaz (app/router.options.ts). */
+html.smooth-scroll {
+  scroll-behavior: smooth;
+}
+
+/* Üst pay header'ın o anki yüksekliğini izler: tam boy AppHeader varken (henüz kompakt değilken) aradaki fark eklenir.
    Yumuşak kaydırma hedefini geçişin başında hesaplar; header kaydırma sırasında kompakt moda küçülürse (mobil 40,
    tablet 52, masaüstü 72px) içerik de o kadar yukarı kayar ve hedef yine kompakt header'ın 1rem (+ kendi
    scroll-margin-top'u) altına oturur. Header hiç küçülmezse hedef tam boy header'ın altında kalır. Kompakt header'la
    başlayan geçişler ve AppHeader'sız düzenler (auth, checkout) yukarıdaki kompakt değeri kullanır. */
 html:has(.app-header-shell:not(.app-header-shell--compact)) {
-  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+  scroll-padding-top: calc(var(--scroll-line) + var(--header-height) - var(--header-height-compact));
 }
 
 @media (min-width: 720px) {

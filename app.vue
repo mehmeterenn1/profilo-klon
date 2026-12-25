@@ -10,7 +10,17 @@ await callOnce('catalog-bootstrap', () => catalog.bootstrap())
 // sayfa `definePageMeta({ fluidRoot: true })` ile seçer. Uygulama kökündeki rota `page:finish`'te güncellenir, bu yüzden
 // sınıf yeni sayfa çizilmeye hazır olduğunda değişir (sunucuda SSR HTML'ine yazılır, hidrasyonda sıçrama olmaz).
 const route = useRoute()
-useHead({ htmlAttrs: { class: computed(() => ({ 'root-fluid': route.meta.fluidRoot === true })) } })
+
+// Yumuşak kaydırma (main.css `smooth-scroll`) ilk konumlanma bitince açılır: çapalı adres doğrudan açılınca bölüm
+// animasyonsuz yerine oturur.
+const settled = ref(false)
+onMounted(() => {
+  settled.value = true
+})
+
+useHead({
+  htmlAttrs: { class: computed(() => ({ 'root-fluid': route.meta.fluidRoot === true, 'smooth-scroll': settled.value })) },
+})
 </script>
 
 <template>
