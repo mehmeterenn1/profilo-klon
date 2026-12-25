@@ -76,7 +76,7 @@ export type SpotlightBlock = SpotlightRowsBlock | SpotlightCardsBlock | Spotligh
 export interface SpotlightPage {
   slug: string
   area: SpotlightArea
-  /** Sayfadaki h1 (Profilo sayfasındaki başlık) */
+  /** Sayfadaki h1 (Profilo sayfasının konusu; slogan olan başlıklar yeniden yazılmıştır) */
   title: string
   /** <title> için kısa başlık (site adı eki useSeo'da eklenir) */
   seoTitle: string

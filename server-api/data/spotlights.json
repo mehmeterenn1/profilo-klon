@@ -4,11 +4,11 @@
     "area": "highlights",
     "title": "Öne Çıkanlar",
     "seoTitle": "Öne Çıkanlar",
-    "summary": "Profilo ürün grupları, teknolojileri, ipuçları ve servis avantajları: öne çıkan bütün konular tek sayfada.",
+    "summary": "Profilo ürün grupları, teknolojileri, ipuçları ve servis avantajları: öne çıkan konulara bu sayfadan ulaşabilirsiniz.",
     "blocks": [
       {
         "type": "cards",
-        "title": "Projeler & İş Birlikleri",
+        "title": "Projeler ve İş Birlikleri",
         "cards": [
           {
             "title": "Kadın İşi Girişim",
@@ -48,7 +48,7 @@
             "to": "/spotlight/derin-dondurucular"
           },
           {
-            "title": "Çamaşır Makinesi Hakkında",
+            "title": "Çamaşır Makineleri Hakkında",
             "image": {
               "src": "/images/lifestyle/camasir-1.webp",
               "alt": "Çamaşır makinesinde program seçen kadın",
@@ -58,17 +58,17 @@
             "to": "/spotlight/camasir-makineleri"
           },
           {
-            "title": "Kurutma Makinesi Hakkında",
+            "title": "Kurutma Makineleri Hakkında",
             "image": {
               "src": "/images/lifestyle/kurutma-2.webp",
-              "alt": "Kurutma makinesinden çıkardığı beyaz gömleğe bakan kadın",
+              "alt": "Kurutma makinesinden çıkardığı beyaz tişörte bakan kadın",
               "width": 800,
               "height": 450
             },
             "to": "/spotlight/kurutma-makineleri"
           },
           {
-            "title": "Bulaşık Makinesi Hakkında",
+            "title": "Bulaşık Makineleri Hakkında",
             "image": {
               "src": "/images/lifestyle/homeconnect-1.webp",
               "alt": "Açık bulaşık makinesinin yanında elindeki tabağa bakan kadın",
@@ -78,7 +78,7 @@
             "to": "/spotlight/bulasik-makineleri"
           },
           {
-            "title": "Pişirme Grubu Hakkında",
+            "title": "Pişirme Ürünleri Hakkında",
             "image": {
               "src": "/images/lifestyle/ankastre-firin-1.webp",
               "alt": "İçinde yemek pişen ankastre fırın",
@@ -94,7 +94,7 @@
         "title": "Diğer Ürünler Hakkında",
         "cards": [
           {
-            "title": "Türk Kahvesi Makinesi Hakkında",
+            "title": "Türk Kahve Makineleri Hakkında",
             "image": {
               "src": "/images/lifestyle/turk-kahvesi-1.webp",
               "alt": "Tezgâhta Türk kahve makinesi ve kahve fincanları",
@@ -211,7 +211,7 @@
             "title": "Profilo XXL Buzdolapları",
             "image": {
               "src": "/images/lifestyle/buzdolabi-2.webp",
-              "alt": "Mutfakta kapağı açık geniş buzdolabından malzeme alan kadın",
+              "alt": "Mutfakta, kapağı açık geniş buzdolabının önünde elinde tencere tutan kadın",
               "width": 799,
               "height": 393
             },
@@ -249,7 +249,7 @@
           {
             "title": "Kalabalık evlere geniş hacim",
             "paragraphs": [
-              "XXL hacim beş kişi ve üzeri aileler, sık misafir ağırlayanlar ve toplu alışveriş yapanlar için uygundur. Alttan donduruculu modellerde 438 litre soğutucu ve 193 litre dondurucu, üstten donduruculu modelde 453 litre soğutucu ve 135 litre dondurucu bulunur.",
+              "XXL hacim beş ve daha fazla kişilik aileler, sık misafir ağırlayanlar ve toplu alışveriş yapanlar için uygundur. Alttan donduruculu modellerde 438 litre soğutucu ve 193 litre dondurucu, üstten donduruculu modelde 453 litre soğutucu ve 135 litre dondurucu bulunur.",
               "Taze ürünü sık alıyorsanız soğutucunun, toplu alışveriş yapıp donduruyorsanız dondurucunun hacmine bakarak karar verin."
             ],
             "image": {
@@ -313,8 +313,8 @@
             ],
             "links": [
               {
-                "label": "186 x 86 cm buzdolapları",
-                "to": "/category/buzdolabi?size=186-x-86-cm"
+                "label": "XXL Seri",
+                "to": "/brand/xxl-seri"
               },
               {
                 "label": "Buzdolabı Satın Alma Rehberi",
@@ -322,8 +322,8 @@
               }
             ],
             "cta": {
-              "label": "XXL Seri ürünlerini inceleyin",
-              "to": "/brand/xxl-seri"
+              "label": "XXL buzdolaplarını inceleyin",
+              "to": "/category/buzdolabi?size=186-x-86-cm"
             },
             "image": {
               "src": "/images/categories/buzdolabi.webp",
@@ -346,7 +346,7 @@
     "summary": "Profilo çamaşır makinelerinde öne çıkanlar: E-Doz, suda bekletme, 20'den fazla program ve doğru modeli seçmenize yardımcı olacak rehber.",
     "intro": [
       "Çamaşır makinelerimiz 9, 10 ve 11 kg kapasitelidir ve hepsi A enerji sınıfındadır. Leke programı, suda bekletme ve 24 saate kadar gecikmeli başlatma bütün modellerde bulunur.",
-      "Öne çıkan özelliklerin ne işe yaradığını aşağıdaki sayfalarda okuyabilir, henüz karar vermediyseniz satın alma rehberiyle başlayabilirsiniz."
+      "Öne çıkan özelliklerin ne işe yaradığını aşağıdaki sayfalarda okuyabilir, henüz karar vermediyseniz satın alma rehberiyle başlayabilirsiniz. E-Doz sayfası otomatik dozajlamayı tanıtır; bu özellik örnek katalogdaki modellerde bulunmaz."
     ],
     "blocks": [
       {
@@ -379,7 +379,7 @@
             "title": "20'den Fazla Program",
             "image": {
               "src": "/images/banners/hero-camasir-mobile.webp",
-              "alt": "Çamaşır makinesine oyuncak ayı koyan adam ve yanında ayakta duran kadın",
+              "alt": "Çamaşır makinesinin önünde oyuncak ayı tutan adam ve elinde telefonla ona bakan kadın",
               "width": 563,
               "height": 840
             },
@@ -409,7 +409,7 @@
     "summary": "E-Doz otomatik dozajlama nedir, nasıl çalışır? Haznenin doldurulmasından bakımına kadar deterjanı doğru kullanmanın kısa anlatımı.",
     "hero": {
       "src": "/images/banners/hero-camasir.webp",
-      "alt": "Çamaşır odasında makineye çamaşır dolduran çift",
+      "alt": "Çamaşır makinesinin önünde oyuncak ayı tutan adam ve elinde telefonla ona bakan kadın",
       "width": 1600,
       "height": 686
     },
@@ -442,7 +442,7 @@
             ],
             "image": {
               "src": "/images/lifestyle/camasir-2.webp",
-              "alt": "Çamaşır makinesinin yanında katlanmış havlular ve hasır sepet",
+              "alt": "Üst üste katlanmış renkli çamaşırlar, beyaz çamaşır makinesi ve hasır sepet",
               "width": 800,
               "height": 450
             }
@@ -466,13 +466,13 @@
         ]
       }
     ],
-    "note": "Otomatik dozajlama her modelde bulunmaz; satın almadan önce ürün sayfasındaki teknik özelliklere bakın.",
+    "note": "E-Doz, bu sitedeki örnek katalogda yer alan modellerde bulunmaz; sayfa otomatik dozajlamanın nasıl çalıştığını anlatmak için hazırlanmıştır. Makinenizde olup olmadığını kullanım kılavuzundan öğrenebilirsiniz.",
     "order": 5
   },
   {
     "slug": "suda-bekletme",
     "area": "highlights",
-    "title": "Suda Bekletme ile inatçı lekelere son",
+    "title": "Suda bekletme: inatçı lekeler yıkamadan önce gevşer",
     "seoTitle": "Suda Bekletme Özelliği",
     "summary": "Suda bekletme nasıl çalışır, hangi lekelerde işe yarar, hangi kumaşlarda dikkat ister? İnatçı lekeler için kısa bir kullanım rehberi.",
     "intro": [
@@ -561,12 +561,12 @@
   {
     "slug": "yirmiden-fazla-program",
     "area": "highlights",
-    "title": "20'den fazla program ile her kumaşa özen",
+    "title": "20'den fazla yıkama programı: hangisini ne zaman seçmeli?",
     "seoTitle": "20'den Fazla Yıkama Programı",
     "summary": "Günlük çamaşır, hassas kumaş, ekspres yıkama, hijyen ve buhar: 20'den fazla programlı çamaşır makinelerinde hangisini ne zaman seçmelisiniz?",
     "hero": {
       "src": "/images/banners/hero-camasir-2.webp",
-      "alt": "Çamaşır makinesine oyuncak ayı koyan adam ve elinde telefonla ona bakan kadın",
+      "alt": "Çamaşır makinesinin önünde oyuncak ayı tutan adam ve elinde telefonla ona bakan kadın",
       "width": 1600,
       "height": 686
     },
@@ -659,7 +659,7 @@
     "summary": "Profilo kurutma makinelerinde öne çıkanlar: doğru bilinen yanlışlar, kurutma makinesi almak için 8 sebep ve kapasite seçimine yardımcı rehber.",
     "intro": [
       "Kurutma makinelerimizin hepsi ısı pompalıdır ve 8, 9 ya da 10 kg kapasitelidir. Nem sensörü çamaşır kuruyunca programı bitirir, su haznesi dolduğunda makine sizi uyarır.",
-      "Kurutma makinesinin evinize uygun olup olmadığından emin değilseniz yaygın yanlışlarla başlayın; karar verdiyseniz satın alma rehberi kapasite ve ölçü seçiminde yol gösterir."
+      "Kurutma makinesinin evinize uygun olup olmadığından emin değilseniz doğru bilinen yanlışlar sayfasıyla başlayın; karar verdiyseniz satın alma rehberi kapasite ve ölçü seçiminde yol gösterir."
     ],
     "blocks": [
       {
@@ -798,7 +798,7 @@
             }
           },
           {
-            "title": "“Her şey kurutulamaz”",
+            "title": "“Çoğu giysi makinede kurutulamaz”",
             "paragraphs": [
               "Bu inanışın doğru yanı var: bazı parçalar makineye girmemelidir. Etiketi izin veren havlu, nevresim, kot ve spor giysileri ise rahatça kurutabilirsiniz. Yünlüler için yünlü sepeti olan modelleri inceleyin."
             ],
@@ -919,7 +919,7 @@
           {
             "title": "Dar alana da sığar",
             "paragraphs": [
-              "Üreticinin onayladığı birleştirme kitiyle çamaşır makinesinin üzerine yerleştirilebilir. Kapağın açılış yönünü de odanıza göre değiştirebilirsiniz."
+              "Kurutma makinesini, üreticinin onayladığı birleştirme kitiyle çamaşır makinesinin üzerine yerleştirebilirsiniz. Kapağın açılış yönünü de odanıza göre değiştirebilirsiniz."
             ],
             "links": [
               {
@@ -996,7 +996,7 @@
           "Sebze ve meyveyi yıkayıp iyice kurulayın, bir öğünlük porsiyonlara ayırın.",
           "Hava almayan kap ya da dondurucu poşeti kullanın; poşetin havasını boşaltın.",
           "Paketin üzerine içindekini ve tarihi yazın, önce koyduğunuzu önce tüketin.",
-          "Pişmiş yemeği soğuduktan sonra koyun.",
+          "Pişmiş yemeği ılıdıktan sonra, iki saati geçirmeden koyun.",
           "Çok miktarda taze gıda donduracaksanız hızlı dondurmayı birkaç saat önceden açın.",
           "Çözülen gıdayı yeniden dondurmayın; çözdürmeyi buzdolabında yapın."
         ],
@@ -1069,7 +1069,7 @@
     "summary": "Home Connect özellikli bulaşık makinesiyle programı uzaktan başlatın, yeni programlar indirin, deterjanı takip edin ve uzaktan destek alın.",
     "hero": {
       "src": "/images/banners/hero-homeconnect.webp",
-      "alt": "Mutfakta, ekranında bulaşık makinesi görünen telefonu tutan el",
+      "alt": "Mutfakta telefon tutan el; ekranda açık bir bulaşık makinesi ve “Her yerde, istediğiniz zaman” yazısı",
       "width": 1599,
       "height": 619
     },
@@ -1392,10 +1392,10 @@
           {
             "title": "Temizliği kolaylaştıran çözümler",
             "paragraphs": [
-              "Sıçrayan yağ her pişirmede biraz daha yapışır; fırını bekletmeden silmek işinizi kolaylaştırır. Modele göre aşağıdaki çözümlerden biri ya da ikisi birden bulunabilir:"
+              "Sıçrayan yağ her pişirmede biraz daha yapışır; fırın ılıdıktan sonra, kir kurumadan silmek işinizi kolaylaştırır. Modele göre aşağıdaki çözümlerden biri ya da ikisi birden bulunabilir:"
             ],
             "bullets": [
-              "Su destekli temizlik: tabana az miktarda su ve deterjan koyup kısa bir ısıtma yapın, yumuşayan kiri nemli bezle silin.",
+              "Su destekli temizlik: tabana az miktarda su ve deterjan koyup kısa bir ısıtma yapın; fırını kapatıp ılımasını bekledikten sonra yumuşayan kiri nemli bezle silin.",
               "KolayTemizlik arka panel: özel kaplamalı arka duvar sıçrayan yağı tutar ve parçalanmasına yardımcı olur."
             ],
             "links": [
@@ -1472,6 +1472,7 @@
         ]
       }
     ],
+    "note": "Bu sitenin örnek kataloğunda hazır set ve davlumbaz yoktur; ankastre fırın, ocak ve bulaşık makinelerini tek tek inceleyebilirsiniz.",
     "order": 17
   },
   {
@@ -1549,7 +1550,7 @@
           {
             "title": "Trend",
             "paragraphs": [
-              "Hafta içi yemeği çabuk hazırlayıp mutfaktan erken çıkmak isteyenlere uygundur. Dokunmatik ekranlı fırında süreyi kolayca ayarlar, düz yüzeyli cam seramik ocağı bir bezle kolayca silersiniz."
+              "Hafta içi yemeği çabuk hazırlayıp mutfaktan erken çıkmak isteyenlere uygundur. Dokunmatik ekranlı fırında süreyi birkaç dokunuşla ayarlar, düz yüzeyli cam seramik ocağı soğuyunca bir bezle silersiniz."
             ],
             "facts": [
               {
@@ -1670,7 +1671,7 @@
         ]
       }
     ],
-    "note": "Set içerikleri, stok durumu ve fiyatlar satıcıya göre değişir. Bu sayfadaki öneriler genel bilgilendirme amaçlıdır.",
+    "note": "Set içerikleri, stok durumu ve fiyatlar satıcıya göre değişir. Bu sayfadaki öneriler genel bilgilendirme amaçlıdır. Bu sitenin örnek kataloğunda hazır set ve davlumbaz yoktur; ankastre fırın, ocak ve bulaşık makinelerini tek tek inceleyebilirsiniz.",
     "order": 18
   },
   {
@@ -1775,13 +1776,9 @@
     "title": "Profilo Çay Makineleri",
     "seoTitle": "Çay Makineleri",
     "summary": "Profilo çay makineleri: su ısıtıcısı olarak da kullanılan 30 ve 32 fincanlık modeller, çift güvenlik koruması, temizlik ve demleme önerileri.",
-    "hero": {
-      "src": "/images/guides/firin-banner.webp",
-      "alt": "Mutfakta sofrada oturan baba ve iki çocuk, yanlarında fırın yemeği tutan anne",
-      "width": 1200,
-      "height": 465
-    },
-    "heroPosition": "18% 50%",
+    "intro": [
+      "Çay makinelerimiz su ısıtıcısı ile demliği bir arada sunar. Modellerin farklarını, güvenlik özelliklerini ve demleme önerilerini aşağıda bulabilirsiniz."
+    ],
     "blocks": [
       {
         "type": "rows",
@@ -1827,7 +1824,13 @@
                 "label": "Cam gövdeli modeller",
                 "to": "/category/cay-makinesi?type=cam-govdeli"
               }
-            ]
+            ],
+            "image": {
+              "src": "/images/products/TTP4702.webp",
+              "alt": "Kırmızı ve siyah ayrıntılı, cam gövdeli çay makinesi",
+              "width": 600,
+              "height": 1139
+            }
           },
           {
             "title": "Çift güvenlik koruması",
@@ -1907,10 +1910,10 @@
               "to": "/category/tost-makinesi"
             },
             "image": {
-              "src": "/images/banners/giris-arka-plan.webp",
-              "alt": "Yeşil dolaplı mutfakta masada ekmek paylaşan çocuklar, babaları ve ızgara et tepsisi getiren anneleri",
-              "width": 1920,
-              "height": 1441
+              "src": "/images/products/TGC210B.webp",
+              "alt": "Siyah gövdeli, metal kollu tost makinesi",
+              "width": 600,
+              "height": 329
             }
           },
           {
@@ -2049,7 +2052,7 @@
           {
             "title": "Düzenli temizlik",
             "paragraphs": [
-              "Musluk ağızlarını ve damla tepsisini haftada bir silin. Su yollarını ve tankları yılda birkaç kez, fişi çekip kalan suyu boşalttıktan sonra gıdaya uygun bir ürünle temizleyin."
+              "Musluk ağızlarını ve damla tepsisini haftada bir silin. Su yollarını ve tankları yılda birkaç kez temizleyin: fişi çekin, sıcak su soğuduktan sonra kalan suyu boşaltın, gıdaya uygun bir ürün kullanın ve ardından bol temiz suyla durulayın."
             ],
             "bullets": [
               "Damacanayı takmadan önce ağzını temiz bir bezle silin.",
@@ -2182,7 +2185,7 @@
               "Klimanın ilk kurulumunu yetkili servis yapar; bazı evlerde önce keşif gerekebilir. Ek boru ve konsol gibi standart dışı işler ücretlidir ve işe başlamadan önce size bildirilir."
             ],
             "bullets": [
-              "Toz filtresini yoğun kullanımda iki ila dört haftada bir yıkayın, kuruduktan sonra takın.",
+              "Klimayı kapatıp elektriğini kesin, toz filtresini yoğun kullanımda iki ila dört haftada bir yıkayın ve kuruduktan sonra takın.",
               "Yılda bir kez periyodik bakım yaptırın.",
               "Dış ünitenin önünü kapatmayın.",
               "Yazın 24–26 °C aralığını deneyin; daha düşük her derece tüketimi artırır."
@@ -2445,11 +2448,11 @@
               "Etiketin alt bölümündeki simgeler ürün grubuna göre değişir. En sık göreceğiniz bilgiler şunlardır:"
             ],
             "bullets": [
-              "Su: Çamaşır ve bulaşık makinesinin bir çevrimde harcadığı su (litre)",
-              "Kapasite: Çamaşır makinesinde kilogram, bulaşık makinesinde kişilik takım, buzdolabında litre",
-              "Süre: Eko programının saat ve dakika olarak uzunluğu",
+              "Su: çamaşır ve bulaşık makinesinin bir çevrimde harcadığı su (litre)",
+              "Kapasite: çamaşır makinesinde kilogram, bulaşık makinesinde kişilik takım, buzdolabında litre",
+              "Süre: eko programının saat ve dakika olarak uzunluğu",
               "Ses: dB(A) değeri ve A'dan D'ye gürültü sınıfı",
-              "Sıkma: Çamaşır makinesinin sıkma verimliliği sınıfı"
+              "Sıkma: çamaşır makinesinin sıkma verimliliği sınıfı"
             ],
             "image": {
               "src": "/images/lifestyle/bulasik-2.webp",
@@ -2602,8 +2605,8 @@
             "bullets": [
               "Fırının içini ılıkken nemli bir bezle silin; aşındırıcı ürün kullanmayın.",
               "Gazlı ocakta alev başlıklarının deliklerini temiz tutun.",
-              "Cam seramik ya da indüksiyonlu ocakta taşan şekerli sıvıyı bekletmeden cam kazıyıcıyla alın.",
-              "Gaz kokusu alırsanız vanayı kapatın, ortamı havalandırın ve elektrik düğmelerine dokunmayın."
+              "Cam seramik ya da indüksiyonlu ocakta şekerli bir sıvı taşarsa ocağı kapatın, elinizi sıcak yüzeyden koruyarak cam kazıyıcıyla hemen alın.",
+              "Gaz kokusu alırsanız ocağı ve gaz vanasını kapatın, pencereleri açın, elektrik düğmelerine dokunmayın; dışarı çıkıp 187 Doğal Gaz Acil hattını arayın."
             ],
             "links": [
               {
@@ -2655,7 +2658,7 @@
     "seoTitle": "Merak Edilenler",
     "summary": "Güncel fiyatlara nasıl ulaşılır, 10 yıl motor garantisi neyi kapsar, sipariş, teslimat ve iade nasıl işler? Yanıtlara buradan ulaşın.",
     "intro": [
-      "Satın almadan önce merak edebileceğiniz konuları üç başlıkta topladık. Güncel fiyatı nerede göreceğinizi, 10 yıl motor garantisinin hangi ürünlerde bulunduğunu ve sipariş, teslimat, iade gibi konulardaki soruların yanıtlarını aşağıdaki kartlardan açabilirsiniz."
+      "Satın almadan önce merak edebileceğiniz konuları üç başlıkta topladık. Güncel fiyatı nerede göreceğinizi, 10 yıl motor garantisinin hangi ürünlerde bulunduğunu ve sipariş, teslimat, iade gibi konulardaki soruların yanıtlarını aşağıdaki kartlardan öğrenebilirsiniz."
     ],
     "blocks": [
       {
@@ -2673,7 +2676,7 @@
             "to": "/spotlight/fiyat-listeleri"
           },
           {
-            "title": "10 Yıl Garanti",
+            "title": "10 Yıl Motor Garantisi",
             "image": {
               "src": "/images/categories/camasir-makinesi.webp",
               "alt": "Çamaşır makinesinin önünde içi giysi dolu hasır sepet",
@@ -2768,7 +2771,7 @@
               "Birden çok ürün alacaksanız ya da ürünü yakından görmek istiyorsanız size en yakın yetkili satıcıya başvurun. Mağazadaki fiyat ve stok durumu internettekinden farklı olabilir."
             ],
             "bullets": [
-              "İstediğiniz ürünün model kodunu yanınızda bulundurun.",
+              "İstediğiniz ürünün model numarasını yanınızda bulundurun.",
               "Teslimat ve montajın teklife dahil olup olmadığını, ödeme seçeneklerini sorun.",
               "Teklifin hangi tarihe kadar geçerli olduğunu öğrenin."
             ],
@@ -2797,7 +2800,7 @@
     "summary": "10 yıl motor garantisi hangi Profilo ürünlerinde bulunur, neyi kapsar, nasıl yararlanılır ve hangi durumlar kapsam dışında kalır?",
     "hero": {
       "src": "/images/banners/hero-camasir-2.webp",
-      "alt": "Çamaşır makinesinden oyuncak ayı çıkaran adam ve elinde telefonla ona bakan kadın",
+      "alt": "Çamaşır makinesinin önünde oyuncak ayı tutan adam ve elinde telefonla ona bakan kadın",
       "width": 1600,
       "height": 686
     },
@@ -3119,7 +3122,7 @@
             "title": "Neden ayrı toplanır?",
             "paragraphs": [
               "Eski cihazlarda demir, bakır, alüminyum ve plastik gibi geri kazanılabilecek malzemeler bulunur. Bazılarında soğutucu gaz, cıva ya da kurşun gibi çevreye ve sağlığa zarar verebilecek maddeler de vardır.",
-              "Ayrı toplanan cihazlar bu iş için kurulmuş tesislerde sökülür; zararlı maddeler güvenli biçimde ayrılır, malzemeler yeniden kullanılır. Evsel çöpe karışan bir cihazda bu fırsat kaybolur."
+              "Ayrı toplanan cihazlar bu iş için kurulmuş tesislerde sökülür; zararlı maddeler güvenli biçimde ayrılır, malzemeler geri kazanılır. Evsel çöpe karışan bir cihazda bu fırsat kaybolur."
             ]
           },
           {
@@ -3159,7 +3162,7 @@
               "Home Connect'e bağlı ürünü uygulamadaki hesabınızdan kaldırın.",
               "Kolayca çıkan pil ve bataryaları ayırın; şişmiş bir bataryayı delmeyin, ezmeyin.",
               "Klima ve buzdolabının soğutucu gaz devresini kesmeyin; klimanın sökümünü yetkili servise bırakın.",
-              "Eski buzdolabını bir süre bekletecekseniz kapısını sökün; çocuklar içeride kalabilir."
+              "Eski buzdolabını bir süre bekletecekseniz fişini çekip kapısını sökün; oyun oynayan bir çocuk içeride mahsur kalabilir."
             ],
             "image": {
               "src": "/images/customer-service/guvenlik-uyarisi.webp",
@@ -3210,7 +3213,7 @@
             ],
             "image": {
               "src": "/images/services/egitimli-uzman-teknisyen.webp",
-              "alt": "Yanında başarı rozeti bulunan teknisyen çizimi",
+              "alt": "Yanında başarı rozeti bulunan teknisyen simgesi",
               "width": 500,
               "height": 282
             }
@@ -3222,7 +3225,7 @@
             ],
             "image": {
               "src": "/images/services/iki-saat-randevu.webp",
-              "alt": "Çalar saat çizimi",
+              "alt": "Çalar saat simgesi",
               "width": 500,
               "height": 282
             }
@@ -3240,7 +3243,7 @@
             ],
             "image": {
               "src": "/images/services/orijinal-yedek-parca.webp",
-              "alt": "Çapraz duran tornavida ve anahtar çizimi",
+              "alt": "Çapraz duran tornavida ve anahtar simgesi",
               "width": 600,
               "height": 338
             }
@@ -3274,7 +3277,7 @@
             },
             "image": {
               "src": "/images/info/yetkili-satici-basvuru.webp",
-              "alt": "Kontrol listesinin önünde onay işareti tutan kişi çizimi",
+              "alt": "Kontrol listesinin önünde onay işareti tutan kişi simgesi",
               "width": 600,
               "height": 338
             }
@@ -3286,7 +3289,7 @@
             ],
             "image": {
               "src": "/images/services/gecici-urun-temini.webp",
-              "alt": "Saat kadranının önünde çamaşır makinesi ve buzdolabı çizimi",
+              "alt": "Saat kadranının önünde çamaşır makinesi ve buzdolabı simgesi",
               "width": 600,
               "height": 338
             }
@@ -3336,7 +3339,7 @@
             ],
             "image": {
               "src": "/images/services/garanti-uygulamalari.webp",
-              "alt": "İçinde onay işareti olan kalkan çizimi",
+              "alt": "Onay işaretli kalkan simgesi",
               "width": 600,
               "height": 338
             }
@@ -3399,7 +3402,7 @@
             },
             "image": {
               "src": "/images/info/cagri-merkezi.webp",
-              "alt": "Çalan telefon ahizesi çizimi",
+              "alt": "Çalan telefon ahizesi simgesi",
               "width": 600,
               "height": 338
             }
@@ -3440,7 +3443,7 @@
     "summary": "Servis Plus: kurulum sırasında yerleşim kontrolü, kullanım anlatımı ve bakım önerisi. Kurulum randevusunun nasıl oluşturulacağını da öğrenin.",
     "hero": {
       "src": "/images/banners/hero-camasir-2.webp",
-      "alt": "Çamaşır makinesinin önünde oyuncak ayı tutan adam ve telefonunu gösteren kadın",
+      "alt": "Çamaşır makinesinin önünde oyuncak ayı tutan adam ve elinde telefonla ona bakan kadın",
       "width": 1600,
       "height": 686
     },
@@ -3520,7 +3523,7 @@
             },
             "image": {
               "src": "/images/services/iki-saat-randevu.webp",
-              "alt": "Çalar saat çizimi",
+              "alt": "Çalar saat simgesi",
               "width": 500,
               "height": 282
             }
@@ -3595,7 +3598,7 @@
         "title": "Sorun devam ediyorsa",
         "paragraphs": [
           "Kontroller sorunu çözmediyse ürünü açıp onarmaya çalışmayın, yetkili servis talebi oluşturun. Talebe model ve seri numarasını, varsa ekrandaki hata kodunu ve sorunun ne zaman başladığını yazın.",
-          "Su kaçağı, yanık kokusu, kıvılcım ya da gaz kokusu varsa ürünü kullanmayı hemen bırakın."
+          "Su kaçağı, yanık kokusu, kıvılcım ya da gaz kokusu varsa ürünü kullanmayı hemen bırakın. Su kaçağında musluğu kapatın. Yanık kokusu ya da kıvılcımda fişi çekin, fişe güvenle ulaşamıyorsanız sigortayı kapatın. Gaz kokusunda gaz vanasını kapatıp pencereleri açın, elektrik düğmelerine dokunmadan dışarı çıkın ve 187 Doğal Gaz Acil hattını arayın."
         ],
         "links": [
           {
@@ -3643,7 +3646,7 @@
           },
           {
             "question": "Buzdolabının içinde neden su birikiyor?",
-            "answer": "Kapının sık açılması ve sıcak ya da üstü açık yiyecekler içerideki nemi artırır; bu nem soğuk yüzeylerde suya dönüşür. Yiyecekleri oda sıcaklığına geldikten sonra kapaklı kaplarda yerleştirin. Statik soğutmalı bölmelerde arka duvarda damla görülmesi normaldir, bu su tahliye deliğinden akar. Delik tıkanırsa su raflarda ve tabanda birikir; deliği kılavuzda anlatıldığı gibi temizleyin."
+            "answer": "Kapının sık açılması ve sıcak ya da üstü açık yiyecekler içerideki nemi artırır; bu nem soğuk yüzeylerde suya dönüşür. Sıcak yemeği ılıdıktan sonra, iki saati geçirmeden kapaklı kapta yerleştirin. Statik soğutmalı bölmelerde arka duvarda damla görülmesi normaldir, bu su tahliye deliğinden akar. Delik tıkanırsa su raflarda ve tabanda birikir; deliği kılavuzda anlatıldığı gibi temizleyin."
           },
           {
             "question": "Dondurucuda neden karlanma oluyor?",
@@ -3870,7 +3873,7 @@
           },
           {
             "question": "Fırından koku ya da duman gelmesi normal mi?",
-            "answer": "Yeni bir fırında ilk ısıtmada koku olması normaldir; fırını boşken en yüksek sıcaklıkta bir süre çalıştırıp mutfağı havalandırın. Sonraki kullanımlarda duman genellikle tabana damlayan yağdan gelir, fırın soğuyunca içini silin. Alev görürseniz kapağı açmayın, fırını ve sigortayı kapatın."
+            "answer": "Yeni bir fırında ilk ısıtmada koku olması normaldir; fırını boşken en yüksek sıcaklıkta bir süre çalıştırıp mutfağı havalandırın. Sonraki kullanımlarda duman genellikle tabana damlayan yağdan gelir, fırın soğuyunca içini silin. Alev görürseniz kapağı açmayın, fırını ve sigortayı kapatın; alev sönmezse evden çıkıp 112'yi arayın."
           },
           {
             "question": "Gazlı ocak neden ateşlemiyor?",
@@ -3934,7 +3937,7 @@
             ],
             "image": {
               "src": "/images/services/orijinal-yedek-parca.webp",
-              "alt": "Çapraz duran tornavida ve anahtar çizimi",
+              "alt": "Çapraz duran tornavida ve anahtar simgesi",
               "width": 600,
               "height": 338
             }
@@ -3952,7 +3955,7 @@
             ],
             "image": {
               "src": "/images/customer-service/urun-etiketi-sorgulama.webp",
-              "alt": "Kare kod ve büyüteç çizimi",
+              "alt": "QR kod ve büyüteç simgesi",
               "width": 400,
               "height": 237
             }
@@ -3974,7 +3977,7 @@
             },
             "image": {
               "src": "/images/info/cagri-merkezi.webp",
-              "alt": "Çalan telefon ahizesi çizimi",
+              "alt": "Çalan telefon ahizesi simgesi",
               "width": 600,
               "height": 338
             }
@@ -3982,7 +3985,7 @@
           {
             "title": "Kendiniz değiştirebileceğiniz parçalar",
             "paragraphs": [
-              "Elektrik, gaz ve su bağlantılı parçaları yalnız yetkili servis değiştirmelidir. Alet gerektirmeden çıkıp takılan şu parçaları ise kullanım kılavuzundaki adımlarla kendiniz değiştirebilirsiniz:"
+              "Elektrik, gaz ve su bağlantılı parçaları yalnız yetkili servis değiştirmelidir. Başlamadan önce ürünü kapatıp fişini çekin ve soğumasını bekleyin. Alet gerektirmeden çıkıp takılan şu parçaları kullanım kılavuzundaki adımlarla kendiniz değiştirebilirsiniz:"
             ],
             "bullets": [
               "Bulaşık makinesinin filtresi ve sepetleri",
@@ -4124,7 +4127,7 @@
     "area": "world",
     "title": "Profilo Dünyası",
     "seoTitle": "Profilo Dünyası",
-    "summary": "Profilo markasının tarihçesi, basın bültenleri, insan kaynakları, kampanya görselleri, katalog ve broşürler: kurumsal sayfaların tamamı burada.",
+    "summary": "Profilo markasının tarihçesi, basın bültenleri, insan kaynakları, kampanya görselleri, katalog ve broşürler: kurumsal sayfalara buradan ulaşın.",
     "hero": {
       "src": "/images/banners/hero-hakkimizda.webp",
       "alt": "Güneşli gökyüzü altında çimenli tepede duran tek ağaç",
@@ -4229,13 +4232,13 @@
             ],
             "image": {
               "src": "/images/info/hakkimizda-dayanikli.webp",
-              "alt": "Ankastre fırından sebzeli hindi tepsisini çıkaran kadın",
+              "alt": "Ankastre fırından sebzeli tavuk tepsisini çıkaran kadın",
               "width": 700,
               "height": 394
             }
           },
           {
-            "title": "Mükemmel servis ağı",
+            "title": "Yaygın servis ağı",
             "paragraphs": [
               "Fabrika merkez servisleri ve yetkili servis noktaları Türkiye'nin dört bir yanında hizmet verir. Kurulum, bakım ve onarımı eğitimli teknisyenler yapar. Çağrı merkezine haftanın 7 günü, günün 24 saati ulaşabilirsiniz."
             ],
@@ -4251,7 +4254,7 @@
             ],
             "image": {
               "src": "/images/services/yaygin-servis-agi.webp",
-              "alt": "Birbirine bağlı noktaların ortasında tornavida ve anahtar çizimi",
+              "alt": "Birbirine bağlı noktaların ortasında tornavida ve anahtar simgesi",
               "width": 500,
               "height": 282
             }
@@ -4332,7 +4335,7 @@
             ],
             "image": {
               "src": "/images/info/yetkili-satici-basvuru.webp",
-              "alt": "Kontrol listesinin önünde onay işareti tutan kişi çizimi",
+              "alt": "Kontrol listesinin önünde onay işareti tutan kişi simgesi",
               "width": 600,
               "height": 338
             }
@@ -4345,7 +4348,7 @@
   {
     "slug": "oduller",
     "area": "world",
-    "title": "Ödüller",
+    "title": "Ödüller ve ürün işaretleri",
     "seoTitle": "Ödüller ve Ürün İşaretleri",
     "summary": "Profilo ürünlerinde göreceğiniz CE işareti, AB enerji etiketi, Home Connect uyumluluğu ve 10 yıl motor garantisi ne anlama gelir?",
     "intro": [
@@ -4393,7 +4396,7 @@
             "facts": [
               {
                 "label": "Ürün / Hizmet",
-                "value": "Buzdolabı, derin dondurucu, çamaşır makinesi, kurutma makinesi, bulaşık makinesi ve fırın"
+                "value": "Buzdolabı, derin dondurucu, çamaşır makinesi, kurutma makinesi, bulaşık makinesi, fırın, klima ve televizyon gibi ürünler"
               },
               {
                 "label": "Kapsam",
@@ -4780,7 +4783,7 @@
           },
           {
             "question": "Hesabıma başkasının girdiğinden şüpheleniyorum, ne yapmalıyım?",
-            "answer": "Şifrenizi hemen yenileyin, aynı şifreyi kullandığınız başka hesaplar varsa onları da değiştirin. Şifre yenileme bağlantılarını ve doğrulama kodlarını kimseyle paylaşmayın."
+            "answer": "Şifrenizi hemen yenileyin; aynı şifreyi kullandığınız başka hesaplar varsa onların şifresini de değiştirin. Şifre yenileme bağlantılarını ve doğrulama kodlarını kimseyle paylaşmayın."
           }
         ]
       }
