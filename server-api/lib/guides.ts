@@ -17,8 +17,6 @@ import { readFileSync } from 'node:fs'
 import type {
   BuyingGuide,
   BuyingGuideSummary,
-  GuideImage,
-  GuideLink,
   GuideMediaSide,
   GuideSection,
   GuideSectionLevel,
@@ -27,17 +25,25 @@ import type {
   GuideTemplate,
 } from '../../types'
 import { catalog, DATA_DIR } from './data'
-import { isRecord } from './http'
+import {
+  fail,
+  imagePath,
+  isoDate,
+  nonEmpty,
+  parseImage,
+  parseLink,
+  positiveInt,
+  record,
+  shortText,
+  sitePath,
+  slugLike,
+  textList,
+} from './validate'
 
 export const GUIDES_FILE = 'guides.json'
 
-/** Slug ve bölüm kimliği biçimi: küçük harf, rakam ve tek tire (ör. camasir-makinesi-secimi) */
-export const GUIDE_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-
 /** Rehber sayfasında sabit bölümlerin kullandığı çapalar — veri bölümleri bunlarla çakışamaz */
 export const GUIDE_RESERVED_IDS: readonly string[] = ['main', 'kontrol-listesi', 'ilgili-urunler', 'diger-rehberler']
-
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 /** Liste satırı metinlerinin üst sınırları (Profilo satırlarındaki en uzun metin ~380 karakter) */
 export const GUIDE_CARD_TITLE_MAX = 60
@@ -49,48 +55,8 @@ export const GUIDE_INTRO_TITLE_MAX = 60
 export const GUIDE_TOC_TITLE_MAX = 80
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Yapısal doğrulama (assertion fonksiyonları — `any` / tip zorlaması yok)
+// Yapısal doğrulama (ortak yardımcılar: lib/validate.ts)
 // ─────────────────────────────────────────────────────────────────────────────
-
-function fail(where: string, expected: string): never {
-  throw new Error(`Veri dosyası hatalı: ${where} → ${expected} bekleniyordu.`)
-}
-
-function record(value: unknown, where: string): Record<string, unknown> {
-  if (!isRecord(value)) fail(where, 'nesne')
-  return value
-}
-
-function nonEmpty(value: unknown, where: string): asserts value is string {
-  if (typeof value !== 'string' || value.trim() === '') fail(where, 'boş olmayan metin')
-}
-
-/** Boş olmayan ve en fazla `max` karakterlik metin */
-function shortText(value: unknown, where: string, max: number): asserts value is string {
-  nonEmpty(value, where)
-  if (value.length > max) fail(where, `en fazla ${max} karakterlik metin`)
-}
-
-function positiveInt(value: unknown, where: string): asserts value is number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) fail(where, 'pozitif tam sayı')
-}
-
-function slugLike(value: unknown, where: string): asserts value is string {
-  if (typeof value !== 'string' || !GUIDE_SLUG_PATTERN.test(value)) fail(where, 'küçük harf, rakam ve tireden oluşan kimlik')
-}
-
-/** Boş olmayan metin dizisi (`allowEmpty`: boş dizi de kabul) */
-function textList(value: unknown, where: string, allowEmpty = false): asserts value is string[] {
-  if (!Array.isArray(value) || (!allowEmpty && value.length === 0)) fail(where, allowEmpty ? 'metin dizisi' : 'en az bir öğeli metin dizisi')
-  value.forEach((item: unknown, index: number) => nonEmpty(item, `${where}[${index}]`))
-}
-
-/** YYYY-MM-DD biçiminde ve takvimde gerçekten var olan tarih (ör. 2026-02-30 reddedilir) */
-function isoDate(value: unknown, where: string): asserts value is string {
-  if (typeof value !== 'string' || !DATE_PATTERN.test(value)) fail(where, 'YYYY-MM-DD biçiminde tarih')
-  const parsed = new Date(`${value}T00:00:00Z`)
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) fail(where, 'geçerli bir takvim tarihi')
-}
 
 function parseTable(value: unknown, where: string): GuideTable {
   const r = record(value, where)
@@ -112,24 +78,6 @@ function parseTable(value: unknown, where: string): GuideTable {
   return { caption: r.caption, columns: [...columns], rows }
 }
 
-/** Yalnız site içi yol: "/" ile başlar, "//" (protokolsüz dış adres) ile başlamaz */
-function sitePath(value: unknown, where: string): asserts value is string {
-  nonEmpty(value, where)
-  if (!value.startsWith('/') || value.startsWith('//')) fail(where, '"/" ile başlayan site içi yol')
-}
-
-function parseLink(value: unknown, where: string): GuideLink {
-  const r = record(value, where)
-  nonEmpty(r.label, `${where}.label`)
-  sitePath(r.to, `${where}.to`)
-  return { label: r.label, to: r.to }
-}
-
-function imagePath(value: unknown, where: string): asserts value is string {
-  nonEmpty(value, where)
-  if (!value.startsWith('/images/')) fail(where, '/images/ ile başlayan görsel yolu')
-}
-
 function parseTeaser(value: unknown, where: string): GuideTeaser {
   const r = record(value, where)
   nonEmpty(r.title, `${where}.title`)
@@ -137,16 +85,6 @@ function parseTeaser(value: unknown, where: string): GuideTeaser {
   imagePath(r.image, `${where}.image`)
   sitePath(r.to, `${where}.to`)
   return { title: r.title, text: r.text, image: r.image, to: r.to }
-}
-
-/** public/images altındaki görsel + gerçek piksel boyutu; `alt` metin olmalıdır (süs görselinde boş olabilir) */
-function parseImage(value: unknown, where: string): GuideImage {
-  const r = record(value, where)
-  imagePath(r.src, `${where}.src`)
-  if (typeof r.alt !== 'string') fail(`${where}.alt`, 'metin (süs görselinde boş metin)')
-  positiveInt(r.width, `${where}.width`)
-  positiveInt(r.height, `${where}.height`)
-  return { src: r.src, alt: r.alt, width: r.width, height: r.height }
 }
 
 /** İlk görselli bölümde görselin tarafı: yalnız 'start' (sol) ya da 'end' (sağ) */

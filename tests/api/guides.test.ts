@@ -13,11 +13,11 @@ import {
   GUIDE_INTRO_TITLE_MAX,
   GUIDE_RESERVED_IDS,
   GUIDE_TOC_TITLE_MAX,
-  GUIDE_SLUG_PATTERN,
   guideCatalog,
   parseGuides,
   toGuideSummary,
 } from '../../server-api/lib/guides'
+import { SLUG_PATTERN } from '../../server-api/lib/validate'
 import {
   GUIDE_CHECKLIST_ID,
   GUIDE_OTHERS_ID,
@@ -335,7 +335,7 @@ describe('guides.json veri bütünlüğü', () => {
     expect(new Set(guides.map((guide) => guide.slug)).size).toBe(guides.length)
     expect(new Set(guides.map((guide) => guide.order)).size).toBe(guides.length)
     for (const guide of guides) {
-      expect(guide.slug).toMatch(GUIDE_SLUG_PATTERN)
+      expect(guide.slug).toMatch(SLUG_PATTERN)
       if (UNCATEGORIZED_SLUGS.includes(guide.slug)) expect(guide.categorySlug, guide.slug).toBeNull()
       else expect(catalog.categoryBySlug.has(guide.categorySlug ?? ''), guide.slug).toBe(true)
       expect(guide.updatedAt).toMatch(/^2026-\d{2}-\d{2}$/)
@@ -375,7 +375,7 @@ describe('guides.json veri bütünlüğü', () => {
       const ids = guide.sections.map((section) => section.id)
       expect(new Set(ids).size).toBe(ids.length)
       for (const id of ids) {
-        expect(id).toMatch(GUIDE_SLUG_PATTERN)
+        expect(id).toMatch(SLUG_PATTERN)
         expect(GUIDE_RESERVED_IDS).not.toContain(id)
       }
     }
