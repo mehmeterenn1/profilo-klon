@@ -7,10 +7,12 @@
  * (useProducts anahtarı sorguya bağlı); istemci gezinmesinde ürünler beklenmeden sayfa açılır (lazy → iskelet).
  * Ana kategori (ör. beyaz-esya) alt kategorilerin ürünlerini de listeler (API kapsamı).
  *
- * Yapı (Profilo): CategoryHeader (H1, açıklama, alt kategoriler, "Toplam N Ürün") → FilterBar (sabitlenen çubuk) →
- * ProductGrid → "N / M ürün görüntülüyorsunuz." + "Daha fazla görüntüle" (ListingLoadMore; URL'de `page` = yüklenen
- * sayfa sayısı, sayfa ilk page × 12 ürünü tek istekte ister) → bilgi kartları. Üstte breadcrumb yoktur: yol footer'da
- * çizilir (useFooterBreadcrumb; Ana Sayfa / Ürünler / … ). FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
+ * Yapı (Profilo): CategoryHeader (H1, açıklama, "Kategoriler" kutucukları, "Toplam N Ürün") → FilterBar (sabitlenen
+ * çubuk) → ProductGrid → "N / M ürün görüntülüyorsunuz." + "Daha fazla görüntüle" (ListingLoadMore; URL'de `page` =
+ * yüklenen sayfa sayısı, sayfa ilk page × 12 ürünü tek istekte ister) → tanıtım satırları (`category.features` varsa;
+ * MediaTextRow `card`, görsel sırayla solda / sağda) → bilgi kartları. `category.promo` varsa (klima) ızgaranın
+ * dördüncü hücresinde tanıtım kartı durur. Üstte breadcrumb yoktur: yol footer'da çizilir (useFooterBreadcrumb;
+ * Ana Sayfa / Ürünler / … ). FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
  */
 import type { ApiResponse, BreadcrumbItem, Category, CategoryDetail, ProductQuery } from '~/types'
 
@@ -60,12 +62,11 @@ const categoryErrorMessage = computed(() =>
   categoryError.value ? getApiErrorMessage(categoryError.value, 'Kategori bilgileri yüklenemedi.') : '',
 )
 
-/** Yaprak kategoride "İlgili kategoriler": aynı üst kategorinin diğer çocukları (kök yaprakta diğer ana kategoriler) */
+/** Alt kategorisi ve kendi kutucukları olmayan sayfada "Kategoriler": aynı üst kategorinin diğer çocukları */
 const related = computed<Category[]>(() => {
   const current = category.value
-  if (!current || current.children.length > 0) return []
-  const siblings = current.parentSlug ? catalog.childrenOf(current.parentSlug) : catalog.rootCategories
-  return siblings.filter((entry) => entry.slug !== current.slug)
+  if (!current?.parentSlug || current.children.length > 0 || current.links.length > 0) return []
+  return catalog.childrenOf(current.parentSlug).filter((entry) => entry.slug !== current.slug)
 })
 
 // ---- Liste durumu ----
@@ -175,6 +176,7 @@ useHead(() => {
               :loading="gridLoading"
               :skeleton-count="pageSize"
               :aria-label="`${category.name} ürün listesi`"
+              :promo="category.promo"
             >
               <template #empty>
                 <EmptyState
@@ -208,6 +210,23 @@ useHead(() => {
       </div>
     </div>
 
+    <div v-if="category && category.features.length > 0" class="category-page__features">
+      <div class="category-page__feature-list container-wide">
+        <MediaTextRow
+          v-for="(feature, index) in category.features"
+          :key="feature.title"
+          variant="card"
+          :title="feature.title"
+          :text="feature.text"
+          :image="feature.image"
+          :image-alt="feature.imageAlt"
+          :link-label="feature.linkLabel"
+          :link="feature.link"
+          :media-position="index % 2 === 0 ? 'start' : 'end'"
+        />
+      </div>
+    </div>
+
     <div class="category-page__info">
       <div class="category-page__container container-wide">
         <InfoCardsSection />
@@ -237,12 +256,37 @@ useHead(() => {
   margin-top: var(--space-10);
 }
 
+/* ---- Tanıtım satırları (Profilo): beyaz zemin, kartlar arası 48 / 64 / 80px; <1200 sayfa kabından bir pay daha içeride ---- */
+.category-page__features {
+  padding-block: var(--space-12);
+  background: var(--color-surface);
+}
+
+.category-page .category-page__feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-inline: calc(2 * var(--container-wide-pad));
+}
+
 .category-page__info {
   padding-block: var(--space-12);
   background: var(--color-surface);
 }
 
 @media (min-width: 720px) {
+  .category-page__features {
+    padding-block: var(--space-20);
+  }
+
+  .category-page .category-page__feature-list {
+    gap: var(--space-16);
+  }
+
+  .category-page__info {
+    padding-block: var(--space-16);
+  }
+
   .category-page__band {
     padding-block: var(--space-16);
   }
@@ -269,6 +313,11 @@ useHead(() => {
 
   .category-page .category-page__more {
     margin-top: var(--space-4);
+  }
+
+  .category-page .category-page__feature-list {
+    gap: var(--space-20);
+    padding-inline: var(--container-wide-pad);
   }
 
   /* İçerik sütunu .container-wide'dan gelir (1440'ta x=68–1372; tüm sayfalarla tek kaynak) */
