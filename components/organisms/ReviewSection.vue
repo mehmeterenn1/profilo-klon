@@ -307,6 +307,9 @@ onMounted(async () => {
     <div v-else-if="!reviews.length && !formOpen" class="review-section__empty">
       <h3 class="review-section__empty-title">İlk yorumu yazan siz olun!</h3>
       <p class="review-section__empty-text">
+        <template v-if="product.reviewCount > 0">
+          Bu ürün {{ product.reviewCount }} kişiden puan aldı, henüz yazılı değerlendirmesi yok.
+        </template>
         Ürünü kullandıysanız görüşlerinizi paylaşın; değerlendirmeniz başka kullanıcıların seçim yapmasını kolaylaştırır.
       </p>
       <div ref="emptyActions" class="review-section__empty-actions">
