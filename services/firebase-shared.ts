@@ -64,6 +64,10 @@ export function loadAddressService(): Promise<typeof import('./address.service')
   return import('./address.service')
 }
 
+export function loadRegisteredProductService(): Promise<typeof import('./registered-product.service')> {
+  return import('./registered-product.service')
+}
+
 export function loadCartService(): Promise<typeof import('./cart.service')> {
   return import('./cart.service')
 }
