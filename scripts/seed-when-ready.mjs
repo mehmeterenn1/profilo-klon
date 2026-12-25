@@ -57,7 +57,7 @@ async function waitForEmulators() {
 console.log('[seed] Firebase emülatörleri bekleniyor...')
 if (!(await waitForEmulators())) {
   console.warn(
-    `[seed] Emülatörler ${timeoutSeconds} sn içinde açılmadı. Java 21+ kurulu mu? (README → "Firebase emülatörü").\n` +
+    `[seed] Emülatörler ${timeoutSeconds} sn içinde açılmadı. Java 21+ kurulu mu? (README → "Hızlı başlangıç").\n` +
       '[seed] Site ve API çalışmaya devam ediyor; giriş/sepet senkronu/sipariş gibi Firebase özellikleri kullanılamaz.',
   )
   process.exit(0)
