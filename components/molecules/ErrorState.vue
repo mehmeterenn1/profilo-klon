@@ -5,8 +5,10 @@
  * - Ortalanmış kırmızı ikon dairesi + başlık + mesaj; metin bloğu `role="alert"` ile duyurulur.
  * - "Tekrar dene" düğmesi `retry` yayar; üst bileşen `@retry` dinlemiyorsa düğme çizilmez
  *   (işe yaramayan düğme gösterilmesin diye). `loading`: deneme sürüyor → düğme meşgul görünür ve tıklanamaz.
+ * - Deneme başarılı olunca kutu, odaktaki düğmesiyle birlikte ekrandan kalkar. Odak boşa düşmesin diye kutuyu saran en
+ *   yakın `tabindex="-1"` bölüme geçer (liste bölümü, pencere ya da şablonun `<main>`'i).
  */
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, onBeforeUnmount, onUnmounted, useTemplateRef } from 'vue'
 
 withDefaults(
   defineProps<{
@@ -25,10 +27,23 @@ const emit = defineEmits<{ retry: [] }>()
 
 /** Bildirilen emit'ler attrs'a düşmez; dinleyici varlığı vnode props'undan okunur */
 const hasRetryListener = Boolean(getCurrentInstance()?.vnode.props?.onRetry)
+
+const rootEl = useTemplateRef<HTMLElement>('root')
+/** Odak kutudayken onu saran bölümler, içten dışa: kutuyla birlikte kalkan varsa bir sonrakine geçilir */
+const focusTargets: HTMLElement[] = []
+
+onBeforeUnmount(() => {
+  if (!rootEl.value?.contains(document.activeElement)) return
+  for (let parent = rootEl.value.parentElement; parent; parent = parent.parentElement) {
+    if (parent.getAttribute('tabindex') === '-1') focusTargets.push(parent)
+  }
+})
+
+onUnmounted(() => focusTargets.find((element) => element.isConnected)?.focus({ preventScroll: true }))
 </script>
 
 <template>
-  <section class="error-state">
+  <section ref="root" class="error-state">
     <span class="error-state__icon" aria-hidden="true">
       <BaseIcon name="alert-triangle" :size="34" :stroke-width="1.75" />
     </span>
