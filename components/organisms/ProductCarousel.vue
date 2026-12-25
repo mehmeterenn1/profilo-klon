@@ -21,6 +21,7 @@
  *     toggle-favorite → useFavorites().toggle(product)
  *     toggle-compare  → useCompare().toggle(product) (liste doluysa uyarı; kart onay kutusunu geri alır)
  *     open-award      → ödül kutusu: CE işaretinin büyük görseli (AwardLightbox)
+ *     quick-view      → "Hızlı Bak": ürün önizleme penceresi (ui store `quickView` modalı, QuickViewModal)
  *   `isFavorite` / `isCompared` store'dan okunur; `compareDisabled = compare.isFull && !isCompared`.
  *   `comparable` false → kartlarda "Karşılaştırın" kutusu yok (Profilo "Temizlik ve Bakım Ürünleri" slider'ı).
  * - Hidrasyon güvenliği: favori/karşılaştırma listeleri yerel depodan (localStorage) gelir ve sunucuda boştur. Kalıcılık
@@ -79,6 +80,7 @@ const ADDING_FEEDBACK_MS = 600
 const cart = useCart()
 const favorites = useFavorites()
 const compare = useCompare()
+const ui = useUiStore()
 const hydrated = useHydrated()
 
 const slider = useTemplateRef<InstanceType<typeof SliderTrack>>('slider')
@@ -159,6 +161,10 @@ function onCloseAward(): void {
   awardProduct.value = null
 }
 
+function onQuickView(product: ProductSummary): void {
+  ui.openModal('quickView', { productId: product.id })
+}
+
 onBeforeUnmount(() => {
   addingTimers.forEach((timer) => clearTimeout(timer))
   addingTimers.clear()
@@ -227,6 +233,7 @@ onBeforeUnmount(() => {
           @toggle-favorite="onToggleFavorite"
           @toggle-compare="onToggleCompare"
           @open-award="onOpenAward"
+          @quick-view="onQuickView"
         />
       </template>
     </SliderTrack>

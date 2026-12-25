@@ -10,6 +10,7 @@
  * - Kart olayları store'lara bağlanır: sepete ekle → useCart().add (ürün bazında kısa "ekleniyor" durumu),
  *   favori → useFavorites().toggle, karşılaştır → useCompare().toggle (liste doluyken uyarı; dolu listede
  *   işaretsiz kartların kutusu devre dışı). Ödül kutusu (`open-award`) → CE işaretinin büyük görseli (AwardLightbox).
+ *   "Hızlı Bak" (`quick-view`) → ürün önizleme penceresi (ui store `quickView` modalı, QuickViewModal).
  * - Listede sıkma devri etiketli (çamaşır makinesi) kart varsa tüm kartlara `spec-row` verilir: etiketsiz kartlar da
  *   20px etiket satırını boş ayırır (Profilo karışık listeleri).
  * - `promo` verilirse dördüncü hücreye tanıtım kartı (FeatureCard) girer (Profilo klima listesi: BTU kartı); dörtten az
@@ -76,6 +77,7 @@ defineSlots<{
 const { add: addToCart } = useCart()
 const { isFavorite, toggle: toggleFavorite } = useFavorites()
 const { isCompared, toggle: toggleCompare, isFull: compareIsFull } = useCompare()
+const ui = useUiStore()
 
 const hasProducts = computed(() => props.products.length > 0)
 const showSkeletons = computed(() => props.loading && !hasProducts.value)
@@ -145,6 +147,10 @@ function onCloseAward(): void {
   awardProduct.value = null
 }
 
+function onQuickView(product: ProductSummary): void {
+  ui.openModal('quickView', { productId: product.id })
+}
+
 onBeforeUnmount(() => {
   addingTimers.forEach((timer) => clearTimeout(timer))
   addingTimers.clear()
@@ -190,6 +196,7 @@ onBeforeUnmount(() => {
             @toggle-favorite="onToggleFavorite"
             @toggle-compare="onToggleCompare"
             @open-award="onOpenAward"
+            @quick-view="onQuickView"
           />
         </li>
       </template>
