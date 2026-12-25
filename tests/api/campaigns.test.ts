@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { catalog } from '../../server-api/lib/data'
+import { withCampaignStatus } from '../../server-api/routes/campaigns'
 import type { Campaign, CampaignDetail } from '../../types'
 import { getData, getError, getPage } from './helpers'
 
@@ -14,6 +15,15 @@ const CAMPAIGNS_PAGE = [
   'aralik-beyaz-esya', 'aralik-supurge', 'aralik-kahve-cay', 'secili-2li-5000', 'ankastre-set-5000', 'camasir-kurutma-15000',
   'davlumbaz-hediye', 'tv-kahve-hediye', 'ucretsiz-teslimat-iade',
 ]
+
+// Kampanyalar bitiş gününden sonra kapanır: testler hangi gün çalışırsa çalışsın aynı sonucu versin diye gün sabitlenir
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-25T12:00:00+03:00') })
+})
+
+afterAll(() => {
+  vi.useRealTimers()
+})
 
 describe('GET /api/campaigns', () => {
   it('sayfalı liste; aktif kampanyalar önce', async () => {
@@ -77,6 +87,22 @@ describe('GET /api/campaigns', () => {
     expect(page.meta).toMatchObject({ page: 2, limit: 5, total: 13, totalPages: 3, hasNext: true, hasPrev: true })
   })
 
+  it('bitiş günü geçen kampanya listeden kendiliğinden çıkar', async () => {
+    try {
+      vi.setSystemTime(new Date('2026-12-31T23:59:00+03:00'))
+      const lastDay = await getPage<Campaign>('/api/campaigns', { active: 'true', list: 'home' })
+      expect(lastDay.data.map((campaign) => campaign.slug)).toEqual(HOME_SLIDER)
+
+      vi.setSystemTime(new Date('2027-01-01T00:01:00+03:00'))
+      const newYear = await getPage<Campaign>('/api/campaigns', { active: 'true', list: 'home' })
+      expect(newYear.data.map((campaign) => campaign.slug)).toEqual(HOME_SLIDER.slice(3))
+      const ended = await getData<CampaignDetail>('/api/campaigns/aralik-supurge')
+      expect(ended.isActive).toBe(false)
+    } finally {
+      vi.setSystemTime(new Date('2026-12-25T12:00:00+03:00'))
+    }
+  })
+
   it('geçersiz sort / active / limit / list → 400', async () => {
     expect((await getError('/api/campaigns', 400, { sort: 'popular' })).code).toBe('BAD_REQUEST')
     expect((await getError('/api/campaigns', 400, { active: 'bazen' })).code).toBe('BAD_REQUEST')
@@ -105,5 +131,18 @@ describe('GET /api/campaigns/:slug', () => {
   it('bilinmeyen kampanya → 404', async () => {
     const error = await getError('/api/campaigns/yok-kampanya', 404)
     expect(error).toMatchObject({ status: 404, code: 'NOT_FOUND' })
+  })
+})
+
+describe('withCampaignStatus', () => {
+  const campaign = catalog.campaignBySlug.get('aralik-supurge')
+
+  it('bitiş günü dahil aktiftir, ertesi gün kapanır; elle kapatılan her gün kapalıdır', () => {
+    if (!campaign) throw new Error('aralik-supurge kampanyası yok')
+    expect(withCampaignStatus(campaign, campaign.endDate).isActive).toBe(true)
+    expect(withCampaignStatus(campaign, '2027-01-01').isActive).toBe(false)
+    expect(withCampaignStatus({ ...campaign, isActive: false }, '2026-12-10').isActive).toBe(false)
+    // Katalogdaki kayıt değişmez
+    expect(campaign.isActive).toBe(true)
   })
 })

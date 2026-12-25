@@ -130,6 +130,7 @@ export interface Campaign {
    */
   ctaLabel: string | null
   productIds: string[]
+  /** API yanıtında: kapatılmamış ve bitiş günü (dahil) geçmemiş; veri dosyasında yalnız elle kapatma bayrağı */
   isActive: boolean
   /** Ana sayfa slider'ı ve /campaigns sayfasındaki sıra (`?list=home|campaigns`) */
   listing: CampaignListing

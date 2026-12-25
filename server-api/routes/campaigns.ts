@@ -6,6 +6,8 @@
  * Sıralama: aktif kampanyalar her zaman önce. Varsayılan dosya sırası; `endDate` → bitişi en yakın önce;
  * `newest` → başlangıcı en yeni önce. `list` verilirse yalnız o listedeki kampanyalar (`listing[list]` dolu) döner ve
  * varsayılan sıra o listenin sırasıdır (Profilo ana sayfa slider'ı ile kampanyalar sayfası ayrı düzenlenir).
+ *
+ * `isActive` yanıtta hesaplanır: veri dosyasında kapatılmamış ve bitiş günü (Türkiye saati, dahil) geçmemiş kampanya aktiftir.
  */
 import express from 'express'
 import type { Router } from 'express'
@@ -13,9 +15,15 @@ import type { Campaign, CampaignDetail, CampaignListKey, Product } from '../../t
 import { CAMPAIGN_LISTS, catalog } from '../lib/data'
 import { cacheCatalog, methodNotAllowed, notFound, parseBoolean, parseEnum, parsePositiveInt, readQuery, sendData, sendPaginated } from '../lib/http'
 import { paginate, toSummary } from '../lib/query'
+import { istanbulIsoDate } from '../lib/service-requests'
 
 const CAMPAIGN_SORTS = ['endDate', 'newest'] as const
 type CampaignSort = (typeof CAMPAIGN_SORTS)[number]
+
+/** Bitiş günü geçen kampanya kendiliğinden kapanır; `today` = Türkiye takvim günü (YYYY-MM-DD, testler sabit gün verir) */
+export function withCampaignStatus(campaign: Campaign, today: string): Campaign {
+  return { ...campaign, isActive: campaign.isActive && campaign.endDate >= today }
+}
 
 export function sortCampaigns(
   campaigns: readonly Campaign[],
@@ -55,11 +63,14 @@ export function campaignsRouter(): Router {
       const sort = parseEnum(query.sort, 'sort', CAMPAIGN_SORTS)
       const page = parsePositiveInt(query.page, 'page', { fallback: 1 })
       const limit = parsePositiveInt(query.limit, 'limit', { fallback: 12, max: 48 })
-      const filtered = catalog.campaigns.filter(
-        (campaign) =>
-          (active === undefined || campaign.isActive === active) &&
-          (list === undefined || campaign.listing[list] !== null),
-      )
+      const today = istanbulIsoDate(new Date())
+      const filtered = catalog.campaigns
+        .map((campaign) => withCampaignStatus(campaign, today))
+        .filter(
+          (campaign) =>
+            (active === undefined || campaign.isActive === active) &&
+            (list === undefined || campaign.listing[list] !== null),
+        )
       const { items, meta } = paginate(sortCampaigns(filtered, sort, list), page, limit)
       sendPaginated(res, items, meta)
     })
@@ -74,7 +85,7 @@ export function campaignsRouter(): Router {
         .map((id) => catalog.productById.get(id))
         .filter((product): product is Product => product !== undefined)
         .map(toSummary)
-      const detail: CampaignDetail = { ...campaign, products }
+      const detail: CampaignDetail = { ...withCampaignStatus(campaign, istanbulIsoDate(new Date())), products }
       sendData(res, detail)
     })
     .all(methodNotAllowed('GET'))
