@@ -13,9 +13,9 @@
  *   kaplamaz (Profilo'daki gibi). Profilo düğmesi metnin hemen altında tam genişlikte blok: 43px · 44px · ≥1200 48px,
  *   12/16 · 14/20 · 16/24 ince alt çizgili turuncu metin + 14 · 16 · 20px chevron.
  * - "Kategoriler" kutucukları (Profilo: 8px köşeli beyaz kart, üstte kenara dayalı 16:9 görsel, altta ortalı ad; ürün
- *   sayısı/chevron yok): alt kategoriler (`tileImage ?? image`, sığdırılmış); alt kategori yoksa sayfanın kendi
- *   bağlantıları (`category.links`: satın alma rehberi, SSS, hazır filtre, komşu kategori; fotoğraf alanı doldurur), o da
- *   yoksa `related` (kardeş kategoriler). Hiçbiri yoksa bölüm çizilmez. Her genişlikte yatay kaydırıcı
+ *   sayısı/chevron yok): önce sayfanın kendi bağlantıları (`category.links`: "… Hakkında Bilgi", satın alma rehberi, SSS,
+ *   hazır filtre, komşu kategori; fotoğraf alanı doldurur), ardından alt kategoriler (`tileImage ?? image`, sığdırılmış);
+ *   ikisi de yoksa `related` (kardeş kategoriler). Hiçbiri yoksa bölüm çizilmez. Her genişlikte yatay kaydırıcı
  *   (SliderTrack, Profilo Swiper ayarı: 2.2 / 4.2 / 5 kutucuk `sizing="swiper"`, aralık 16 / 24px (bağlantı
  *   kutucuklarında tablette 16px) → yuva 375'te 147.17px, alt kategorili sayfada 768'de 149.33px, 1024'te 210.28px, 1440'ta 241.6px; ok adımı
  *   `step="page"` — tablette / masaüstünde bir tıklama bir sayfa (kutucuk sayısı azsa doğrudan sona)) + altta Profilo
@@ -114,9 +114,8 @@ function categoryTile(category: Category): HeaderTile {
 
 const tiles = computed<HeaderTile[]>(() => {
   const { children, links } = props.category
-  if (children.length > 0) return children.map(categoryTile)
-  if (links.length > 0) return links.map((link): HeaderTile => ({ ...link, fit: 'cover' }))
-  return props.related.map(categoryTile)
+  const own: HeaderTile[] = [...links.map((link): HeaderTile => ({ ...link, fit: 'cover' })), ...children.map(categoryTile)]
+  return own.length > 0 ? own : props.related.map(categoryTile)
 })
 
 const totalText = computed(() => {
