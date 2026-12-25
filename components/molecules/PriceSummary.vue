@@ -42,7 +42,7 @@ function negative(amount: number): string {
     <dl class="price-summary__rows">
       <div class="price-summary__row">
         <dt>Ürünler toplamı ({{ totals.itemCount }} ürün)</dt>
-        <dd>{{ formatPrice(grossSubtotal) }}</dd>
+        <dd><BasePrice :amount="grossSubtotal" /></dd>
       </div>
       <div v-if="productDiscount > 0" class="price-summary__row price-summary__row--saving">
         <dt>Ürün indirimi</dt>
@@ -61,11 +61,14 @@ function negative(amount: number): string {
       </div>
       <div class="price-summary__row" :class="{ 'price-summary__row--saving': freeShipping }">
         <dt>Kargo</dt>
-        <dd>{{ freeShipping ? 'Ücretsiz' : formatPrice(totals.shipping) }}</dd>
+        <dd>
+          <template v-if="freeShipping">Ücretsiz</template>
+          <BasePrice v-else :amount="totals.shipping" />
+        </dd>
       </div>
       <div class="price-summary__row price-summary__row--total">
         <dt>Toplam <span class="price-summary__vat">(KDV dahil)</span></dt>
-        <dd>{{ formatPrice(totals.total) }}</dd>
+        <dd><BasePrice :amount="totals.total" /></dd>
       </div>
     </dl>
 
