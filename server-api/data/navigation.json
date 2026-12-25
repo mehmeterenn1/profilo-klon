@@ -130,95 +130,140 @@
     "children": [
       {
         "label": "Bize Ulaşın",
-        "to": "/contact",
-        "icon": "mail"
+        "to": "/contact"
       },
       {
         "label": "Yetkili Servis Hizmetlerimiz",
-        "to": "/services",
-        "icon": "wrench"
+        "to": "/services"
       },
       {
-        "label": "Sık Sorulan Sorular",
-        "to": "/faq",
-        "icon": "help-circle"
+        "label": "Teknik Destek",
+        "to": "/spotlight/teknik-destek",
+        "children": [
+          {
+            "label": "Buzdolabında Oluşabilecek Sorunlar",
+            "to": "/spotlight/buzdolabi-sorunlari"
+          },
+          {
+            "label": "Çamaşır Makinesinde Oluşabilecek Sorunlar",
+            "to": "/spotlight/camasir-makinesi-sorunlari"
+          },
+          {
+            "label": "Bulaşık Makinesinde Oluşabilecek Sorunlar",
+            "to": "/spotlight/bulasik-makinesi-sorunlari"
+          },
+          {
+            "label": "Fırında Oluşabilecek Sorunlar",
+            "to": "/spotlight/firin-sorunlari"
+          }
+        ]
       },
       {
-        "label": "Temizlik ve Bakım Ürünleri",
-        "to": "/category/temizlik-bakim",
-        "icon": "droplet"
+        "label": "Kullanım Kılavuzları",
+        "to": "/manuals"
       },
       {
-        "label": "Onarım Takibi",
-        "to": "/repair",
-        "icon": "clock"
+        "label": "Ek Garanti",
+        "to": "/spotlight/ek-garanti"
       },
       {
-        "label": "Garanti Koşulları",
-        "to": "/warranty",
-        "icon": "shield"
+        "label": "Bakım Sözleşmesi",
+        "to": "/spotlight/bakim-sozlesmesi"
       },
       {
-        "label": "Kargo ve Teslimat",
-        "to": "/shipping",
-        "icon": "truck"
+        "label": "Servis Plus Hizmeti",
+        "to": "/spotlight/servis-plus"
       },
       {
-        "label": "İade ve Değişim",
-        "to": "/returns",
-        "icon": "refresh"
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/faq"
       },
       {
-        "label": "Ödeme Seçenekleri",
-        "to": "/payment-options",
-        "icon": "credit-card"
+        "label": "Temizlik ve Bakım",
+        "to": "/category/temizlik-bakim"
       },
       {
-        "label": "Yetkili Satıcılar",
-        "to": "/stores",
-        "icon": "store"
+        "label": "Ürün Etiketi Sorgulama",
+        "to": "/product-label"
       },
       {
-        "label": "Satış Sonrası Hizmet Koşulları",
-        "to": "/after-sales-terms",
-        "icon": "file-text"
+        "label": "Online Servis Kaydı",
+        "to": "/services#servis-talebi"
+      },
+      {
+        "label": "Yetkili Servis Başvuru Formu",
+        "to": "/applications/service-center"
+      },
+      {
+        "label": "Yetkili Satıcı Başvuru Formu",
+        "to": "/applications/dealer"
+      },
+      {
+        "label": "Güvenlik Uyarısı",
+        "to": "/spotlight/guvenlik-bildirimleri"
+      },
+      {
+        "label": "Yedek Parçalar",
+        "to": "/spotlight/yedek-parcalar"
+      },
+      {
+        "label": "Online Montaj Randevusu",
+        "to": "/services?type=installation#servis-talebi"
       }
     ]
   },
   {
     "label": "Profilo Dünyası",
-    "to": "/about",
+    "to": "/spotlight/profilo-dunyasi",
     "icon": "award",
     "children": [
       {
         "label": "Kurumsal",
-        "to": "/about",
-        "icon": "info"
+        "children": [
+          {
+            "label": "Tarihçemiz",
+            "to": "/about"
+          },
+          {
+            "label": "Neden Profilo?",
+            "to": "/spotlight/neden-profilo"
+          },
+          {
+            "label": "Basın Bültenleri",
+            "to": "/press"
+          },
+          {
+            "label": "İnsan Kaynakları",
+            "to": "/spotlight/insan-kaynaklari"
+          },
+          {
+            "label": "Ödüller",
+            "to": "/spotlight/oduller"
+          }
+        ]
       },
       {
-        "label": "Müşteri Memnuniyeti Politikası",
-        "to": "/customer-satisfaction",
-        "icon": "thumbs-up"
+        "label": "Medya İlişkileri",
+        "children": [
+          {
+            "label": "Reklamlar",
+            "to": "/spotlight/reklamlar"
+          }
+        ]
       },
       {
-        "label": "Ürün Güvenlik Açığı Bildirimi",
-        "to": "/product-security",
-        "icon": "shield"
+        "label": "SingleKey ID Sıkça Sorulan Sorular",
+        "to": "/spotlight/singlekey-id-sss"
       },
       {
-        "label": "Gizlilik ve KVKK",
-        "to": "/privacy",
-        "icon": "lock"
-      },
-      {
-        "label": "Kullanım Koşulları",
-        "to": "/terms",
-        "icon": "file-text"
+        "label": "Katalog ve Broşürler",
+        "to": "/spotlight/katalog-ve-brosurler"
       }
     ]
   },
   {
     "label": "Öne Çıkanlar",
+    "to": "/spotlight/one-cikanlar",
     "icon": "star",
     "children": [
       {
@@ -226,40 +271,168 @@
         "to": "/campaigns/kadin-isi-girisim"
       },
       {
+        "label": "Atık Elektrikli ve Elektronik Eşyalar",
+        "to": "/spotlight/atik-elektrikli-esyalar"
+      },
+      {
+        "label": "Buzdolapları",
+        "to": "/spotlight/buzdolaplari",
+        "children": [
+          {
+            "label": "Profilo XXL Buzdolapları",
+            "to": "/spotlight/xxl-buzdolaplari"
+          }
+        ]
+      },
+      {
+        "label": "Çamaşır Makineleri",
+        "to": "/spotlight/camasir-makineleri",
+        "children": [
+          {
+            "label": "E-Doz",
+            "to": "/spotlight/e-doz"
+          },
+          {
+            "label": "Suda Bekletme",
+            "to": "/spotlight/suda-bekletme"
+          },
+          {
+            "label": "20’den Fazla Program",
+            "to": "/spotlight/yirmiden-fazla-program"
+          }
+        ]
+      },
+      {
+        "label": "Kurutma Makineleri",
+        "to": "/spotlight/kurutma-makineleri",
+        "children": [
+          {
+            "label": "Doğru Bilinen Yanlışlar",
+            "to": "/spotlight/kurutma-dogru-bilinen-yanlislar"
+          },
+          {
+            "label": "Kurutma Makinesi için 8 Sebep",
+            "to": "/spotlight/kurutma-makinesi-icin-8-sebep"
+          }
+        ]
+      },
+      {
+        "label": "Derin Dondurucular",
+        "to": "/spotlight/derin-dondurucular"
+      },
+      {
+        "label": "Bulaşık Makineleri",
+        "to": "/spotlight/bulasik-makineleri",
+        "children": [
+          {
+            "label": "Home Connect Özelliği",
+            "to": "/spotlight/bulasik-home-connect"
+          },
+          {
+            "label": "Su Tasarrufu",
+            "to": "/spotlight/bulasik-su-tasarrufu"
+          }
+        ]
+      },
+      {
+        "label": "Pişirme Ürünleri",
+        "to": "/spotlight/pisirme-urunleri",
+        "children": [
+          {
+            "label": "Yeni Ankastre Fırınlar",
+            "to": "/spotlight/yeni-ankastre-firinlar"
+          }
+        ]
+      },
+      {
+        "label": "Ankastre Setler",
+        "to": "/spotlight/ankastre-setler",
+        "children": [
+          {
+            "label": "Ankastre Set Modelleri",
+            "to": "/spotlight/ankastre-set-modelleri"
+          }
+        ]
+      },
+      {
         "label": "Home Connect Teknolojisi",
         "to": "/brand/home-connect"
       },
       {
-        "label": "XXL Seri",
-        "to": "/brand/xxl-seri"
+        "label": "Türk Kahve Makineleri",
+        "to": "/spotlight/turk-kahve-makineleri"
       },
       {
-        "label": "Yıkama & Kurutma Serisi",
-        "to": "/brand/yikama-kurutma"
+        "label": "Çay Makineleri",
+        "to": "/spotlight/cay-makineleri"
       },
       {
-        "label": "Bulaşık Serisi",
-        "to": "/brand/bulasik-serisi"
+        "label": "Tost Makineleri",
+        "to": "/spotlight/tost-makineleri"
       },
       {
-        "label": "Ankastre Serisi",
-        "to": "/brand/ankastre-serisi"
+        "label": "Su Sebilleri ve Su Arıtma",
+        "to": "/spotlight/su-sebilleri-ve-aritma"
       },
       {
-        "label": "Pişirme Serisi",
-        "to": "/brand/pisirme-serisi"
+        "label": "Klimalar",
+        "to": "/spotlight/klimalar",
+        "children": [
+          {
+            "label": "BTU Hesaplama Asistanı",
+            "to": "/btu-calculator"
+          }
+        ]
       },
       {
-        "label": "Keyif Serisi",
-        "to": "/brand/keyif-serisi"
+        "label": "Televizyonlar",
+        "to": "/spotlight/televizyonlar"
       },
       {
-        "label": "Temiz Ev Serisi",
-        "to": "/brand/temiz-ev-serisi"
+        "label": "Hayatınızı Kolaylaştıran İpuçları",
+        "to": "/spotlight/ipuclari",
+        "children": [
+          {
+            "label": "Ankastre ve Solo Farkı",
+            "to": "/buying-guides/ankastre-ve-solo-farki"
+          },
+          {
+            "label": "Yeni Enerji Etiketi",
+            "to": "/spotlight/enerji-etiketi"
+          },
+          {
+            "label": "Ürünlerin Doğru Kullanımı",
+            "to": "/spotlight/dogru-kullanim"
+          }
+        ]
       },
       {
-        "label": "İklimlendirme Serisi",
-        "to": "/brand/iklimlendirme"
+        "label": "Merak Edilenler",
+        "to": "/spotlight/merak-edilenler",
+        "children": [
+          {
+            "label": "Fiyat Listeleri",
+            "to": "/spotlight/fiyat-listeleri"
+          },
+          {
+            "label": "10 Yıl Garanti",
+            "to": "/spotlight/on-yil-garanti"
+          }
+        ]
+      },
+      {
+        "label": "Yetkili Servis Avantajları",
+        "to": "/spotlight/yetkili-servis-avantajlari",
+        "children": [
+          {
+            "label": "Flex Abonelik",
+            "to": "/spotlight/flex-abonelik"
+          },
+          {
+            "label": "Bakım Sözleşmesi",
+            "to": "/spotlight/bakim-sozlesmesi"
+          }
+        ]
       }
     ]
   },
