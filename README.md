@@ -1,8 +1,10 @@
 # Profilo Klon — Web Programlama Dönem Projesi
 
-> **Yalnızca eğitim amaçlıdır.** Bu proje [profilo.com/tr/tr](https://www.profilo.com/tr/tr) sitesinin bir ders ödevi kapsamında
-> hazırlanmış ön yüz klonudur; yayımlanmaz, ticari olarak kullanılmaz. "Profilo" markası ve görseller hak sahiplerine (BSH) aittir;
-> görseller ders yürütücüsünün izniyle kullanılmıştır. Ödeme, kargo ve stok **simülasyondur** — gerçek tahsilat yapılmaz.
+> **Yalnızca eğitim amaçlıdır; Profilo'nun resmî deposu ya da sitesi değildir** ve Profilo ya da BSH ile bir bağlantısı yoktur. Bu proje
+> [profilo.com/tr/tr](https://www.profilo.com/tr/tr) sitesinin bir ders ödevi kapsamında hazırlanmış ön yüz klonudur. Depoda kaynak kod,
+> örnek veri ve görseller vardır; çalışan bir kopyası internette yayımlanmaz, ticari olarak kullanılmaz. "Profilo" markası, logosu ve görseller hak
+> sahiplerine (BSH) aittir; görseller ders yürütücüsünün izniyle yalnız bu ders için kullanılmıştır, bu depo onlar için bir lisans ya da
+> kullanım izni vermez. Ödeme, kargo ve stok **simülasyondur** — gerçek tahsilat yapılmaz.
 
 Nuxt 3 · Vue 3 (Composition API) · TypeScript (strict) · Pinia · Express (yerel JSON API) · Firebase Auth + Firestore · Atomic Design
 
@@ -45,26 +47,32 @@ doğal olarak barındırdığı için seçildi:
 
 ## 2. Hızlı başlangıç
 
-Gereksinimler: **Node.js ≥ 20.19** (Node 24 ile test edildi), npm. Firebase emülatörü için ek olarak **Java 21+** (yoksa site ve API
-yine çalışır; yalnız giriş/sipariş gibi Firebase özellikleri devre dışı kalır).
+Gereksinimler: **Node.js ≥ 24.15** (24.20 ile test edildi; Firebase paketleri daha eski sürümleri desteklemiyor), npm. Firebase emülatörü
+için ek olarak **Java 21+** (yoksa site ve API yine çalışır; yalnız giriş/sipariş gibi Firebase özellikleri devre dışı kalır). Kurulum
+Windows'ta denendi; betikler işletim sisteminden bağımsız yazıldı, ama Linux ve macOS'ta denenmedi.
 
 ```bash
-git clone <depo-adresi> profilowebsite && cd profilowebsite    # depo bağlantısı: §17
-npm install          # bağımlılıklar + .env (yoksa .env.example'dan otomatik kopyalanır) + nuxt prepare
-npm run dev:full     # API (3001) + site (3000) + Firebase emülatörleri + örnek veri yükleme
+git clone <depo-adresi> profilowebsite
+cd profilowebsite
+npm install
+npm run dev:full
 ```
+
+Depo adresi §17'de. `npm install` bağımlılıkları kurar, `.env` yoksa `.env.example`'dan kopyalar ve `nuxt prepare` çalıştırır;
+`npm run dev:full` API'yi (3001), siteyi (3000), Firebase emülatörlerini ve örnek veri yüklemesini birlikte başlatır. PowerShell, `npm` için
+betik çalıştırmanın devre dışı olduğunu yazarsa aynı komutları Komut İstemi'nde (cmd) çalıştırın.
 
 > İlk `npm run dev:full` (ya da `npm run emulators`) çalıştırmasında `npx`, Firebase CLI'yi (`firebase-tools@15.40.0`; proje bağımlılığı
 > değildir) ve Firestore emülatörünü bir kez indirir; bu adım internet bağlantısı ister.
 >
-> npm 11.19, `npm install` sonunda üç bağımlılığın (esbuild, @firebase/util, protobufjs) kurulum betiğinin onay beklediğini yazar
+> npm 11.19, `npm install` sonunda üç bağımlılığın (esbuild, @firebase/util, protobufjs; macOS'ta ayrıca fsevents) kurulum betiğinin onay beklediğini yazar
 > (`install-scripts` uyarısı). Bu projede gerekmezler: kurulum, testler ve derleme onlar çalışmadan geçer (temiz klonda doğrulandı, §13).
 > Aynı çıktıdaki `npm audit` uyarıları için bkz. §15.
 
 | Adres | Ne |
 |---|---|
 | http://localhost:3000 | Site |
-| http://localhost:3001/api | Express katalog API'si (ör. `/api/products?category=camasir-makinesi&sort=price-asc`) |
+| http://localhost:3001/api/health | Express katalog API'si (kök adresi `/api`; ör. `/api/products?category=camasir-makinesi&sort=price-asc`) |
 | http://127.0.0.1:4000 | Firebase emülatör arayüzü (kullanıcılar, Firestore belgeleri) |
 
 **Test kullanıcısı:** `dev:full` emülatörler açılınca örnek veriyi otomatik yükler: test kullanıcısı (e-posta ve şifre `.env` içindeki
@@ -474,7 +482,7 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 | Birim testleri (Vitest) | ✔ 37 dosya / 487 test (birim + API + Firestore kuralları) |
 | Lighthouse performans ≥ 80 | ◐ kısmen — masaüstü 96–99 (7/7 sayfa); mobil (Lighthouse varsayılanı, 3 koşunun medyanı) 62–80, 7 sayfanın 1'inde ≥ 80; mobil puan makinenin yüküne göre oynuyor (gerekçe: §13, §15) |
 | Erişilebilirlik iyileştirmeleri | ✔ odak tuzağı, klavye ile gezinme, `aria-*` etiketleri, içeriğe geç bağlantısı, Lighthouse erişilebilirlik 96–97 (ölçülen 7 sayfa, mobil ve masaüstü; düşen tek denetim turuncu etiketlerin karşıtlığı, §15) |
-| Canlı yayın (deploy) | ✘ bilinçli olarak yapılmadı — proje "yayımlanmaz" kuralına ve marka/görsel kullanım iznine (yalnız ders kapsamında) uyulur |
+| Canlı yayın (deploy) | ✘ bilinçli olarak yapılmadı — çalışan bir kopyası internete konmadı ("yayımlanmaz" kuralı); marka ve görsellerin izni yalnız ders kapsamındadır |
 | Çoklu dil (i18n) | ✘ yok (arayüz yalnız Türkçe) |
 | Karanlık tema | ✘ yok (hedef sitede de yok; renkler `main.css` token'larında toplandığı için eklenebilir) |
 
@@ -524,7 +532,7 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 - **Bağımlılık güvenlik uyarıları:** `npm audit` 23.12.2026 itibarıyla 23 uyarı bildiriyor (17 orta, 6 yüksek). Çoğu yalnız Nuxt 4'te
   giderilmiştir (yığın kuralı gereği Nuxt 3.21'de kalındı); geri kalanlar için `npm audit fix` Nitro'yu 2.14.0'dan 2.13.5'e, unhead'i
   2.1.19'dan 2.1.17'ye düşürmeyi öneriyor. Doğrulanmış sürümler teslimden önce değiştirilmedi. Proje yalnız yerelde çalışan bir ders
-  projesidir, yayımlanmaz; gerçek bir dağıtımda Nuxt 4'e geçiş ve `npm audit` temizliği gerekir.
+  projesidir, canlı yayını yoktur; gerçek bir dağıtımda Nuxt 4'e geçiş ve `npm audit` temizliği gerekir.
 - **Diğer küçük eksikler:** Firebase SDK parçası için Vite'ın "500 kB'tan büyük parça" uyarısı (parça tembel yüklenir; uyarı bilinçli olarak
   bastırılmadı); sayfa düzeyindeki hata sayfaları (ör. `/product/YOK`) sıkıştırma hatasının düzeltmesi gereği sıkıştırmasız gönderilir
   (~190 KB, §13); `/after-sales-terms` 768 px genişlikte CLS 0,067 (yazı tipi değişimi; 0,1 eşiğinin altında); altı sayfanın üst görseli
@@ -566,17 +574,18 @@ Proje, gereksinim belgesinin izin verdiği şekilde yapay zekâ (Claude Code) de
 
 - [`AGENTS.md`](AGENTS.md) — ajanların uyduğu kurallar (teknoloji kısıtları, Atomic Design, TypeScript, yasaklar, çalışma biçimi).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — kod yazılmadan önce hazırlanan mimari sözleşme.
-- [`AI-LOG.md`](AI-LOG.md) — istemler, çıktıların nasıl doğrulandığı ve elle yapılan düzeltmeler.
-- Ajanlara hiçbir gerçek API anahtarı veya kişisel veri verilmedi. Geliştirme ve testler yerel emülatörle yapıldı; 24.12.2026'da bağlanan
-  gerçek Firebase projesinin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı (AI-LOG #25).
+- [`AI-LOG.md`](AI-LOG.md) — istemler, çıktıların nasıl doğrulandığı ve yapılan düzeltmeler.
+- Ajanlara hiçbir gerçek API anahtarı ya da şifre verilmedi. Geliştirme ve otomatik testler yerel emülatörle yapıldı;
+  24.12.2026'da bağlanan gerçek Firebase projesinde yalnız örnek veri ve bir deneme siparişi oluşturuldu, anahtarları ve test şifresini
+  öğrenci `.env` dosyasına kendisi yazdı (AI-LOG #25).
 
 ## 17. Teslim bilgileri
 
-Aşağıdaki alanlar teslimden önce öğrenci tarafından doldurulur.
+Boş alanlar teslimden önce öğrenci tarafından doldurulur.
 
 | Teslim kalemi | Durum |
 |---|---|
 | Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 197 commit). GitHub/GitLab'da **özel** (private) boş bir depo açıp hocaya erişim verin: proje yayımlanmaz ve görsellerin meta verisinde üçüncü kişi bilgileri var (AI-LOG #21). Push'tan önce: commit'lerdeki yazar adı ve e-postası her commit'le birlikte gönderilir; e-postanın görünmesi istenmiyorsa önce barındırma servisinin noreply adresine geçilip henüz gönderilmemiş geçmiş yeniden yazılmalıdır. Ardından `git remote add origin <adres>` ve `git push -u origin main` |
 | Demo videosu (3–5 dk) | _bağlantı eklenecek_ — anlatım planı: [`SUNUM-REHBERI.md`](SUNUM-REHBERI.md) |
-| Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yazılıp PDF'e aktarılacak. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
+| Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yalnız teslim edilen PDF'e yazılır, depoya eklenmez. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
 | Hedef site onayı | _onay tarihi ve kanalı eklenecek_ (görsellerin kullanım izni: AI-LOG #1) |

@@ -7,7 +7,7 @@ Ajan, kod yazmadan önce bu iki dosyayı okur; sözleşmeye aykırı bir değiş
 ## 1. Proje
 
 - **Hedef site:** https://www.profilo.com/tr/tr — Profilo (BSH) beyaz eşya / ankastre / küçük ev aletleri e-ticaret sitesi.
-- **Amaç:** Web Programlama dönem projesi; yalnızca **eğitim amaçlı**, yayımlanmayan ve ticari kullanılmayan bir ön yüz klonu.
+- **Amaç:** Web Programlama dönem projesi; yalnızca **eğitim amaçlı**, canlı yayını olmayan ve ticari kullanılmayan bir ön yüz klonu.
 - **Arayüz dili:** Türkçe. **Kod/rota/dosya adları:** İngilizce.
 
 ## 2. Teknoloji yığını (değiştirilemez)
@@ -51,7 +51,8 @@ Bağımlılık yönü yalnızca yukarı: atom → molekül → organizma → lay
 
 - Gerçek API anahtarı, Firebase gizli bilgisi veya kişisel veri repoya / koda / ajan bağlamına konmaz. Yapılandırma `.env` → `runtimeConfig`.
   Yalnızca `.env.example` (demo/emülatör değerleri) commit edilir.
-- Hedef sitenin gerçek API'lerine otomatik istek atılmaz (scraping yok). Katalog verisi yerel JSON'dadır.
+- Hedef sitenin gerçek API'lerine otomatik istek atılmaz; ajanlar öğrencinin onayı olmadan siteden yeni veri ya da görsel almaz. Katalog
+  verisi yerel JSON'dadır (olgusal ürün bilgileri proje başında herkese açık sayfalardan bir kez çıkarıldı, README §15).
 - Gerçek ödeme, kargo veya stok entegrasyonu yapılmaz — simülasyondur. Kart numarası saklanmaz (yalnız son 4 hane + marka).
 - Profilo pazarlama metinleri birebir kopyalanmaz; açıklamalar yeniden yazılır. (Görseller ders yürütücüsünün izniyle kullanılmıştır.)
 - `fetch` ile ham istek, `document`/`window` erişimi SSR sırasında, şablonda `Math.random()`/`Date.now()` (hidrasyon uyumsuzluğu) yok.
