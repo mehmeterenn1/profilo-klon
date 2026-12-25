@@ -7,7 +7,7 @@
  * - Emülatörler belirtilen sürede açılmazsa (ör. makinede Java yoksa) açıklayıcı bir uyarı yazıp 0 koduyla çıkar;
  *   API ve site çalışmaya devam eder (yalnız giriş/sipariş gibi Firebase özellikleri kullanılamaz).
  *
- * Kullanım: node scripts/seed-when-ready.mjs [bekleme-saniyesi, varsayılan 300]
+ * Kullanım: node scripts/seed-when-ready.mjs [bekleme-saniyesi, varsayılan 900]
  */
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const envFile = path.join(root, '.env')
 const tsxCli = path.join(root, 'node_modules', 'tsx', 'dist', 'cli.mjs')
-const timeoutSeconds = Number(process.argv[2] ?? 300)
+const timeoutSeconds = Number(process.argv[2] ?? 900)
 
 if (existsSync(envFile)) process.loadEnvFile(envFile)
 
@@ -58,7 +58,8 @@ console.log('[seed] Firebase emülatörleri bekleniyor...')
 if (!(await waitForEmulators())) {
   console.warn(
     `[seed] Emülatörler ${timeoutSeconds} sn içinde açılmadı. Java 21+ kurulu mu? (README → "Hızlı başlangıç").\n` +
-      '[seed] Site ve API çalışmaya devam ediyor; giriş/sepet senkronu/sipariş gibi Firebase özellikleri kullanılamaz.',
+      '[seed] Site ve API çalışmaya devam ediyor; giriş/sepet senkronu/sipariş gibi Firebase özellikleri kullanılamaz.\n' +
+      '[seed] Emülatörler sonradan açılırsa örnek veri için ayrı bir terminalde: npm run seed:firebase',
   )
   process.exit(0)
 }
