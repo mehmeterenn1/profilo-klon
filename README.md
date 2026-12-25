@@ -87,8 +87,8 @@ ay, CVV herhangi 3 hane. Kupon kodları: `PROFILO10`, `HOSGELDIN500`, `KAHVE15`.
 | `npm run api` / `npm run dev` | Yalnız API (tsx watch) / yalnız Nuxt geliştirme sunucusu |
 | `npm run emulators` | Firebase Auth (9099) + Firestore (8080) emülatörleri, arayüz 4000 — `firebase-tools@15.40.0` sabit sürüm |
 | `npm run seed:firebase` | Örnek veriyi (yeniden) yükler — idempotent |
-| `npm run build` | Üretim derlemesi (API'yi geçici başlatır; SSG sayfaları build sırasında API'den beslenir; 44 rota prerender edilir — §8) |
-| `npm run generate` | Tüm siteyi bağlantıları izleyerek statik üretir (`.output/public`, 398 rota) |
+| `npm run build` | Üretim derlemesi (API'yi geçici başlatır; SSG sayfaları build sırasında API'den beslenir; 62 rota prerender edilir — §8) |
+| `npm run generate` | Tüm siteyi bağlantıları izleyerek statik üretir (`.output/public`, 416 rota) |
 | `npm run preview` | Üretim derlemesini API ile birlikte çalıştırır |
 | `npm run typecheck` | `nuxt typecheck` (vue-tsc) + API için `tsc` |
 | `npm run check:any` | Kaynak kodda açık `any` kullanımı olmadığını denetler |
@@ -174,13 +174,14 @@ site çalışmaya devam eder, üyelik formları anlaşılır bir Türkçe uyarı
 | Katman | Klasör | Kural | Sayı |
 |---|---|---|---|
 | Atom | `components/atoms` | Başka bileşenimize, store'a, API'ye bağımlı değil (ikonları bile `utils/icons.ts` verisiyle kendi `<svg>`'siyle çizer) | 25 |
-| Molekül | `components/molecules` | Yalnız atomlar + props/emits; store veya veri composable'ı yok | 52 |
-| Organizma | `components/organisms` | Store ve composable kullanabilir; bağımsız UI bölümü | 54 |
+| Molekül | `components/molecules` | Yalnız atomlar + props/emits; store veya veri composable'ı yok | 53 |
+| Organizma | `components/organisms` | Store ve composable kullanabilir; bağımsız UI bölümü | 52 |
 | Template | `layouts/` | Yalnız yerleşim + `<slot />`; veri çekmez | 5 |
 | Page | `pages/` | Veriyi `useAsyncData` + `useApi()` ile çeker, organizmaları birleştirir, `useSeo()` çağırır | 46 |
 
 Bağımlılık yalnız yukarı doğrudur (atom → molekül → organizma → layout/page). Tüm bileşenler `pathPrefix: false` ile kısa ve benzersiz
-adlarla kayıtlıdır. Hangi bileşenin nerede kullanıldığı: [`docs/USAGE-MAP.md`](docs/USAGE-MAP.md).
+adlarla kayıtlıdır. Hangi bileşenin nerede kullanıldığı: [`docs/USAGE-MAP.md`](docs/USAGE-MAP.md) (`npm run docs:usage` ile koddan
+üretilir; güncel çıktı 46 sayfa, 130 bileşen, 7 store).
 
 ## 8. Render stratejisi (SSR / SSG / CSR)
 
@@ -189,7 +190,7 @@ adlarla kayıtlıdır. Hangi bileşenin nerede kullanıldığı: [`docs/USAGE-MA
 | Mod | Rotalar | Gerekçe |
 |---|---|---|
 | **SSR** | `/`, `/category/:slug`, `/product/:id`, `/products`, `/search`, `/brand/:slug`, `/campaigns`, `/campaigns/:slug`, `/stores` | Arama motorlarının indekslemesi gereken, sık değişen katalog içeriği (fiyat, stok, kampanya). İlk boyamada tam HTML + meta etiketleri (OG, canonical, ürün için JSON-LD); filtre/sıralama URL'de olduğu için her kombinasyon paylaşılabilir ve sunucuda render edilir. |
-| **SSG** | 17 sayfa: `/about`, `/faq`, `/contact`, `/privacy`, `/returns`, `/terms`, `/shipping`, `/payment-options`, `/warranty`, `/customer-service`, `/services`, `/repair`, `/member-benefits`, `/after-sales-terms`, `/customer-satisfaction`, `/product-security`, `/buying-guides` + `/buying-guides/:slug` (4 rehber detayı) | İçeriği nadiren değişen kurumsal/yardım sayfaları ve satın alma rehberleri. Build sırasında bir kez üretilir (SSS, kargo yöntemleri ve rehberler build anında API'den okunur; rehber detaylarının adresleri `nuxt.config.ts` → `guideRoutes()` ile `server-api/data/guides.json`'dan alınır) → CDN'den en hızlı yanıt, sunucu yükü yok. İletişim ve servis talebi formları ile onarım sorgusu istemcide çalışır. |
+| **SSG** | 17 sayfa: `/about`, `/faq`, `/contact`, `/privacy`, `/returns`, `/terms`, `/shipping`, `/payment-options`, `/warranty`, `/customer-service`, `/services`, `/repair`, `/member-benefits`, `/after-sales-terms`, `/customer-satisfaction`, `/product-security`, `/buying-guides` + `/buying-guides/:slug` (13 rehber detayı) | İçeriği nadiren değişen kurumsal/yardım sayfaları ve satın alma rehberleri. Build sırasında bir kez üretilir (SSS, kargo yöntemleri ve rehberler build anında API'den okunur; rehber detaylarının adresleri `nuxt.config.ts` → `guideRoutes()` ile `server-api/data/guides.json`'dan alınır) → CDN'den en hızlı yanıt, sunucu yükü yok. İletişim ve servis talebi formları ile onarım sorgusu istemcide çalışır. |
 | **CSR** | `/cart`, `/checkout/*`, `/order-confirmation/:id`, `/account/*`, `/login`, `/register`, `/forgot-password`, `/compare` | Kullanıcıya özel, oturum ve tarayıcı depolamasına (localStorage, Firebase oturumu) bağlı, arama motorunda yeri olmayan sayfalar (`noindex`; sunucu yanıtı ayrıca `X-Robots-Tag: noindex, nofollow` başlığı taşır, `robots.txt` bu yolları taramaz — `privateCsr()`). Sunucuda render etmek hem anlamsız hem hidrasyon uyuşmazlığı riskidir. |
 
 Tabloda beyan edilmeyen her yol (ör. 404 yakalayıcı `pages/[...slug].vue`) `'/**': { ssr: true }` varsayılanıyla SSR'dır; Nitro en özel
@@ -198,9 +199,9 @@ kuralı uygular. SSR sayfalarında yalnız istemcide bilinen durum (giriş durum
 bazında dağılım SSR 10 (404 yakalayıcı dahil) · SSG 18 (`buying-guides/[slug].vue` dahil) · CSR 18'dir (iç içe rotaların üst sayfaları
 `account.vue` ve `checkout.vue` dahil; ayrıntı `docs/USAGE-MAP.md` §2).
 
-**Derleme çıktısı:** `npm run build` yalnız SSG sayfalarını prerender eder — **44 rota** (21 sayfanın HTML'i + `_payload.json`'u, ayrıca
+**Derleme çıktısı:** `npm run build` yalnız SSG sayfalarını prerender eder — **62 rota** (30 sayfanın — 17 statik sayfa + 13 rehber detayı — HTML'i + `_payload.json`'u, ayrıca
 `/robots.txt` ve `/sitemap.xml`); diğer sayfalar SSR/CSR kalır. `npm run generate` siteyi bağlantıları izleyerek tümüyle statik üretir:
-**398 rota, 0 hata**. Prerender ayarları `nitro.prerender` altındadır (`routes`: rehber detayları, robots.txt, sitemap.xml; `ignore`: sorgu
+**416 rota, 0 hata**. Prerender ayarları `nitro.prerender` altındadır (`routes`: rehber detayları, robots.txt, sitemap.xml; `ignore`: sorgu
 dizgili bağlantılar). Bu ayarlar önceden üst düzey `prerender` anahtarındaydı; Nuxt 3.21 bu anahtarı tanımadığı için sessizce yok sayılıyordu (§15).
 
 ## 9. Sayfa listesi
@@ -208,7 +209,7 @@ dizgili bağlantılar). Bu ayarlar önceden üst düzey `prerender` anahtarında
 | Rota | Sayfa | Layout | Render | Koruma |
 |---|---|---|---|---|
 | `/` | Ana sayfa | default | SSR | — |
-| `/category/:slug` | Kategori listeleme (filtre, sıralama, sayfalama) | default | SSR | — |
+| `/category/:slug` | Kategori listeleme (filtre, sıralama, sayfalama; "Kategoriler" kutucukları, 14 kategoride ürünlerin altında tanıtım satırları) | default | SSR | — |
 | `/products` | Tüm ürünler | default | SSR | — |
 | `/search?q=` | Arama sonuçları | default | SSR | — |
 | `/product/:id` | Ürün detayı (galeri, varyant, teknik özellikler, yorumlar, benzer ürünler) | default | SSR | — |
@@ -226,18 +227,21 @@ dizgili bağlantılar). Bu ayarlar önceden üst düzey `prerender` anahtarında
 | `/account/favorites` | Favorilerim | account | CSR | auth |
 | `/account/reviews` | Değerlendirmelerim | account | CSR | auth |
 | `/about`, `/faq`, `/contact`, `/privacy`, `/returns`, `/terms` | Kurumsal / yardım sayfaları | info | SSG | — |
-| `/shipping`, `/payment-options`, `/warranty`, `/customer-service` | Kargo, ödeme seçenekleri, garanti, müşteri hizmetleri | info | SSG | — |
-| `/buying-guides`, `/buying-guides/:slug` | Satın alma rehberleri: liste + 4 rehber detayı (içindekiler, tablolar, kontrol listesi, ilgili ürünler) | info | SSG | — |
+| `/shipping`, `/payment-options`, `/warranty` | Kargo, ödeme seçenekleri, garanti | info | SSG | — |
+| `/customer-service` | Müşteri hizmetleri | default | SSG | — |
+| `/buying-guides`, `/buying-guides/:slug` | Satın alma rehberleri: liste + 13 rehber detayı (Profilo'nun iki rehber şablonu: 5'i geniş üst görselli yeni düzende — üçünde yapışkan bölüm çubuğu —, 8'i içindekiler listeli eski düzende; tablolar, kontrol listesi, ilgili ürünler) | info | SSG | — |
 | `/services` | Servis hizmetleri + servis talebi formu (kurulum / onarım / bakım; simülasyon) | info | SSG | — |
-| `/repair` | Onarım takibi (kayıt numarası + telefonun son 4 hanesi → durum, randevu, durum geçmişi) | info | SSG | — |
+| `/repair` | Onarım takibi (kayıt numarası + telefonun son 4 hanesi → durum, randevu, durum geçmişi) | default | SSG | — |
 | `/member-benefits` | Üyelik avantajları (üyeye özgü özellikler, misafir / üye karşılaştırması) | info | SSG | — |
 | `/after-sales-terms`, `/customer-satisfaction`, `/product-security` | Satış sonrası hizmetler hüküm ve koşulları, müşteri memnuniyeti politikası, ürün güvenlik açığı bildirimi | info | SSG | — |
 | `/*` (eşleşmeyen) | 404 sayfası (HTTP 404) | default | SSR | — |
 | hata | `error.vue` — 404 / 500 | default | — | — |
 
-**Modal ve çekmeceler (global, `app.vue`):** mini sepet, mobil menü (3 seviye), adres ekle/düzenle modalı, giriş modalı, hızlı ürün
-önizleme, taksit tablosu, onay penceresi, toast bildirimleri, arama katmanı, çerez bandı, karşılaştırma çubuğu. **Sayfa düzeyinde:** mobil
-filtre paneli (`FilterPanel`; kategori, tüm ürünler, arama ve seri sayfaları).
+**Modal ve çekmeceler (global, `app.vue`):** mini sepet, menü çekmecesi (3 seviye; her genişlikte), adres ekle/düzenle modalı, giriş
+modalı, taksit tablosu, onay penceresi, toast bildirimleri, arama katmanı, çerez bandı, karşılaştırma çubuğu (hızlı ürün önizleme Faz 5'te
+kaldırıldı). **Sayfa düzeyinde:** "Tüm filtreler" çekmecesi (`FilterPanel`, her genişlikte; kategori, tüm ürünler, arama, seri ve kampanya
+detayı sayfaları), ürün kartlarındaki ödül görseli penceresi (`AwardLightbox`; `ProductGrid` / `ProductCarousel` içinde) ve organizmaların
+kendi `ModalShell` pencereleri (ürün galerisi büyütme, öne çıkan özellik ayrıntısı, yorum bilgisi, ödeme sözleşmeleri).
 
 **Ödeme adım göstergesi:** `StepIndicator` (molekül) `checkout` layout'unun içinde, iç içe üst sayfa `pages/checkout.vue`'da çizilir;
 adım durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic kuralı).
@@ -261,18 +265,21 @@ Toplam 46 sayfa dosyası (iç içe üst sayfalar `account.vue` / `checkout.vue` 
 | `ui` | Modal/çekmece durumu, toast kuyruğu, onay penceresi (Promise tabanlı) | — |
 | `checkout` | Ödeme adımları, seçilen adres/kargo, sipariş oluşturma | sessionStorage |
 
-**Composable'lar (`composables/`, 24):** veri — `useApi`, `useProducts`, `useProduct`, `useProductFilters` (filtre ⇄ URL senkronu),
-`useCart`, `useFavorites`, `useCompare`, `useAddresses`, `useOrders`, `useReviews`, `useSearchSuggestions`, `useRecentSearches`;
+**Composable'lar (`composables/`, 27 dosya):** veri — `useApi`, `useProducts`, `useProduct`, `useProductFilters` (filtre ⇄ URL senkronu),
+`useListingLoadMore` ("Daha fazla görüntüle"), `useCart`, `useFavorites`, `useCompare`, `useAddresses`, `useOrders`, `useReviews`,
+`useSearchSuggestions`, `useRecentSearches`; sayfa yolu — `useFooterBreadcrumb` / `useFooterBreadcrumbItems` (aynı dosya; footer'daki yol);
 oturum — `useLogout` (kullanıcı menüsü ve hesap menüsünde ortak çıkış akışı); form/SEO — `useFormValidation`, `useSeo`, `useToast`;
-arayüz — `useBreakpoint`, `useScrollLock`, `useFocusTrap`, `useClickOutside`, `useStickyHeader`, `useHydrated`, `useDebouncedRef`,
-`useLocalStorage`.
+arayüz — `useBreakpoint`, `useScrollLock`, `useFocusTrap`, `useClickOutside`, `useStickyHeader`, `useScrollSpyLock`, `useHydrated`,
+`useDebouncedRef`, `useLocalStorage`.
 
 **Middleware:** `auth` (giriş yoksa `/login?redirect=…`), `guest` (girişliyse hesap sayfasına; yönlendirme hedefi yalnız site içi yol),
 `cart-not-empty` (boş sepetle ödeme yok), `checkout-step` (adım atlamayı engeller), `ui-reset.global` (rota değişince modal/çekmeceleri kapatır).
 
 **Plugin'ler (3, yalnız istemci):** `firebase.client.ts` (yapılandırmayı `runtimeConfig`'ten kaydeder; SDK'yı yüklemez — oturum
 dinleyicisi sayfa boşa çıkınca `onNuxtReady` ile, korumalı sayfalarda middleware ile hemen başlar), `persistence.client.ts`
-(sepet/favori/karşılaştırma kalıcılığı, girişte misafir sepetinin hesaba birleştirilmesi, sekmeler arası eşitleme) ve
+(sepet/favori/karşılaştırma kalıcılığı, girişte misafir sepetinin hesaba birleştirilmesi, sekmeler arası eşitleme — oturum açık sekme
+sepet ve favorilerde yalnız kendi hesabına ait değişikliği alır, hesaba bağlı olmayan karşılaştırma listesi her zaman alınır; başka
+sekmeden alınan liste geri yazılmaz; site verileri engelliyse durum yalnız bellekte tutulur, sayfa yine çalışır) ve
 `page-transition.client.ts` (`page-transition-guard`, sayfa geçişinin güvenlik ağı). Layout değişen gezinmede, hata sayfasından
 dönüşte ve CSR sayfanın ilk açılışında çıkan eski sayfa olmadığı için Nuxt'ın geçiş sözü hiç çözülmüyor; eski sayfanın head kayıtları
 (ör. JSON-LD) sonraki sayfalarda kalıyor, başa kaydırma yapılmıyordu. Eklenti asılı sözü `page:loading:end` / `app:error` anında çözer
@@ -282,8 +289,8 @@ Sunucu (Nitro): `server/plugins/compression.ts` (yanıt sıkıştırma), `server
 
 ## 11. Express katalog API'si
 
-`server-api/` — port 3001, **24 uç (21 GET + 3 POST)**, veri `server-api/data/*.json` (**124 ürün, 19 kategori, 9 seri, 12 kampanya**,
-12 yetkili satıcı, 6 SSS grubu, 3 kargo yöntemi, 3 kupon, 4 satın alma rehberi, 4 örnek servis kaydı). Tüm yanıtlar tipli `{ data }` /
+`server-api/` — port 3001, **24 uç (21 GET + 3 POST)**, veri `server-api/data/*.json` (**124 ürün, 19 kategori, 9 seri, 13 kampanya**,
+12 yetkili satıcı, 9 SSS grubu (46 soru), 3 kargo yöntemi, 3 kupon, 13 satın alma rehberi, 14 kategorinin sayfa içeriği (36 kutucuk, 70 tanıtım satırı), 4 örnek servis kaydı). Tüm yanıtlar tipli `{ data }` /
 `{ data, meta }`; hatalar tutarlı `{ error: { status, code, message, details? } }` (400 `BAD_REQUEST`, 404 `NOT_FOUND`, 405
 `METHOD_NOT_ALLOWED`, 422 `VALIDATION_ERROR`, 500 `INTERNAL_ERROR`); CORS izin listesi.
 
@@ -294,7 +301,7 @@ Sunucu (Nitro): `server/plugins/compression.ts` (yanıt sıkıştırma), `server
 | `GET /api/products/:id` | Ürün detayı |
 | `GET /api/products/:id/similar` | Benzer ürünler |
 | `GET /api/categories` (`?tree=true`, `?home=true`) | Kategoriler / ağaç / ana sayfa vitrini |
-| `GET /api/categories/:slug` | Kategori + alt kategoriler + breadcrumb |
+| `GET /api/categories/:slug` | Kategori + alt kategoriler + breadcrumb + sayfa içeriği (kutucuklar, tanıtım satırları, klima listesinde tanıtım kartı) |
 | `GET /api/brands`, `GET /api/brands/:slug` | Seriler |
 | `GET /api/campaigns` (**sayfalı**, `?active=true`, `sort`), `GET /api/campaigns/:slug` | Kampanyalar |
 | `GET /api/banners?placement=` | Banner'lar |
@@ -328,32 +335,46 @@ Kurallar: [`firestore.rules`](firestore.rules). Kart numarası **hiçbir yerde s
 
 ## 13. Kalite: test, tip denetimi, erişilebilirlik
 
-- `npm test` — Vitest 4, **35 dosya / 416 test, tümü geçiyor** (`tests/unit` 18, `tests/api` 16, `tests/rules` 1): birim testleri
+- `npm test` — Vitest 4, **37 dosya / 487 test, tümü geçiyor** (`tests/unit` 20, `tests/api` 16, `tests/rules` 1): birim testleri
   (biçimlendirme, doğrulama kuralları, sepet/fiyat hesapları, sorgu motoru, servis yardımcıları, rehber ve servis talebi yardımcıları,
-  hata mesajları, sıkıştırma kararı), supertest ile tüm API uçları ve emülatöre karşı Firestore güvenlik kuralları (emülatör kapalıysa bu
+  hata mesajları, sıkıştırma kararı, engelli depolama ve sekmeler arası eşitleme kararı, kaydırma sabitlemesi), supertest ile tüm API uçları ve emülatöre karşı Firestore güvenlik kuralları (emülatör kapalıysa bu
   dosya atlanır).
 - `npm run typecheck` (vue-tsc + API için `tsc`) ve `npm run check:any` ("Açık 'any' kullanımı yok") temiz — strict TypeScript.
-- `npm run build` hatasız (44 prerender rotası); iki uyarı verir: Vite'ın Firebase SDK parçası için "500 kB'tan büyük parça" uyarısı
+- `npm run build` hatasız (62 prerender rotası); iki uyarı verir: Vite'ın Firebase SDK parçası için "500 kB'tan büyük parça" uyarısı
   (~600 KB küçültülmüş, ~155 KB brotli; parça tembel yüklenir, uyarı bilinçli olarak bastırılmadı) ve prerender başlarken Nitro'nun, Nuxt'ın
   kendi iç modülü `@nuxt/nitro-server/…/cache-driver.js` için verdiği "could not be resolved – treating it as an external dependency"
-  uyarısı (proje kodundan gelmez; derleme ve prerender etkilenmez). `npm run generate`: 398 rota, 0 hata (aynı iki uyarı).
+  uyarısı (proje kodundan gelmez; derleme ve prerender etkilenmez). `npm run generate`: 416 rota, 0 hata (aynı iki uyarı).
 - Her sayfa `useSeo()` ile başlık/açıklama/OG/canonical üretir (yalnız yönlendirme yapan `checkout/index.vue` hariç). JSON-LD: ürün
   sayfasında `Product` + `BreadcrumbList`, SSS'de `FAQPage`, rehber detayında `Article` + `BreadcrumbList`, kategori ve kampanya
-  sayfalarında `BreadcrumbList`, ana sayfada `WebSite`. `/robots.txt` CSR yollarını taramaz; `/sitemap.xml` 189 adres içerir.
+  sayfalarında `BreadcrumbList`, ana sayfada `WebSite`. `/robots.txt` CSR yollarını taramaz; `/sitemap.xml` 198 adres içerir.
 - Yükleniyor (iskelet), hata (yeniden dene) ve boş durumları; API'ye ulaşılamazsa kullanıcıya dönük bağlantı mesajı gösterilir (geliştirme
   modunda ek olarak `npm run api` ipucu — `utils/errors.ts`); konsol temiz (hidrasyon uyuşmazlığı yok).
 - Uçtan uca denetimler (repoya eklenmeyen Edge + Chrome DevTools Protocol betikleri; üretim derlemesi, API ve Firebase emülatörleriyle):
-  - **Duman testi 10/10 adım:** misafir ana sayfa (Google'a istek yok), hero'nun diğer slayt görsellerinin boşta/geçişte yüklenmesi,
+  - **Duman testi 10/10 adım:** misafir ana sayfa (Google'a istek yok), tek ve sabit hero görselinin yüklenmesi (slayt denetimi yok),
     e-postayla giriş → `/account`, sipariş listesi, Firestore'dan ürün yorumları, sepete ekle → Firestore `carts/{uid}` eşitlemesi, ödeme
     adres adımı, temizlik, çıkış, temiz konsol.
   - **Sayfa geçişi denetimi 19/19 adım** (geliştirme sunucusunda ve üretim derlemesinde): istemci tarafı gezinmenin sonucu (başlık,
     canonical, robots, JSON-LD türleri, kaydırma konumu, asılı geçiş sözü, geçiş sınıfları, konsol) aynı sayfanın taze yüklenişiyle
     karşılaştırılır — layout değişen zincir, geri tuşunda kaydırmanın geri gelmesi, hata sayfası ve dönüş, `/cart`'ın ilk açılışı, sayfa
     içi çapa. Konsolda 0 uyarı, 0 hidrasyon sorunu, 0 Vue uyarısı.
+  - **Videodaki akışın provası 18/18 adım** (25.12.2026; temiz klonun üretim derlemesinde 1440 ve 1920 px): gerçek
+    fare tıklaması ve klavye girdisiyle arama önerileri → filtre → ürün → adet → mini sepet → `PROFILO10` → giriş → adres → kargo →
+    reddedilen kart uyarısı → geçerli kart → sipariş onayı → Firestore `orders` belgesi (karttan yalnız marka ve son 4 hane) →
+    siparişlerim → rehberin yapışkan bölüm çubuğu → servis formu → onarım sorgusu; konsol temiz.
+  - **Kaydırma konumu** (üretim derlemesi; 375, 768 ve 1440 px): çapalı adres doğrudan açılınca, bölüm sekmesine tıklanınca, geri / ileri
+    tuşunda, F5'te ve başka siteden dönüşte bölüm ya da okunan yer tam yerinde (fark 0 px).
   - Dürüst not: ilk üretim duman koşusunda 1 adım, betik sayfa kurulumu bitmeden gezindiği için (uygulama değil test zamanlaması) başarısızdı;
     sonraki 5 koşu 10/10 ve temiz. Bir geçiş koşusu başsız tarayıcının `requestAnimationFrame`'i duraklatması yüzünden (ortam) başarısız oldu; araç
-    Edge'i arka plan kısıtlamaları kapalı başlatacak şekilde düzeltildi, yeniden koşu 19/19 temiz.
-- **Depodan temiz kurulum denemesi (teslimden önce, iki kez):** 106 commit'lik depo boş bir klasöre klonlandı (`main`, 573 dosya;
+    Edge'i arka plan kısıtlamaları kapalı başlatacak şekilde düzeltildi, yeniden koşu 19/19 temiz. Son doğrulamada iki araç yine ilk
+    koşuda başarısız oldu (15 ve 4 adım): başsız Edge hedef listesinin başına kendi eşitleme onay penceresini koyuyordu ve araçlar sekme
+    yerine onu sürüyordu; `--disable-sync` ve `--disable-extensions` bayraklarıyla 19/19 ve 10/10.
+  - **Son doğrulamanın yeniden üretim betikleri** (ajanların kendi düzenekleri, yeni derlemede): çapa ve geri dönüş konumu 31 senaryonun
+    29'unda tam hedefte (yeni sayfa, geri tuşu, başka sayfadan ve sayfa içi çapa, azaltılmış hareket, çapalı doğrudan açılış; 375–2560 px;
+    kalan 2 senaryoda betik bağlantıya tıklayamıyor, düzeltmeden önce de); "Beni hatırla" kapalı oturum + iki misafir sekmede 18 denemede
+    0 veri kaybı (düzeltmeden önce 21'de 12), oturum sekmesi kapanınca yeni misafir sekme paylaşılan listeleri yine temizliyor, hesap
+    değişmiyor; sınırdaki okların odak halkası beyaz zeminde 8,75:1 (önce 2,08:1), zorunlu renklerde 14,37:1; /search'te sayfa içi
+    aramadan sonra odak H1'de, "0 sonuç" ara görüntüsü yok.
+- **Depodan temiz kurulum denemesi (teslimden önce, dört kez):** 106 commit'lik depo boş bir klasöre klonlandı (`main`, 573 dosya;
   Windows'ta `core.autocrlf=true` olmasına rağmen `.gitattributes` sayesinde bütün metin dosyaları LF). Orada `npm install` (Node 24.20,
   npm 11.19; 1–2 dk) `.env`'yi `.env.example`'dan oluşturdu; `npm run typecheck` ve `npm run check:any` temiz; `npm run dev:full` tek
   komutla API'yi, siteyi, emülatörleri ve örnek veriyi açtı; emülatörler açıkken Vitest 35 dosya / 416 test; geliştirme sunucusunda duman
@@ -362,38 +383,60 @@ Kurallar: [`firestore.rules`](firestore.rules). Kart numarası **hiçbir yerde s
   230 iç bağlantının (32'si sorgulu) hepsi 200 (kırık bağlantı yok), sayfa düzeyi 404'ler br / gzip / sıkıştırmasız doğru çizildi. Tek
   kusur: `npm install` kilit dosyasındaki fazlalık bir kaydı silip çalışma ağacını değiştirdi. Düzeltme commit'lerinden sonra (`531969c`)
   depo yeniden klonlandı: `npm install` sonrası `git status` temiz (kilit dosyası değişmedi); typecheck ve `check:any` temiz, Vitest 416
-  test, `build` 44 ve `generate` 398 rota, hata yok (AI-LOG #20, #21). Depo oluşturulmadan önce aynı denetimler `.gitignore` dışı 572
-  dosyanın kopyasında da yapılmıştı (AI-LOG #19).
+  test, `build` 44 ve `generate` 398 rota, hata yok (AI-LOG #20, #21). Benzerlik turları ve son denetimlerden sonra (`fe82e10`,
+  169 commit) depo üçüncü kez klonlandı: `npm install` (45 sn) sonrası `git status` temiz; typecheck ve `check:any` temiz, Vitest
+  37 dosya / 471 test, `build` 62 ve `generate` 416 rota, hata yok (aynı iki uyarı; AI-LOG #24). Bundan önceki bir denemede `build` ve
+  `generate`, bilgisayarın belleği tükendiği için yarıda kalmıştı (proje dışı neden, AI-LOG #23). Son karşılaştırma turundan sonra
+  (`b8b36a5`, 193 commit, 645 dosya) depo dördüncü kez klonlandı: `npm install` (34 sn) sonrası ve en sonda `git status` temiz; typecheck
+  ve `check:any` temiz, Vitest 37 dosya / 487 test, `generate` 416 ve `build` 62 rota, hata yok. O kopyada `npm run preview` ile duman
+  testi 10/10, geçiş denetimi 19/19; 14 sayfa × 4 genişlikte (375 / 768 / 1200 / 1600 px) yatay taşma, konsol hatası ve başarısız istek
+  yok (AI-LOG #26). Depo oluşturulmadan önce aynı
+  denetimler `.gitignore` dışı 572 dosyanın kopyasında da yapılmıştı (AI-LOG #19).
 - Erişilebilirlik: atlama bağlantısı, anlamlı `alt`, ikon düğmelerinde `aria-label`, form alanlarında `label` + `aria-invalid` +
   `aria-describedby`, modal/çekmecelerde odak tuzağı ve ESC, görünür odak halkası; dokunma alanı ikon düğmelerinde ≥ 44 px, logo ve enerji
   etiketinin bilgi düğmesi gibi küçük hedeflerde ≥ 24 px (WCAG 2.5.8). Sayfayla gelen sabit bilgi notları `AlertBox` `:live="false"` ile
   `role="note"`dur (canlı bölge değil; hata/durum mesajları `alert` / `status` kalır); aynı sayfadaki çapa/sorgu bağlantıları
-  `aria-current="false"` ile "geçerli sayfa" diye okunmaz (`InfoCard` `samePage`); ürün galerisinin slaytları `role="group"` +
-  `aria-roledescription="slayt"` (ürün sayfasında Lighthouse erişilebilirlik 96 → 100).
+  `aria-current="false"` ile "geçerli sayfa" diye okunmaz (`InfoCard` `samePage`); ürün galerisinin ve rehber kaydırıcılarının slaytları
+  `role="group"` + `aria-roledescription="slayt"` taşıyan `div`'lerdir, liste öğesi değil (`<li>`'ye bu rol verilemez; ürün sayfasında
+  Lighthouse erişilebilirliği o ölçümde 96 → 100, rehber detayında 24.12 ölçümünde çıkan `aria-allowed-role` ve `list` hataları bununla gitti).
+  Sınıra varan denetimler (kaydırıcı ve galeri
+  okları, sepet / ürün adet −/+, sayfalama okları) yerel `disabled` yerine `aria-disabled="true"` alır: odaktaki düğme sona varınca klavye
+  odağı sayfanın başına (`<body>`) düşmez; pasif görünüm öğenin değil boyasının soluklaşmasıyla çizilir, odak halkası tam renkte kalır.
+  Kaydırıcıların dış bölümü başlığın adını, içteki kaydırıcı bölgesi ondan farklı bir ad taşır: çoğunda "<başlık> kaydırıcısı", seri
+  sayfasındaki "Diğer seriler" kaydırıcısında "Diğer Profilo serileri", rehber detayındaki görsel kaydırıcılarında "<bölüm başlığı>:
+  görseller" (iç içe aynı adlı iki bölge yok). Çerez bandı /privacy'den yeniden açılınca odağı alır (başka sekmede sıfırlanınca almaz),
+  karar verilince odak düğmeye döner. /search'te sayfa içi kutudan aranınca kutu gizlendiği için odak H1'e taşınır; ürün detayının sekme
+  çubuğu sekiz bölümün hepsinde odağı bölüm başlığına taşır.
 - Duyarlı tasarım: mobil (< 720 px), tablet (720–1199 px), masaüstü (≥ 1200 px) kırılımları.
 
 **Lighthouse** — Lighthouse 12.8.2, Microsoft Edge 159 (başsız), üretim önizlemesi (`npm run build` + `npm run preview`, API 3001);
 mobil = Lighthouse varsayılanı (Moto G Power öykünmesi, simüle yavaş 4G, 4× CPU yavaşlatma), masaüstü = `--preset=desktop`.
-Değerler **mobil / masaüstü**:
+Değerler **mobil / masaüstü**; mobil performans 3 koşunun medyanıdır (25.12.2026, son derleme):
 
 | Sayfa | Performans | Erişilebilirlik | En iyi uygulamalar | SEO |
 |---|---|---|---|---|
-| `/` | 68 / 96 | 100 / 100 | 100 / 100 | 100 / 100 |
-| `/category/camasir-makinesi` | 75 / 97 | 100 / 100 | 100 / 100 | 100 / 100 |
-| `/product/CGK264Y0TR` | 77 / 97 | 100 / 100 | 100 / 100 | 100 / 100 |
-| `/buying-guides/camasir-makinesi-secimi` | 77 / 98 | 100 / 100 | 100 / 100 | 100 / 100 |
-| `/services` | 85 / 99 | 100 / 100 | 100 / 100 | 100 / 100 |
-| `/repair` | 85 / 99 | 100 / 100 | 100 / 100 | 100 / 100 |
+| `/` | 72 / 97 | 96 / 96 | 100 / 100 | 100 / 100 |
+| `/category/camasir-makinesi` | 64 / 97 | 96 / 96 | 100 / 100 | 100 / 100 |
+| `/product/CGK264Y0TR` | 62 / 97 | 97 / 97 | 100 / 100 | 100 / 100 |
+| `/buying-guides/camasir-makinesi-secimi` | 70 / 97 | 96 / 96 | 100 / 100 | 100 / 100 |
+| `/buying-guides/buzdolabi-secimi` | 66 / 96 | 96 / 96 | 100 / 100 | 100 / 100 |
+| `/services` | 78 / 99 | 96 / 96 | 100 / 100 | 100 / 100 |
+| `/repair` | 80 / 99 | 96 / 96 | 100 / 100 | 100 / 100 |
 
-CLS her ölçümde 0 (yalnız `/repair` mobilde 0,007); masaüstü LCP 0,8–1,3 sn. Mobil FCP 3,1–3,7 sn ve LCP 3,5–6,0 sn simülasyon
-değerleridir — ana sayfada kısıtlamasız gözlenen FCP 0,24 sn, LCP 0,37 sn. Görsel ağırlıklı sayfaların mobilde 80'in altında kalmasının
-iki nedeni var: tarayıcının yerel tembel yükleme eşiği yüzünden ilk
+Erişilebilirlikte düşen tek denetim `color-contrast`: turuncu düğme, rozet ve kart etiketleri (3,11:1 ve 3,05:1; bilinçli sapma, §15).
+Benzerlik turlarından önceki ölçümde, koyulaştırılmış turuncuyla, her sayfada 100'dü. CLS her ölçümde 0 (yalnız `/` mobilde 0,008); masaüstü LCP 0,8–1,3 sn.
+Mobil FCP 2,9–3,9 sn ve LCP 3,5–5,8 sn simülasyon değerleridir — ana sayfada kısıtlamasız gözlenen FCP 0,24 sn, LCP 0,37 sn.
+**Ölçüm koşulu:** ölçüm sırasında bilgisayarda başka programlar da çalışıyordu; Lighthouse'un CPU göstergesi `benchmarkIndex` 1508–3473
+arasında oynadı. Mobil performans ve TBT makinenin o anki yüküne göre koşudan koşuya değişiyor (ör. çamaşır makinesi rehberi 57–74);
+aynı yedi sayfa 24.12'de, bilgisayar daha yüklüyken 57–81, altısı 22–23.12'de 68–85 aldı, FCP ve LCP aralıkları ise birbirine yakın
+kaldı. Masaüstü puanları her ölçümde 96–99'dur; erişilebilirlik / en iyi uygulamalar / SEO makine hızına bağlı değildir. Görsel ağırlıklı sayfaların mobilde 80'in altında
+kalmasının iki nedeni var: tarayıcının yerel tembel yükleme eşiği yüzünden ilk
 boyamadan önce başlayan görseller ve kuralları zaten satır içi olan engelleyici CSS bağlantıları (ayrıntı ve neden giderilmediği: §15).
 
 Ölçüm geliştirme sunucusunda değil, üretim derlemesinde yapılmalıdır: `npm run build` → `npm run preview` → Chrome DevTools > Lighthouse
 (ya da `npx lighthouse http://localhost:3000/ --preset=desktop`). Uygulanan iyileştirmeler: dinamik HTML/JSON için brotli/gzip,
 derlemede `.br/.gz` statik dosyalar, Firebase SDK'sının tembel yüklenmesi (ilk pakette yok; Google betiği yalnız Google ile girişte),
-LCP görselinde `fetchpriority="high"`, diğer görsellerde `loading="lazy"`, hero'nun diğer slaytlarının boşta yüklenmesi.
+LCP görselinde (ana sayfada tek, sabit hero görseli) `fetchpriority="high"`, diğer görsellerde `loading="lazy"`.
 
 **Üretim sunucusuna özgü sıkıştırma hatası (giderildi):** `server/plugins/compression.ts` Nuxt'ın hata sayfasını çizen iç isteği
 (`/__nuxt_error`) de sıkıştırıyordu; hata işleyicisi bu ikili gövdeyi metin olarak okuyup `content-encoding: br` başlığıyla ilettiği için
@@ -408,29 +451,29 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 |---|---|---|
 | Sayfa | 15 | 46 sayfa dosyası (+ `error.vue`) |
 | Layout | 4 | 5 (default, auth, checkout, account, info) |
-| Atom / Molekül / Organizma | 15 / 12 / 8 | 25 / 52 / 54 |
+| Atom / Molekül / Organizma | 15 / 12 / 8 | 25 / 53 / 52 |
 | Pinia store | 5 | 7 |
-| Composable | 6 | 24 |
+| Composable | 6 | 27 dosya (28 dışa aktarılan `use*`; `docs/USAGE-MAP.md` §6) |
 | Middleware | 3 | 5 |
 | Dinamik / iç içe rota | 4 | 8 dinamik + 2 iç içe grup |
 | Express GET ucu | 12 (≥ 2 filtre/sıralama/sayfalama) | 21 GET (+3 POST); sayfalı: products, search, campaigns, stores; sıralamalı: products, search, campaigns; filtreli: products, search, campaigns, stores, guides |
 | Firestore koleksiyonu | 4 | 6 |
-| Render modu | SSR 6 · SSG 4 · CSR 2 | rota (URL deseni) olarak SSR 9 (+ 404 yakalayıcı) · SSG 17 sayfa + 4 rehber detayı · CSR 16 rota; sayfa dosyası olarak SSR 10 · SSG 18 · CSR 18 (§8, `docs/USAGE-MAP.md`) |
-| TypeScript tipi | 12 | 127 dışa aktarılan tip/arayüz (+1 yeniden dışa aktarım) |
+| Render modu | SSR 6 · SSG 4 · CSR 2 | rota (URL deseni) olarak SSR 9 (+ 404 yakalayıcı) · SSG 17 sayfa + 13 rehber detayı · CSR 16 rota; sayfa dosyası olarak SSR 10 · SSG 18 · CSR 18 (§8, `docs/USAGE-MAP.md`) |
+| TypeScript tipi | 12 | 139 dışa aktarılan tip/arayüz (+1 yeniden dışa aktarım) |
 | Kırılım | 3 | 3 (720 / 1200 px + mobil) |
 | Doğrulamalı form | giriş, kayıt, adres, ödeme | + iletişim, profil, yorum, şifre sıfırlama, kupon, servis talebi, onarım sorgusu |
 | Örnek veri | 100 ürün · 10 kategori · 8 marka | 124 ürün · 19 kategori · 9 seri (Profilo tek marka olduğundan "marka" boyutu ürün serileriyle karşılandı: `server-api/data/brands.json`, `/api/brands`, `/brand/:slug`) |
 | Test kullanıcısı + örnek sipariş | 1 + 1 | `scripts/seed-firebase.ts`: test kullanıcısı, kargodaki 1 sipariş, 2 adres, favoriler, sepet, yorumlar (`npm run dev:full` otomatik yükler) |
-| AI-LOG kaydı | 10 | 21 kayıt (`AI-LOG.md`) |
-| Git commit | 50 | 114 commit (`main`; Conventional Commits, katman katman bağımlılık sırasıyla: kod bağımlılık grafiğinde 0 ters sıra; ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için sonraki dosyalara ileri başvurur). İlk 106 commit teslimden önce, 23.12.2026'da bir betikle 12 saniyede yazıldı (dosyaların son hâli; ara commit'ler tek başına derlenmeyebilir); son 8 commit yeniden denetimden sonraki düzeltmelerdir. Tarihler gerçektir, geçmişe tarih atılmadı (AI-LOG #20, #21) |
+| AI-LOG kaydı | 10 | 26 kayıt (`AI-LOG.md`) |
+| Git commit | 50 | 197 commit (`main`; Conventional Commits, katman katman bağımlılık sırasıyla: kod bağımlılık grafiğinde 0 ters sıra; ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için sonraki dosyalara ileri başvurur). İlk 106 commit teslimden önce, 23.12.2026'da bir betikle 12 saniyede yazıldı (dosyaların son hâli; ara commit'ler tek başına derlenmeyebilir); sonraki 8 commit yeniden denetimden sonraki düzeltmeler (AI-LOG #21), 22 commit benzerlik turları (AI-LOG #22), 21 commit son kalite kontrolü ve doğrulama düzeltmeleri (AI-LOG #23), 12 commit ikinci görsel listesi ve iki rehber şablonu (AI-LOG #24; bu üç turun commit'leri 24.12.2026'da, doğrulamalardan sonra bir betikle art arda), son 28 commit gerçek sayfalarla son karşılaştırma ve belgelerdir (AI-LOG #25, #26; 25.12.2026'da, yine bir betikle). Tarihler gerçektir, geçmişe tarih atılmadı (AI-LOG #20–#26) |
 
 **Bonus maddeleri:**
 
 | Bonus | Durum |
 |---|---|
-| Birim testleri (Vitest) | ✔ 35 dosya / 416 test (birim + API + Firestore kuralları) |
-| Lighthouse performans ≥ 80 | ◐ kısmen — masaüstü 96–99 (6/6 sayfa); mobil (Lighthouse varsayılanı) 68–85, 6 sayfanın 2'sinde ≥ 80 (gerekçe: §15) |
-| Erişilebilirlik iyileştirmeleri | ✔ odak tuzağı, klavye ile gezinme, `aria-*` etiketleri, içeriğe geç bağlantısı, Lighthouse a11y 100 (ölçülen 6 sayfa, mobil ve masaüstü) |
+| Birim testleri (Vitest) | ✔ 37 dosya / 487 test (birim + API + Firestore kuralları) |
+| Lighthouse performans ≥ 80 | ◐ kısmen — masaüstü 96–99 (7/7 sayfa); mobil (Lighthouse varsayılanı, 3 koşunun medyanı) 62–80, 7 sayfanın 1'inde ≥ 80; mobil puan makinenin yüküne göre oynuyor (gerekçe: §13, §15) |
+| Erişilebilirlik iyileştirmeleri | ✔ odak tuzağı, klavye ile gezinme, `aria-*` etiketleri, içeriğe geç bağlantısı, Lighthouse erişilebilirlik 96–97 (ölçülen 7 sayfa, mobil ve masaüstü; düşen tek denetim turuncu etiketlerin karşıtlığı, §15) |
 | Canlı yayın (deploy) | ✘ bilinçli olarak yapılmadı — proje "yayımlanmaz" kuralına ve marka/görsel kullanım iznine (yalnız ders kapsamında) uyulur |
 | Çoklu dil (i18n) | ✘ yok (arayüz yalnız Türkçe) |
 | Karanlık tema | ✘ yok (hedef sitede de yok; renkler `main.css` token'larında toplandığı için eklenebilir) |
@@ -448,18 +491,26 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
   sistemde 4 haneli kod deneme-yanılmayla bulunabilir (oran sınırlama / geçici kilit gerekir). Randevu tarihi resmî tatilleri denetlemez;
   yalnız pazar günleri reddedilir.
 - **Veri üretimi:** Ürün adı, kodu, fiyatı, enerji sınıfı gibi olgusal bilgiler geliştirme sırasında hedef sitenin herkese açık ~20
-  kategori/kampanya sayfasının HTML'inden **bir kez** çıkarıldı; 207 görsel ders yürütücüsünün izniyle bir kez indirildi (AI-LOG #3).
+  kategori/kampanya sayfasının HTML'inden **bir kez** çıkarıldı; 207 görsel ders yürütücüsünün izniyle bir kez indirildi (AI-LOG #3);
+  benzerlik turlarında ders yürütücüsünün izniyle ve her listeye öğrencinin ayrı onayıyla Profilo'nun medya sunucusundan iki listede
+  74 görsel daha bir kez indirildi: 61 (57 yeni dosya + 4 değiştirilen görsel; commit `870a90b`, AI-LOG #22) ve 13 (AI-LOG #24).
   Hedef sitenin API'lerine istek atılmadı; çalışan uygulama hedef siteye hiç istek göndermez (görseller ve yazı tipleri yereldir).
   Tek seferlik yardımcı betik teslime dahil edilmedi; veri yerel JSON'dadır, elle düzenlenebilir ve API açılışta yapısal olarak doğrulanır.
 - **Emülatör:** Java 21+ gerektirir; Firebase CLI sürümü bu yüzden `15.40.0`'a sabitlendi (16.x Java 25 ister).
-- **Mobil performans:** Lighthouse mobil simülasyonunda (Moto G Power, simüle yavaş 4G, 4× CPU yavaşlatma) puan 68–85 (görsel ağırlıklı
-  ana sayfa/kategori/ürün/rehber 68–77, bilgi sayfaları `/services` ve `/repair` 85); masaüstü 96–99
-  (§13). İki neden var: (a) tarayıcının yerel tembel yükleme eşiği (görünür alanın ~1250 px çevresi) ana sayfada 31 görselden ~29'unun (~670 KB)
+- **Mobil performans:** Lighthouse mobil simülasyonunda (Moto G Power, simüle yavaş 4G, 4× CPU yavaşlatma) puan 62–80 (son ölçüm, 3 koşunun
+  medyanı; görsel ağırlıklı ana sayfa/kategori/ürün/rehber 62–72, bilgi sayfaları `/services` ve `/repair` 78–80; makinenin o anki
+  yüküne göre oynuyor, §13); masaüstü 96–99 (§13). İki neden var: (a) tarayıcının yerel tembel yükleme eşiği (görünür alanın ~1250 px çevresi) ana sayfada 31 görselden ~29'unun (~670 KB)
   ilk boyamadan önce indirilmeye başlamasına izin veriyor ve Lighthouse'un simülasyonu bunu FCP/LCP'ye yansıtıyor (kısıtlamasız gözlemde
   ana sayfa FCP 0,24 sn, LCP 0,37 sn); (b) ortak parçalara ait 9 engelleyici CSS bağlantısı (AppFooter, CampaignCard, SliderTrack …)
   yükleniyor, oysa kuralları Nuxt'ın `inlineStyles`'ı ile zaten satır içinde — Nuxt bağlantıyı yalnız CSS dosyasının adı bileşenle
   eşleştiğinde kaldırıyor. 9 bağlantının 7'si tamamen kopyadır, 2'si ise yalnız istemcide çizilen bileşenlerin (kullanıcı menüsü, ürün
   kartı iskeleti) stillerini de taşır; stilsiz görünüm anlarına yol açmamak için bağlantılar kaldırılmadı.
+- **Turuncu düğmelerde metin karşıtlığı:** Birincil ve çerçeveli düğmeler, rozetler ve sayaçlar Profilo'da ölçülen turuncuyu kullanır
+  (#eb6e01; ürün kartındaki "Sepete Ekle" #de6805 üzerinde #f1f1f1 etiket). Beyaz metinle ve beyaz zeminde turuncu metinle karşıtlık
+  3,11:1, kart düğmesinde 3,05:1'dir: 12–16 px etiketler WCAG AA'nın 4,5:1 eşiğinin altında kalır (büyük ya da kalın metnin 3:1 eşiğini
+  geçer). Faz 3'te AA için koyulaştırılan tonlar (ör. #ba5700 dolgu, 4,72:1) benzerlik turlarında referansla birebir görünüm için geri
+  alındı (ders PDF'inin benzerlik ölçütü rengi de sayar). Lighthouse'un erişilebilirlik puanı bu yüzden turuncu etiketli sayfalarda
+  100'ün altındadır (§13).
 - **`nuxt generate` çıktısı** statik bir anlık görüntüdür: arama ve filtre gibi sorguya bağlı sayfalar ve Express API'ye bağlı
   özellikler için önerilen çalışma biçimi SSR sunucusudur (`npm run build` + `npm run preview`). Sorgu dizgili bağlantılar
   prerender'da atlanır (`nitro.prerender.ignore`; statik barındırmada zaten aynı dosyaya düşerler). Bu ayar önce üst düzey `prerender`
@@ -476,16 +527,26 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
   projesidir, yayımlanmaz; gerçek bir dağıtımda Nuxt 4'e geçiş ve `npm audit` temizliği gerekir.
 - **Diğer küçük eksikler:** Firebase SDK parçası için Vite'ın "500 kB'tan büyük parça" uyarısı (parça tembel yüklenir; uyarı bilinçli olarak
   bastırılmadı); sayfa düzeyindeki hata sayfaları (ör. `/product/YOK`) sıkıştırma hatasının düzeltmesi gereği sıkıştırmasız gönderilir
-  (~190 KB, §13); `/after-sales-terms` 768 px genişlikte CLS 0,067 (yazı tipi değişimi; 0,1 eşiğinin altında); hero görselleri gerçek sitenin
-  görsellerinin büyütülmüş hâlidir (hafif yumuşak); `/api/health` rehber sayısını raporlamaz; bilinmeyen bir rehber adresine istemci
+  (~190 KB, §13); `/after-sales-terms` 768 px genişlikte CLS 0,067 (yazı tipi değişimi; 0,1 eşiğinin altında); altı sayfanın üst görseli
+  (ana sayfa, hakkımızda, iletişim, rehber listesi, üyelik avantajları, Home Connect serisi) 1600 px genişliğinde dosyadır, daha geniş
+  ekranda büyütüldüğü için hafif yumuşak görünür (2560 px'te 1,6–1,8 kat); Profilo'da karşılığı olmayan öbür 8 seri sayfasının görseli
+  600–800 px'tir ve 2560 px'te belirgin yumuşaktır; `/api/health` rehber sayısını raporlamaz; bilinmeyen bir rehber adresine istemci
   tarafı gezinmede 404 sayfasından önce konsola Nuxt'ın "Cannot load payload" uyarısı düşer.
+- **Satın alma rehberleri:** İki şablon da Profilo'nun kendi rehber sayfalarında ölçüldü. Bilinçli farklar: bölüm çubuğunda pasif sekme
+  metni %65 yerine %68 koyulukta (karşıtlık 4,3 → 4,6:1); çubuk kaydırılınca etkin sekme sol okun altında kalmaz, hemen sağında durur; SSS
+  rehberinin satırları ayrı soru sayfalarına bağlantı vermek yerine yanıtı özetler; her rehbere kontrol listesi ve ilgili ürünler eklendi.
+  Metinler özgündür (AI-LOG #24, #26).
+- **Kategori sayfaları:** Tanıtım satırlarının ve kutucukların yeri ve ölçüleri gerçek sayfalardaki gibidir; metinler özgündür, fotoğraflar
+  klondaki dosyalardan seçildi ve bir kısmı gerçek sayfadakinden farklıdır (yeni görsel indirilmedi). "… Hakkında Bilgi" kutucukları yoktur
+  (karşılık gelen sayfalar klonlanmadı). Çamaşır makinesi filtre çubuğunun dördüncü filtresi farklıdır; klima listesindeki tanıtım kartı,
+  Profilo'nun BTU hesaplama aracı yerine klima rehberinin kapasite bölümüne gider (AI-LOG #26).
 - **Hedef sitenin ek bilgi sayfaları:** Önceden klonlanmamış kurumsal/yasal sayfalardan 7'si Faz 4'te yapıldı, 2'si bilinçli olarak
   klonlanmadı; "Garanti uygulamaları" mevcut `/warranty` sayfasına karşılık gelir. Menü ve footer yapılan sayfalara bağlanır,
   klonlanmayanlara bağlantı yoktur (kırık bağlantı yok). Metinler özgündür; telefon ve e-posta gibi iletişim bilgileri kurgusaldır.
 
   | Hedef sitedeki sayfa | Klondaki karşılık | Not |
   |---|---|---|
-  | Satın alma rehberleri | `/buying-guides` + 4 rehber detayı | Sayısal değerler katalogla tutarlı |
+  | Satın alma rehberleri | `/buying-guides` + 13 rehber detayı | Sayısal değerler katalogla tutarlı |
   | Servis hizmetlerimiz | `/services` | Servis talebi formu (simülasyon, `POST /api/service-requests`) |
   | Onarım takibi | `/repair` | Kayıt numarası + telefonun son 4 hanesiyle durum sorgusu (simülasyon) |
   | MyBenefits (üyelik avantajları) | `/member-benefits` | Klonda gerçekten çalışan üye özelliklerini tanıtır |
@@ -506,7 +567,8 @@ Proje, gereksinim belgesinin izin verdiği şekilde yapay zekâ (Claude Code) de
 - [`AGENTS.md`](AGENTS.md) — ajanların uyduğu kurallar (teknoloji kısıtları, Atomic Design, TypeScript, yasaklar, çalışma biçimi).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — kod yazılmadan önce hazırlanan mimari sözleşme.
 - [`AI-LOG.md`](AI-LOG.md) — istemler, çıktıların nasıl doğrulandığı ve elle yapılan düzeltmeler.
-- Ajanlara hiçbir gerçek API anahtarı veya kişisel veri verilmedi; Firebase yalnız yerel emülatörle kullanıldı.
+- Ajanlara hiçbir gerçek API anahtarı veya kişisel veri verilmedi. Geliştirme ve testler yerel emülatörle yapıldı; 24.12.2026'da bağlanan
+  gerçek Firebase projesinin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı (AI-LOG #25).
 
 ## 17. Teslim bilgileri
 
@@ -514,7 +576,7 @@ Aşağıdaki alanlar teslimden önce öğrenci tarafından doldurulur.
 
 | Teslim kalemi | Durum |
 |---|---|
-| Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 114 commit). GitHub/GitLab'da **özel** (private) boş bir depo açıp hocaya erişim verin: proje yayımlanmaz ve görsellerin meta verisinde üçüncü kişi bilgileri var (AI-LOG #21). Push'tan önce: commit'lerdeki yazar adı ve e-postası her commit'le birlikte gönderilir; e-postanın görünmesi istenmiyorsa önce barındırma servisinin noreply adresine geçilip henüz gönderilmemiş geçmiş yeniden yazılmalıdır. Ardından `git remote add origin <adres>` ve `git push -u origin main` |
+| Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 197 commit). GitHub/GitLab'da **özel** (private) boş bir depo açıp hocaya erişim verin: proje yayımlanmaz ve görsellerin meta verisinde üçüncü kişi bilgileri var (AI-LOG #21). Push'tan önce: commit'lerdeki yazar adı ve e-postası her commit'le birlikte gönderilir; e-postanın görünmesi istenmiyorsa önce barındırma servisinin noreply adresine geçilip henüz gönderilmemiş geçmiş yeniden yazılmalıdır. Ardından `git remote add origin <adres>` ve `git push -u origin main` |
 | Demo videosu (3–5 dk) | _bağlantı eklenecek_ — anlatım planı: [`SUNUM-REHBERI.md`](SUNUM-REHBERI.md) |
 | Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yazılıp PDF'e aktarılacak. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
 | Hedef site onayı | _onay tarihi ve kanalı eklenecek_ (görsellerin kullanım izni: AI-LOG #1) |
