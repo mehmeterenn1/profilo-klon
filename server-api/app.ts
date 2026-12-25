@@ -4,6 +4,8 @@
  * Ortam değişkenleri (createApp çağrıldığı anda okunur):
  *  - API_CORS_ORIGIN : virgüllü izinli kaynaklar (vars. http://localhost:*,http://127.0.0.1:* → bu bilgisayarın bütün portları)
  *  - API_DELAY_MS    : > 0 ise her yanıta yapay gecikme (skeleton durumlarını göstermek için; /api/health hariç)
+ *
+ * `options.delayMs` verilirse API_DELAY_MS okunmaz (modules/build-api.ts derlemeyi gecikmesiz çalıştırır).
  */
 import cors from 'cors'
 import express from 'express'
@@ -65,10 +67,10 @@ function toClientError(error: unknown): ApiError | null {
   return null
 }
 
-export function createApp(): Express {
+export function createApp(options: { delayMs?: number } = {}): Express {
   const app = express()
   const allowedOrigins = parseCorsOrigins(process.env.API_CORS_ORIGIN)
-  const delayMs = parseDelay(process.env.API_DELAY_MS)
+  const delayMs = options.delayMs ?? parseDelay(process.env.API_DELAY_MS)
   const contactInbox: StoredContactMessage[] = []
   const serviceRequests = createServiceRequestStore()
 
