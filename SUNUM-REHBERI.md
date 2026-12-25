@@ -1,6 +1,6 @@
 # Demo Videosu Anlatım Rehberi (3–5 dakika)
 
-Hocanın beklentisi: videoda **kod + arayüz** birlikte görünsün; hangi **Pinia store'ları** ve **molekül bileşenleri** olduğu ve bunların
+Beklenti: videoda **kod + arayüz** birlikte görünsün; hangi **Pinia store'ları** ve **molekül bileşenleri** olduğu ve bunların
 **hangi sayfa/template (layout) içinde kullanıldığı** "mobilyacı gibi" anlatılsın — yani her parçayı vitrindeki bir mobilya gibi tanıtıp
 "bu parça evin şu odasında duruyor" diye göstermek. Gereksinim belgesi ayrıca hedef siteyle **yan yana karşılaştırma** ve ana akışı
 (**arama → ürün → sepet → ödeme → sipariş**) istiyor.
@@ -22,7 +22,7 @@ ve 28 composable var; dosya bu kodla yeniden üretildi, kod değişmedikçe yeni
    - **Yerel emülatör** (`.env.example` değerleri; hesap gerekmez): `npm run dev:full` (+ emülatörler + örnek veri). Terminalde
      `[seed] Tamam. Test kullanıcısı ve örnek sipariş hazır` iletisini bekleyin (~45 sn).
 
-   Tarayıcıda ilk sayfa 10–15 sn sürer (geliştirme sunucusu ilk açılışta derler); kayıttan önce akışı bir kez gezin, sonraki geçişler
+   Tarayıcıda ilk sayfa 20 sn'ye kadar sürebilir (geliştirme sunucusu ilk açılışta derler); kayıttan önce akışı bir kez gezin, sonraki geçişler
    hızlıdır.
 2. Tarayıcıda sekmeler (soldan sağa): **gerçek site** `https://www.profilo.com/tr/tr` · **klon** `http://localhost:3000` ·
    **Firestore**: gerçek projede Firebase Console → Firestore Database → Data → `orders` (Proje ayarları sayfasını açmayın, anahtarlar
@@ -55,7 +55,7 @@ ve 28 composable var; dosya bu kodla yeniden üretildi, kod değişmedikçe yeni
 | 4:20–4:55 | Terminal | `npm test` (emülatörler açıkken 37 dosya / 487 test geçiyor; kapalıysa 5 Firestore kural testi atlanır — onlar için ayrı bir terminalde `npm run emulators` açın), `npm run typecheck`, `npm run check:any`; tek cümleyle Lighthouse (masaüstü performans 96–99; erişilebilirlik 96–97 — Profilo'nun turuncusu bilerek korundu, README §15; en iyi uygulamalar ve SEO 100; mobil performans 62–80, makinenin yüküne göre oynar, nedeni README §13 ve AI-LOG madde 18). Kapanış. |
 
 > Süre aşılırsa önce 3:55–4:20 bölümünü, sonra yeni sayfalarda servis formu adımını kısaltın (rehberdeki bölüm çubuğu ve onarım sorgusu kalsın);
-> store ve molekül turu hocanın özellikle istediği kısımdır.
+> store ve molekül turu videonun ana bölümüdür.
 >
 > Ana akışta süreyi en çok yazı yazmak yer: giriş adımını montajda kesin (e-posta ve şifre de videoda görünmez), kart
 > numarasını panodan yapıştırın.
@@ -120,7 +120,7 @@ Moleküller yalnız atomlardan oluşur, store'a dokunmaz; veriyi props ile alır
 | `auth` | Profilo giriş sayfası düzeni: 720 px'ten genişte solda eğik kenarlı beyaz panel (logo + form), sağda büyük görsel; telefonda üstte lacivert şerit, görsel yok; altta "Ana sayfaya dön" / Gizlilik / Koşullar | giriş, kayıt, şifre sıfırlama |
 
 Not: ödeme adım göstergesi (`StepIndicator` molekülü) `checkout` layout'unda değil, iç içe üst sayfa `pages/checkout.vue`'dadır; adım
-durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic kuralı). Hoca sorarsa bu dosyayı açın.
+durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic kuralı). Ayrıntı için bu dosyayı açın.
 
 > "Layout'lar yalnız yerleşimdir, veri çekmez: `layouts/default.vue`'ya bakın — header, sayfanın konacağı `<slot />` ve footer.
 > Sayfa ise veriyi `useAsyncData` + `useApi` ile çekip organizmaları bu odaya yerleştiriyor."
@@ -135,7 +135,7 @@ durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic 
 - [ ] Layout'ların hangi sayfalarda kullanıldığı söylendi.
 - [ ] SSR/SSG/CSR, Express API ve Firebase bir cümleyle de olsa gösterildi.
 - [ ] `.env`, demo kullanıcının şifresi ve kişisel bilgiler ekranda yok.
-- [ ] Video yüklendi; bağlantı README §17'de ve gizli pencerede açılıyor.
+- [ ] Video yüklendi; bağlantı gizli pencerede açılıyor ve hocaya iletildi ya da README §17'ye yazıldı.
 
 ## 7. Kaydetme, kesme ve yükleme (adım adım)
 
@@ -157,13 +157,14 @@ durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic 
 2. Yazıları büyütün: VS Code'da Ctrl+= ile iki kademe, terminalde de aynı. 10 saniyelik deneme kaydı alıp izleyin: ses net mi, kod
    okunuyor mu?
 3. Bir kez **kayıtsız prova** yapın ve süreyi tutun (hedef 4:00–4:30). 2. bölümdeki tabloyu kâğıtta ya da telefonda açık tutun;
-   3–5. bölümdeki örnek cümleleri kendi sözlerinizle söyleyin, ezber okuma gibi durmasın.
+   3–5. bölümdeki örnek cümleleri kendi sözlerinizle söyleyin.
 4. Kaydı **bölüm bölüm** alın: tablodaki her satır ayrı kısa bir kayıt olsun. Bir bölümde takılırsanız yalnız onu yeniden çekersiniz.
    Her kayda 1–2 saniyelik sessizlikle başlayıp bitirin; kesmek kolaylaşır.
 5. **Kesme ve birleştirme — Clipchamp (Windows 11'de yüklü):** Yeni video → kayıtları sürükleyin → sırayla zaman çizelgesine dizin →
    baştaki ve sondaki fazlalıkları "Böl" ile ayırıp silin → toplam sürenin 3:00–5:00 arasında olduğuna bakın. İsterseniz başa 2–3
-   saniyelik bir başlık kartı ekleyin: proje adı, ders, ad soyad ve öğrenci numarası.
+   saniyelik bir başlık kartı ekleyin: proje adı, ders ve ad soyad. Öğrenci numarasını yalnız teslim edilen rapora yazın; bağlantıya sahip
+   olan herkes videoyu izleyebilir.
 6. **Dışa aktarın:** 1080p MP4.
 7. **Yükleyin ve bağlantıyı ekleyin:** YouTube'a **Liste dışı** (Unlisted) olarak ya da Google Drive'a yükleyip paylaşımı
    "Bağlantıya sahip olan herkes" yapın; bağlantının açıldığını gizli pencerede deneyin. Bağlantıyı README §17'deki "Demo videosu"
-   satırına yazın.
+   satırına yazın; depo herkese açıksa README'yi gören herkes videoyu da izleyebilir, istemiyorsanız bağlantıyı yalnız hocaya iletin.
