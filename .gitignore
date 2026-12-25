@@ -17,10 +17,13 @@ firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*
 
-# Ortam değişkenleri (gizli anahtarlar) — yalnızca .env.example repoya girer
-.env
-.env.*
+# Ortam değişkenleri (gizli anahtarlar) — yalnızca .env.example repoya girer; Windows'un " - Kopya.env" ve ".env - Kopya.firebase"
+# diye çoğalttığı dosyalar ile Firebase servis hesabı anahtarları da dışarıda kalır
+.env*
+*.env
 !.env.example
+*-firebase-adminsdk-*.json
+serviceAccount*.json
 
 # Test / kapsama
 coverage
@@ -37,6 +40,8 @@ coverage
 Thumbs.db
 desktop.ini
 
-# Ders belgesi ve yerel ajan ayarları (repoya girmez)
+# Ders belgesi, ad ve numara içeren teslim raporu (PDF/Word) ve yerel ajan ayarları (repoya girmez)
 /proje_gereksinimleri.pdf
+/RAPOR.*
+!/RAPOR.md
 .claude/
