@@ -10,7 +10,8 @@
  *   Form hidrasyondan önce gönderilirse tarayıcı sayfayı aynı `?model=` ile açar, sonuç yine gelir.
  * - Durumlar: boş / çok kısa giriş (alan hatası, odak alana döner) · yükleniyor (iskelet) · bulundu (küçük görsel, ad,
  *   ürün sayfası düğmesi + yuva) · bulunamadı (kontrol ipuçları + en yakın modeller) · hata (ErrorState + tekrar dene).
- *   Sonuç gelince odak sonuca taşınır; kalıcı role="status" bölgesi sonucu duyurur.
+ *   Sonuç gelince odak sonuca taşınır; kalıcı role="status" bölgesi sonucu duyurur. Yanıt beklenirken yeni bir numara
+ *   yazılabilir: odak alanda kalır, yeni sorgu öncekini iptal eder.
  * - `examples`: tıklanınca alanı dolduran gerçek ürün kodları. `helpLinks`: formun altındaki yardım bağlantıları.
  *   `image` dekoratiftir (alt="").
  */
@@ -58,6 +59,8 @@ const liveMessage = ref('')
 /** Görünen sonuç kartı (durumların hepsi aynı ref'i kullanır) */
 const panel = useTemplateRef<HTMLElement>('panel')
 const loading = computed(() => status.value === 'loading')
+/** Düğme yalnız alandaki numara aranırken meşguldür; başka bir numara yazıldıysa hemen aranabilir */
+const submitLoading = computed(() => loading.value && normalizeModelCode(values.model) === code.value)
 
 /**
  * Bağlandıktan iki kare sonra çözülür. Site içinden `?model=` ile gelindiğinde yönlendirici, sayfa bağlandıktan sonraki
@@ -96,7 +99,8 @@ async function search(input: string): Promise<void> {
   else if (status.value === 'not-found') liveMessage.value = `${model} numaralı bir ürün bulunamadı.`
   else liveMessage.value = '' // ErrorState kendi role="alert" bölgesiyle duyurur
   await Promise.all([nextTick(), arrival])
-  revealAndFocus(panel.value)
+  // Bu arada başka bir numara yazılmaya başlandıysa odak alanda kalır
+  if (normalizeModelCode(values.model) === model) revealAndFocus(panel.value)
 }
 
 function onSubmit(): void {
@@ -182,7 +186,7 @@ watch(() => route.query.model, openFromQuery)
                 :describedby="describedby"
                 @input="onModelInput"
               />
-              <BaseButton type="submit" icon-left="search" :loading="loading" class="model-lookup__submit">
+              <BaseButton type="submit" icon-left="search" :loading="submitLoading" class="model-lookup__submit">
                 Ara
               </BaseButton>
             </div>
