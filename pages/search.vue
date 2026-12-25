@@ -157,21 +157,24 @@ const showListing = computed(() => !tooShort.value && !badRequest.value && !noRe
 
 /** Arama yapılmadı: terim boş ya da API reddetti (400, ör. çok uzun terim) → "0 sonuç <terim>" yanıltıcı olurdu */
 const notSearched = computed(() => tooShort.value || badRequest.value)
+/** Sonuç sayısı bilinmiyor: ilk yükleme sürüyor ya da istek başarısız → "0 sonuç" yanıltıcı olurdu */
+const countUnknown = computed(() => !metaCurrent.value && (loading.value || Boolean(error.value)))
 
 const heading = computed(() => {
-  if (notSearched.value) return 'Ürün arama'
-  if (loading.value && !metaCurrent.value) return `“${q.value}” aranıyor…`
+  if (countUnknown.value && loading.value) return `“${q.value}” aranıyor…`
+  if (notSearched.value || countUnknown.value) return 'Ürün arama'
   return `${total.value.toLocaleString('tr-TR')} sonuç ${q.value}`
 })
 /** Profilo başlığı "83 sonuç buzdolabı": sayı normal, terim kalın (sonuç bilinince; arama yapılmadıysa sayı yok) */
 const headingCount = computed(() =>
-  notSearched.value || (loading.value && !metaCurrent.value) ? '' : `${total.value.toLocaleString('tr-TR')} sonuç`,
+  notSearched.value || countUnknown.value ? '' : `${total.value.toLocaleString('tr-TR')} sonuç`,
 )
 const totalLabel = computed(() => total.value.toLocaleString('tr-TR'))
-/** Sonuç sayısı henüz bilinmiyor (istemci gezinmesinde ilk yükleme): "0 eşleşen ürün" yanıltıcı olurdu */
-const countPending = computed(() => loading.value && !metaCurrent.value)
-const countHeading = computed(() => (countPending.value ? 'Sonuçlar yükleniyor…' : `${totalLabel.value} eşleşen ürün`))
-const productsTabLabel = computed(() => (countPending.value ? 'Ürünler' : `Ürünler (${totalLabel.value})`))
+const countHeading = computed(() => {
+  if (countUnknown.value) return loading.value ? 'Sonuçlar yükleniyor…' : 'Sonuçlar'
+  return `${totalLabel.value} eşleşen ürün`
+})
+const productsTabLabel = computed(() => (countUnknown.value ? 'Ürünler' : `Ürünler (${totalLabel.value})`))
 
 // Sonuç / sonuç yok görünümünde sayfa içi kutu gizlenir (CSS) → odağı kaybolduysa sayı belli olunca H1'e taşınır;
 // kutu görünür kaldıysa (boş ya da reddedilen terim) odak kutuda kalır
@@ -307,6 +310,7 @@ useSeo(() => ({
               v-if="error && products.length === 0"
               title="Arama sonuçları yüklenemedi"
               :message="errorMessage"
+              :loading="loading"
               @retry="refresh"
             />
 
