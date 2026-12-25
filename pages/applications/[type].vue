@@ -5,21 +5,16 @@
  *
  * - Başlık ve meta açıklaması türe göredir (utils/application.ts → APPLICATION_META); veri çekmez, gönderimi
  *   ApplicationForm yapar.
- * - Bilinmeyen tür → 404 hata sayfası (`validate`: istemci gezinmesinde de sayfa hiç kurulmadan).
+ * - Bilinmeyen tür → 404 hata sayfası.
  * - JSON-LD: BreadcrumbList (görünür kırıntıyla aynı yol).
  */
 import type { ApplicationType, BreadcrumbItem } from '~/types'
 
-definePageMeta({
-  layout: 'default',
-  fluidRoot: true,
-  validate: (route) => isApplicationType(route.params.type) || { statusCode: 404, statusMessage: 'Not Found' },
-})
+definePageMeta({ layout: 'default', fluidRoot: true })
 
 const config = useRuntimeConfig()
 const param = useRoute().params.type
 
-// `validate` geçersiz türü elediği için yalnız tipi daraltır
 if (!isApplicationType(param)) {
   throw createError({ statusCode: 404, statusMessage: 'Not Found', message: 'Sayfa bulunamadı', fatal: true })
 }
