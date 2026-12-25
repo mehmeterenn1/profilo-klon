@@ -43,7 +43,8 @@ doğal olarak barındırdığı için seçildi:
   sayfaları (SSS, iade, KVKK) **SSG**; sepet, ödeme ve hesap sayfaları kullanıcıya özel olduğu için **CSR**.
 - **Kullanıcıya özel veri:** sepet, favoriler, adresler, siparişler ve ürün değerlendirmeleri → Firebase Auth + Firestore.
 - **Ayırt edici arayüz:** iki satırlı ve kaydırınca kompaktlaşan yapışkan header, 3 seviyeli menü çekmecesi, teknik özellik
-  akordeonlu ürün detayı, yapışkan satın alma kutusu, kampanya slaytları — Atomic Design ile bileşenlere ayırmak için iyi bir örnek.
+  akordeonlu ürün detayı, kaydırınca çıkan yapışkan ürün çubuğu, kampanya slaytları — Atomic Design ile bileşenlere ayırmak için iyi
+  bir örnek.
 
 ## 2. Hızlı başlangıç
 
@@ -61,6 +62,10 @@ npm run dev:full
 `npm install` bağımlılıkları kurar, `.env` yoksa `.env.example`'dan kopyalar ve `nuxt prepare` çalıştırır;
 `npm run dev:full` API'yi (3001), siteyi (3000), Firebase emülatörlerini ve örnek veri yüklemesini birlikte başlatır. PowerShell, `npm` için
 betik çalıştırmanın devre dışı olduğunu yazarsa aynı komutları Komut İstemi'nde (cmd) çalıştırın.
+
+> **Portlar:** 3000 (site), 3001 (API), 4000 (emülatör arayüzü), 8080 (Firestore) ve 9099 (Auth) boş olmalı. 3000 doluysa Nuxt başka bir
+> porta geçer; terminalde yazdığı adresi açın (API bu bilgisayardaki her porttan gelen siteyi kabul eder). 3001 doluysa API "3001 portu
+> kullanımda" der: o programı kapatın ya da `.env`'de `API_PORT` ile `NUXT_PUBLIC_API_BASE`'i birlikte değiştirin.
 
 > İlk `npm run dev:full` (ya da `npm run emulators`) çalıştırmasında `npx`, Firebase CLI'yi (`firebase-tools@15.40.0`; proje bağımlılığı
 > değildir) ve Firestore emülatörünü bir kez indirir; bu adım internet bağlantısı ister.
@@ -414,7 +419,7 @@ Kurallar: [`firestore.rules`](firestore.rules). Kart numarası **hiçbir yerde s
   görseller" (iç içe aynı adlı iki bölge yok). Çerez bandı /privacy'den yeniden açılınca odağı alır (başka sekmede sıfırlanınca almaz),
   karar verilince odak düğmeye döner. /search'te sayfa içi kutudan aranınca kutu gizlendiği için odak H1'e taşınır; ürün detayının sekme
   çubuğu sekiz bölümün hepsinde odağı bölüm başlığına taşır.
-- Duyarlı tasarım: mobil (< 720 px), tablet (720–1199 px), masaüstü (≥ 1200 px) kırılımları.
+- Duyarlı tasarım: mobil (< 720 px), tablet (720–1199 px), masaüstü (≥ 1200 px) ve geniş ekran (≥ 1600 px) kırılımları.
 
 **Lighthouse** — Lighthouse 12.8.2, Microsoft Edge 159 (başsız), üretim önizlemesi (`npm run build` + `npm run preview`, API 3001);
 mobil = Lighthouse varsayılanı (Moto G Power öykünmesi, simüle yavaş 4G, 4× CPU yavaşlatma), masaüstü = `--preset=desktop`.
@@ -467,7 +472,7 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 | Firestore koleksiyonu | 4 | 6 |
 | Render modu | SSR 6 · SSG 4 · CSR 2 | rota (URL deseni) olarak SSR 9 (+ 404 yakalayıcı) · SSG 17 sayfa + 13 rehber detayı · CSR 16 rota; sayfa dosyası olarak SSR 10 · SSG 18 · CSR 18 (§8, `docs/USAGE-MAP.md`) |
 | TypeScript tipi | 12 | 139 dışa aktarılan tip/arayüz (+1 yeniden dışa aktarım) |
-| Kırılım | 3 | 3 (720 / 1200 px + mobil) |
+| Kırılım | 3 | 4 (mobil / 720 / 1200 / 1600 px) |
 | Doğrulamalı form | giriş, kayıt, adres, ödeme | + iletişim, profil, yorum, şifre sıfırlama, kupon, servis talebi, onarım sorgusu |
 | Örnek veri | 100 ürün · 10 kategori · 8 marka | 124 ürün · 19 kategori · 9 seri (Profilo tek marka olduğundan "marka" boyutu ürün serileriyle karşılandı: `server-api/data/brands.json`, `/api/brands`, `/brand/:slug`) |
 | Test kullanıcısı + örnek sipariş | 1 + 1 | `scripts/seed-firebase.ts`: test kullanıcısı, kargodaki 1 sipariş, 2 adres, favoriler, sepet, yorumlar (`npm run dev:full` otomatik yükler) |
@@ -489,9 +494,15 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 
 - **Tahmini fiyatlar:** Kaynak sayfada fiyatı görünmeyen 9 ürünün (`BMS682V7`, 6 klima modeli, `KM8612HTR`, `PSP6U630`) fiyatı kardeş
   modellerden tahmin edildi.
+- **Puan ve yorum sayıları:** Kaynak sayfalarda yalnız 24 ürünün puanı vardı; 60 ürünün puanı ve yorum sayısı örnek veridir (ürün
+  kodundan üretildi). Yazılı yorumlar Firestore'dan gelir ve örnek veride yalnız birkaç üründe vardır; bu yüzden puanı görünen bir ürünün
+  yorum listesi boş olabilir (bölüm bunu yazar).
 - **Metinler:** Ürün açıklamaları, öne çıkan özellik metinleri ve bilgi sayfaları özgün olarak yeniden yazıldı; Profilo'nun pazarlama
   metinleri birebir kopyalanmadı. Teknik değerler (ad, kod, enerji sınıfı, kapasite vb.) olgusal veridir.
 - **Simülasyon:** Ödeme, kargo takibi, stok düşümü ve e-posta gönderimi yoktur; sipariş Firestore'a "alındı" durumuyla yazılır.
+  Sipariş tutarı istemciden gelir, sunucuda yeniden hesaplanmaz (Firestore kuralları yalnız sahipliği ve alanların biçimini denetler);
+  gerçek bir mağazada bu hesap sunucuda yapılır. Set kampanyalarının indirimi sepette hesaplanmaz, sepet yalnız kupon ve kargoyu
+  uygular. "Bu yorum faydalı mıydı?" oyu kaydedilmez.
   Servis talepleri ve onarım takibi de simülasyondur: kayıtlar Express API'nin belleğinde tutulur (API yeniden başlayınca 4 örnek kayda
   döner), e-posta/SMS gönderilmez. Şifre sıfırlama e-postası emülatörde gönderilmez (emülatör arayüzünde görünür).
 - **Servis randevusu ve onarım sorgusu:** Onarım sorgu ucunda (`POST /api/service-requests/lookup`) hız sınırlaması yoktur — gerçek bir
