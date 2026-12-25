@@ -1,6 +1,7 @@
 /**
- * GET /api/stores?city=&q=&page=&limit= → PaginatedResponse<DealerStore, { cities: string[] }>
- * `cities` filtreden bağımsız tüm şehirlerdir (Türkçe alfabetik). Şehir ve arama Türkçe karakter duyarsızdır.
+ * GET /api/stores?service=&city=&q=&page=&limit= → PaginatedResponse<DealerStore, { cities: string[] }>
+ * `service`: yalnız o hizmeti veren satıcılar (ör. "Teknik Servis" → /service-centers sayfası). `cities` şehir ve arama
+ * süzgecinden bağımsız tüm şehirlerdir (Türkçe alfabetik). Hizmet, şehir ve arama Türkçe karakter duyarsızdır.
  */
 import express from 'express'
 import type { Router } from 'express'
@@ -18,14 +19,19 @@ export function storesRouter(): Router {
     .route('/stores')
     .get(cacheCatalog, (req, res) => {
       const query = readQuery(req)
+      const service = parseString(query.service, 'service')
       const city = parseString(query.city, 'city')
       const q = parseString(query.q, 'q')
       if (q !== undefined && q.length > 100) throw badRequest('"q" en fazla 100 karakter olabilir.')
       const page = parsePositiveInt(query.page, 'page', { fallback: 1 })
       const limit = parsePositiveInt(query.limit, 'limit', { fallback: 12, max: 48 })
 
-      const cities = [...new Set(catalog.stores.map((store) => store.city))].sort(collator.compare)
       let stores: DealerStore[] = [...catalog.stores]
+      if (service !== undefined) {
+        const wanted = normalizeText(service)
+        stores = stores.filter((store) => store.services.some((item) => normalizeText(item) === wanted))
+      }
+      const cities = [...new Set(stores.map((store) => store.city))].sort(collator.compare)
       if (city !== undefined) {
         const wanted = normalizeText(city)
         stores = stores.filter((store) => normalizeText(store.city) === wanted)
