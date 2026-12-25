@@ -1,4 +1,5 @@
 import type { $Fetch } from 'nitropack/types'
+import { withTimeout } from '~/utils/abort'
 
 /** Bağlantıyı açık tutup yanıt vermeyen API sayfayı sonsuza dek bekletmesin: süre dolunca hata durumu gösterilir */
 const REQUEST_TIMEOUT_MS = 10_000
@@ -17,8 +18,7 @@ export function useApi(): $Fetch {
     onRequest({ options }) {
       // Derlemede (prerender) sınır yok: yavaş bilgisayarda sayfa hata durumuyla kaydedilmesin
       if (import.meta.prerender) return
-      const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-      options.signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout
+      options.signal = withTimeout(options.signal, REQUEST_TIMEOUT_MS)
     },
   })
 }

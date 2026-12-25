@@ -1,4 +1,5 @@
 import type { ApiResponse, PaginatedResponse, Product, ProductSummary } from '~/types'
+import { withTimeout } from '~/utils/abort'
 import { getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
 import { MODEL_CODE_MIN_LENGTH, modelFamily, normalizeModelCode, rankSimilarModels } from '~/utils/model-code'
 
@@ -47,7 +48,7 @@ export function useModelLookup() {
       const response = await api<PaginatedResponse<ProductSummary>>('/search', {
         query: { q: modelFamily(missing), limit: SIMILAR_POOL_SIZE },
         // ofetch'in `timeout` seçeneği burada işlemez: useApi her isteğe sinyal ekler, sinyalli istekte seçenek yok sayılır
-        signal: AbortSignal.any([signal, AbortSignal.timeout(SIMILAR_TIMEOUT_MS)]),
+        signal: withTimeout(signal, SIMILAR_TIMEOUT_MS),
         retry: 0,
       })
       return rankSimilarModels(missing, response.data)
