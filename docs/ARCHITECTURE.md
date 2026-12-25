@@ -76,7 +76,7 @@ profilowebsite/
 ├─ scripts/                   # with-api.mjs, check-no-any.mjs, seed-firebase.ts, seed-when-ready.mjs, ensure-env.mjs, usage-map.mjs
 ├─ tests/                     # 37 dosya / 487 test: unit/ (20; saf modüller), api/ (16; supertest), rules/ (1; Firestore kuralları — emülatör gerekir)
 ├─ firestore.rules, firestore.indexes.json, firebase.json, .firebaserc
-├─ .env.example, AGENTS.md, AI-LOG.md, README.md, RAPOR.md, SUNUM-REHBERI.md
+├─ .env.example, AGENTS.md, AI-LOG.md, README.md, RAPOR.md
 └─ docs/ARCHITECTURE.md       # bu belge (+ docs/USAGE-MAP.md: `npm run docs:usage` çıktısı)
 ```
 

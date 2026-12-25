@@ -859,3 +859,5 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   ile `build` hatasız; başta ve sonda `git status` temiz.
 - **Karar (öğrenci):** Depo herkese açıldı ("Public yap", 25.12.2026). Açılmadan hemen önce bütün geçmiş gizli bilgi için bir kez daha
   tarandı (temiz); bağlantının giriş yapmadan açıldığı denendi. Sitenin kendisi hâlâ yalnız yerelde çalışır, canlı yayını yoktur.
+  Günlükte anılan video anlatım rehberi (`SUNUM-REHBERI.md`) kişisel çalışma notu olduğu için öğrencinin isteğiyle sonradan depodan
+  çıkarıldı.

@@ -8,7 +8,7 @@
  *  - Her sayfanın layout'u, render modu (routeRules) ve kullandığı organizmalar neler?
  *
  * Amaç: sunum videosunda "bu store / bu molekül nerede kullanılıyor?" sorusunu kanıtla göstermek
- * ve SUNUM-REHBERI.md'deki eşlemenin koddan türediğini garanti etmek. Yalnız okur; kaynak dosyaları değiştirmez.
+ * ve bu eşlemenin koddan türediğini garanti etmek. Yalnız okur; kaynak dosyaları değiştirmez.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

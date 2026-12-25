@@ -173,8 +173,7 @@ site çalışmaya devam eder, üyelik formları anlaşılır bir Türkçe uyarı
 ├─ docs/USAGE-MAP.md       # Hangi store/bileşen nerede kullanılıyor (otomatik)
 ├─ AGENTS.md / CLAUDE.md   # Yapay zekâ ajanları için proje kuralları
 ├─ AI-LOG.md               # Yapay zekâ kullanım günlüğü
-├─ RAPOR.md                # Kısa proje raporu
-└─ SUNUM-REHBERI.md        # Demo videosu için anlatım rehberi
+└─ RAPOR.md                # Kısa proje raporu
 ```
 
 ## 7. Atomic Design
@@ -586,6 +585,6 @@ Boş alanlar teslimden önce öğrenci tarafından doldurulur.
 | Teslim kalemi | Durum |
 |---|---|
 | Git deposu (GitHub/GitLab, hocaya erişim) | [github.com/mehmeterenn1/profilo-klon](https://github.com/mehmeterenn1/profilo-klon) (herkese açık, `main` dalı; gönderme hazırlığı: AI-LOG #27) |
-| Demo videosu (3–5 dk) | _bağlantı eklenecek_ — anlatım planı: [`SUNUM-REHBERI.md`](SUNUM-REHBERI.md) |
+| Demo videosu (3–5 dk) | _bağlantı eklenecek_ |
 | Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yalnız teslim edilen PDF'e yazılır, depoya eklenmez. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
 | Hedef site onayı | _onay tarihi ve kanalı eklenecek_ (görsellerin kullanım izni: AI-LOG #1) |
