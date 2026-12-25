@@ -19,10 +19,10 @@
  *   [Benzer ürünler] → Kılavuz ve Dokümanlar) → Temizlik ve Bakım Ürünleri → Yorumlar. Profilo'daki "Aksesuarlar" bölümü
  *   gösterilmez (katalogda yalnız iki taze saklama kiti var; bakım kaydırıcısına da alınmazlar).
  *   Bölüm ritmi (Profilo): bölümler arası 48 / 64 / 80px (mobil / tablet / masaüstü); üst bölümden ilk bölüme 48 / 64 / 80px.
- *   Kaydırıcılar beyaz zeminli, 16px aralık (≥1600 24px), Profilo Swiper ayarıyla (`sizing="swiper"`): "Benzer ürünler"
- *   1.1 / 2 / 3 kart (375'te 310.36px, 768'de 344px, 1024'te 472px, 1440'ta 424px, 2560'ta 418.67px), "Temizlik ve
- *   Bakım Ürünleri" 1.1 / 2.15 / 3 kart (768'de 318.88px, 1024'te 437.95px). Bütün kartlar sığıyorsa (ör. 1440'ta 3
- *   ürün) oklar ve kaydırma çubuğu yok (Swiper `watchOverflow`); oklar 32px, ≥1600 48px.
+ *   Kaydırıcılar beyaz zeminli, 16px aralık (≥1600 24px), Profilo Swiper ayarıyla (`sizing="swiper"`): kartlar
+ *   sığmıyorsa 1.1 / 2.15 / 3 kart (375'te 310.36px, 768'de 318.88px, 1024'te 437.95px, 1440'ta 424px, 2560'ta
+ *   418.67px), sığıyorsa mobilde 1, tablette 2. Bütün kartlar sığıyorsa (ör. 1440'ta 3 ürün) oklar ve kaydırma çubuğu
+ *   yok (Swiper `watchOverflow`); oklar 32px, ≥1600 48px.
  * Puan özeti: ReviewSection yorumları (istemcide) yükleyince `summary-change` ile Firestore özetini verir; ProductHeading
  *   en az bir yorum varsa onu, yoksa katalog puanını gösterir (listelerde katalog puanı kalır; §17.5).
  * SEO: useSeo (type product) + JSON-LD Product ve BreadcrumbList (serializeJsonLd ile HTML güvenli kaçışlı).
@@ -54,11 +54,12 @@ const CAROUSEL_LIMIT = 8
 const CARE_FETCH_LIMIT = 24
 /**
  * Profilo ürün detayı kaydırıcıları (Swiper `breakpoints`; ProductCarousel `sizing="swiper"` ile değerler doğrudan):
- * "Benzer ürünler" 375: 1.1, 720: 2, 1200: 3; "Aksesuarlar" ve "Temizlik ve Bakım Ürünleri" 375: 1.1, 720: 2.15,
- * 1200: 3. Aralık 16px, ≥1600 24px (aşağıdaki stil). Kart (alan − (n − 1) × aralık) / n.
+ * kartlar sığmıyorsa bir sonrakinin ucu görünür (375: 1.1, 720: 2.15), sığıyorsa tam sayıdır (1 / 2); 1200: 3.
+ * Aralık 16px, ≥1600 24px (aşağıdaki stil). Kart (alan − (n − 1) × aralık) / n.
  */
-const SIMILAR_PER_VIEW: SliderPerView = { mobile: 1.1, tablet: 2, desktop: 3 }
-const CARE_PER_VIEW: SliderPerView = { mobile: 1.1, tablet: 2.15, desktop: 3 }
+function slidesPerView(count: number): SliderPerView {
+  return { mobile: count > 1 ? 1.1 : 1, tablet: count > 2 ? 2.15 : 2, desktop: 3 }
+}
 
 /**
  * Ürün kategorisi → uygun bakım ürünlerinin `facets.feature` ("Uygun cihaz") değerleri, gösterim önceliğiyle.
@@ -141,6 +142,7 @@ const similarProducts = computed(() =>
 )
 const similarLoading = computed(() => similarStatus.value === 'pending' || similarStatus.value === 'idle')
 const showSimilar = computed(() => similarLoading.value || similarProducts.value.length > 0)
+const similarPerView = computed(() => slidesPerView(similarLoading.value ? CAROUSEL_LIMIT : similarProducts.value.length))
 
 const careProducts = computed(() =>
   pickCareProducts(
@@ -150,6 +152,7 @@ const careProducts = computed(() =>
 )
 const careLoading = computed(() => careStatus.value === 'pending' || careStatus.value === 'idle')
 const showCare = computed(() => careLoading.value || careProducts.value.length > 0)
+const carePerView = computed(() => slidesPerView(careLoading.value ? CAROUSEL_LIMIT : careProducts.value.length))
 
 const breadcrumb = computed(() => (product.value ? buildProductBreadcrumb(product.value, catalog.categories) : []))
 
@@ -248,7 +251,7 @@ useHead(() => {
                 title="Benzer ürünler"
                 :products="similarProducts"
                 :loading="similarLoading"
-                :per-view="SIMILAR_PER_VIEW"
+                :per-view="similarPerView"
                 sizing="swiper"
                 controls-size="sm-md-wide"
                 focusable-title
@@ -265,7 +268,7 @@ useHead(() => {
             title="Temizlik ve Bakım Ürünleri"
             :products="careProducts"
             :loading="careLoading"
-            :per-view="CARE_PER_VIEW"
+            :per-view="carePerView"
             sizing="swiper"
             controls-size="sm-md-wide"
             :comparable="false"
@@ -300,18 +303,16 @@ useHead(() => {
  * 20px dikey iç boşluklu başlıklarda metin 20px daha aşağıdadır (375'te 150px), kaydırıcı başlıkları doğrudan bu çizgide.
  * --product-bar-height: ürün çubuğunun (StickyProductBar, top 0) yüksekliği; --product-bar-gap: çubukla bölüm arası.
  * --product-bar-offset: bölümlerin scroll-margin-top değeri — html'in scroll-padding-top değeri kaydırmaya zaten
- * eklendiği için burada kompakt header + 1rem düşülür (çubuk görünürken header gizlidir). Tam boy header'la başlayan
- * geçişte pay tam yükseklik + 1rem'dir (main.css `html:has(...)`); header yolda kompakt moda küçülünce içerik de aynı
- * kadar yukarı kayar ve bölüm yine çubuk + boşluk kadar aşağıda durur.
+ * eklendiği için burada kaydırma çizgisi (main.css `--scroll-line`) düşülür: kompakt header + 1rem, çubuk görünürken
+ * çubuk + 1rem (StickyProductBar). Tam boy header'la başlayan geçişte pay iki header'ın farkı kadar büyüktür; header
+ * yolda kompakt moda küçülünce içerik de aynı kadar yukarı kayar ve bölüm yine çubuk + boşluk kadar aşağıda durur.
  */
 .product-page {
   --pdp-section-gap: var(--space-12);
   --pdp-top-gap: var(--space-12);
   --product-bar-height: 6.625rem;
   --product-bar-gap: var(--space-6);
-  --product-bar-offset: calc(
-    var(--product-bar-height) + var(--product-bar-gap) - var(--header-height-compact) - var(--space-4)
-  );
+  --product-bar-offset: calc(var(--product-bar-height) + var(--product-bar-gap) - var(--scroll-line));
 
   padding-bottom: var(--pdp-section-gap);
 }

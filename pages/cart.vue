@@ -165,7 +165,7 @@ const showRecommended = computed(() => !recommendedError.value && (recommendedLo
 
     <section v-if="hydrated && !isEmpty && showRecommended" class="cart-page__recommended">
       <div class="cart-page__container">
-        <!-- Profilo ürün detayı kaydırıcı ayarı ("Benzer ürünler" gibi 1.1 / 2 / 3 kart, oklar ≥1600 48px) -->
+        <!-- Swiper ölçülü kaydırıcı (1.1 / 2 / 3 kart; ürün detayında tablette 2.15), oklar ≥1600 48px -->
         <ProductCarousel
           title="Size önerilenler"
           :products="recommended"
