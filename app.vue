@@ -42,6 +42,7 @@ useHead({
     <LoginModal />
     <AddressFormModal />
     <InstallmentsModal />
+    <QuickViewModal />
     <ConfirmDialog />
     <ToastContainer />
     <CompareBar />

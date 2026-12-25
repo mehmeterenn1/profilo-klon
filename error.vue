@@ -77,6 +77,7 @@ function reload(): void {
     <LoginModal />
     <AddressFormModal />
     <InstallmentsModal />
+    <QuickViewModal />
     <ConfirmDialog />
     <ToastContainer />
     <CompareBar />
