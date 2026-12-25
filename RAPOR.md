@@ -6,12 +6,13 @@
 
 Profilo'nun (BSH) e-ticaret sitesinin yalnız eğitim amaçlı bir ön yüz klonu geliştirildi: Nuxt 3 + Vue 3 Composition API +
 TypeScript (strict), Pinia, yerel JSON'dan beslenen Express API ve kullanıcıya özel veriler için Firebase Auth + Firestore.
-Proje **46 sayfa dosyası, 5 layout, 25 atom / 52 molekül / 54 organizma, 7 Pinia store, 24 composable, 5 middleware,
+Proje **46 sayfa dosyası, 5 layout, 25 atom / 53 molekül / 52 organizma, 7 Pinia store, 27 composable dosyası, 5 middleware,
 24 API ucu (21 GET + 3 POST), 6 Firestore koleksiyonu** içerir; sayfalar `routeRules` ile SSR / SSG / CSR olarak ayrılmıştır.
-Kalite kanıtları: 35 dosyada 416 Vitest testi (birim, API, Firestore kuralları); `nuxt build` (44 prerender rotası) ve `nuxt generate`
-(398 rota) hatasız; açık `any` yok; uçtan uca duman testi 10/10; Lighthouse (6 sayfa) performans masaüstü 96–99, mobil 68–85;
-erişilebilirlik, en iyi uygulamalar ve SEO 100. Teslim dosyaları boş bir klasörde `npm install` ile sıfırdan kurulup aynı sonuçlarla
-yeniden doğrulandı. Ayrıntılar README'de, yapay zekâ kullanımı AI-LOG'da.
+Kalite kanıtları: 37 dosyada 487 Vitest testi (birim, API, Firestore kuralları); `nuxt build` (62 prerender rotası) ve `nuxt generate`
+(416 rota) hatasız; açık `any` yok; uçtan uca duman testi 10/10; Lighthouse (7 sayfa) performans masaüstü 96–99, mobil 62–80;
+erişilebilirlik 96–97 (Profilo'nun turuncusu bilerek korundu; düşen tek denetim düğme etiketlerinin karşıtlığı), en iyi uygulamalar
+ve SEO 100. Teslim dosyaları boş bir klasörde `npm install` ile sıfırdan kurulup aynı sonuçlarla yeniden doğrulandı. Ayrıntılar
+README'de, yapay zekâ kullanımı AI-LOG'da.
 
 ## 2. Karşılaşılan zorluklar ve çözümler
 
@@ -25,13 +26,14 @@ yeniden doğrulandı. Ayrıntılar README'de, yapay zekâ kullanımı AI-LOG'da.
    Güvenlik kuralları sahiplik ve veri doğrulamasıyla sıkılaştırılıp emülatöre karşı test edildi.
 4. **Atomic Design disiplini.** "Molekül store'a erişmez", "layout veri çekmez" gibi kurallar yalnız gözle denetlenince kolay deliniyor.
    Kurallar `AGENTS.md`'ye yazıldı, kullanım haritası koddan üretildi (`docs/USAGE-MAP.md`), denetim ajanı import taramasıyla doğruladı.
-5. **Görsel sadakat.** Header ve sayfa ölçüleri referans ekran görüntülerinden (1440 / 390 px) alınıp sayfa sayfa karşılaştırıldı;
-   pazarlama metinleri kopyalanmadı, özgün yazıldı.
+5. **Görsel sadakat.** Header ve sayfa ölçüleri önce referans ekran görüntülerinden (1440 / 390 px) alındı; benzerlik turlarında
+   gerçek sitenin kutu, yazı tipi, renk ve boşluk değerleri tarayıcıda 375–2560 px'te okunup klonla altı turda karşılaştırıldı
+   (AI-LOG #22, #26). Pazarlama metinleri kopyalanmadı, özgün yazıldı.
 6. **Performans.** İlk ölçüm: ana sayfa mobil 55 / masaüstü 77. Dinamik HTML'in sıkıştırılması (401 KB → 48 KB), Firebase SDK'sının
-   ve Google betiğinin yalnız gerektiğinde yüklenmesiyle ana sayfa mobil 68 / masaüstü 96'ya çıktı; mobil açığı 4. bölümde.
+   ve Google betiğinin yalnız gerektiğinde yüklenmesiyle ana sayfa mobil 72 / masaüstü 97'ye çıktı; mobil açığı 4. bölümde.
 7. **Prerender ve Windows.** `nuxt generate`, sorgulu adresleri (`/contact?subject=…`) eşzamanlı işlerken Windows'ta `EPERM` dosya
    kilidi hatası veriyordu. Bunları dışlayan ayar, Nuxt 3.21'in tanımadığı üst düzey `prerender` anahtarına yazıldığı için sessizce yok
-   sayılmıştı; `nitro.prerender`'a taşındı (398 rota, 0 hata).
+   sayılmıştı; `nitro.prerender`'a taşındı (bugün 416 rota, 0 hata).
 8. **Etik sınırlar.** Hedef sitenin API'lerine otomatik istek atılmadı: ürün bilgileri geliştirme sırasında herkese açık ~20 sayfanın
    HTML'inden bir kez çıkarıldı, görseller hocanın izniyle bir kez indirildi, hepsi yerel JSON ve dosya olarak saklandı; çalışan uygulama
    hedef siteye hiç istek atmaz. Kart numarası saklanmaz (yalnız marka + son 4 hane).
@@ -45,7 +47,9 @@ yeniden doğrulandı. Ayrıntılar README'de, yapay zekâ kullanımı AI-LOG'da.
   API uçları, store/composable imzaları, bileşen envanteri) ve ajan kuralları (`AGENTS.md`) yazıldı.
 - **Paralel üretim:** Bağımsız katmanlar iş akışlarıyla paralel üretildi (Faz 1: API, atomlar, moleküller, durum katmanı; Faz 2:
   organizmalar, layout'lar, sayfalar; Faz 3: bağımsız denetim → düzeltme → doğrulama; Faz 4: hedef sitenin eksik 7 sayfası için
-  3 inşa + 3 bağımsız inceleme + 1 son doğrulama ajanı). Her ajan yalnız kendi dosyalarına yazdı.
+  3 inşa + 3 bağımsız inceleme + 1 son doğrulama ajanı; benzerlik turları: 5 tur, 37 ajan; kalite kontrolü ve son
+  karşılaştırmalar: 7 + 8 + 8 + 6 + 8 + 8 ajan).
+  Her ajan yalnız kendi dosyalarına yazdı.
 - **Doğrulama araçları:** Vitest/supertest ve Firestore kural testleri, sayfaları üç genişlikte açıp konsol/hidrasyon/taşma raporlayan
   denetim aracı, uçtan uca duman testi, gezinmeyi taze sayfa yüklemesiyle karşılaştıran geçiş denetimi ve Lighthouse iz analizi.
 - **Belgeleme:** README, kullanım haritası, AI-LOG ve bu raporun taslağı.
@@ -62,7 +66,8 @@ yeniden doğrulandı. Ayrıntılar README'de, yapay zekâ kullanımı AI-LOG'da.
   kendi önceki iki hatası (yok sayılan prerender ayarı, boş 404 üreten sıkıştırma) da ancak son doğrulamada bulundu.
 - **Platform sürprizleri** (Windows dosya kilidi, Git Bash'in yol dönüştürmesi, emülatörün Java sürümü, bağımlılıklarla gelen Nuxt 4
   şemasının geçersiz bir ayarı geçerli göstermesi) öngörülemedi; kök neden hata günlüğünden bulunarak çözüldü.
-- **İnsan kararları.** Hero'da otomatik geçiş kullanılmaması (erişilebilirlik), referans sitedeki iki satırlı header'ın sözleşmeye tercih
+- **İnsan kararları.** Referansa renkler dahil birebir benzerlik isteği (turuncu etiketlerin karşıtlık bedeli README §15'te), referans
+  sitedeki iki satırlı header'ın sözleşmeye tercih
   edilmesi, metinlerin özgün yazılması ve demo videosunun hazırlanması öğrencinin kararı/işidir.
 
 ## 5. Sonuç
