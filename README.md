@@ -245,8 +245,8 @@ dizgili bağlantılar). Bu ayarlar önceden üst düzey `prerender` anahtarında
 | hata | `error.vue` — 404 / 500 | default | — | — |
 
 **Modal ve çekmeceler (global, `app.vue`):** mini sepet, menü çekmecesi (3 seviye; her genişlikte), adres ekle/düzenle modalı, giriş
-modalı, taksit tablosu, onay penceresi, toast bildirimleri, arama katmanı, çerez bandı, karşılaştırma çubuğu (hızlı ürün önizleme Faz 5'te
-kaldırıldı). **Sayfa düzeyinde:** "Tüm filtreler" çekmecesi (`FilterPanel`, her genişlikte; kategori, tüm ürünler, arama, seri ve kampanya
+modalı, hızlı ürün önizleme (karttaki "Hızlı Bak" düğmesi), taksit tablosu, onay penceresi, toast bildirimleri, arama katmanı, çerez
+bandı, karşılaştırma çubuğu. **Sayfa düzeyinde:** "Tüm filtreler" çekmecesi (`FilterPanel`, her genişlikte; kategori, tüm ürünler, arama, seri ve kampanya
 detayı sayfaları), ürün kartlarındaki ödül görseli penceresi (`AwardLightbox`; `ProductGrid` / `ProductCarousel` içinde) ve organizmaların
 kendi `ModalShell` pencereleri (ürün galerisi büyütme, öne çıkan özellik ayrıntısı, yorum bilgisi, ödeme sözleşmeleri).
 
