@@ -76,7 +76,7 @@ withDefaults(
   display: -webkit-box;
   overflow: hidden;
   margin: 0;
-  color: #fff;
+  color: var(--color-text-inverse);
   font-size: var(--fs-xl);
   font-weight: var(--fw-semibold);
   line-height: 2rem;
