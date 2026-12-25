@@ -124,9 +124,16 @@ const routeRules = [...routeRulesSrc.matchAll(/'(\/[^']*)':\s*(\{[^}]*\}|private
 }))
 if (routeRules.length === 0) throw new Error('nuxt.config.ts içinde routeRules okunamadı — usage-map.mjs ayrıştırıcısını güncelleyin.')
 
+/** Adresleri STATIC_PAGES'te tek tek yazılan dinamik sayfa (ör. /applications/:type → /applications/dealer) */
+function isListedDynamic(route) {
+  if (!route.includes(':')) return false
+  const pattern = new RegExp(`^${route.replace(/:\w+/g, '[^/]+')}$`)
+  return [...staticPages].some((page) => pattern.test(page))
+}
+
 /** Nitro gibi en özel kural kazanır: önce tam eşleşme, sonra en uzun `/**` öneki (`/**` en son). */
 function renderMode(route) {
-  if (staticPages.has(route)) return 'SSG'
+  if (staticPages.has(route) || isListedDynamic(route)) return 'SSG'
   const match = (pattern) =>
     pattern.endsWith('/**') ? route === pattern.slice(0, -3) || route.startsWith(pattern.slice(0, -2)) : route === pattern
   const exact = routeRules.find((r) => !r.pattern.endsWith('/**') && match(r.pattern))
