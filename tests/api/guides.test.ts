@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import request from 'supertest'
-import type { BuyingGuide, BuyingGuideSummary, GuideImage, ProductSummary } from '../../types'
+import type { BuyingGuide, BuyingGuideSummary, GuideImage, GuideSection, ProductSummary } from '../../types'
 import { catalog } from '../../server-api/lib/data'
 import {
   GUIDE_INTRO_MAX,
@@ -18,7 +18,14 @@ import {
   parseGuides,
   toGuideSummary,
 } from '../../server-api/lib/guides'
-import { GUIDE_CHECKLIST_ID, GUIDE_OTHERS_ID, GUIDE_PRODUCTS_ID, countGuideWords, estimateGuideReadingMinutes } from '../../utils/guide'
+import {
+  GUIDE_CHECKLIST_ID,
+  GUIDE_OTHERS_ID,
+  GUIDE_PRODUCTS_ID,
+  buildGuideToc,
+  countGuideWords,
+  estimateGuideReadingMinutes,
+} from '../../utils/guide'
 import { app, errorOf, get, getData, getError, getPage } from './helpers'
 
 /**
@@ -50,6 +57,10 @@ const SPOTLIGHT_SLUGS = [
   'ankastre-ve-solo-farki',
   'sikca-sorulan-sorular',
 ]
+/** Profilo'da girişi ve bölüm çubuğu olmayan, doğrudan satırlarla başlayan rehberler */
+const NO_INTRO_SLUGS = ['ankastre-ve-solo-farki', 'sikca-sorulan-sorular']
+/** Profilo'da sonunda üç "Keşfedin" kartı olan rehberler */
+const TEASER_SLUGS = ['buzdolabi-secimi', 'derin-dondurucu-secimi', 'kurutma-makinesi-secimi']
 const PUBLIC_DIR = new URL('../../public/', import.meta.url)
 const PAGES_DIR = new URL('../../pages/', import.meta.url)
 const SUMMARY_KEYS = [
@@ -95,7 +106,7 @@ function expectRealImage(image: GuideImage, where: string): void {
 }
 
 describe('GET /api/guides', () => {
-  it('13 rehberin özetini Profilo sırasıyla döndürür; bölümler, kontrol listesi, şablon, banner ve görsel tarafı listede yok', async () => {
+  it('13 rehberin özetini Profilo sırasıyla döndürür; bölümler, kontrol listesi, kartlar, şablon, banner ve görsel tarafı listede yok', async () => {
     const res = await get('/api/guides').expect(200).expect('Content-Type', /application\/json/)
     expect(res.headers['cache-control']).toBe('public, max-age=60')
     const guides: BuyingGuideSummary[] = res.body.data
@@ -180,10 +191,58 @@ describe('GET /api/guides/:slug', () => {
     for (const summary of list) {
       const guide = await getData<BuyingGuide>(`/api/guides/${summary.slug}`)
       expect(toGuideSummary(guide)).toEqual(summary)
-      expect(guide.sections.length).toBeGreaterThanOrEqual(4)
-      expect(guide.sections.length).toBeLessThanOrEqual(7)
-      expect(guide.checklist.length).toBeGreaterThanOrEqual(5)
     }
+  })
+
+  it('içindekiler 4–7 ana bölüm ve kontrol listesinden oluşur; girişi olmayan iki rehberde içindekiler ve liste yoktur', () => {
+    for (const guide of guideCatalog.guides) {
+      const toc = buildGuideToc(guide)
+      if (NO_INTRO_SLUGS.includes(guide.slug)) {
+        expect(guide.introTitle, guide.slug).toBeNull()
+        expect(guide.checklist, guide.slug).toEqual([])
+        expect(toc, guide.slug).toEqual([])
+        continue
+      }
+      expect(guide.introTitle, guide.slug).toBeUndefined()
+      expect(guide.checklist.length, guide.slug).toBeGreaterThanOrEqual(5)
+      expect(toc.length, guide.slug).toBeGreaterThanOrEqual(5)
+      expect(toc.length, guide.slug).toBeLessThanOrEqual(8)
+      expect(toc.at(-1)?.id, guide.slug).toBe(GUIDE_CHECKLIST_ID)
+    }
+    // Buzdolabı: iki kapı tipi "Buzdolabı tipleri"nin, ölçüler "Hacim ve ölçüler"in alt satırıdır
+    const fridge = guideCatalog.guideBySlug.get('buzdolabi-secimi')
+    const subs = fridge?.sections.filter((section) => section.level === 'sub').map((section) => section.id)
+    expect(subs).toEqual(['alttan-donduruculu', 'ustten-donduruculu', 'olculer'])
+  })
+
+  it('girişi olmayan rehberler: grup başlığı metinsiz ve görselsiz, öbür her satır tek görsellidir', () => {
+    const sectionsOf = (slug: string): GuideSection[] => guideCatalog.guideBySlug.get(slug)?.sections ?? []
+    for (const slug of NO_INTRO_SLUGS) {
+      for (const section of sectionsOf(slug)) {
+        const isGroup = section.level === 'group'
+        expect(section.images?.length ?? 0, `${slug}/${section.id}`).toBe(isGroup ? 0 : 1)
+        expect(section.paragraphs.length > 0, `${slug}/${section.id}`).toBe(!isGroup)
+      }
+    }
+    // Profilo: SSS'te bir büyük başlık + 7 satır; ankastre / solo farkında 4 büyük başlık + 13 satır
+    expect(sectionsOf('sikca-sorulan-sorular').map((section) => section.level)).toEqual(['group', ...Array(7).fill('sub')])
+    const builtIn = sectionsOf('ankastre-ve-solo-farki')
+    expect(builtIn.filter((section) => section.level === 'group')).toHaveLength(4)
+    expect(builtIn.filter((section) => section.level !== 'group')).toHaveLength(13)
+  })
+
+  it("yönlendirme kartları Profilo'da kartı olan üç rehberde üçer tane; görselleri public/ altında, listede yok", async () => {
+    expect(guideCatalog.guides.filter((guide) => guide.teasers).map((guide) => guide.slug)).toEqual(TEASER_SLUGS)
+    for (const slug of TEASER_SLUGS) {
+      const { teasers = [] } = await getData<BuyingGuide>(`/api/guides/${slug}`)
+      expect(teasers, slug).toHaveLength(3)
+      // Kartın bağlantısı FeatureSlider'da liste anahtarıdır
+      expect(new Set(teasers.map((teaser) => teaser.to)).size, slug).toBe(3)
+      for (const teaser of teasers) {
+        expect(existsSync(new URL(teaser.image.slice(1), PUBLIC_DIR)), `${slug}: ${teaser.image}`).toBe(true)
+      }
+    }
+    for (const summary of await getData<BuyingGuideSummary[]>('/api/guides')) expect(summary).not.toHaveProperty('teasers')
   })
 
   it('çamaşır makinesi rehberi: ölçü bölümüyle başlar, enerji etiketi bölümü, tablolar, ipuçları, banner ve ölçü görselleri', async () => {
@@ -235,11 +294,10 @@ describe('GET /api/guides/:slug', () => {
     expect(new Set(contents).size).toBe(contents.length)
   })
 
-  it('giriş başlığı SSS rehberinde kendine özgü, ankastre / solo farkında yok (null); liste yanıtına girmez', async () => {
-    const custom = guideCatalog.guides.filter((guide) => guide.introTitle !== undefined).map((guide) => guide.slug)
-    expect(custom).toEqual(['ankastre-ve-solo-farki', 'sikca-sorulan-sorular'])
-    expect(await getData<BuyingGuide>('/api/guides/ankastre-ve-solo-farki')).toHaveProperty('introTitle', null)
-    expect((await getData<BuyingGuide>('/api/guides/sikca-sorulan-sorular')).introTitle?.trim()).toBeTruthy()
+  it('introTitle: null yanıtta atlanmaz; liste yanıtına girmez', async () => {
+    for (const slug of NO_INTRO_SLUGS) {
+      expect(await getData<BuyingGuide>(`/api/guides/${slug}`)).toHaveProperty('introTitle', null)
+    }
     for (const summary of await getData<BuyingGuideSummary[]>('/api/guides')) expect(summary).not.toHaveProperty('introTitle')
   })
 
@@ -335,11 +393,12 @@ describe('guides.json veri bütünlüğü', () => {
     }
   })
 
-  it('bölüm bağlantıları var olan kategori/seri sayfalarına, başka bir rehbere ya da sitenin bir sayfasına gider', async () => {
+  it('bölüm bağlantıları ve kartlar var olan kategori/seri sayfalarına, başka bir rehbere ya da sitenin bir sayfasına gider', async () => {
     const slugs = new Set(guides.map((guide) => guide.slug))
-    const links = guides.flatMap((guide) =>
-      guide.sections.flatMap((section) => (section.links ?? []).map((link) => ({ ...link, from: guide.slug }))),
-    )
+    const links = guides.flatMap((guide) => [
+      ...guide.sections.flatMap((section) => (section.links ?? []).map((link) => ({ ...link, from: guide.slug }))),
+      ...(guide.teasers ?? []).map((teaser) => ({ label: teaser.title, to: teaser.to, from: guide.slug })),
+    ])
     expect(links.length).toBeGreaterThanOrEqual(8)
     for (const link of links) {
       expect(link.label.trim()).not.toBe('')
@@ -374,7 +433,9 @@ describe('guides.json veri bütünlüğü', () => {
 
 describe('parseGuides doğrulaması (bozuk veri sunucuyu açıklayıcı hatayla durdurur)', () => {
   const categories = new Set(catalog.categoryBySlug.keys())
-  const base = (): Record<string, unknown> => JSON.parse(JSON.stringify(guideCatalog.guides[0]))
+  /** Eski şablonlu, düzeyi ve kartı olmayan bir rehber: testler alanları tek tek değiştirir */
+  const base = (): Record<string, unknown> =>
+    JSON.parse(JSON.stringify(guideCatalog.guideBySlug.get('camasir-makinesi-secimi')))
 
   function sectionsOf(guide: Record<string, unknown>): Record<string, unknown>[] {
     const sections: unknown = guide.sections
@@ -459,8 +520,10 @@ describe('parseGuides doğrulaması (bozuk veri sunucuyu açıklayıcı hatayla 
     expect(toGuideSummary(withToc!)).not.toHaveProperty('tocTitle')
     expect(() => parseGuides([{ ...base(), tocTitle: ' ' }], categories)).toThrow(/tocTitle/)
     expect(() => parseGuides([{ ...base(), tocTitle: 'a'.repeat(GUIDE_TOC_TITLE_MAX + 1) }], categories)).toThrow(/tocTitle/)
-    const [untitled] = parseGuides([{ ...base(), introTitle: null }], categories)
-    expect(untitled?.introTitle).toBeNull()
+    const [noIntro] = parseGuides([{ ...base(), introTitle: null }], categories)
+    expect(noIntro?.introTitle).toBeNull()
+    const [ownIntro] = parseGuides([{ ...base(), introTitle: 'Merak ettikleriniz' }], categories)
+    expect(ownIntro?.introTitle).toBe('Merak ettikleriniz')
     expect(() => parseGuides([{ ...base(), introTitle: ' ' }], categories)).toThrow(/introTitle/)
     expect(() => parseGuides([{ ...base(), introTitle: 'a'.repeat(GUIDE_INTRO_TITLE_MAX + 1) }], categories)).toThrow(/introTitle/)
 
@@ -470,9 +533,10 @@ describe('parseGuides doğrulaması (bozuk veri sunucuyu açıklayıcı hatayla 
     delete plain.cardCta
     delete plain.template
     delete plain.banner
+    delete plain.firstMediaSide
     const [parsed] = parseGuides([plain], categories)
     expect(parsed).toBeDefined()
-    for (const key of ['cardTitle', 'intro', 'introTitle', 'cardCta', 'template', 'banner', 'tocTitle', 'firstMediaSide']) {
+    for (const key of ['cardTitle', 'intro', 'introTitle', 'cardCta', 'template', 'banner', 'tocTitle', 'firstMediaSide', 'teasers']) {
       expect(parsed).not.toHaveProperty(key)
     }
     expect(Object.keys(toGuideSummary(parsed!)).sort()).toEqual(
@@ -502,7 +566,42 @@ describe('parseGuides doğrulaması (bozuk veri sunucuyu açıklayıcı hatayla 
     sectionsOf(external)[0]!.links = [{ label: 'Dış site', to: '//ornek.test' }]
     expect(() => parseGuides([external], categories)).toThrow(/site içi yol/)
 
-    const emptyChecklist = { ...base(), checklist: [] }
-    expect(() => parseGuides([emptyChecklist], categories)).toThrow(/checklist/)
+  })
+
+  it('kontrol listesi boş olabilir; eksik liste ve boş madde reddedilir', () => {
+    const [parsed] = parseGuides([{ ...base(), checklist: [] }], categories)
+    expect(parsed?.checklist).toEqual([])
+    expect(() => parseGuides([{ ...base(), checklist: undefined }], categories)).toThrow(/checklist/)
+    expect(() => parseGuides([{ ...base(), checklist: ['Ölçtünüz mü?', ' '] }], categories)).toThrow(/checklist\[1\]/)
+  })
+
+  it('bölüm düzeyi: group metinsiz olabilir, ilk bölüm sub olamaz; bilinmeyen düzey ve boş madde listesi reddedilir', () => {
+    const row = { id: 'satir', title: 'Satır', paragraphs: ['Bir paragraf.'] }
+    const withSections = (...sections: unknown[]): Record<string, unknown> => ({ ...base(), template: 'spotlight', sections })
+    const group = { id: 'grup', title: 'Grup', level: 'group', paragraphs: [] }
+    const sub = { ...row, level: 'sub', bullets: ['Bir', 'İki'] }
+    const [parsed] = parseGuides([withSections(group, sub, { ...row, id: 'duz' })], categories)
+    expect(parsed?.sections).toEqual([group, sub, { ...row, id: 'duz' }])
+    expect(() => parseGuides([withSections(sub)], categories)).toThrow(/sections\[0\]\.level/)
+    expect(() => parseGuides([withSections({ ...row, level: 'ust' })], categories)).toThrow(/level.*'group' ya da 'sub'/)
+    expect(() => parseGuides([withSections({ ...row, paragraphs: [] })], categories)).toThrow(/paragraphs/)
+    expect(() => parseGuides([withSections(row, { ...sub, id: 'alt', paragraphs: [] })], categories)).toThrow(/paragraphs/)
+    expect(() => parseGuides([withSections({ ...row, bullets: [] })], categories)).toThrow(/bullets/)
+    // Eski şablonun içindekiler listesi ve başlık ölçüleri düzeyleri bilmez
+    expect(() => parseGuides([{ ...base(), sections: [group, row] }], categories)).toThrow(/template.*spotlight/)
+  })
+
+  it('yönlendirme kartları: yalnız spotlight; boş dizi, eksik metin, site dışı bağlantı ve /images/ dışı görsel reddedilir', () => {
+    const teaser = { title: 'Aksesuarlar', text: 'Kart metni.', image: '/images/guides/sss.webp', to: '/products' }
+    const withTeasers = (teasers: unknown): Record<string, unknown> => ({ ...base(), template: 'spotlight', teasers })
+    const [parsed] = parseGuides([withTeasers([teaser])], categories)
+    expect(parsed?.teasers).toEqual([teaser])
+    expect(toGuideSummary(parsed!)).not.toHaveProperty('teasers')
+    expect(() => parseGuides([{ ...base(), teasers: [teaser] }], categories)).toThrow(/template.*spotlight/)
+    expect(() => parseGuides([{ ...base(), template: 'classic', teasers: [teaser] }], categories)).toThrow(/template.*spotlight/)
+    expect(() => parseGuides([withTeasers([])], categories)).toThrow(/teasers/)
+    expect(() => parseGuides([withTeasers([{ ...teaser, text: '' }])], categories)).toThrow(/teasers\[0\]\.text/)
+    expect(() => parseGuides([withTeasers([{ ...teaser, to: 'https://ornek.test' }])], categories)).toThrow(/teasers\[0\]\.to.*site içi/)
+    expect(() => parseGuides([withTeasers([{ ...teaser, image: '/a.webp' }])], categories)).toThrow(/teasers\[0\]\.image.*\/images\//)
   })
 })

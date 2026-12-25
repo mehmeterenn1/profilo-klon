@@ -5,9 +5,10 @@
  * bir hatayla başlamaz (lib/data.ts ile aynı yaklaşım; o dosyaya dokunmadan katalogdaki kategori dizinini kullanır).
  * - `categorySlug: null`: klonda kategorisi olmayan konu (davlumbaz, su sebili, televizyon, SSS) — ilgili ürün yok.
  * - İsteğe bağlı alanlar: `cardTitle` / `intro` / `cardCta` (liste satırı), `introTitle` (detayın giriş başlığı; null:
- *   başlıksız), `template` (detayın Profilo şablonu: 'classic' | 'spotlight'), `banner` (detayın başlık görseli;
- *   'spotlight' şablonda zorunlu), `tocTitle` (detayda içindekiler listesinin görünür başlığı), `firstMediaSide` (ilk
- *   görselli bölümde görselin tarafı: 'start' | 'end'), bölüm `images`.
+ *   giriş ve içindekiler yok), `template` (detayın Profilo şablonu: 'classic' | 'spotlight'), `banner` (detayın başlık
+ *   görseli; 'spotlight' şablonda zorunlu), `tocTitle` (detayda içindekiler listesinin görünür başlığı), `firstMediaSide`
+ *   (ilk görselli bölümde görselin tarafı: 'start' | 'end'), bölüm `images` ve `bullets`; yalnız 'spotlight' şablonda
+ *   bölüm `level` ('group' büyük başlık, 'sub' alt satır) ve `teasers` (rehber sonundaki yönlendirme kartları).
  *
  * Not: nuxt.config.ts prerender listesi ve /sitemap.xml rehber adreslerini bu dosyadaki `slug` alanlarından üretir;
  * dosya bir JSON dizisi olarak kalmalıdır.
@@ -20,7 +21,9 @@ import type {
   GuideLink,
   GuideMediaSide,
   GuideSection,
+  GuideSectionLevel,
   GuideTable,
+  GuideTeaser,
   GuideTemplate,
 } from '../../types'
 import { catalog, DATA_DIR } from './data'
@@ -109,20 +112,37 @@ function parseTable(value: unknown, where: string): GuideTable {
   return { caption: r.caption, columns: [...columns], rows }
 }
 
+/** Yalnız site içi yol: "/" ile başlar, "//" (protokolsüz dış adres) ile başlamaz */
+function sitePath(value: unknown, where: string): asserts value is string {
+  nonEmpty(value, where)
+  if (!value.startsWith('/') || value.startsWith('//')) fail(where, '"/" ile başlayan site içi yol')
+}
+
 function parseLink(value: unknown, where: string): GuideLink {
   const r = record(value, where)
   nonEmpty(r.label, `${where}.label`)
-  nonEmpty(r.to, `${where}.to`)
-  // Yalnız site içi yol: "/" ile başlar, "//" (protokolsüz dış adres) ile başlamaz
-  if (!r.to.startsWith('/') || r.to.startsWith('//')) fail(`${where}.to`, '"/" ile başlayan site içi yol')
+  sitePath(r.to, `${where}.to`)
   return { label: r.label, to: r.to }
+}
+
+function imagePath(value: unknown, where: string): asserts value is string {
+  nonEmpty(value, where)
+  if (!value.startsWith('/images/')) fail(where, '/images/ ile başlayan görsel yolu')
+}
+
+function parseTeaser(value: unknown, where: string): GuideTeaser {
+  const r = record(value, where)
+  nonEmpty(r.title, `${where}.title`)
+  nonEmpty(r.text, `${where}.text`)
+  imagePath(r.image, `${where}.image`)
+  sitePath(r.to, `${where}.to`)
+  return { title: r.title, text: r.text, image: r.image, to: r.to }
 }
 
 /** public/images altındaki görsel + gerçek piksel boyutu; `alt` metin olmalıdır (süs görselinde boş olabilir) */
 function parseImage(value: unknown, where: string): GuideImage {
   const r = record(value, where)
-  nonEmpty(r.src, `${where}.src`)
-  if (!r.src.startsWith('/images/')) fail(`${where}.src`, '/images/ ile başlayan görsel yolu')
+  imagePath(r.src, `${where}.src`)
   if (typeof r.alt !== 'string') fail(`${where}.alt`, 'metin (süs görselinde boş metin)')
   positiveInt(r.width, `${where}.width`)
   positiveInt(r.height, `${where}.height`)
@@ -141,14 +161,26 @@ function parseTemplate(value: unknown, where: string): GuideTemplate {
   return value
 }
 
+/** Bölüm düzeyi: yalnız 'group' (büyük başlık) ya da 'sub' (üstteki bölümün alt satırı) */
+function parseLevel(value: unknown, where: string): GuideSectionLevel {
+  if (value !== 'group' && value !== 'sub') fail(where, "'group' ya da 'sub'")
+  return value
+}
+
 function parseSection(value: unknown, where: string): GuideSection {
   const r = record(value, where)
   slugLike(r.id, `${where}.id`)
   if (GUIDE_RESERVED_IDS.includes(r.id)) fail(`${where}.id`, `${GUIDE_RESERVED_IDS.join(', ')} dışında bir kimlik`)
   const at = `${where} (${r.id})`
   nonEmpty(r.title, `${at}.title`)
-  textList(r.paragraphs, `${at}.paragraphs`)
+  const level = r.level === undefined ? undefined : parseLevel(r.level, `${at}.level`)
+  textList(r.paragraphs, `${at}.paragraphs`, level === 'group')
   const section: GuideSection = { id: r.id, title: r.title, paragraphs: [...r.paragraphs] }
+  if (level) section.level = level
+  if (r.bullets !== undefined) {
+    textList(r.bullets, `${at}.bullets`)
+    section.bullets = [...r.bullets]
+  }
   if (r.tips !== undefined) {
     textList(r.tips, `${at}.tips`)
     section.tips = [...r.tips]
@@ -177,7 +209,7 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
   if (r.intro !== undefined) shortText(r.intro, `${at}.intro`, GUIDE_INTRO_MAX)
   if (r.cardCta !== undefined) shortText(r.cardCta, `${at}.cardCta`, GUIDE_CARD_CTA_MAX)
   if (r.tocTitle !== undefined) shortText(r.tocTitle, `${at}.tocTitle`, GUIDE_TOC_TITLE_MAX)
-  // null: giriş bölümü başlıksız çizilir
+  // null: detayda giriş bölümü ve içindekiler yok
   let introTitle: string | null | undefined
   if (r.introTitle === null) introTitle = null
   else if (r.introTitle !== undefined) {
@@ -191,8 +223,7 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
     if (!categorySlugs.has(r.categorySlug)) fail(`${at}.categorySlug`, 'categories.json içinde bulunan bir kategori ya da null')
     categorySlug = r.categorySlug
   }
-  nonEmpty(r.image, `${at}.image`)
-  if (!r.image.startsWith('/images/')) fail(`${at}.image`, '/images/ ile başlayan görsel yolu')
+  imagePath(r.image, `${at}.image`)
   nonEmpty(r.imageAlt, `${at}.imageAlt`)
   positiveInt(r.imageWidth, `${at}.imageWidth`)
   positiveInt(r.imageHeight, `${at}.imageHeight`)
@@ -207,8 +238,17 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
     if (ids.has(section.id)) throw new Error(`Veri dosyası hatalı: ${at} içinde yinelenen bölüm kimliği "${section.id}".`)
     ids.add(section.id)
   }
-  textList(r.checklist, `${at}.checklist`)
+  if (sections[0]?.level === 'sub') fail(`${at}.sections[0].level`, "üstünde bölüm olan bir 'sub' satırı")
+  textList(r.checklist, `${at}.checklist`, true)
+  let teasers: GuideTeaser[] | undefined
+  if (r.teasers !== undefined) {
+    if (!Array.isArray(r.teasers) || r.teasers.length === 0) fail(`${at}.teasers`, 'en az bir öğeli kart dizisi')
+    teasers = r.teasers.map((teaser: unknown, index: number) => parseTeaser(teaser, `${at}.teasers[${index}]`))
+  }
   const template = r.template === undefined ? undefined : parseTemplate(r.template, `${at}.template`)
+  if (template !== 'spotlight' && (teasers || sections.some((section) => section.level))) {
+    fail(`${at}.template`, "bölüm düzeyi ya da kart içeren rehberde 'spotlight'")
+  }
   const banner = r.banner === undefined ? undefined : parseImage(r.banner, `${at}.banner`)
   if (template === 'spotlight' && !banner) fail(`${at}.banner`, "'spotlight' şablonunda kahraman görseli")
   const firstMediaSide =
@@ -239,6 +279,7 @@ function parseGuide(value: unknown, where: string, categorySlugs: ReadonlySet<st
   if (banner) guide.banner = banner
   if (r.tocTitle !== undefined) guide.tocTitle = r.tocTitle
   if (firstMediaSide) guide.firstMediaSide = firstMediaSide
+  if (teasers) guide.teasers = teasers
   return guide
 }
 
@@ -262,8 +303,8 @@ export function parseGuides(raw: unknown, categorySlugs: ReadonlySet<string>, fi
 
 /**
  * Liste yanıtı için özet: bölümler, kontrol listesi ve yalnız detayı ilgilendiren alanlar (giriş başlığı, şablon,
- * banner, içindekiler başlığı, görsel yerleşimi) çıkarılır (alanlar açıkça seçilir — sözleşme dışı alan sızmaz). Satır
- * metinleri (`cardTitle`, `intro`, `cardCta`) yalnız varsa eklenir.
+ * banner, içindekiler başlığı, görsel yerleşimi, yönlendirme kartları) çıkarılır (alanlar açıkça seçilir — sözleşme
+ * dışı alan sızmaz). Satır metinleri (`cardTitle`, `intro`, `cardCta`) yalnız varsa eklenir.
  */
 export function toGuideSummary(guide: BuyingGuide): BuyingGuideSummary {
   const summary: BuyingGuideSummary = {

@@ -24,8 +24,16 @@
     "order": 1,
     "sections": [
       {
+        "id": "buzdolabi-tipleri",
+        "title": "Buzdolabı tipleri",
+        "paragraphs": [
+          "Buzdolaplarını ayıran ilk özellik dondurucunun yeridir: altta olduğunda soğutucu göz hizasına çıkar, üstte olduğunda soğutucuya daha geniş bir alan kalır. Hangisinin size uyduğu, dondurucuyu ne sıklıkta açtığınıza bağlıdır."
+        ]
+      },
+      {
         "id": "alttan-donduruculu",
         "title": "Alttan donduruculu buzdolapları",
+        "level": "sub",
         "paragraphs": [
           "Alttan donduruculu modellerde en sık kullanılan soğutucu bölme göz hizasındadır; eğilmeden ürünlere ulaşırsınız, çekmeceli dondurucu da düzenli saklama sağlar. Katalogdaki modellerin büyük çoğunluğu bu tiptedir."
         ],
@@ -44,6 +52,7 @@
       {
         "id": "ustten-donduruculu",
         "title": "Üstten donduruculu buzdolapları",
+        "level": "sub",
         "paragraphs": [
           "Üstten donduruculu modeller daha büyük bir soğutucu bölmesi sunar ve dondurucuyu daha az kullanan haneler için uygundur. Katalogdaki 86 cm genişlikteki üstten donduruculu modelde soğutucu bölmesi 453 litreye ulaşır."
         ],
@@ -61,7 +70,7 @@
       },
       {
         "id": "hacim",
-        "title": "Hacim: soğutucu ve dondurucu dengesi",
+        "title": "Hacim ve ölçüler",
         "paragraphs": [
           "Buzdolabı hacmi litre cinsinden verilir ve soğutucu ile dondurucu bölmelerinin toplamıdır. Toplam hacim kadar bu iki bölmenin oranı da önemlidir: Taze ürünleri sık alıyorsanız geniş soğutucu, toplu alışveriş yapıp donduruyorsanız geniş dondurucu işinizi kolaylaştırır.",
           "Katalogdaki alttan donduruculu modeller 75 cm genişlikte 476 litre (344 L soğutucu ve 132 L dondurucu), 86 cm genişlikte 631 litre (438 L soğutucu ve 193 L dondurucu) toplam hacim sunar. Bazı modellerde dondurucu bölmesi gerektiğinde soğutucu olarak da kullanılabilir."
@@ -95,6 +104,7 @@
       {
         "id": "olculer",
         "title": "Ölçüler ve yerleştirme",
+        "level": "sub",
         "paragraphs": [
           "Satın almadan önce buzdolabının konacağı alanın yüksekliğini, genişliğini ve derinliğini ölçün. Katalogdaki modellerin tamamı 186 cm yüksekliktedir; 75 cm genişlikteki modeller 67 cm, 86 cm genişlikteki modeller 79–81 cm derinliğe sahiptir.",
           "Kompresörün ısıyı atabilmesi için cihazın arkasında ve üstünde hava dolaşımına yer bırakılmalıdır; kesin mesafeler kullanım kılavuzunda yer alır. Fırın, kalorifer peteği gibi ısı kaynaklarının yanından ve doğrudan güneş alan noktalardan kaçının. Kapıların tam açılabilmesi, çekmece ve rafların rahatça çıkarılabilmesi için yan duvara olan mesafeyi de hesaba katın.",
@@ -180,6 +190,26 @@
       "Gürültü değerini (dB) açık mutfak ya da yatak odasına yakınlık açısından değerlendirdiniz mi?",
       "Sebzelik, 0 °C bölmesi veya buzmatik gibi ihtiyaç duyduğunuz özellikleri listelediniz mi?",
       "Teslimat için giriş kapısı, koridor ve asansör ölçülerini kontrol ettiniz mi?"
+    ],
+    "teasers": [
+      {
+        "title": "Buzdolabı aksesuarları",
+        "text": "Taze saklama kitleri, sebzelikteki meyve ve sebzelerin daha uzun süre diri kalmasına yardımcı olur.",
+        "image": "/images/lifestyle/buzdolabi-3.webp",
+        "to": "/category/temizlik-bakim?type=taze-saklama-kiti"
+      },
+      {
+        "title": "Temizlik ve bakım ürünleri",
+        "text": "Buzdolabının iç yüzeylerini yıpratmadan temizleyen ürünlerle cihazınızı ilk günkü gibi kullanın.",
+        "image": "/images/categories/temizlik-bakim.webp",
+        "to": "/category/temizlik-bakim?feature=buzdolabi"
+      },
+      {
+        "title": "Sık sorulan sorular",
+        "text": "İlk çalıştırma, sıcaklık ayarı ve buzlanma hakkında en çok sorulanların kısa yanıtlarını okuyun.",
+        "image": "/images/guides/sss.webp",
+        "to": "/buying-guides/sikca-sorulan-sorular"
+      }
     ]
   },
   {
@@ -324,6 +354,26 @@
       "NoFrost mu, statik soğutma mı istediğinize karar verdiniz mi?",
       "Etiketteki yıllık enerji tüketimini ve gürültü değerini karşılaştırdınız mı?",
       "Cihazın kurulacağı ortamın sıcaklığının iklim sınıfına uygun olduğunu kontrol ettiniz mi?"
+    ],
+    "teasers": [
+      {
+        "title": "Aksesuarlar",
+        "text": "Beyaz eşyalarınızı tamamlayan saklama kitlerini ve bakım setlerini bir arada inceleyin.",
+        "image": "/images/lifestyle/derin-dondurucu-2.webp",
+        "to": "/category/temizlik-bakim"
+      },
+      {
+        "title": "Temizlik ve bakım ürünleri",
+        "text": "Dondurucunun içini ve kapı contasını uygun ürünlerle düzenli olarak temizleyin.",
+        "image": "/images/categories/temizlik-bakim.webp",
+        "to": "/category/temizlik-bakim?feature=buzdolabi"
+      },
+      {
+        "title": "Sık sorulan sorular",
+        "text": "Doğru sıcaklık ayarından ilk çalıştırmaya kadar merak edilenlerin kısa yanıtlarını okuyun.",
+        "image": "/images/guides/sss.webp",
+        "to": "/buying-guides/sikca-sorulan-sorular"
+      }
     ]
   },
   {
@@ -654,6 +704,26 @@
       "Yoğuşan suyu hazneye mi, tahliye hortumuyla gidere mi vereceğinizi belirlediniz mi?",
       "Nem sensörlü programları ve kırışık azaltma gibi ihtiyaç duyduğunuz özellikleri kontrol ettiniz mi?",
       "Etiketteki enerji tüketimini, yoğuşma verimliliği sınıfını ve gürültü değerini karşılaştırdınız mı?"
+    ],
+    "teasers": [
+      {
+        "title": "Aksesuarlar",
+        "text": "Ev aletlerinizi tamamlayan bakım setlerini ve temizlik ürünlerini bir arada inceleyin.",
+        "image": "/images/lifestyle/camasir-2.webp",
+        "to": "/category/temizlik-bakim"
+      },
+      {
+        "title": "Temizlik ve bakım ürünleri",
+        "text": "Kurutma makinenizi bakım ürünleriyle temiz tutun; kuruma süresi uzamasın.",
+        "image": "/images/categories/temizlik-bakim.webp",
+        "to": "/category/temizlik-bakim?feature=kurutma-makinesi"
+      },
+      {
+        "title": "Sık sorulan sorular",
+        "text": "Kuruma süresi ve filtre temizliği hakkında en çok sorulanların kısa yanıtlarını okuyun.",
+        "image": "/images/guides/sss.webp",
+        "to": "/buying-guides/sikca-sorulan-sorular"
+      }
     ]
   },
   {
@@ -858,7 +928,7 @@
           "3D sıcak hava, ısıtılmış havayı fırının içinde eşit biçimde dolaştırır; böylece aynı anda birden fazla rafta pişirme yapabilirsiniz. Bazı modellerde bulunan 3D Fry tepsisi, sıcak havayla çok az yağ kullanarak çıtır sonuçlar almanıza yardımcı olur.",
           "Fırınların enerji etiketi çamaşır ve bulaşık makinelerinden farklı bir ölçek kullanır; bu yüzden karşılaştırmada çevrim başına tüketim değerine bakmak daha açıklayıcıdır. Katalogdaki A sınıfı fırınlarda bir pişirme çevrimi sıcak hava modunda 0,69 kWh, alt-üst ısıtmada 0,99 kWh enerji harcar. Sıcak hava, aynı sonucu daha düşük sıcaklıkta verdiği için tasarruf sağlar.",
           "Temizlik sistemi günlük kullanımı doğrudan etkiler. Su destekli temizlikte az miktarda su ve deterjan ısıtılarak kirleri yumuşatır, ardından iç yüzey bezle kolayca silinir. KolayTemizlik arka panel, yağ sıçramalarını tutan özel kaplamasıyla temizliği hafifletir; emaye iç yüzey ise dayanıklı ve kolay silinen klasik çözümdür.",
-          "Üçlü camlı soğuk kapak, kapağın dış yüzeyinin pişirme sırasında aşırı ısınmasını önler. Katalogdaki tüm fırınlarda üçlü cam ve otomatik kapanma bulunur; çocuklu evlerde çocuk kilidi olan modelleri tercih edebilirsiniz."
+          "Üçlü camlı soğuk kapak, kapağın dış yüzeyinin pişirme sırasında aşırı ısınmasını önler. Katalogdaki ankastre fırınların tamamında üçlü cam ve otomatik kapanma bulunur, ocaklı solo fırınların kapağı çift camlıdır; çocuklu evlerde çocuk kilidi olan modelleri tercih edebilirsiniz."
         ],
         "tips": [
           "Ön ısıtma gerektirmeyen yemeklerde bu adımı atlamak ve pişirme bitmeden birkaç dakika önce fırını kapatıp kalan ısıdan yararlanmak enerji tasarrufu sağlar."
@@ -945,7 +1015,7 @@
     "seoTitle": "Ocak Nasıl Seçilir? Gazlı, Elektrikli ve İndüksiyon",
     "summary": "Gazlı, elektrikli ya da indüksiyonlu ocak, göz sayısı ve tezgâh kesimi, yüzey seçenekleri ve güvenlik: mutfağınıza uygun ocağı seçmenin yolları.",
     "cardTitle": "Ocaklar",
-    "intro": "Pişirme alışkanlıklarınız, evinizdeki doğalgaz ya da elektrik altyapısı ve kullandığınız tencereler doğru ocağı belirleyen üç temel konudur. Ocak türlerini, göz sayısını ve ölçüleri karşılaştırarak seçim yapmanız için hazırladığımız rehber.",
+    "intro": "Pişirme alışkanlıklarınız, evinizdeki doğal gaz ya da elektrik altyapısı ve kullandığınız tencereler doğru ocağı belirleyen üç temel konudur. Ocak türlerini, göz sayısını ve ölçüleri karşılaştırarak seçim yapmanız için hazırladığımız rehber.",
     "cardCta": "Ocak rehberi için tıklayın",
     "categorySlug": "ankastre-ocak",
     "image": "/images/guides/ocak.webp",
@@ -967,7 +1037,7 @@
         "id": "ocak-turleri",
         "title": "Ocak türleri: gazlı, elektrikli ve indüksiyonlu",
         "paragraphs": [
-          "Ocak seçimi, evinizdeki enerji altyapısıyla başlar. Gazlı ocaklar doğalgaz ya da LPG ile çalışır; alevi görerek ısıyı sezgisel biçimde ayarlarsınız ve her türlü tencereyi kullanabilirsiniz. Katalogdaki gazlı ocakların tamamında, alev söndüğünde gazı kesen alev kesme emniyeti bulunur.",
+          "Ocak seçimi, evinizdeki enerji altyapısıyla başlar. Gazlı ocaklar doğal gaz ya da LPG ile çalışır; alevi görerek ısıyı sezgisel biçimde ayarlarsınız ve her türlü tencereyi kullanabilirsiniz. Katalogdaki gazlı ocakların tamamında, alev söndüğünde gazı kesen alev kesme emniyeti bulunur.",
           "Elektrikli cam seramik ocaklar düz yüzeyleri sayesinde kolay temizlenir ve düz tabanlı tencerelerle en iyi sonucu verir. İndüksiyonlu ocaklar ısıyı manyetik alan yardımıyla doğrudan tencerenin tabanında oluşturur; çok hızlı ısınır, sıcaklığı anında ve hassas biçimde değiştirir. İndüksiyon için tabanı mıknatıs tutan tencereler gerekir."
         ],
         "tips": [
@@ -977,7 +1047,7 @@
           "caption": "Ocak türlerinin karşılaştırması",
           "columns": ["Özellik", "Gazlı", "Elektrikli (cam seramik)", "İndüksiyonlu"],
           "rows": [
-            ["Enerji kaynağı", "Doğalgaz veya LPG", "Elektrik", "Elektrik"],
+            ["Enerji kaynağı", "Doğal gaz veya LPG", "Elektrik", "Elektrik"],
             ["Isınma hızı", "Hızlı", "Orta", "Çok hızlı"],
             ["Isı kontrolü", "Alevle sezgisel", "Kademeli, gecikmeli tepki", "Anında ve hassas"],
             ["Tencere uyumu", "Tüm tencereler", "Düz tabanlı tencereler", "Mıknatıs tutan tabanlar"],
@@ -1004,7 +1074,7 @@
         "title": "Ankastre mi, set üstü mü?",
         "paragraphs": [
           "Ankastre ocaklar tezgâha açılan bir kesime gömülür; yüzey tezgâhla neredeyse aynı hizada kalır ve ocağın altındaki dolap fırın ya da çekmece için kullanılabilir. Set üstü ocaklar ise tezgâhın üzerine konur, montaj gerektirmez ve taşınırken kolayca sökülür.",
-          "Katalogdaki set üstü ocaklar 60 cm genişliğinde, dört gözlüdür ve hem doğalgaza hem LPG'ye uygundur; emaye ve paslanmaz çelik yüzey seçenekleri vardır. Kirada oturuyorsanız ya da mutfak dolaplarınızı değiştirmeden pratik bir çözüm arıyorsanız set üstü ocak, tezgâh kesimi gerektirmediği için iyi bir seçenektir."
+          "Katalogdaki set üstü ocaklar 60 cm genişliğinde, dört gözlüdür ve hem doğal gaza hem LPG'ye uygundur; emaye ve paslanmaz çelik yüzey seçenekleri vardır. Kirada oturuyorsanız ya da mutfak dolaplarınızı değiştirmeden pratik bir çözüm arıyorsanız set üstü ocak, tezgâh kesimi gerektirmediği için iyi bir seçenektir."
         ],
         "links": [
           { "label": "Set üstü ocaklar", "to": "/category/set-ustu-ocak" },
@@ -1057,7 +1127,7 @@
         "paragraphs": [
           "Alev kesme emniyeti, alev herhangi bir nedenle söndüğünde gaz akışını otomatik olarak keser; gazlı bir ocakta aranması gereken en önemli güvenlik özelliğidir. Düğmeden otomatik ateşleme ise çakmak ya da kibrit ihtiyacını ortadan kaldırır.",
           "Elektrikli ve indüksiyonlu ocaklarda kalan ısı göstergesi, kapattığınız pişirme alanının hâlâ sıcak olduğunu bildirir. Dokunmatik kontrollü modellerde çocuk kilidi panelin yanlışlıkla çalıştırılmasını önler; katalogdaki indüksiyonlu ocakta bu özellik bulunur.",
-          "Gazlı ocağın bağlantısı ve gaz tipine (doğalgaz ya da LPG) göre meme değişimi yalnızca yetkili servis tarafından yapılmalıdır. Gaz kokusu hissederseniz vanayı kapatın, ortamı havalandırın ve elektrik düğmelerine dokunmayın."
+          "Gazlı ocağın bağlantısı ve gaz tipine (doğal gaz ya da LPG) göre meme değişimi yalnızca yetkili servis tarafından yapılmalıdır. Gaz kokusu hissederseniz vanayı kapatın, ortamı havalandırın ve elektrik düğmelerine dokunmayın."
         ],
         "links": [
           { "label": "Servis hizmetlerimiz", "to": "/services" }
@@ -1065,7 +1135,7 @@
       }
     ],
     "checklist": [
-      "Evinizde doğalgaz bağlantısı mı, yeterli elektrik kapasitesi mi olduğunu kontrol ettiniz mi?",
+      "Evinizde doğal gaz bağlantısı mı, yeterli elektrik kapasitesi mi olduğunu kontrol ettiniz mi?",
       "Ankastre mi, set üstü mü kullanacağınıza karar verdiniz mi?",
       "Tezgâh kesim ölçüsünü ya da set üstü ocak için tezgâh alanını ölçtünüz mü?",
       "Göz sayısını ve wok gözü ihtiyacınızı pişirme alışkanlığınıza göre belirlediniz mi?",
@@ -1616,32 +1686,58 @@
         ]
       },
       {
-        "id": "karsilastirma",
-        "title": "Ankastre ve solo karşılaştırması",
-        "paragraphs": [
-          "Kararınızı kolaylaştıracak temel farkları tek tabloda topladık."
-        ],
-        "table": {
-          "caption": "Kurulum, görünüm ve taşınma açısından farklar",
-          "columns": ["Özellik", "Ankastre", "Solo"],
-          "rows": [
-            ["Kurulum", "Dolaba ya da tezgâha montaj", "Montaj gerektirmez"],
-            ["Görünüm", "Mobilyayla bütünleşik", "Bağımsız, cihaz görünür"],
-            ["Taşınma", "Dolap ölçüsüne bağlı", "Kolayca taşınır"],
-            ["Uygun olduğu durum", "Yeni ya da yenilenen mutfak", "Kiralık ev, mevcut düzen"]
-          ]
-        }
+        "id": "kurulum",
+        "title": "Kurulumda ne fark eder?",
+        "level": "group",
+        "paragraphs": []
       },
       {
-        "id": "gorunum-ve-mutfak-plani",
-        "title": "Görünüm ve mutfak planı",
+        "id": "ankastre-kurulum",
+        "title": "Ankastre ürünlerde kurulum",
+        "level": "sub",
         "paragraphs": [
-          "Ankastre ürünler dolap kapakları ve tezgâhla aynı hizada durduğu için mutfakta sade ve bütünlüklü bir görünüm oluşturur. Fırın, ocak ve davlumbazı aynı seriden seçmek renk ve tasarım uyumunu güçlendirir. Fırının göz hizasındaki bir kolona yerleştirilmesi, eğilmeden kullanım sağlar.",
-          "Solo ürünler ise mutfak planına bağlı kalmadan istediğiniz yere yerleştirilebilir. Mutfak dolaplarınızı değiştirmeden cihaz yenilemek, beklenmedik bir arızada hızlıca yeni bir ürüne geçmek ya da farklı bir renk tercih etmek istediğinizde solo ürünler daha esnek bir seçenektir."
+          "Fırın için dolap kolonunda, ocak için tezgâhta cihazın ölçüsüne uygun bir boşluk açılır; ürün bu boşluğa yerleştirilip sabitlenir. Elektrik ve gaz bağlantılarını yetkili servisin yapması güvenlik ve garanti açısından önemlidir."
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/ankastre-firin-1.webp",
+            "alt": "Yeşil mutfak dolabına yerleştirilmiş, içinde patates ve tavuk pişen ankastre fırın",
+            "width": 800,
+            "height": 500
+          }
+        ]
+      },
+      {
+        "id": "solo-kurulum",
+        "title": "Solo ürünlerde kurulum",
+        "level": "sub",
+        "paragraphs": [
+          "Solo cihaz kendi ayakları üzerinde durur: düz bir zemine konur, ayakları dengelenir ve elektrik, su ya da gaz bağlantısı yapılır. Dolap ve tezgâh işi gerekmediği için eskiyen bir cihazın yerine kısa sürede yenisi gelebilir."
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/bulasik-2.webp",
+            "alt": "Mutfak dolapları arasına yerleştirilmiş paslanmaz çelik görünümlü solo bulaşık makinesi",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "gorunum",
+        "title": "Mutfağınızda nasıl görünürler?",
+        "level": "group",
+        "paragraphs": []
+      },
+      {
+        "id": "ankastre-gorunum",
+        "title": "Ankastre ürünlerde görünüm",
+        "level": "sub",
+        "paragraphs": [
+          "Ankastre ürünler dolap kapakları ve tezgâhla aynı hizada durduğu için mutfakta sade ve bütünlüklü bir görünüm oluşturur. Fırın, ocak ve davlumbazı aynı seriden seçmek renk ve tasarım uyumunu güçlendirir."
         ],
         "links": [
-          { "label": "Ankastre Serisi", "to": "/brand/ankastre-serisi" },
-          { "label": "Fırın Satın Alma Rehberi", "to": "/buying-guides/ankastre-firin-ocak-secimi" }
+          { "label": "Ankastre Serisi", "to": "/brand/ankastre-serisi" }
         ],
         "images": [
           {
@@ -1653,68 +1749,175 @@
         ]
       },
       {
-        "id": "bulasik-makinesi",
-        "title": "Bulaşık makinesinde tam ve yarı ankastre",
+        "id": "solo-gorunum",
+        "title": "Solo ürünlerde görünüm",
+        "level": "sub",
         "paragraphs": [
-          "Tam ankastre bulaşık makinelerinde kontrol paneli kapağın üst kenarındadır ve makinenin ön yüzüne mutfak dolabınızla aynı kapak monte edilir; kapak kapalıyken makine tamamen gizlenir. Yarı ankastre modellerde ise kontrol paneli önde görünür kalır, dolap kapağı panelin altına takılır.",
-          "Katalogdaki yarı ankastre model 13, tam ankastre model 14 kişilik kapasitededir; her ikisi de 81,5 x 59,8 x 55 cm ölçülerinde, D enerji sınıfında ve 46 dB(A) ses seviyesindedir. Solo bulaşık makineleri ise kendi kapağı ve üst tablasıyla gelir; tezgâh altına yerleştirilecekse üst tablanın sökülebilir olup olmadığını kontrol edin."
+          "Solo ürünlerin gövdesi görünür; renk ve yüzey seçimi mutfağın havasını doğrudan etkiler. Mutfak planına bağlı kalmadan istediğiniz yere konabildikleri için solo ürünler, dolaplarınızı değiştirmeden tek bir cihazı yenilemek istediğinizde daha esnek bir seçenektir."
         ],
-        "table": {
-          "caption": "Katalogdaki ankastre bulaşık makinelerinin karşılaştırması",
-          "columns": ["Özellik", "Yarı ankastre", "Tam ankastre"],
-          "rows": [
-            ["Kontrol paneli", "Önde, görünür", "Kapağın üst kenarında"],
-            ["Dolap kapağı", "Panelin altına takılır", "Ön yüzün tamamını kaplar"],
-            ["Kapasite", "13 kişilik", "14 kişilik"],
-            ["Ölçüler (Y x G x D)", "81,5 x 59,8 x 55 cm", "81,5 x 59,8 x 55 cm"]
-          ]
-        },
+        "images": [
+          {
+            "src": "/images/lifestyle/derin-dondurucu-2.webp",
+            "alt": "Mavi mutfak dolaplarının arasında duran gri solo derin dondurucu",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "tasinma",
+        "title": "Taşınırken ne değişir?",
+        "level": "group",
+        "paragraphs": []
+      },
+      {
+        "id": "ankastre-tasinma",
+        "title": "Ankastre ürünleri taşımak",
+        "level": "sub",
+        "paragraphs": [
+          "Ankastre fırınların büyük bölümü standart 60 cm'lik dolap modülüne göre üretildiği için yeni bir mutfakta da çoğu zaman uygun bir yer bulunur. Ocaklarda ise tezgâh kesim ölçüsünün aynı olması gerekir; farklıysa tezgâhın yeniden kesilmesi ya da yeni bir ocak alınması gerekebilir."
+        ],
+        "images": [
+          {
+            "src": "/images/categories/ankastre-firin.webp",
+            "alt": "Mavi dolap kolonuna yerleştirilmiş, kapağı açık ve rafları yemek dolu ankastre fırın",
+            "width": 600,
+            "height": 337
+          }
+        ]
+      },
+      {
+        "id": "solo-tasinma",
+        "title": "Solo ürünleri taşımak",
+        "level": "sub",
+        "paragraphs": [
+          "Sık taşınıyorsanız ya da kirada oturuyorsanız solo ürünler büyük kolaylık sağlar: cihazlarınızı yeni evinize götürür, bağlantılarını yaptırıp kullanmaya devam edersiniz. Yalnız yeni mutfaktaki yerin genişliğini ve derinliğini önceden ölçün."
+        ],
+        "images": [
+          {
+            "src": "/images/categories/buzdolabi.webp",
+            "alt": "Krem dolaplı mutfakta raflı bölmenin yanında duran alttan donduruculu solo buzdolabı",
+            "width": 600,
+            "height": 337
+          }
+        ]
+      },
+      {
+        "id": "bulasik-makinesi",
+        "title": "Tam ve yarı ankastre bulaşık makinesi",
+        "level": "group",
+        "paragraphs": []
+      },
+      {
+        "id": "tam-ankastre",
+        "title": "Tam ankastre",
+        "level": "sub",
+        "paragraphs": [
+          "Kontrol paneli kapağın üst kenarındadır ve makinenin ön yüzüne mutfak dolabınızla aynı kapak monte edilir; kapak kapalıyken makine tamamen gizlenir. Katalogdaki tam ankastre model 14 kişilik kapasiteye sahiptir."
+        ],
+        "links": [
+          { "label": "Tam ankastre bulaşık makineleri", "to": "/category/ankastre-bulasik?type=tam-ankastre" }
+        ],
+        "images": [
+          {
+            "src": "/images/products/BMA600MV.webp",
+            "alt": "Kontrol paneli kapağın üst kenarında olan tam ankastre bulaşık makinesi",
+            "width": 600,
+            "height": 669
+          }
+        ]
+      },
+      {
+        "id": "yari-ankastre",
+        "title": "Yarı ankastre",
+        "level": "sub",
+        "paragraphs": [
+          "Kontrol paneli önde görünür kalır, dolap kapağı panelin altına takılır; programı ve kalan süreyi kapağı açmadan görürsünüz. Katalogdaki yarı ankastre model 13 kişiliktir; ölçüleri, D enerji sınıfı ve 46 dB(A) ses seviyesi tam ankastre modelle aynıdır."
+        ],
         "links": [
           { "label": "Yarı ankastre bulaşık makineleri", "to": "/category/ankastre-bulasik?type=yari-ankastre" },
-          { "label": "Tam ankastre bulaşık makineleri", "to": "/category/ankastre-bulasik?type=tam-ankastre" },
           { "label": "Bulaşık Makinesi Satın Alma Rehberi", "to": "/buying-guides/bulasik-makinesi-secimi" }
-        ]
-      },
-      {
-        "id": "tasinma-ve-yer-degistirme",
-        "title": "Taşınma ve yer değiştirme",
-        "paragraphs": [
-          "Sık taşınıyorsanız ya da kirada oturuyorsanız solo ürünler büyük kolaylık sağlar: cihazlarınızı yeni evinize götürür, bağlantılarını yaptırıp kullanmaya devam edersiniz. Ankastre ürünlerde ise yeni mutfaktaki dolap ve tezgâh ölçülerinin cihazlarınıza uyması gerekir.",
-          "Ankastre fırınların büyük bölümü standart 60 cm'lik dolap modülüne göre üretildiği için yeni bir mutfakta da çoğu zaman uygun bir yer bulunur. Ocaklarda ise tezgâh kesim ölçüsünün aynı olması gerekir; farklıysa tezgâhın yeniden kesilmesi ya da yeni bir ocak alınması gerekebilir."
-        ]
-      },
-      {
-        "id": "montaj-ve-olculer",
-        "title": "Montaj ve ölçüler",
-        "paragraphs": [
-          "Ankastre fırının yerleşeceği dolap boşluğu üreticinin belirttiği ölçülere uygun olmalı ve arkada havalandırma payı bulunmalıdır. Katalogdaki ankastre fırınların montaj ölçüsü 60 x 56 x 55 cm, ankastre ocakların tezgâh kesim ölçüsü 56 x 49 cm'dir. Elektrik ve gaz bağlantılarını yetkili servisin yapması güvenlik ve garanti açısından önemlidir.",
-          "Solo ürünlerde montaj gerekmese de yerleşim alanını ölçmek gerekir. Katalogdaki solo fırınlar 85 x 60 x 60 cm ölçülerindedir; yanlarda kapak ve çekmecelerin rahatça açılabileceği bir boşluk bırakın. Zeminin düz olması ve ayarlanabilir ayakların dengelenmesi cihazın sarsılmadan çalışmasını sağlar."
         ],
-        "tips": [
-          "Mutfak projesini hazırlatırken seçtiğiniz ankastre ürünlerin montaj ölçülerini mobilya ustasıyla paylaşın; dolaplar cihazlara göre üretilsin."
+        "images": [
+          {
+            "src": "/images/products/BMA4451E3.webp",
+            "alt": "Kontrol paneli önde görünen yarı ankastre bulaşık makinesi",
+            "width": 600,
+            "height": 1093
+          }
+        ]
+      },
+      {
+        "id": "avantajlar",
+        "title": "Ankastre ürünler ne kazandırır?",
+        "paragraphs": [
+          "Mutfağınızı baştan planlıyorsanız ankastre ürünler şu konularda işinizi kolaylaştırır:"
+        ],
+        "bullets": [
+          "Cihazlar dolabın ve tezgâhın içinde durduğundan dar mutfaklarda geçiş alanı açık kalır.",
+          "Fırını göz hizasındaki kolona alıp sıcak tepsiyi eğilmeden çıkarabilirsiniz.",
+          "Cihazla tezgâh arasında boşluk kalmadığı için yüzeyleri silmek kolaylaşır."
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-1.webp",
+            "alt": "Kolon tipi ankastre mikrodalga ve fırının bulunduğu mutfakta açık bulaşık makinesinin yanında tabak tutan kadın",
+            "width": 800,
+            "height": 450
+          }
+        ]
+      },
+      {
+        "id": "montaj",
+        "title": "Montajda nelere dikkat etmeli?",
+        "paragraphs": [
+          "Ankastre fırının yerleşeceği dolap boşluğu üreticinin belirttiği ölçülere uygun olmalı ve arkada havalandırma payı bulunmalıdır. Mutfak projesini hazırlatırken seçtiğiniz cihazların montaj ölçülerini mobilya ustasıyla paylaşın; dolaplar cihazlara göre üretilsin.",
+          "Solo ürünlerde montaj gerekmese de yanlarda kapak ve çekmecelerin rahatça açılabileceği bir boşluk bırakın. Zeminin düz olması ve ayakların dengelenmesi cihazın sarsılmadan çalışmasını sağlar."
         ],
         "links": [
           { "label": "Servis hizmetlerimiz", "to": "/services" }
+        ],
+        "images": [
+          {
+            "src": "/images/guides/ankastre-solo.webp",
+            "alt": "Solda dolapların arasında duran solo bulaşık makinesi, sağda tezgâh altındaki dolaba yerleştirilmiş ankastre fırın",
+            "width": 600,
+            "height": 338
+          }
+        ]
+      },
+      {
+        "id": "olculer",
+        "title": "Katalogdaki montaj ve yerleşim ölçüleri",
+        "paragraphs": [
+          "Dolap ve tezgâhı hazırlatmadan önce ürünün teknik özelliklerindeki değerleri de kontrol edin (yükseklik x genişlik x derinlik)."
+        ],
+        "bullets": [
+          "Ankastre fırın için dolap boşluğu: 60 x 56 x 55 cm",
+          "Ankastre ocak için tezgâh kesimi (genişlik x derinlik): 56 x 49 cm",
+          "Tam ve yarı ankastre bulaşık makinesi: 81,5 x 59,8 x 55 cm",
+          "Solo fırın: 85 x 60 x 60 cm"
+        ],
+        "images": [
+          {
+            "src": "/images/products/FRMA356T.webp",
+            "alt": "Siyah cam yüzeyli, dokunmatik ekranlı ankastre fırın",
+            "width": 600,
+            "height": 592
+          }
         ]
       }
     ],
-    "checklist": [
-      "Mutfağınızı yeniden mi kuruyorsunuz, yoksa mevcut düzene mi cihaz ekliyorsunuz?",
-      "Yakın bir zamanda taşınma ihtimalinizi değerlendirdiniz mi?",
-      "Ankastre ürünler için dolap boşluklarının ve tezgâh kesiminin ölçülerini aldınız mı?",
-      "Bulaşık makinesinde tam ankastre mi, yarı ankastre mi istediğinize karar verdiniz mi?",
-      "Solo ürünler için yerleşim alanının genişliğini ve kapak açılma payını kontrol ettiniz mi?",
-      "Elektrik ve gaz bağlantılarını yetkili servisin yapacağı bir kurulum planladınız mı?"
-    ]
+    "checklist": []
   },
   {
     "slug": "sikca-sorulan-sorular",
-    "title": "Beyaz Eşya Hakkında Sıkça Sorulan Sorular",
+    "title": "Sık Sorulan Sorular",
     "seoTitle": "Beyaz Eşya Hakkında Sıkça Sorulan Sorular",
     "summary": "Buzdolabı, çamaşır ve kurutma makinesi, bulaşık makinesi, fırın, klima ve su sebili kullanımında en sık karşılaşılan sorular ve kısa yanıtları.",
     "cardTitle": "Sıkça Sorulan Sorular",
     "intro": "Ürün seçerken ya da kullanırken aklınıza takılan soruların yanıtlarını ürün gruplarına göre derledik.",
-    "introTitle": "Cihazınızla ilgili merak ettikleriniz",
+    "introTitle": null,
     "cardCta": "Sıkça sorulanları keşfedin",
     "categorySlug": null,
     "image": "/images/guides/sss.webp",
@@ -1733,8 +1936,15 @@
     "order": 13,
     "sections": [
       {
+        "id": "merak-edilenler",
+        "title": "Cihazınızla ilgili merak ettikleriniz",
+        "level": "group",
+        "paragraphs": []
+      },
+      {
         "id": "buzdolabi-ve-dondurucu",
         "title": "Buzdolapları ve derin dondurucular",
+        "level": "sub",
         "paragraphs": [
           "Yeni buzdolabını ne zaman çalıştırabilirim? Taşıma sırasında kompresördeki yağ yer değiştirebilir; cihazı yerine koyduktan sonra kullanım kılavuzunda belirtilen süre kadar dik bekletip ardından fişe takın. Gıdaları, iç sıcaklık ayarlanan değere ulaştıktan sonra yerleştirin.",
           "Buzdolabının arka duvarında neden su damlacıkları oluşuyor? Statik soğutmalı bölmelerde arka duvardaki buzlanma ve erime döngüsü normaldir; su, kanal aracılığıyla tahliye deliğinden akar. Tahliye deliğini düzenli temizlemek suyun raflara birikmesini önler.",
@@ -1743,11 +1953,20 @@
         "links": [
           { "label": "Buzdolabı Satın Alma Rehberi", "to": "/buying-guides/buzdolabi-secimi" },
           { "label": "Derin Dondurucu Satın Alma Rehberi", "to": "/buying-guides/derin-dondurucu-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/buzdolabi-xxl.webp",
+            "alt": "Geniş iç hacimli buzdolabına market alışverişini yerleştiren çift",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
         "id": "camasir-ve-kurutma",
         "title": "Çamaşır ve kurutma makineleri",
+        "level": "sub",
         "paragraphs": [
           "Çamaşır makinesi sıkma sırasında neden çok titriyor? En sık neden, taşıma cıvatalarının sökülmemiş olması ya da makinenin düz durmamasıdır. Cıvataları kılavuza göre çıkarın ve ayakları ayarlayarak makineyi terazileyin; çok az çamaşırla yapılan sıkma da dengesizliğe yol açabilir.",
           "Deterjanı ne kadar kullanmalıyım? Fazla deterjan daha temiz çamaşır anlamına gelmez; köpük birikir, durulama zorlaşır ve makinede koku oluşabilir. Ambalajdaki dozu su sertliğine ve kirlilik derecesine göre uygulayın.",
@@ -1756,22 +1975,40 @@
         "links": [
           { "label": "Çamaşır Makinesi Satın Alma Rehberi", "to": "/buying-guides/camasir-makinesi-secimi" },
           { "label": "Kurutma Makinesi Satın Alma Rehberi", "to": "/buying-guides/kurutma-makinesi-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/camasir-1.webp",
+            "alt": "Ahşap tezgâh altındaki önden yüklemeli çamaşır makinesinin kontrol panelinden program seçen kadın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
         "id": "bulasik-makineleri",
         "title": "Bulaşık makineleri",
+        "level": "sub",
         "paragraphs": [
           "Bulaşıklar neden tam temizlenmiyor? Püskürtme kollarının deliklerinin ve filtrenin tıkanması, yanlış yerleştirilen büyük kapların su akışını engellemesi ve yetersiz deterjan en sık nedenlerdir. Filtreyi haftada bir temizleyin ve kolların serbestçe döndüğünden emin olun.",
           "Bulaşık makinesinde tuz ve parlatıcı neden gerekir? Tuz, su yumuşatma sistemini yenileyerek kireç lekelerini önler; parlatıcı ise bardakların lekesiz kurumasına yardımcı olur. Hepsi bir arada tabletler kullansanız bile sert sulu bölgelerde tuz eklemek faydalıdır."
         ],
         "links": [
           { "label": "Bulaşık Makinesi Satın Alma Rehberi", "to": "/buying-guides/bulasik-makinesi-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/bulasik-2.webp",
+            "alt": "Mutfak dolapları arasına yerleştirilmiş paslanmaz çelik görünümlü solo bulaşık makinesi",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
         "id": "pisirme-grubu",
         "title": "Pişirme grubu",
+        "level": "sub",
         "paragraphs": [
           "Yeni fırın ilk kullanımda neden koku yapıyor? Isıtıcıların ve iç yüzeylerin üzerindeki koruyucu kalıntılar ilk ısıtmada yanar. Fırını ilk kullanımdan önce boşken, en yüksek sıcaklıkta bir süre çalıştırın ve mutfağı havalandırın.",
           "Gazlı ocağın alevi neden sarı yanıyor? Sarı ve isli bir alev genellikle alev başlıklarının kirli olduğunu ya da yerine tam oturmadığını gösterir. Başlıkları temizleyip doğru yerleştirin; sorun devam ederse gaz ayarının kontrolü için yetkili servise başvurun."
@@ -1779,42 +2016,80 @@
         "links": [
           { "label": "Fırın Satın Alma Rehberi", "to": "/buying-guides/ankastre-firin-ocak-secimi" },
           { "label": "Ocak Satın Alma Rehberi", "to": "/buying-guides/ocak-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-3.webp",
+            "alt": "Ahşap dolap kolonuna üst üste yerleştirilmiş ankastre mikrodalga ve kapağı açık ankastre fırın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
-        "id": "klima-ve-su-sebili",
-        "title": "Klimalar ve su sebilleri",
+        "id": "klimalar",
+        "title": "Klimalar",
+        "level": "sub",
         "paragraphs": [
           "Klimadan neden su damlıyor? İç ünite havadaki nemi yoğuşturur ve bu su drenaj hortumuyla dışarı atılır. Hortumun tıkanması ya da eğiminin bozulması suyun iç üniteden damlamasına yol açar; filtreleri düzenli temizleyin ve sorun sürerse servis çağırın.",
-          "Su sebilinin sıcak suyu neden ısınmıyor? Isıtıcı düğmesinin kapalı olması ya da sıcak su tankının boş kalması en sık nedendir. Damacana takılıyken soğuk su musluğundan su gelip gelmediğini kontrol edin; tank dolduktan sonra ısıtıcıyı açın."
+          "Klima filtresini ne sıklıkta yıkamalıyım? Klimayı yoğun kullandığınız dönemlerde iki ila dört haftada bir yıkayın ve filtreyi kuruduktan sonra yerine takın; tıkalı filtre soğutmayı zayıflatır."
         ],
         "links": [
-          { "label": "Klima Satın Alma Rehberi", "to": "/buying-guides/klima-secimi" },
-          { "label": "Su Sebili Satın Alma Rehberi", "to": "/buying-guides/su-sebili-secimi" }
+          { "label": "Klima Satın Alma Rehberi", "to": "/buying-guides/klima-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/lifestyle/homeconnect-4.webp",
+            "alt": "Duvarında klima bulunan oturma odasında koltukta dinlenen kadın",
+            "width": 800,
+            "height": 450
+          }
         ]
       },
       {
-        "id": "garanti-ve-servis",
-        "title": "Garanti, kurulum ve servis",
+        "id": "su-sebilleri",
+        "title": "Su sebilleri",
+        "level": "sub",
+        "paragraphs": [
+          "Su sebilinin sıcak suyu neden ısınmıyor? Isıtıcı düğmesinin kapalı olması ya da sıcak su tankının boş kalması en sık nedendir. Damacana takılıyken soğuk su musluğundan su gelip gelmediğini kontrol edin; tank dolduktan sonra ısıtıcıyı açın.",
+          "Su sebilini nasıl temizlemeliyim? Musluk ağızlarını ve damla tepsisini her hafta silin; su yollarını ve tankları ise yılda birkaç kez, fişi çekip kalan suyu boşalttıktan sonra gıdaya uygun bir ürünle temizleyin."
+        ],
+        "links": [
+          { "label": "Su Sebili Satın Alma Rehberi", "to": "/buying-guides/su-sebili-secimi" }
+        ],
+        "images": [
+          {
+            "src": "/images/guides/su-sebili.webp",
+            "alt": "Siyah renkli, ayaklı ve alt dolaplı su sebili",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      {
+        "id": "genel",
+        "title": "Genel",
+        "level": "sub",
         "paragraphs": [
           "Ürünümün kurulumunu kim yapar? Montaj ve ilk çalıştırma gerektiren ürünlerin kurulumunu yetkili servis yapar; gaz ve elektrik bağlantılarını yetkisiz kişilere yaptırmak hem güvenlik hem de garanti açısından risklidir.",
-          "Arıza durumunda ne yapmalıyım? Önce fişin takılı, sigortanın açık ve su musluğunun açık olduğunu kontrol edin; ardından kullanım kılavuzundaki hata kodu tablosuna bakın. Sorun devam ederse servis kaydı oluşturabilir, garanti koşullarını ve onarım sürecini ilgili sayfalardan inceleyebilirsiniz."
+          "Arıza durumunda ne yapmalıyım? Önce fişin takılı, sigortanın açık ve su musluğunun açık olduğunu kontrol edin; ardından kullanım kılavuzundaki hata kodu tablosuna bakın. Sorun devam ederse servis kaydı oluşturabilirsiniz."
         ],
         "links": [
           { "label": "Garanti koşulları", "to": "/warranty" },
           { "label": "Onarım ve montaj hizmetleri", "to": "/repair" },
           { "label": "Servis hizmetlerimiz", "to": "/services" },
           { "label": "Online satış hakkında sorular", "to": "/faq" }
+        ],
+        "images": [
+          {
+            "src": "/images/guides/sss.webp",
+            "alt": "Açık mavi zemin üzerinde soru işaretli iki konuşma balonu",
+            "width": 600,
+            "height": 338
+          }
         ]
       }
     ],
-    "checklist": [
-      "Ürünün yerleşeceği alanın ölçülerini ve kapı, merdiven gibi geçiş genişliklerini kontrol ettiniz mi?",
-      "Enerji etiketindeki yıllık tüketim ve ses değerlerini karşılaştırdınız mı?",
-      "Ürünün gerektirdiği elektrik, su ya da gaz bağlantısının evinizde hazır olduğunu doğruladınız mı?",
-      "Kurulum ve montajı yetkili servisin yapacağı bir randevu planladınız mı?",
-      "Garanti süresini ve koşullarını incelediniz mi?",
-      "Kullanım kılavuzundaki ilk çalıştırma adımlarını okudunuz mu?"
-    ]
+    "checklist": []
   }
 ]
