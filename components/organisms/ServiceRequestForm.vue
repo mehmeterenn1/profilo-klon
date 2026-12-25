@@ -12,7 +12,8 @@
  * - 201 → form yerine onay paneli: kayıt numarası (Kopyala: navigator.clipboard yalnız tıklama işleyicisinde;
  *   başarısızsa numara sessizce seçili bırakılır), randevu tercihi, sonraki adımlar, "Onarım takibine git"
  *   (numara `useState` ile /repair'deki sorgu alanına taşınır — URL'ye kişisel veri yazılmaz), "Yeni talep oluştur".
- * - `?type=installation|repair|maintenance` talep türünü önceden seçer (hidrasyondan sonra; sorgu değişince de).
+ * - `?type=installation|repair|maintenance` talep türünü önceden seçer (hidrasyondan sonra; sorgu değişince de);
+ *   `?model=CGK264Z0TR` boş model alanını doldurur (/account/products kartındaki "Servis talebi oluştur").
  * - Oturum açık kullanıcıda ad soyad / e-posta / telefon, boşsa profilden doldurulur (yalnız istemcide, mount sonrası).
  * - Bölümler Profilo kart dilindedir (beyaz zemin, %70 opak mavi-gri ince çerçeve, 4px köşe).
  */
@@ -30,6 +31,7 @@ import { TURKISH_CITIES } from '~/utils/constants'
 import { focusFirstInvalid, revealAndFocus } from '~/utils/dom'
 import { getApiErrorDetails, getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
 import { formatPhone } from '~/utils/format'
+import { normalizeModelCode } from '~/utils/model-code'
 import {
   SERVICE_LAST_REFERENCE_KEY,
   SERVICE_REQUEST_TYPES,
@@ -347,16 +349,19 @@ async function startNewRequest(): Promise<void> {
   result.value = null
   submitted.value = null
   formError.value = null
-  applyQueryType()
+  applyQuery()
   prefillFromProfile()
   await nextTick()
   document.getElementById(fieldId('requestType'))?.focus()
 }
 
-// ---- ?type= sorgusu ----
-function applyQueryType(): void {
-  const type = route.query.type
+// ---- ?type= ve ?model= sorguları (yalnız boş alanlar doldurulur) ----
+function applyQuery(): void {
+  const { type, model } = route.query
   if (isServiceRequestType(type) && values.requestType === '') values.requestType = type
+  if (typeof model === 'string' && values.modelNumber === '') {
+    values.modelNumber = normalizeModelCode(model.slice(0, MODEL_MAX_LENGTH))
+  }
 }
 
 watch(
@@ -392,7 +397,7 @@ function prefillFromProfile(): void {
 
 onMounted(() => {
   today.value = toServiceIsoDate(new Date())
-  applyQueryType()
+  applyQuery()
   watch(
     () => [auth.user?.firstName, auth.user?.lastName, auth.user?.displayName, auth.user?.email, auth.user?.phone],
     () => prefillFromProfile(),
