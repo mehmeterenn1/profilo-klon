@@ -221,5 +221,5 @@ export default defineNuxtConfig({
 
   // Not: `nuxt build` yalnızca prerender:true olan sayfaları statik üretir (SSR sayfaları SSR kalır).
   // `nuxt generate` ise '/' sayfasından bağlantıları tarayarak tüm siteyi statik üretir;
-  // ssr:false rotaları SPA kabuğu olarak çıkar. Her iki komut da API'yi scripts/with-api.mjs ile ayağa kaldırır.
+  // ssr:false rotaları SPA kabuğu olarak çıkar. API kapalıysa ikisi için de modules/build-api.ts ayağa kaldırır.
 })

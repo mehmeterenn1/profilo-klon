@@ -1,5 +1,5 @@
 /**
- * GET /api/health — sağlık kontrolü (scripts/with-api.mjs hazır olmayı bununla bekler).
+ * GET /api/health — sağlık kontrolü (modules/build-api.ts derlemeden önce API'nin açık olduğunu bununla anlar).
  */
 import express from 'express'
 import type { Router } from 'express'
