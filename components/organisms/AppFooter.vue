@@ -9,14 +9,14 @@
  * ≥1600 (Profilo'nun geniş kırılımı): tam genişlik satır düzeni — solda 28rem üretici bilgisi (sola yaslı), sağda
  * 4 bağlantı sütunu (en çok 72.5rem, 3rem aralık); altta sola yaslı yol, ödeme logoları ve © + yasal satırı.
  *
- * - Bağlantı grupları Profilo'daki başlık ve sırayla (yalnız klonda karşılığı olan sayfalar): Ürün Kategorileri,
- *   Online Satış, Müşteri Hizmetleri, Profilo Dünyası. Akordeon/sütun seçimi CSS ile (hidrasyon farkı yok).
+ * - Bağlantı grupları Profilo'daki başlık, bağlantı ve sırayla: Ürün Kategorileri, Online Satış, Müşteri Hizmetleri,
+ *   Profilo Dünyası. Akordeon/sütun seçimi CSS ile (hidrasyon farkı yok).
  * - "Başa dön" düğmesi (BackToTop `placement="footer"`) footer'ın üst kenarına oturur.
  * - Sayfa yolu: sayfa `useFooterBreadcrumb()` ile bildirir; yalnız istemcide çizilir (<ClientOnly>). ≥1200 tam yol
  *   (Breadcrumb `variant="footer"`), daha darda yalnız bir üst seviyeye dönüş bağlantısı (`variant="compact"`).
- * - © satırı eğitim amaçlı klon notunu taşır. Yasal satır Profilo'daki 7 bağlantı ve sırayla; karşılığı olmayanlar
- *   klondaki en yakın bölüme gider (Sorumlu Firma → /privacy#veri-sorumlusu, Gizlilik ve Çerez Politikaları →
- *   /privacy#cerez-politikasi — oradaki "Çerez tercihlerimi değiştir" çerez bandını yeniden açar —, Yasal → /terms#sorumluluk).
+ * - © satırı eğitim amaçlı klon notunu taşır. Yasal satır Profilo'daki 7 bağlantı ve sırayla; ayrı sayfası
+ *   olmayanlar ilgili bölüme gider (Gizlilik ve Çerez Politikaları → /privacy#cerez-politikasi — oradaki "Çerez
+ *   tercihlerimi değiştir" çerez bandını yeniden açar —, Yasal → /terms#sorumluluk).
  * - Bağlantılar `prefetch-on="interaction"`: rota parçası / `_payload.json` önyüklemesi üzerine gelince ya da
  *   odaklanınca yapılır (her sayfada gereksiz istek yığılmasın).
  */
@@ -62,11 +62,11 @@ const COLUMNS: readonly FooterColumn[] = [
     title: 'Müşteri Hizmetleri',
     links: [
       { label: 'Bize Ulaşın', to: '/contact' },
-      { label: 'Yetkili Satıcılar', to: '/stores' },
+      { label: 'Yetkili Servisler', to: '/service-centers' },
       { label: 'Sıkça Sorulan Sorular', to: '/faq' },
       { label: 'Servis Hizmetlerimiz', to: '/services' },
       { label: 'Garanti Uygulamaları', to: '/warranty' },
-      { label: 'Onarım Takibi', to: '/repair' },
+      { label: 'Online Servis Kaydı', to: '/services#servis-talebi' },
       { label: 'Temizlik ve Bakım Ürünleri', to: '/category/temizlik-bakim' },
     ],
   },
@@ -75,18 +75,18 @@ const COLUMNS: readonly FooterColumn[] = [
     title: 'Profilo Dünyası',
     links: [
       { label: 'Tarihçemiz', to: '/about' },
-      { label: 'Üyelik Avantajları', to: '/member-benefits' },
-      { label: 'Müşteri Memnuniyeti Politikası', to: '/customer-satisfaction' },
-      { label: 'Ürün Güvenlik Açığı Bildirimi', to: '/product-security' },
-      { label: 'XXL Seri', to: '/brand/xxl-seri' },
-      { label: 'Yıkama & Kurutma Serisi', to: '/brand/yikama-kurutma' },
+      { label: 'Basın Bültenleri', to: '/press' },
+      { label: 'İnsan Kaynakları', to: '/spotlight/insan-kaynaklari' },
+      { label: 'Ödüller', to: '/spotlight/oduller' },
+      { label: 'Katalog ve Broşürler', to: '/spotlight/katalog-ve-brosurler' },
+      { label: 'Reklamlar', to: '/spotlight/reklamlar' },
     ],
   },
 ]
 
 /** Profilo yasal satırı (aynı etiket ve sıra) */
 const LEGAL_LINKS: readonly FooterLink[] = [
-  { label: 'Sorumlu Firma', to: '/privacy#veri-sorumlusu' },
+  { label: 'Sorumlu Firma', to: '/spotlight/sorumlu-firma' },
   { label: 'Kullanım Koşulları ve İletişim', to: '/terms' },
   { label: 'Kişisel Verilerin Korunması ve İşlenmesi Politikası', to: '/privacy' },
   { label: 'Müşteri Memnuniyeti', to: '/customer-satisfaction' },

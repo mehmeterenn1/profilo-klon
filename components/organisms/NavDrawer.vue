@@ -36,10 +36,10 @@ interface UtilityLink {
   icon: IconName
 }
 
-/** Profilo ana panelinin altındaki yardımcı bağlantılar (gerçek sitede Yetkili Servisler dış bağlantıdır) */
+/** Profilo ana panelinin altındaki yardımcı bağlantılar */
 const UTILITY_LINKS: readonly UtilityLink[] = [
   { label: 'Yetkili Satıcılar', to: '/stores', icon: 'map-pin' },
-  { label: 'Yetkili Servisler', to: '/services', icon: 'arrow-right' },
+  { label: 'Yetkili Servisler', to: '/service-centers', icon: 'arrow-right' },
   { label: 'Bize Ulaşın', to: '/contact', icon: 'arrow-right' },
 ]
 
