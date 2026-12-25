@@ -340,6 +340,26 @@ function scrollByStep(direction: 1 | -1): void {
   scrollToLeft(element, target)
 }
 
+/**
+ * Klavye odağı yarım görünen bir slayta gelince slaytın tamamı görünür (yalnız yatayda; sağdaki slaytta onu sığdıran
+ * ilk durak). Fareyle tıklamada (`:focus-visible` değil) şerit oynamaz.
+ */
+function revealFocused(event: FocusEvent): void {
+  const element = viewport.value
+  const target = event.target
+  if (!element || !(target instanceof HTMLElement) || !target.matches(':focus-visible')) return
+  const slides = getSlideElements(element)
+  const index = slides.findIndex((item) => item.contains(target))
+  const slide = slides[index]
+  const offsets = slideOffsets(element)
+  const start = offsets[index]
+  if (!slide || start === undefined) return
+  const left = pendingLeft() ?? Math.abs(element.scrollLeft)
+  const fit = start + slide.offsetWidth - (element.clientWidth - inlinePadding(element))
+  if (start < left - 1) scrollToLeft(element, start)
+  else if (fit > left + 1) scrollToLeft(element, offsets.find((offset) => offset >= fit - 1) ?? start)
+}
+
 function prev(): void {
   scrollByStep(-1)
 }
@@ -383,7 +403,13 @@ defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable
   >
     <!-- Slaytlar render sırasında bir kez toplanır; sayısı kaydırma çubuğu tutamacının ilk genişliğinde de kullanılır -->
     <template v-for="slides in [renderSlides()]" :key="'slides'">
-      <div :id="viewportId" :ref="bindViewport" class="slider-track__viewport" @scroll.passive="scheduleMeasure">
+      <div
+        :id="viewportId"
+        :ref="bindViewport"
+        class="slider-track__viewport"
+        @scroll.passive="scheduleMeasure"
+        @focusin="revealFocused"
+      >
         <div
           v-for="(slide, index) in slides"
           :key="slide.key ?? index"
