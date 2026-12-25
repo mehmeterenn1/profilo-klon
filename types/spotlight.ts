@@ -84,6 +84,8 @@ export interface SpotlightPage {
   summary: string
   /** Tam genişlik kahraman görseli; yoksa sayfa düz başlıkla başlar */
   hero?: GuideImage
+  /** Dar ekranda kırpılan kahraman görselinin odak noktası (CSS object-position, ör. "15% 50%"); yoksa orta */
+  heroPosition?: string
   /** Başlığın altındaki giriş paragrafları */
   intro?: string[]
   blocks: SpotlightBlock[]

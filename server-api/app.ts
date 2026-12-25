@@ -25,6 +25,7 @@ import { productsRouter } from './routes/products'
 import { searchRouter } from './routes/search'
 import { createServiceRequestStore } from './lib/service-requests'
 import { serviceRequestsRouter } from './routes/service-requests'
+import { spotlightsRouter } from './routes/spotlights'
 import { storesRouter } from './routes/stores'
 
 /** 3000 doluysa Nuxt başka bir porta geçer; `:*` sayesinde site o adresten de API'ye ulaşır */
@@ -105,6 +106,7 @@ export function createApp(): Express {
     storesRouter(),
     faqRouter(),
     guidesRouter(),
+    spotlightsRouter(),
     commerceRouter(),
     contactRouter(contactInbox),
     serviceRequestsRouter(serviceRequests),
