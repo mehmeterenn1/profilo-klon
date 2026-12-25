@@ -2,8 +2,11 @@
  * Sipariş servisi — Firestore `orders/{orderId}` (Order + userId).
  * Siparişler istemciden yalnızca oluşturulur ve okunur (güncelleme/silme kurallarca kapalı).
  * Kart numarası hiçbir zaman yazılmaz: ödeme özeti yalnızca marka + son 4 hane + taksit içerir.
+ *
+ * Kesinti: liste `getDocsFromServer` ile okunur (`getDocs` çevrimdışıyken boş önbellekten "0 sipariş" döndürürdü), sipariş
+ * `createDocument` ile yazılır (`addDoc` yazımı kuyrukta bekletir, hata gösterildikten sonra sipariş kendiliğinden oluşurdu).
  */
-import { addDoc, collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocsFromServer, query, where } from 'firebase/firestore'
 import type {
   AddressSnapshot,
   CardBrand,
@@ -19,7 +22,7 @@ import type {
 import { createOrderNumber } from '../utils/format'
 import { readAddressSnapshot } from '../utils/address'
 import { isRecord, readIsoDate, readNumber, readString } from '../utils/guards'
-import { requireFirebase } from './firebase'
+import { createDocument, requireFirebase } from './firebase'
 import { ServiceError, getErrorCode, toPlainData, withTimeout } from './firebase-shared'
 
 const ORDERS = 'orders'
@@ -133,7 +136,6 @@ export function toOrder(id: string, data: unknown): Order {
 
 /** Yeni sipariş: sipariş numarası, durum ('received') ve tarih servis tarafından üretilir */
 export async function createOrder(input: OrderInput): Promise<Order> {
-  const { db } = requireFirebase()
   if (input.items.length === 0) throw new ServiceError('app/invalid', 'Sepetinizde ürün bulunmuyor.')
   const now = new Date()
   const createdAt = now.toISOString()
@@ -145,14 +147,16 @@ export async function createOrder(input: OrderInput): Promise<Order> {
     createdAt,
   }
   const plain = toPlainData(data)
-  const ref = await withTimeout(addDoc(collection(db, ORDERS), plain))
-  return { id: ref.id, ...plain }
+  const id = await createDocument(ORDERS, plain)
+  return { id, ...plain }
 }
 
 /** Kullanıcının siparişleri (en yeni önce) */
 export async function listOrders(uid: string): Promise<Order[]> {
   const { db } = requireFirebase()
-  const snapshot = await withTimeout(getDocs(query(collection(db, ORDERS), where('userId', '==', uid))))
+  const snapshot = await withTimeout(
+    getDocsFromServer(query(collection(db, ORDERS), where('userId', '==', uid))),
+  )
   return snapshot.docs
     .map((entry) => toOrder(entry.id, entry.data()))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

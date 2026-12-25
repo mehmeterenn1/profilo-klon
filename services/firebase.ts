@@ -20,8 +20,25 @@ import {
   initializeAuth,
   type Auth,
 } from 'firebase/auth'
-import { connectFirestoreEmulator, disableNetwork, enableNetwork, getFirestore, type Firestore } from 'firebase/firestore'
-import { ServiceError, getFirebaseOptions, isFirebaseConfigured, type FirebaseOptions } from './firebase-shared'
+import {
+  collection,
+  connectFirestoreEmulator,
+  disableNetwork,
+  doc,
+  enableNetwork,
+  getFirestore,
+  runTransaction,
+  type DocumentData,
+  type Firestore,
+} from 'firebase/firestore'
+import {
+  ServiceError,
+  TIMEOUT_MESSAGE,
+  getFirebaseOptions,
+  isFirebaseConfigured,
+  withTimeout,
+  type FirebaseOptions,
+} from './firebase-shared'
 
 export interface FirebaseServices {
   app: FirebaseApp
@@ -118,4 +135,28 @@ export function requireFirebase(): FirebaseServices {
   if (!options || !isFirebaseConfigured()) throw new ServiceError('app/not-configured', NOT_CONFIGURED_MESSAGE)
   services = initFirebase(options)
   return services
+}
+
+/**
+ * Koleksiyona yeni belge yazar ve kimliğini döndürür.
+ *
+ * `addDoc` yerine işlem (transaction) kullanılır: `addDoc` bağlantı yokken yazımı SDK kuyruğunda bekletir. Kullanıcıya
+ * "tamamlanamadı" dendikten sonra bağlantı dönünce belge kendiliğinden oluşur, yeniden denemede ikincisi açılırdı.
+ * İşlem kuyruğa alınmaz, sunucuya ulaşılamazsa hata verir; süre dolduktan sonraki iç denemeleri `expired` durdurur.
+ */
+export async function createDocument(path: string, data: DocumentData): Promise<string> {
+  const { db } = requireFirebase()
+  const ref = doc(collection(db, path))
+  let expired = false
+  try {
+    await withTimeout(
+      runTransaction(db, async (transaction) => {
+        if (expired) throw new ServiceError('app/timeout', TIMEOUT_MESSAGE)
+        transaction.set(ref, data)
+      }),
+    )
+  } finally {
+    expired = true
+  }
+  return ref.id
 }

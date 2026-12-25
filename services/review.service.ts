@@ -6,10 +6,10 @@
  * boş yerel önbellekten (`metadata.fromCache`) çözülür ve kesinti "henüz yorum yok" gibi görünürdü. Sunucu okuması
  * bu durumda `unavailable` koduyla reddedilir → mapFirestoreError → "Sunucuya ulaşılamadı…" (ReviewSection hata durumu).
  */
-import { addDoc, collection, deleteDoc, doc, getDocsFromServer, query, updateDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDocsFromServer, query, updateDoc, where } from 'firebase/firestore'
 import type { Review, ReviewInput } from '../types'
 import { isRecord, readBoolean, readIsoDate, readNumber, readString } from '../utils/guards'
-import { requireFirebase } from './firebase'
+import { createDocument, requireFirebase } from './firebase'
 import { toPlainData, withTimeout } from './firebase-shared'
 
 const REVIEWS = 'reviews'
@@ -63,15 +63,14 @@ export async function listUserReviews(uid: string): Promise<Review[]> {
 }
 
 export async function createReview(input: Omit<Review, 'id' | 'createdAt'>): Promise<Review> {
-  const { db } = requireFirebase()
   const data: Omit<Review, 'id'> = {
     ...input,
     ...cleanInput(input),
     createdAt: new Date().toISOString(),
   }
   const plain = toPlainData(data)
-  const ref = await withTimeout(addDoc(collection(db, REVIEWS), plain))
-  return { id: ref.id, ...plain }
+  const id = await createDocument(REVIEWS, plain)
+  return { id, ...plain }
 }
 
 export async function updateReview(id: string, input: ReviewInput): Promise<void> {

@@ -1,10 +1,11 @@
 /**
  * Adres servisi — Firestore `addresses/{addressId}` (Address + userId).
  * Listeler `where('userId', '==', uid)` ile çekilir ve istemcide sıralanır (bileşik index gerekmez).
+ * Sunucudan okunur (`getDocsFromServer`): `getDocs` çevrimdışıyken boş önbellekten "0 adres" döndürürdü.
  * Kullanıcının en fazla bir varsayılan adresi olur; ilk eklenen adres otomatik varsayılandır.
  * SDK'sız adres yardımcıları (snapshot, form temizleme, sıralama) utils/address.ts'tedir.
  */
-import { collection, deleteDoc, doc, getDoc, getDocs, query, where, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocsFromServer, query, where, writeBatch } from 'firebase/firestore'
 import type { Address, AddressInput } from '../types'
 import { isSameAddress, normalizeAddressInput, readAddressType, sortAddresses } from '../utils/address'
 import { isRecord, readBoolean, readIsoDate, readString } from '../utils/guards'
@@ -43,7 +44,9 @@ export function toAddress(id: string, data: unknown): Address {
 
 export async function listAddresses(uid: string): Promise<Address[]> {
   const { db } = requireFirebase()
-  const snapshot = await withTimeout(getDocs(query(collection(db, ADDRESSES), where('userId', '==', uid))))
+  const snapshot = await withTimeout(
+    getDocsFromServer(query(collection(db, ADDRESSES), where('userId', '==', uid))),
+  )
   return sortAddresses(snapshot.docs.map((entry) => toAddress(entry.id, entry.data())))
 }
 

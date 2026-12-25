@@ -586,16 +586,20 @@ export function toAddressSnapshot(address: Address): AddressSnapshot
 export function readAddressSnapshot(value: unknown): AddressSnapshot | null   // sipariş belgesi / sessionStorage doğrulaması
 export function normalizeAddressInput(input: AddressInput): AddressInput      // metinleri kırpar; bireysel adreste kurumsal alanları boşaltır
 export function sortAddresses(list: readonly Address[]): Address[]            // varsayılan önce, sonra en yeni
+// services/firebase.ts (yalnız servisler içe aktarır)
+export async function createDocument(path: string, data: DocumentData): Promise<string>   // yeni belge → kimliği (sipariş, yorum)
+// addDoc yerine transaction (Faz 6): addDoc çevrimdışıyken yazımı kuyrukta bekletir; "tamamlanamadı" dendikten sonra bağlantı
+// dönünce sipariş kendiliğinden oluşur, yeniden denemede ikincisi açılırdı. Transaction kuyruğa alınmaz, hata verir.
 // services/address.service.ts
 export function toAddress(id: string, data: unknown): Address
+// listAddresses, listOrders, listProductReviews, listUserReviews: getDocsFromServer (getDocs çevrimdışıyken boş önbellekten "kayıt
+// yok" döndürürdü) → ulaşılamazsa 'unavailable' → mapFirestoreError → "Sunucuya ulaşılamadı…" (ErrorState + "Tekrar dene")
 // createAddress: kullanıcının ilk adresi otomatik varsayılan; isDefault=true ise diğerleri batch ile false yapılır
 // services/order.service.ts
 export function toOrder(id: string, data: unknown): Order          // createOrder: orderNumber (createOrderNumber), status 'received', statusHistory, createdAt üretir
 // getOrder: belge yoksa veya kurallar okumayı reddederse (başkasının siparişi) null
 // services/review.service.ts
 export function toReview(id: string, data: unknown): Review         // puan 1-5 tam sayıya sınırlanır, yorum ≤ 2000 karakter
-// listProductReviews / listUserReviews: getDocsFromServer (getDocs çevrimdışıyken boş önbellekten "0 yorum" döndürürdü) → ulaşılamazsa
-// 'unavailable' reddi → mapFirestoreError → "Sunucuya ulaşılamadı…" (ReviewSection ErrorState + "Tekrar dene")
 ```
 
 ### 9.3 Emülatör ve örnek veri
