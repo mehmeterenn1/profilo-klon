@@ -26,21 +26,26 @@ const STATIC_PAGES = [
   '/customer-satisfaction',
   '/product-security',
   '/buying-guides',
+  '/manuals',
+  '/product-label',
+  '/btu-calculator',
+  '/applications/service-center',
+  '/applications/dealer',
 ] as const
 
 /**
- * Satın alma rehberi detay sayfaları (/buying-guides/:slug) da SSG'dir. Dinamik rotanın hangi adreslerle üretileceği
- * `nuxt build` sırasında bilinmediği için adresler rehber verisinden (server-api/data/guides.json) okunup prerender
- * listesine eklenir. `nuxt generate` bu sayfaları ayrıca bağlantılardan da bulur.
+ * Satın alma rehberi (/buying-guides/:slug) ve içerik sayfaları (/spotlight/:slug) da SSG'dir. Dinamik rotanın hangi
+ * adreslerle üretileceği `nuxt build` sırasında bilinmediği için adresler veri dosyasındaki (server-api/data) `slug`
+ * alanlarından okunup prerender listesine eklenir. `nuxt generate` bu sayfaları ayrıca bağlantılardan da bulur.
  */
-function guideRoutes(): string[] {
-  const file = new URL('./server-api/data/guides.json', import.meta.url)
+function slugRoutes(dataFile: string, prefix: string): string[] {
+  const file = new URL(`./server-api/data/${dataFile}`, import.meta.url)
   if (!existsSync(file)) return []
   const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'))
   if (!Array.isArray(parsed)) return []
-  return parsed.flatMap((guide: unknown) => {
-    const slug: unknown = typeof guide === 'object' && guide !== null ? Reflect.get(guide, 'slug') : undefined
-    return typeof slug === 'string' && slug ? [`/buying-guides/${slug}`] : []
+  return parsed.flatMap((item: unknown) => {
+    const slug: unknown = typeof item === 'object' && item !== null ? Reflect.get(item, 'slug') : undefined
+    return typeof slug === 'string' && slug ? [`${prefix}/${slug}`] : []
   })
 }
 
@@ -87,12 +92,17 @@ export default defineNuxtConfig({
   // /search?q=…, …/_payload.json?_b=…) aynı yolun kopyasıdır: statik dosya sunucusu sorguyu yok sayar, sayfalar sorguyu
   // istemcide uygular (ör. ContactForm konuyu onMounted'da seçer). Atlanmazlarsa aynı yolun varyantları eşzamanlı
   // işlenir ve Windows'ta Nitro'nun prerender yük önbelleğine aynı anahtarla yazım EPERM (rename) hatası verir.
-  // `routes`: bağlantıyla bulunamayan statik çıktılar — rehber detayları, robots.txt ve sitemap.xml (server/routes/).
+  // `routes`: bağlantıyla bulunamayan statik çıktılar — rehber ve içerik sayfaları, robots.txt ve sitemap.xml.
   // Not: Nuxt 3.21'in şeması üst düzey `prerender` anahtarını tanımaz (o, @nuxt/schema 4.x'e özgüdür) ve sessizce yok
   // sayar; ayar bu yüzden `nitro.prerender` altındadır.
   nitro: {
     prerender: {
-      routes: [...guideRoutes(), '/robots.txt', '/sitemap.xml'],
+      routes: [
+        ...slugRoutes('guides.json', '/buying-guides'),
+        ...slugRoutes('spotlights.json', '/spotlight'),
+        '/robots.txt',
+        '/sitemap.xml',
+      ],
       ignore: [(path: string) => path.includes('?')],
     },
   },
@@ -188,10 +198,13 @@ export default defineNuxtConfig({
     '/campaigns': { ssr: true },
     '/campaigns/**': { ssr: true },
     '/stores': { ssr: true },
+    '/service-centers': { ssr: true },
+    '/press': { ssr: true },
 
     // ── SSG / statik HTML (build sırasında prerender) ────────────────────────
     ...Object.fromEntries(STATIC_PAGES.map((path) => [path, { prerender: true }])),
     '/buying-guides/**': { prerender: true },
+    '/spotlight/**': { prerender: true },
 
     // ── CSR (ssr:false): kullanıcıya özel, giriş gerektiren, SEO gerektirmeyen ─
     '/cart': privateCsr(),

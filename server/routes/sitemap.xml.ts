@@ -2,7 +2,7 @@
  * GET /sitemap.xml — arama motorları için site haritası.
  *
  * - Statik kısım: nuxt.config.ts routeRules'taki sabit SSR/SSG yolları (CSR ve /search hariç; utils/site-map.ts).
- * - Dinamik kısım: Express katalog API'sinden kategoriler, seriler, kampanyalar, satın alma rehberleri ve ürünler
+ * - Dinamik kısım: Express katalog API'sinden kategoriler, seriler, kampanyalar, satın alma rehberleri, içerik sayfaları ve ürünler
  *   (ürünler sayfa sayfa okunur; API en fazla 48 kayıt döndürür).
  * - Bir API çağrısı başarısız olursa o grup atlanır; harita 500 yerine kısmi döner (statik sayfalar her zaman vardır).
  * `nuxt build`/`generate` sırasında prerender edilir (nuxt.config → nitro.prerender.routes).
@@ -25,7 +25,7 @@ interface SlugItem {
 
 async function listSlugs(apiBase: string, resource: string, prefix: string): Promise<string[]> {
   try {
-    const response = await $fetch<ApiResponse<SlugItem[]>>(`${apiBase}/${resource}`)
+    const response = await $fetch<ApiResponse<SlugItem[]>>(`${apiBase}/${resource}`, { query: { limit: PAGE_LIMIT } })
     return response.data.map((item) => `${prefix}/${item.slug}`)
   } catch {
     return []
@@ -51,11 +51,12 @@ async function listProductPaths(apiBase: string): Promise<string[]> {
 export default defineEventHandler(async (event) => {
   const { siteUrl, apiBase, rules } = readSiteConfig(event)
 
-  const [categories, brands, campaigns, guides, products] = await Promise.all([
+  const [categories, brands, campaigns, guides, spotlights, products] = await Promise.all([
     listSlugs(apiBase, 'categories', '/category'),
     listSlugs(apiBase, 'brands', '/brand'),
     listSlugs(apiBase, 'campaigns', '/campaigns'),
     listSlugs(apiBase, 'guides', '/buying-guides'),
+    listSlugs(apiBase, 'spotlights', '/spotlight'),
     listProductPaths(apiBase),
   ])
 
@@ -66,6 +67,7 @@ export default defineEventHandler(async (event) => {
     ...brands,
     ...campaigns,
     ...guides,
+    ...spotlights,
     ...products,
   ])
 })
