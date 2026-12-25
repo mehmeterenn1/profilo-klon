@@ -1,11 +1,14 @@
 <script setup lang="ts">
 /**
- * MediaTextRow — yatay görsel + metin satırı (Profilo seri sayfası "spotlight" bölümleri; ör. /brand/home-connect).
+ * MediaTextRow — yatay görsel + metin satırı: Profilo'nun tanıtım bölümleri.
  *
- * - <720px: tek sütun — görsel üstte (16:9), altında başlık, metin ve bağlantı.
- * - ≥720px: iki eşit sütun (24px aralık), metin görselin üst kenarına hizalı. `mediaPosition`: 'end' görseli sağa,
- *   'start' sola koyar (liste içinde sırayla değiştirilerek dönüşümlü düzen elde edilir). DOM sırası her zaman
- *   görsel → metindir; masaüstündeki yer değişimi yalnız CSS `order` iledir (görsel etkileşimsiz, okuma sırası bozulmaz).
+ * - <720px: tek sütun — görsel üstte, altında başlık, metin ve bağlantı. ≥720px: iki eşit sütun. `mediaPosition`: 'end'
+ *   görseli sağa, 'start' sola koyar (liste içinde sırayla değiştirilerek dönüşümlü düzen elde edilir). DOM sırası her
+ *   zaman görsel → metindir; masaüstündeki yer değişimi yalnız CSS `order` iledir (görsel etkileşimsiz, okuma sırası
+ *   bozulmaz).
+ * - `variant`: 'plain' seri sayfası (/brand/home-connect) — çerçevesiz, 16:9 görsel, sütun arası 24px, metin görselin üst
+ *   kenarına hizalı. 'card' kategori sayfası — çerçeveli beyaz kart: görsel kartın kenarına dayanır (4:3; metin uzunsa
+ *   kart boyunca uzar), metin dikeyde ortalı, başlık 24/32 → ≥720 32/40 → ≥1200 36/44.
  * - Bağlantı (`link` + `linkLabel` birlikte verilirse): turuncu metin + açık turuncu alt çizgi (BaseEnergyLabel
  *   "AB Ürün Bilgi Formu" ile aynı dil).
  * - Görsel `lazy` yüklenir (ilk ekranda değildir); `imageAlt` verilmezse dekoratif sayılır.
@@ -20,16 +23,24 @@ withDefaults(
     link?: string
     /** Masaüstünde görselin konumu: 'end' sağda (vars.), 'start' solda */
     mediaPosition?: 'start' | 'end'
+    /** 'plain' çerçevesiz satır (vars.), 'card' çerçeveli kart */
+    variant?: 'plain' | 'card'
     headingLevel?: 2 | 3
   }>(),
-  { imageAlt: '', linkLabel: undefined, link: undefined, mediaPosition: 'end', headingLevel: 2 },
+  { imageAlt: '', linkLabel: undefined, link: undefined, mediaPosition: 'end', variant: 'plain', headingLevel: 2 },
 )
 </script>
 
 <template>
-  <div class="media-text-row" :class="`media-text-row--media-${mediaPosition}`">
+  <div class="media-text-row" :class="[`media-text-row--${variant}`, `media-text-row--media-${mediaPosition}`]">
     <div class="media-text-row__media">
-      <BaseImage :src="image" :alt="imageAlt" ratio="16/9" sizes="(min-width: 720px) 50vw, 100vw" />
+      <BaseImage
+        class="media-text-row__image"
+        :src="image"
+        :alt="imageAlt"
+        :ratio="variant === 'card' ? '4/3' : '16/9'"
+        sizes="(min-width: 720px) 50vw, 100vw"
+      />
     </div>
 
     <div class="media-text-row__body">
@@ -62,6 +73,7 @@ withDefaults(
 /* Kök sınıf öneki: BaseHeading kurallarıyla eşit özgüllükte kalıp stil sırasına bağlı olmasın */
 .media-text-row .media-text-row__title {
   line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .media-text-row__text {
@@ -125,6 +137,64 @@ withDefaults(
 
   .media-text-row__link {
     margin-top: var(--space-6);
+  }
+}
+
+/* ---- card (Profilo kategori sayfası): kurallar yukarıdakilerden sonra gelir ve onları geçersiz kılar ---- */
+.media-text-row--card {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.media-text-row--card .media-text-row__body {
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+}
+
+.media-text-row--card .media-text-row__title {
+  font-size: var(--fs-xl);
+  line-height: 2rem;
+}
+
+.media-text-row--card .media-text-row__text {
+  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  font-size: var(--fs-md);
+  line-height: 1.5rem;
+}
+
+@media (min-width: 720px) {
+  .media-text-row--card {
+    align-items: stretch;
+  }
+
+  .media-text-row--card .media-text-row__image {
+    height: 100%;
+  }
+
+  .media-text-row--card .media-text-row__body {
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-12);
+  }
+
+  .media-text-row--card .media-text-row__title {
+    font-size: var(--fs-3xl);
+    line-height: 2.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .media-text-row--card .media-text-row__body {
+    gap: var(--space-4);
+    padding-inline: var(--space-16);
+  }
+
+  .media-text-row--card .media-text-row__title {
+    font-size: var(--fs-4xl);
+    line-height: 2.75rem;
   }
 }
 </style>
