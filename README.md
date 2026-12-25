@@ -52,13 +52,13 @@ için ek olarak **Java 21+** (yoksa site ve API yine çalışır; yalnız giriş
 Windows'ta denendi; betikler işletim sisteminden bağımsız yazıldı, ama Linux ve macOS'ta denenmedi.
 
 ```bash
-git clone <depo-adresi> profilowebsite
+git clone https://github.com/mehmeterenn1/profilo-klon.git profilowebsite
 cd profilowebsite
 npm install
 npm run dev:full
 ```
 
-Depo adresi §17'de. `npm install` bağımlılıkları kurar, `.env` yoksa `.env.example`'dan kopyalar ve `nuxt prepare` çalıştırır;
+`npm install` bağımlılıkları kurar, `.env` yoksa `.env.example`'dan kopyalar ve `nuxt prepare` çalıştırır;
 `npm run dev:full` API'yi (3001), siteyi (3000), Firebase emülatörlerini ve örnek veri yüklemesini birlikte başlatır. PowerShell, `npm` için
 betik çalıştırmanın devre dışı olduğunu yazarsa aynı komutları Komut İstemi'nde (cmd) çalıştırın.
 
@@ -472,8 +472,8 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
 | Doğrulamalı form | giriş, kayıt, adres, ödeme | + iletişim, profil, yorum, şifre sıfırlama, kupon, servis talebi, onarım sorgusu |
 | Örnek veri | 100 ürün · 10 kategori · 8 marka | 124 ürün · 19 kategori · 9 seri (Profilo tek marka olduğundan "marka" boyutu ürün serileriyle karşılandı: `server-api/data/brands.json`, `/api/brands`, `/brand/:slug`) |
 | Test kullanıcısı + örnek sipariş | 1 + 1 | `scripts/seed-firebase.ts`: test kullanıcısı, kargodaki 1 sipariş, 2 adres, favoriler, sepet, yorumlar (`npm run dev:full` otomatik yükler) |
-| AI-LOG kaydı | 10 | 26 kayıt (`AI-LOG.md`) |
-| Git commit | 50 | 197 commit (`main`; Conventional Commits, katman katman bağımlılık sırasıyla: kod bağımlılık grafiğinde 0 ters sıra; ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için sonraki dosyalara ileri başvurur). İlk 106 commit teslimden önce, 23.12.2026'da bir betikle 12 saniyede yazıldı (dosyaların son hâli; ara commit'ler tek başına derlenmeyebilir); sonraki 8 commit yeniden denetimden sonraki düzeltmeler (AI-LOG #21), 22 commit benzerlik turları (AI-LOG #22), 21 commit son kalite kontrolü ve doğrulama düzeltmeleri (AI-LOG #23), 12 commit ikinci görsel listesi ve iki rehber şablonu (AI-LOG #24; bu üç turun commit'leri 24.12.2026'da, doğrulamalardan sonra bir betikle art arda), son 28 commit gerçek sayfalarla son karşılaştırma ve belgelerdir (AI-LOG #25, #26; 25.12.2026'da, yine bir betikle). Tarihler gerçektir, geçmişe tarih atılmadı (AI-LOG #20–#26) |
+| AI-LOG kaydı | 10 | 27 kayıt (`AI-LOG.md`) |
+| Git commit | 50 | 200'den fazla commit (`main`; Conventional Commits, katman katman bağımlılık sırasıyla: kod bağımlılık grafiğinde 0 ters sıra; ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için sonraki dosyalara ileri başvurur). İlk 106 commit teslimden önce, 23.12.2026'da bir betikle 12 saniyede yazıldı (dosyaların son hâli; ara commit'ler tek başına derlenmeyebilir); sonraki 8 commit yeniden denetimden sonraki düzeltmeler (AI-LOG #21), 22 commit benzerlik turları (AI-LOG #22), 21 commit son kalite kontrolü ve doğrulama düzeltmeleri (AI-LOG #23), 12 commit ikinci görsel listesi ve iki rehber şablonu (AI-LOG #24; bu üç turun commit'leri 24.12.2026'da, doğrulamalardan sonra bir betikle art arda), 28 commit gerçek sayfalarla son karşılaştırma ve belgeler (AI-LOG #25, #26; 25.12.2026'da, yine bir betikle); kalanı GitHub'a gönderme hazırlığıdır (AI-LOG #27). Tarihler gerçektir, geçmişe tarih atılmadı; gönderilmeden önce yazar e-postası GitHub'ın noreply adresine çevrilip görsellerin meta verisi temizlendiği için yalnız commit kimlikleri değişti (AI-LOG #20–#27) |
 
 **Bonus maddeleri:**
 
@@ -585,7 +585,7 @@ Boş alanlar teslimden önce öğrenci tarafından doldurulur.
 
 | Teslim kalemi | Durum |
 |---|---|
-| Git deposu (GitHub/GitLab, hocaya erişim) | _uzak depo bağlantısı eklenecek_ — yerel depo hazır (`main`, 197 commit). GitHub/GitLab'da **özel** (private) boş bir depo açıp hocaya erişim verin: proje yayımlanmaz ve görsellerin meta verisinde üçüncü kişi bilgileri var (AI-LOG #21). Push'tan önce: commit'lerdeki yazar adı ve e-postası her commit'le birlikte gönderilir; e-postanın görünmesi istenmiyorsa önce barındırma servisinin noreply adresine geçilip henüz gönderilmemiş geçmiş yeniden yazılmalıdır. Ardından `git remote add origin <adres>` ve `git push -u origin main` |
+| Git deposu (GitHub/GitLab, hocaya erişim) | [github.com/mehmeterenn1/profilo-klon](https://github.com/mehmeterenn1/profilo-klon) (`main` dalı; gönderme hazırlığı: AI-LOG #27) |
 | Demo videosu (3–5 dk) | _bağlantı eklenecek_ — anlatım planı: [`SUNUM-REHBERI.md`](SUNUM-REHBERI.md) |
 | Kısa rapor (en fazla 2 sayfa) | [`RAPOR.md`](RAPOR.md) — öğrenci adı ve numarası yalnız teslim edilen PDF'e yazılır, depoya eklenmez. A4'te ölçüldü: 11 pt, 2 cm kenar, 1,15 satır aralığıyla ~1,6 sayfa; 11 pt, 2,5 cm, 1,3 aralıkla ~1,9 sayfa (12 pt ve 1,5 aralık istenirse ~2,4 sayfa olur, kısaltılmalı) |
 | Hedef site onayı | _onay tarihi ve kanalı eklenecek_ (görsellerin kullanım izni: AI-LOG #1) |
