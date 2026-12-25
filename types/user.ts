@@ -18,6 +18,20 @@ export interface AppUser {
 
 export type ProfileUpdateInput = Pick<AppUser, 'firstName' | 'lastName' | 'phone' | 'marketingConsent'>
 
+/** Firestore: users/{uid} belgesindeki `registeredProducts` dizisinin öğesi (/account/products) */
+export interface RegisteredProduct {
+  /** Katalogdaki ürün kimliği = model numarası */
+  productId: string
+  name: string
+  image: string
+  /** Takvim günü, YYYY-MM-DD */
+  purchaseDate: string
+  registeredAt: string
+}
+
+/** Ürün kayıt formunun verisi (kayıt zamanını servis ekler) */
+export type RegisteredProductInput = Omit<RegisteredProduct, 'registeredAt'>
+
 export interface LoginInput {
   email: string
   password: string
