@@ -37,6 +37,7 @@ import type { BadgeVariant, ProductColorOption, ProductSummary } from '~/types'
 import { MAX_COMPARE_ITEMS } from '~/utils/constants'
 import { isIconName, type IconName } from '~/utils/icons'
 import { resolvePriceDisplay } from '~/utils/price'
+import { PRODUCT_SECTION_IDS } from '~/utils/product-detail'
 
 const props = withDefaults(
   defineProps<{
@@ -104,6 +105,8 @@ const productUrl = computed(() => productPath(props.product.id))
  */
 const accessibleName = computed(() => `${props.product.name} (${props.product.id})`)
 const reviewsUrl = computed(() => `${productUrl.value}#yorumlar`)
+/** AB ürün bilgi formu, ürün sayfasının "Kılavuz ve Dokümanlar" bölümündedir */
+const documentsUrl = computed(() => `${productUrl.value}#${PRODUCT_SECTION_IDS.documents}`)
 const headingTag = computed(() => `h${props.headingLevel}`)
 
 /** Profilo kart başlığı tam addır, tek blok: "Çamaşır Makinesi 11 kg maks. 1400 dev./dak." */
@@ -182,11 +185,6 @@ const ratingLabel = computed(
 /** Liste doluyken (bu ürün listede değilse) karşılaştırma eklenemez — kutu tıklanabilir kalır, uyarıyı üst bileşen verir */
 const compareBlocked = computed(() => props.compareDisabled && !props.isCompared)
 const compareHint = `En fazla ${MAX_COMPARE_ITEMS} ürün karşılaştırılabilir`
-
-function onEnergyInfo(): void {
-  // Ürün bilgi formu ürün detay sayfasının "Kılavuz ve Dokümanlar" bölümündedir
-  void navigateTo(productUrl.value)
-}
 
 function onCompareChange(): void {
   emit('toggle-compare', props.product)
@@ -354,8 +352,7 @@ function onCompareChange(): void {
             v-if="product.energyClass"
             class="product-card__energy"
             :energy-class="product.energyClass"
-            show-info-link
-            @info-click="onEnergyInfo"
+            :info-to="documentsUrl"
           />
         </div>
 

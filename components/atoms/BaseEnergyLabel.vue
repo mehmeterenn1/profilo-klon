@@ -2,8 +2,8 @@
 /**
  * BaseEnergyLabel — AB enerji etiketi oku (Profilo çevrimiçi gösterim biçimi).
  * Solda sınıf renginde sola bakan ok ve içinde beyaz harf, sağda beyaz "A ↑ G" ölçek kutusu.
- * Renkler --energy-a … --energy-g tokenlarından gelir. `showInfoLink` → yanında turuncu, açık turuncu alt çizgili
- * "AB Ürün Bilgi Formu" metin düğmesi (`info-click`).
+ * Renkler --energy-a … --energy-g tokenlarından gelir. Yanında isteğe bağlı turuncu, açık turuncu alt çizgili
+ * "AB Ürün Bilgi Formu": `infoTo` verilirse bağlantı, `showInfoLink` verilirse düğme (`info-click`).
  */
 import { computed } from 'vue'
 import type { EnergyClass } from '~/types'
@@ -13,8 +13,10 @@ const props = withDefaults(
     energyClass: EnergyClass
     size?: 'sm' | 'md' | 'lg'
     showInfoLink?: boolean
+    /** Bilgi formunun bulunduğu sayfa (verilirse düğme yerine bağlantı çizilir) */
+    infoTo?: string
   }>(),
-  { size: 'md' },
+  { size: 'md', infoTo: undefined },
 )
 
 const emit = defineEmits<{ 'info-click': [event: MouseEvent] }>()
@@ -40,7 +42,8 @@ const classKey = computed(() => props.energyClass.toLowerCase())
         <text class="base-energy-label__scale-text" x="39.5" y="19.4" text-anchor="middle" dominant-baseline="central">G</text>
       </svg>
     </span>
-    <button v-if="showInfoLink" type="button" class="base-energy-label__info" @click="emit('info-click', $event)">
+    <NuxtLink v-if="infoTo" :to="infoTo" class="base-energy-label__info">AB Ürün Bilgi Formu</NuxtLink>
+    <button v-else-if="showInfoLink" type="button" class="base-energy-label__info" @click="emit('info-click', $event)">
       AB Ürün Bilgi Formu
     </button>
   </span>
@@ -146,6 +149,8 @@ const classKey = computed(() => props.energyClass.toLowerCase())
 /* Profilo: turuncu metin + açık turuncu alt çizgi (tüm kullanım yerlerinde aynı) */
 .base-energy-label__info {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   min-block-size: 1.5rem; /* kutunun kendisi de 24px (etiket yüksekliği); ::after dokunma alanını ayrıca büyütür */
   padding: 0;
   color: var(--color-primary-strong);
