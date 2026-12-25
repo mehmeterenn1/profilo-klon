@@ -148,10 +148,15 @@ function goTo(page: number): void {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
+  /* info layout'unun zengin metin liste kuralları (.prose ul / li + li) sayfalamayı kaydırmasın */
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .pagination__item {
   display: flex;
+  margin: 0;
 }
 
 .pagination__page {
