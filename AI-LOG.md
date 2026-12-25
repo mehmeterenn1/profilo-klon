@@ -7,14 +7,15 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
 
 | Araç | Kullanım amacı |
 |---|---|
-| **Claude Code** (masaüstü uygulaması, model: Claude Opus 5.5) | Ana geliştirme ajanı: analiz, mimari, kod, test, dokümantasyon |
+| **Claude Code** (masaüstü uygulaması, model: Claude Opus 5.5; son turlarda, #24–#26, Claude Opus 5.6) | Ana geliştirme ajanı: analiz, mimari, kod, test, dokümantasyon |
 | Claude Code **iş akışları (Workflow) / alt ajanlar** | Birbirinden bağımsız katmanların (API, atomlar, moleküller, store'lar...) paralel yazımı ve bağımsız inceleme |
 | **Claude in Chrome** (tarayıcı eklentisi) | Hedef sitenin (profilo.com/tr/tr) sayfa yapısının, renklerinin ve kırılımlarının incelenmesi |
-| Claude yerleşik tarayıcısı | Klonun yerelde (localhost) uçtan uca test edilmesi |
+| Claude yerleşik tarayıcısı | Klonun yerelde (localhost) uçtan uca test edilmesi; Firebase konsolunda projenin kurulması (#25) |
 
 ## Gizlilik ve etik kuralları (uygulanan)
 
-- Ajana hiçbir gerçek API anahtarı, Firebase gizli bilgisi veya kişisel veri verilmedi; Firebase için yalnızca yerel emülatör (`demo-profilo`) değerleri kullanıldı.
+- Ajana hiçbir gerçek API anahtarı, Firebase gizli bilgisi veya kişisel veri verilmedi. #25'e kadar yalnızca yerel emülatör (`demo-profilo`)
+  değerleri kullanıldı; gerçek projenin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı, ajan bu değerleri görmedi.
 - Hedef sitenin API'lerine otomatik istek atılmadı. Ürün adı/kodu/fiyat/enerji sınıfı gibi olgusal bilgiler, sitenin herkese açık
   sayfalarının (~20 kategori/kampanya sayfası) HTML'inden **bir kez** çıkarıldı; tek seferlik çıkarma betiği teslime dahil
   edilmedi, veri yerel JSON olarak saklandı ve çalışan uygulama hedef siteye hiç istek atmaz.
@@ -506,3 +507,318 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
   ve yapılandırma commit'inden sonra (`531969c`) depo boş bir klasöre klonlandı: `npm install` (43 sn) sonrası `git status` temiz (kilit
   dosyası değişmedi) ve `.env` oluştu; typecheck ve `check:any` temiz; Vitest 35 dosya / 416 test; `build` 44 ve `generate` 398 rota,
   hata yok; sonrasında da `git status` temiz. Son iki commit yalnız `AI-LOG.md` ve `README.md`'yi değiştirir; `main`'de 114 commit.
+
+### 22. Hedef siteye birebir benzerlik — beş karşılaştırma turu (iş akışları, 37 ajan)
+- **Araç:** Claude Code iş akışları (5 tur: 7 + 9 + 7 + 8 + 6 ajan), Claude in Chrome (gerçek site yalnız görüntülendi: ölçüm betikleri
+  sayfanın kendi DOM'unda kutu, yazı tipi, renk ve boşluk değerlerini okudu; API isteği, sepete ekleme, giriş, form doldurma ve indirme
+  yapılmadı, yalnız sitenin kendi arama kutusuna yazıldı), klon için başsız Edge + CDP ölçüm betiği (aynı genişliklerde).
+- **İstem:** "öncelikle tüm herşey birebir aynı olmamış onu düzelt sonra bana aşama aşama nasıl video çekip anlatacağımı söyle"
+- **Yöntem:** Her turda sayfa aileleri (kabuk ve ana sayfa, listeleme ve arama, ürün detayı ve sepet, bilgi ve servis sayfaları, rehberler,
+  kampanyalar, bayi bulucu ...) ajanlara bölündü. Her ajan aynı sayfayı gerçek sitede ve klonda 375 / 768 / 1024 / 1440 / 2560 px'te ölçtü,
+  farkları düzeltip yeniden ölçtü, düzeltemediklerini gerekçesiyle yazdı; kendi alanı dışındaki istekleri ana ajana bıraktı. Tur
+  sonunda ana ajan bu istekleri uyguladı, `typecheck`, `check:any` ve Vitest'i çalıştırdı, sonraki turu kalan farklara göre planladı.
+- **Sonuç (ajanların kendi sayımı; fark / düzeltilen / kısmen / düzeltilmeyen):** 1. tur 120 / 74 / 19 / 27; 2. tur 192 / 140 / 25 / 27;
+  3. tur 115 / 70 / 15 / 30; 4. tur 119 / 60 / 15 / 44; 5. tur 97 / 65 / 9 / 23. Turlar her seferinde daha ince farklara indi (son
+  turlarda 1–2 px'lik boşluklar, kaydırıcı kart genişlikleri, kırılım bantları); aynı fark iki turda sayılmış olabilir.
+- **Başlıca değişiklikler:**
+  - Kırılımlar Profilo'nun 720 / 1200 / 1600 px düzenine göre; ölçülmüş istisnalar: eski şablonlu 404 ve rehber detayı 600 / 900 px,
+    bayi bulucu 1024 px. `fluidRoot` sayfa meta'sı (`html.root-fluid`), yeni boşluk / katman / bulanıklık token'ları.
+  - Turuncu ölçeği Profilo'da ölçülen değerlere döndü (dolgu, çerçeve ve metin #eb6e01; hover #d36200; basılı #ba5700): Faz 3'te AA
+    karşıtlığı için koyulaştırılan tonlar geri alındı (bedeli: 12–16 px etiketlerde 3,11:1; README §15).
+  - `BaseButton` S boyutu 32 px; `sm-md` ve `sm-md-wide` adımları. Kaydırıcılar Swiper ölçülerinde (`SliderTrack` `step` / `sizing`,
+    her şey sığınca oklar ve kaydırma çubuğu gizlenir), saydam ok düğmeleri; ürün detayında "Benzer ürünler" ve "Temizlik ve Bakım
+    Ürünleri" (kategoriye göre süzülür), sepette aynı düzen.
+  - İçerik: satın alma rehberleri 4 → 13 (Profilo'nun listesi ve sırası), SSS 6 → 9 grup / 46 soru, kampanyalar 12 → 13; ana sayfa
+    kaydırıcısı ve kampanyalar sayfası Profilo sırasıyla (`listing` alanı, `?list=home|campaigns`); kampanya detayında ürünler
+    kampanyanın kendi sırasıyla (`curated`); Aralık kampanyası fiyatları gerçek eski fiyatlarla; ürün renk grupları.
+  - Arama: Türkçe çoğul / iyelik ekleri ve ünsüz yumuşaması, I/ı eşlemesi, cihazlar aksesuarların önünde; öneri katmanı Profilo
+    yerleşiminde (en çok 10 anahtar kelime, 3 kategori, son aramalar oturum boyunca); sonuçsuz arama sayfası Profilo gibi başlık, ipucu
+    ve bilgi kartları.
+  - 404 sayfası Profilo "Hata Sayfası" düzeninde (sahne görseli, yarı saydam kutu, 3 yönlendirme kutusu); ürün kartında CE ödül kutusu ve
+    `AwardLightbox`; giriş sayfasında gerçek arka plan görseli; `ModalShell` `media` varyantı.
+  - Profilo'da karşılığı olmayan parçalar kaldırıldı: hızlı bakış penceresi (`QuickViewModal`), son bakılan ürünler rafı
+    (`RecentlyViewed`; son bakılanlar arama katmanında kaldı), bilgi sayfalarının yan menüsü (`InfoSidebar`), listelerde sayfa numaraları
+    (yerine "Daha fazla görüntüle", `ListingLoadMore`), hesap sayfalarındaki üst kırıntı (yol alt bilgide, `useFooterBreadcrumb`).
+  - Görseller: kullanıcının onayıyla ("Evet, indir") Profilo'nun medya sunucusundan 62 dosya bir kez indirildi, önce karantina
+    klasöründe biçim ve boyutları denetlendi; 61'i yerleştirildi. Biri (çağrı merkezi görseli) Türkçe karakterli dosya adı ASCII
+    yazıldığı için 700×700 bir yer tutucu PNG döndü ve atıldı; doğru adresi, 11 rehberin üst görseli ve büyük CE işaretiyle birlikte
+    ikinci bir listeye yazıldı (onayı ve yerleştirilmesi: #24).
+- **Elle düzeltme / karar (ana ajan):** Çağrı merkezi Profilo'nun "Bize ulaşın" ve "Servis hizmetlerimiz" sayfalarındaki gibi 7/24
+  yazıldı (iletişim, servis hizmetleri, müşteri memnuniyeti sayfaları). Gerçek kampanyalar sayfasının 9. satırı (ücretsiz teslimat ve
+  koşulsuz iade, düğmesiz) 13. kampanya olarak eklendi; görseli gerçek satırla aynı 651×488 dosya. Kampanya detayının sırası gerçek sitedeki
+  gibi kampanyanın ürün listesi sırası oldu (`NaturalOrder` `curated`; başka sıralama seçilince o uygulanır). Ürünlerdeki `campaignSlugs`
+  aynası metin düzeyinde bir betikle kampanyaların ürün listelerine eşitlendi (49 ürün; `products.json` yeniden yazılmadı) ve bir testle
+  korunuyor. Sonuçsuz arama sayfası ajanın çip ve kategori ızgarası yerine Profilo'daki gibi bilgi kartlarını kullanıyor.
+  `CarouselControls`'un tek görünüm kalınca anlamsız kalan `variant` prop'u ve kullanılmayan `suggestKeywords` silindi; arama katmanı
+  bulanıklığı token'a bağlandı; üç bileşenin eskimiş üst yorumu düzeltildi.
+- **Bilinçli olarak farklı kalanlar:** bayi bulucuda harita yerine liste, demo bayiler ve klona özgü şehir seçimi; 720–743 px bandı;
+  beyaz eşya kategori sayfasında 7 kutucuk (Profilo 5; kategori ağacı farklı); ürün detayında "Benzer ürünler" sayısı (Profilo 2 ürün
+  gösteriyor, seçim kuralı veriden çıkarılamıyor; klon 8); kampanya detayında 19 / 21 ürün; arama katmanında "k" harfi 0 sonuç (katalogda
+  TV yok); 404 ve rehber detayında Profilo'nun eski şablonundaki header yerine standart header.
+- **Görsel meta verisi:** 61 yeni görselin 21'inde EXIF bloğu var: çoğu boş ya da yalnız çözünürlük; ikisinde düzenleme yazılımı ve tarihi
+  (Photoshop, Windows Photo Editor), birinde Canva tasarım kimliği. GPS ya da kişi adı yok. #21'deki karar gereği değiştirilmedi.
+- **Dürüst not:** Turların değişiklikleri çalışma ağacında birikti; sonunda katman sırasıyla 22 commit, önceden hazırlanmış mesajlarla bir
+  betikle art arda yazıldı (gerçek tarihli; geçmişe tarih atılmadı, push yok). İlk denemede dizinde önceden hazırlanmış bir silme ilk
+  commit'e karıştı ve betik 14. commit'te durdu; yayımlanmamış 13 yerel commit `git reset --mixed` ile geri alındı (çalışma ağacı
+  korunarak), betik dizinde hazırlanmış değişiklik varsa duracak şekilde düzeltildi ve 22 commit yeniden yazıldı. Bu makinede Windows'un
+  AppX Dağıtım Hizmeti (AppXSvc) ~32 GB bellek tuttuğu için bir ara yeni işlem başlatılamadı (fork hatası); son denetimdeki ajanlar bu
+  yüzden sınırlı eşzamanlılıkla çalıştırıldı.
+- **Doğrulama:** Her turdan sonra `typecheck`, `check:any` ve Vitest; commit'lerden hemen önce Vitest 35 dosya / 458 test, `typecheck`
+  ve `check:any` temiz; hemen sonra `build` 62 prerender rotası (44 → 62: 9 yeni rehber detayının HTML'i ve `_payload.json`'u). Geçiş
+  denetimi, duman testi ve Lighthouse bu turdan sonra koşulmadı; #23'te koşulunca bu turun header değişikliğinden kalan bir kaydırma
+  sapması (geri dönüşte 72 px), duman testinin artık var olmayan hero slaytını araması, geri alınan turuncu tonlar yüzünden Lighthouse
+  erişilebilirliğinin 100'den 96–97'ye inmesi ve yeni rehber kaydırıcısında geçersiz `<li role="group">` işaretlemesi çıktı.
+
+### 23. Son kalite kontrolü, düzeltmeler ve tarayıcıda doğrulama (iş akışları, 7 + 8 + 8 ajan)
+- **Araç:** Claude Code iş akışları. (1) Salt okunur son denetim: 5 bulucu (kabuk ve ana sayfa, bilgi sayfaları, arama ve listeleme,
+  oturum ve depolama, kurallar ve belgeler) + bulguları yeniden üreten 2 doğrulayıcı. (2) Düzeltme: ayrı dosya gruplarında 5 düzeltici,
+  2 karşıt gözden geçirici, 1 belge ajanı. (3) Yeni derlemede tarayıcıda doğrulama: 3 tarayıcı alanı ve 1 belge denetçisi; başarısız
+  bulunan her madde ikinci bir ajanın kendi betiğiyle yeniden üretmesine gitti (4 yeniden üretici). Tarayıcı olarak başsız Edge + CDP betikleri kullanıldı
+  (yalnız localhost, gerçek siteye istek yok).
+- **İstem (özet):** "Teslimden önce bütün siteyi son kez denetle: her rota 5 genişlikte, klavye ve ekran okuyucu akışları, site verisi
+  engelli tarayıcı, iki sekme, belgelerin koda uygunluğu; her bulguyu ikinci bir ajan yeniden üretsin."
+- **Çıktı / değerlendirme:** 21 bulgu, 21'i de doğrulandı.
+  - Klavye odağı: sınıra varan kaydırıcı, galeri, adet ve sayfalama okları `disabled` olunca Chrome odağı `body`'ye düşürüyordu.
+    Yeniden açılan çerez bandı ve bayi bulucudaki temizleme düğmeleri de kendilerini kaldırıp odağı kaybettiriyordu.
+  - Kaydırıcılarda iç içe, aynı adlı bölge işaretleri vardı.
+  - 101 karakterden uzun aramada başlık "0 sonuç" diyordu; arama kutusunda üst sınır yoktu.
+  - Tam boy header'la başlayan rehber içindekiler geçişinde başlık header'ın altında kalıyordu.
+  - Yüksek öncelikli iki depolama hatası vardı:
+    - Site verileri engelli tarayıcıda `window.localStorage`'ı okumak bile hata verir. Bu yüzden bütün istemci rotaları hata sayfası
+      gösteriyor, mini sepet yükleniyor durumunda kalıyordu.
+    - "Beni hatırla" kapalı oturumun yanında açılan misafir sekme paylaşılan sepeti ve favorileri siliyordu. Oturumlu sekme de bu boş
+      listeleri hesaba yazıyordu.
+  - Belge hataları: menü alt çizgisi, akışın kısalması, arama alt sınırı (2 → 1), öneri kategorisi sayısı (4 → 3), rota sayısı (44 → 62),
+    kapsayıcı kullanıcıları ve eskimiş kullanım haritası.
+  - Ölü ve kurala aykırı kod: rehber tarih biçimlendiricileri, kullanılmayan 5 CSS yardımcısı, sabit yazılmış geçiş değeri ve gerekçesiz
+    `as` dönüşümleri.
+- **Düzeltmeler:**
+  - Sınırdaki denetimler `aria-disabled="true"` taşıyor, odakta kalıyor ve etkinleştirilince hiçbir şey yapmıyor. Görünüm aynı kaldı;
+    gerçekten kapalı denetimler `disabled` kaldı.
+  - Çerez bandı yeniden açılınca odağı alıyor. Karar verilince odak aynı sayfadaki aynı kimlikli yeni düğmeye ya da `#main`'e dönüyor.
+    Bayi bulucu temizlemeden sonra odağı arama kutusuna veriyor.
+  - Kaydırıcı bölgeleri "<başlık> kaydırıcısı" adını aldı. Arama kutusu 100 karakterle sınırlı; 400 dönen aramada başlık nötr.
+  - `scroll-padding-top` header'ın o anki yüksekliğini izliyor (`html:has(...)`).
+  - Kalıcılık eklentisinde depolamaya her erişim `utils/persistence.ts` → `getWebStorage` üzerinden yapılıyor. Hidrasyon `try/finally`
+    ile hep tamamlanıyor. Başka sekmeden gelen değişikliğe `resolveRemoteChange` karar veriyor: oturumlu sekme yalnız kendi hesabının
+    verisini alıyor, misafirin silmesinden sonra kendi durumunu yeniden yazıyor.
+  - Gözden geçiriciler düzelticilerin sürümünde 5 gerileme buldu ve düzeltti:
+    - iki hesap açıkken bir hesabın listesinin öbürüne yazılması;
+    - silmeden sonra kalan yanlış "dirty" bayrakları;
+    - başka hesabın bayrağını temizleyen kayıt kuyruğu;
+    - çerez bandında başka sayfadaki aynı kimliğe odak;
+    - hiç kaydırılamayan kategori kaydırıcısında iki odaklanabilir ölü ok.
+- **Elle düzeltme / karar (ana ajan):**
+  - info-1: yalnız CSS'li yaklaşımı ben seçtim. Doğrulayıcı, `overflow-anchor: none`'ın tek başına yumuşak geçişi düzeltmediğini
+    göstermişti.
+  - auth-2: misafir sekmenin silmesi korundu. Ortak bilgisayarda "Beni hatırla" kapalı oturumun sekmesi kapandıktan sonra veriyi
+    temizler. Oturumlu sekmenin silinen veriyi geri yazması onun yerine geçti.
+  - Doğrulamada geçiş denetimi iki sapma buldu:
+    - Geri tuşuyla dönülen sayfa 72px kaymış açılıyordu (5. turdaki header değişikliğinden beri; denetim o turdan sonra
+      koşulmamıştı).
+    - Başka sayfadan gelinen çapa 72px aşağıda kalıyordu (bu turun CSS düzeltmesinin yan etkisi).
+    İkisinin nedeni aynıydı: anlık atlamadan sonra header küçülünce tarayıcının kaydırma sabitlemesi içeriği yerinde tutuyordu.
+    `utils/scroll-anchoring.ts` → `holdScrollAnchoring` ekledim. Bu yardımcı, router'ın anlık atlamalarında ve AppHeader'ın ilk
+    montajında sabitlemeyi birkaç kare kapatır (ilk sürüm yalnız `<html>`'i tutuyordu, 3 birim testi; doğrulamadan sonraki hâli
+    aşağıda).
+  - Duman testinin hero adımı güncellendi. Ana sayfa hero'su 5. turdan beri Profilo gibi tek, sabit görsel; slayt düğmesi
+    aranmıyor.
+  - Ürün sayfasındaki ve `useStickyHeader`'daki eskimiş yorumlar düzeltildi.
+  - Yeni derlemedeki doğrulama 6 kod ve 9 belge bulgusunu doğruladı; düzeltmeleri ben yaptım:
+    - Sabitlemeyi yalnız `<html>`'de kapatmak Edge'de yetmiyordu: /services'e 720–2560 px'te, /privacy ve /contact'a 768 / 1440 px'te
+      anlık atlama yine 40–72 px aşağıda bitiyordu. Sabitleme artık `<html>` ve `<body>`'de birlikte kapatılıyor
+      (`holdDocumentScrollAnchoring`; olası neden: Chromium bu değeri `overflow` gibi `<body>`'den görünüm alanına aktarır). Birim
+      testleri 3 → 5.
+    - "Beni hatırla" kapalı oturum, önceden açık bir misafir sekme ve yeni bir misafir sekmeyle sepet ve favoriler hâlâ silinebiliyordu
+      (yalın 21 denemenin 12'sinde): eski misafir sekme başka sekmeden aldığı boş listeyi depoya geri yazıyor, oturumlu sekme bu yankıyı
+      kendi yeniden yazmasından sonra alıp hesaba boş liste kaydediyordu. Başka sekmeden alınan liste artık geri yazılmıyor; oturumlu
+      sekmenin yeniden yazması 50 ms ertelenip birleştiriliyor (`REASSERT_DELAY_MS`); silme boş listeleri senkron durumuyla aynı
+      görevde yazıyor.
+    - Sınırdaki okun odak halkası öğe opaklığıyla birlikte soluyordu (beyaz zeminde 2,08:1, zorunlu renklerde 2,81:1): artık öğe değil
+      boyası soluklaşıyor (ikon `opacity`, kenarlık ve zemin `color-mix`).
+    - /search'te sayfa içi kutudan aranınca kutu gizlendiği için odak `body`'ye düşüyordu → sonuç sayısı belli olunca odak H1'e
+      taşınıyor. Yeni terim yüklenirken H1 ~100 ms "0 sonuç" diyordu → yanıtın `meta.query` değeri terimle karşılaştırılıyor.
+    - Çerez kararı başka sekmede sıfırlanınca bu sekmedeki bant odağı çalıyordu → belge odakta değilse odak taşınmıyor.
+    - Ürün detayında "Benzer ürünler" ve "Temizlik ve Bakım Ürünleri" sekmeleri odağı bölüm başlığına taşımıyordu → SectionHeader
+      `focusable`, ProductCarousel `focusableTitle`.
+    - Belge denetçisinin 12 bulgusundan 9'u doğrulandı ve düzeltildi: kullanım haritası üreteci tip parametreli çağrıları saymıyordu
+      (`useFormValidation` 1 yerine 10 organizmada, `useLocalStorage` hiç görünmüyordu); README'deki modal listesi, iki sayfanın
+      layout'u, eşitleme ve kaydırıcı adı notları, görsel indirme satırı; ARCHITECTURE'da kapsayıcı kullanıcıları, bir bölüm başvurusu
+      ve BaseIconButton notu; SUNUM'da `info` layout satırı. 3'ü çürütüldü (ör. site haritasındaki 198 adres doğru).
+    - Bilerek değiştirilmeyenler: `#servis-talebi`, `#iletisim-formu` ve SSS maddelerinde header payı iki kez sayılıyor (hedef
+      160 / 207 / 224 px'te durur; bu turdan önce de böyleydi); ürün detayının sekme çubuğu sayfa başında gizli.
+  - Lighthouse yeniden ölçüldü (6 sayfa, mobil ve masaüstü):
+    - Lighthouse süreci raporu yazdıktan sonra çıkmıyordu: Edge'i kapatan `taskkill` bu makinede takılıyordu. Ölçüm betiği raporu
+      görünce Edge'i DevTools protokolüyle kapatıp süreci sonlandıracak şekilde değiştirildi; ölçümün kendisi etkilenmedi (her rapor
+      12–18 sn'de tamamlanıyordu).
+    - Erişilebilirlik 100'den 96–97'ye inmişti. Düşen tek ortak denetim `color-contrast`: 5. turda Profilo'nun turuncusuna dönülmesinin
+      bedeli (12–16 px etiketler 3,11:1, kart düğmesinin #f1f1f1 etiketi 3,05:1). Bu, bilinçli benzerlik tercihi olarak kaldı.
+      ARCHITECTURE bu sapmanın README §15'te yazılı olduğunu söylüyordu ama madde yoktu → eklendi; kart oranı 3,45'ten 3,05'e düzeltildi.
+    - Rehber detayında ayrıca `aria-allowed-role` ve `list` hataları vardı: 5. turda gelen görsel kaydırıcısında `<li role="group">`
+      (son denetim kaydırıcıların bölge adlarına bakmış, işaretlemeyi kaçırmıştı). Slaytlar SliderTrack gibi `div` oldu, rol açıklaması
+      Türkçe "slayt"; yeniden ölçümde rehber sayfası 92 → 96, oklar ve görünür slayt tarayıcıda yeniden denendi.
+    - RAPOR.md'deki eskimiş bileşen / composable sayıları (52 / 54, 24 → 53 / 52, 26) ve artık slaytı olmayan hero'ya dayanan
+      "insan kararları" satırı düzeltildi.
+- **Dürüst not:** Düzeltme iş akışı sırasında makinenin bellek sızıntısı (Windows AppX Dağıtım Hizmeti ~36 GB) yeni işlem başlatmayı
+  zaman zaman engelledi. Düzelticiler bu yüzden yalnız hedefli testleri, depo dışında kurulan bileşen ve iki sekme deneme düzeneklerini
+  çalıştırabildi. Gerçek tarayıcı denetimini yeni derlemeden sonra doğrulama iş akışı yaptı. Ajanların düzenekleri depoya eklenmedi.
+  Bu turun commit'leri de doğrulamalardan sonra önceden hazırlanmış mesajlarla bir betikle art arda yazıldı (gerçek tarihli; push yok):
+  21 kod ve sözleşme commit'i temiz klon denemesinden önce, belge commit'leri (README, SUNUM, RAPOR, AI-LOG) #24'ün commit'leriyle
+  birlikte, ondan sonra.
+  Mobil performans makine bellek baskısı altındayken ölçüldü (AppX Dağıtım Hizmeti ~41 GB özel bellek, ~29 GB takas; Lighthouse
+  `benchmarkIndex` 980–2200, 22–23.12'de 3400–3800): mobil puanlar 3 koşunun (rehberde 5) medyanıdır, koşudan koşuya 10 puana kadar
+  oynadı ve önceki ölçümle doğrudan karşılaştırılamaz; masaüstü puanları önceki aralıkta kaldı.
+- **Doğrulama:** Yeni derlemede typecheck ve `check:any` temiz; Vitest 37 dosya / 468 test (emülatörler açık); `build` 62 ve `generate`
+  416 rota, hata yok (rehber düzeltmesinden sonra yeniden). Geçiş denetimi 19/19 ve duman testi 10/10; ikisi de ilk koşuda başarısızdı
+  (15 ve 4 adım): başsız Edge hedef listesinin başına kendi eşitleme onay penceresini koyuyordu ve betikler sekme yerine onu
+  sürüyordu; `--disable-sync` ve `--disable-extensions` bayraklarıyla temiz. Ajanların kendi betikleri yeni derlemede: çapa ve geri
+  dönüş 31 senaryonun 29'unda tam hedefte (kalan 2'sinde betik bağlantıya tıklayamıyor, düzeltmeden önce de); "Beni hatırla" kapalı
+  oturum + iki misafir sekmede 18 denemede 0 kayıp (önce 21'de 12); oturum sekmesi kapanınca yeni misafir sekme paylaşılan listeleri
+  yine siliyor, hesap değişmiyor; sınırdaki okların odak halkası 2,08:1 → 8,75:1 (zorunlu renklerde 2,81 → 14,37; sayfalamada da
+  8,75); /search'te sayfa içi aramadan sonra odak H1'de (klavye, fare, sonuçsuz arama, 375 px), "0 sonuç" ara görüntüsü yok.
+  Lighthouse (6 sayfa; mobil medyan / masaüstü): performans 65–82 / 96–99, erişilebilirlik 96–97, en iyi uygulamalar ve SEO 100.
+  Temiz klon (kod commit'lerinden sonra, `4224abb`): kurulum, `git status`, typecheck, `check:any` ve Vitest (37 / 468) temiz; `build` ve
+  `generate` ise hata iletisi yazmadan yarıda kesildi. Windows olay günlüğü tam o iki anda "sanal bellek yetersiz" kaydı tutmuştu (AppX
+  Dağıtım Hizmeti tek başına 43,8 GB ayırmıştı); proje hatası değildi. Bellek boşaldıktan sonraki deneme #24'te.
+
+### 24. İkinci görsel listesi, iki rehber şablonu ve son teslim denetimi (iş akışı, 6 ajan)
+- **Araç:** Claude Code; yalnız listedeki adresleri bir kez GET ile indirip karantina klasörüne yazan küçük bir betik; başsız Edge + CDP ölçüm
+  betikleri (yalnız localhost); salt okunur bir denetim iş akışı (kod, görünüm, belge ve veri için birer gözden geçirici; her birinin
+  bulgularını çürütmeye çalışan ayrı bir doğrulayıcı). Gerçek site bu turda açılmadı; ölçüler #22'deki kayıtlardan alındı.
+- **İstem:** "Evet, indir" — 13 dosyanın adını, kaynağını, boyutunu ve sayfadaki yerini yazan ikinci listeye verilen onay (24.12.2026).
+- **Çıktı / değerlendirme:**
+  - 13 dosya (toplam 1,04 MB) biçim, boyut ve meta veri denetiminden sonra yerleştirildi: 11 rehberin üst görseli, ödül penceresinin 800×572 CE
+    işareti (önceden küçük rozet büyütülüyordu) ve çağrı merkezi görseli (iletişim sayfasının ilk iki satırı, servis sayfasındaki kart).
+  - Üst görselleri yerleştirirken Profilo'nun iki ayrı rehber şablonu kullandığı ortaya çıktı: 5 rehber (buzdolabı, derin dondurucu, kurutma
+    makinesi, ankastre / solo farkı, SSS) hakkımızda ve iletişim sayfalarıyla aynı yeni düzendedir (geniş görselin üstünde başlık kutusu, ortalı
+    içindekiler, 616 + 640 px'lik metin + görsel satırları, sonda bilgi kartları); öbür 8'i eski düzendedir. Klon hepsini eski düzende çiziyordu.
+    Şablon artık veriden gelir (`guides.json` → `template`), tek sayfa dosyası ikisini de çizer.
+- **Elle düzeltme / karar (ana ajan):**
+  - Yeni şablonda görsel kaydırıcısı yoktur: çok görselli iki bölüm (buzdolabında dondurucu konumu, ankastre / solo farkı) Profilo'daki gibi
+    ayrı satırlara bölündü; metinleri özgün yazıldı. Bir test yeni şablondaki bölümlerde birden çok görsel olmasını engeller.
+  - Ankastre / solo rehberinin girişi başlıksızdır, SSS rehberinin kendi giriş başlığı vardır → `introTitle` alanı (`null`: başlık yok).
+  - Temiz klonda ya da derlemeden sonraki ilk `npm run dev`'de terminal kırmızı "Pre-transform error … #app-manifest" bloklarıyla doluyordu
+    (site etkilenmiyordu): Vite, Nitro'nun henüz yazmadığı bir dosyayı arıyordu. `nuxt.config.ts`'e yalnız geliştirmede çalışan bir kanca
+    eklendi; dosya silinip yeniden başlatılınca 0 hata.
+  - Sayfa denetimlerinde görünen `localStorage` hatası siteden değil, başsız Edge'in geçici profilde kendi oturumunu açmasından geliyordu;
+    ölçüm betikleri `--disable-sync` ile düzeltildi.
+  - Denetim iş akışı 21 bulgu yazdı; doğrulayıcılar 19'unu doğruladı (üçü iki alandan birden geldi: 16 ayrı kusur), 2'sini çürüttü.
+    Düzeltilenler:
+    - Görselli satırlarda bağlantılar metnin değil görselin altına düşüyordu; satır adımı 532 px'ti, kayıtlı gerçek sayfadaki gibi 440 oldu.
+    - 414–416 px'lik üç fotoğraf büyütülünce bulanıklaşıyordu → aynı tip cihazların ürün çekimleri. Boşluklu çizilen iki sahne
+      fotoğrafından biri artık kutuyu dolduruyor, öbürünün yerine 16:9 bir mutfak sahnesi geldi.
+    - Uzun başlığın kutusu 800 → 720 px ve satırları dengeli; içindekiler satırının komşularına uzaklığı 80 → 92 px; telefonda bölüm arası
+      48 → 32 px; tablo, ipucu ve bağlantı aralıkları her bölümde aynı.
+    - Eski şablonda (bu turdan önce de) içindekiler tıklanan bölümün bir öncekini işaretliyordu: gözlem bandı kompakt header'ın arkasından
+      başlıyordu (çamaşır makinesi rehberinde 7 bağlantının 6'sı yanlıştı). Düzeltmeden sonra dört denemede 28 tıklamanın 28'i doğru.
+    - İlgili ürünler yüklenemeyince başlıkları yeni şablonda eski mavi görünümde kalıyordu.
+    - Üst görsel testi yalnız dosya adlarını karşılaştırıyordu, yanlış kopyalanmış dosyayı yakalamazdı → içerikleri karşılaştırıyor.
+    - Ankastre / solo karşılaştırma tablosu "Solo ürünler" başlığı altında kalmıştı → kendi bölümü. CE penceresinin alternatif metni,
+      ARCHITECTURE'daki üç ifade ve iki kod yorumu düzeltildi.
+  - Çürütülen iki bulgu için hazırladığım düzeltmeleri uygulamadım: derin dondurucu rehberinin üst görseli dar ekranda dondurucuyu kadraj
+    dışında bırakıyor, ama kayıtlı gerçek sayfalar da ortadan kırpıyor; "Tekrar dene" sayfa sonundaki isteğe bağlı kartları yenilemiyor,
+    ürün sayfasındaki kaydırıcılarla aynı tercih.
+  - Hiçbir yerde kullanılmayan 6 görsel silindi. `scripts/with-api.mjs`, Nuxt süreci başarısız bitince bunu ve olası nedeni (bellek)
+    söyleyen bir satır yazıyor.
+- **Dürüst not:** Yeni şablonun içindekiler düğmelerinin görünümü ve rehber sonundaki dört kartın varlığı gerçek sitede doğrudan görülmedi;
+  aynı şablonun öbür sayfalarındaki ölçülerden çıkarıldı (bu turda gerçek site açılamadı: Chrome'da iki tarayıcı bağlıydı). Altı sayfanın üst
+  görseli hâlâ 1600 px'lik dosyadır (README §15). Bu turun commit'leri de doğrulamalardan sonra bir
+  betikle, gerçek tarihleriyle atıldı; hiçbir yere gönderilmedi (push yok).
+- **Doğrulama:** `typecheck` ve `check:any` temiz; Vitest 37 dosya / 471 test (emülatörler açık); `build` 62 ve `generate` 416 rota, hata
+  yok. 13 sayfa × 4 genişlikte (375 / 768 / 1200 / 1600 px) 52 denetimde yatay taşma, konsol hatası ve başarısız istek yok. Lighthouse
+  7 sayfada yeniden ölçüldü (mobil medyan / masaüstü): performans 57–81 / 96–99, erişilebilirlik 96–97, en iyi uygulamalar ve SEO 100;
+  mobil puan bilgisayarın o anki yüküne göre oynuyor (README §13). Kod commit'lerinden sonra (`fe82e10`, 169 commit) depo boş bir
+  klasöre klonlandı: `npm install` (45 sn), typecheck, `check:any`, Vitest, `build` ve `generate` hatasız, başta ve sonda `git status`
+  temiz. Son derlemede duman testi 10/10 (ilk koşu giriş adımında durdu: emülatörlere örnek veri yüklenmemişti), geçiş denetimi 19/19.
+  Videoda çekilecek akış gerçek fare tıklaması ve klavye girdisiyle prova edildi: 18/18 adım (üretimde 1440 ve 1920 px,
+  `npm run dev:full` ile 1280 px). Prova SUNUM-REHBERI'nde eksik üç notu gösterdi (ilk sayfanın derlenme süresi, girişte sepetlerin
+  birleşmesi, giriş adımının montajda kesilmesi); eklendi.
+
+### 25. Gerçek Firebase projesine bağlanma (iş akışı, 6 ajan)
+- **Araç:** Claude Code; kodu resmî Firebase belgeleriyle karşılaştıran salt okunur bir iş akışı (6 ajan); Claude yerleşik tarayıcısı
+  (öğrencinin kendi hesabıyla oturum açtığı Firebase konsolu).
+- **İstem:** "firebase hesabımı tarayıcında açtım gerekli tüm bağlantıları sen yapıp projeyi bağla. bana doldurmam gereken env dosyasını da
+  hazırla sadece keyleri ben girerim" (24.12.2026).
+- **Çıktı:**
+  - Konsolda yeni bir Firebase projesi açıldı (ücretsiz plan): e-posta/şifre ile giriş, Firestore (Standard, `(default)`, Varşova,
+    production mode), `firestore.rules` ve bir web uygulaması. Kodda değişiklik gerekmedi.
+  - `.env.firebase` hazırlandı: anahtar olmayan ayarları ajan yazdı; `apiKey`, `messagingSenderId`, `appId` ve test şifresini öğrenci girdi.
+    Dosya git'e girmez. `.env.example` emülatör değerleriyle kaldı, depoyu klonlayan projeyi eskisi gibi hesapsız çalıştırır.
+- **Değerlendirme / karar (ana ajan):**
+  - Anahtarlar ajanın bağlamına girmedi: `firebaseConfig` kutusu açıkken ekran görüntüsü alınmadı; dosyayı okuyan denetim betikleri değer
+    yerine yalnız "tamam / sorunlu" yazdı. İlk denetim boş kalan şifre satırını yakaladı, öğrenci tamamladı.
+  - Proje oluşturma ekranı hata verdi. Yeniden denemeden önce ağ kayıtlarına bakıldı: proje açılmıştı, yalnız ilerleme sorgusu kesilmişti.
+  - Konsola yazılan kuralların SHA-256 özeti yayımdan önce ve sonra dosyanınkiyle karşılaştırıldı, aynı çıktı.
+- **Doğrulama:** Örnek veri betiği gerçek projede hatasız bitti (3 hesap, 2 adres, 1 sipariş, favoriler, sepet, 7 yorum). Giriş yapmadan altı
+  koleksiyona da yazılamadı, yorumlar dışındaki beşi okunamadı (hepsi 403). Ürün sayfasındaki puan canlı yorumlarla aynı (4,7 / 3 yorum).
+  Vitest 37 dosya / 480 test (emülatörler açık). Anahtarlar ve test şifresi depodaki dosyalarda ve git geçmişinde yok.
+  Arayüzde şifreyi öğrenci girdi, gerisini ajan denedi: sepet adedi değişikliği Firestore'a yazıldı; adres, kargo ve ödeme adımlarından
+  geçen deneme siparişi (sitenin test kartıyla) `orders` koleksiyonunda oluştu, kartın yalnız son dört hanesi saklandı.
+  Sayfa yenilenince oturum ve iki sipariş yerinde kaldı; konsolda hata yok.
+- **Dürüst not:** Google ile giriş gerçek projede açılmadı, düğmesi orada çalışmaz. Yeni üyelik, şifre sıfırlama e-postası ve yorum yazma
+  arayüzden gerçek projede denenmedi.
+
+### 26. Rehberler, ürün çubuğu ve kategori sayfaları gerçek sitenin yanında (iş akışları, 8 + 8 ajan)
+- **Araç:** Claude Code; Claude in Chrome (gerçek sayfalar yalnız açılıp kaydırıldı, kutu ölçüleri ve stiller okundu; istek, form ya da
+  indirme yok); başsız Edge + CDP ölçüm betikleri (yalnız localhost); iki salt okunur inceleme iş akışı (dörder gözden geçirici ve onların
+  bulgularını çürütmeye çalışan dörder doğrulayıcı).
+- **İstem:** "öncelikle tüm herşey birebir aynı olmamış onu düzelt" isteğinin devamı; ara verildikten sonra "devam sonra video hazırlama
+  rehberini ver" (25.12.2026).
+- **Çıktı / değerlendirme:** #24'te gerçek site açılamadığı için iki şey başka sayfalardan çıkarsanmıştı. Sayfalar açılınca ikisi de yanlış
+  çıktı, başka eksikler de göründü:
+  - **Rehberler:** "içindekiler" satırı aslında header'ın altına yapışan bir bölüm çubuğuydu ve yalnız üç rehberde vardı; sonda dört değil üç
+    kart duruyordu; ankastre / solo ve SSS rehberleri büyük grup başlıkları ile satırlardan oluşuyordu. Beş rehberin yapısı gerçek
+    sayfalara göre yeniden kuruldu, metinler özgün yazıldı.
+  - **Ürün sayfasının çubuğu** aynı bileşenmiş: tablette sığmayan sekmeler için oklar eksikti. İkisi de artık `TabNav` ile çizilir.
+  - **Kategori sayfaları:** 14 kategoride ürünlerin altındaki görselli tanıtım satırları (70 satır) ve "Kategoriler" başlığı altındaki
+    rehber / SSS / hazır filtre kutucukları (36) hiç yoktu; klima listesinde dördüncü hücredeki tanıtım kartı da. Veri dosyası, API
+    alanları ve denetimleriyle birlikte eklendi (`category-content.json`).
+  - **Aralıklar ve kurallar:** filtre çubuğunun ve bilgi kartlarının tablet boşlukları, ürün kaydırıcısında kaç kart göründüğü, elektrikli
+    süpürge açıklamasının uzunluğu.
+- **Elle düzeltme / karar (ana ajan):**
+  - Tanıtım kartının ölçüleri `FeatureSlider`'ın `:deep` kurallarındaydı; kart ürün ızgarasında da kullanılınca `FeatureCard`'a taşındı. Ana
+    sayfada bir şey bozulmadığı, 245 öğenin hesaplanmış stili önce ve sonra karşılaştırılarak gösterildi.
+  - Klavyeyle gezinince 85 odak durağının 7'si yapışkan çubuğun altında tümüyle gizleniyordu. Sayfanın kaydırma çizgisi tek değişkene
+    bağlandı (`--scroll-line`), çubuğu olan sayfa onu büyütür; sonraki yürüyüşlerin hiçbirinde tümüyle örtülen durak yok.
+  - Geri tuşu rehberde bölüm başına ya da sayfa başına atıyordu; artık okunan yere dönüyor (`app/router.options.ts`).
+  - İlk iş akışı 16 bulgu yazdı (ikisi iki alandan birden: 14 ayrı konu). İki doğrulayıcı 6 bulguyu bitirdi (5 doğru, 1 yanlış); öbür
+    ikisi yarıda kesildi, kalan 10 bulguyu ana ajan tarayıcıda kendisi sınadı. 13 konu düzeltildi: gizlenen odak, pencere daralınca
+    kaybolan etkin sekme, yazdırmada metnin üstüne basılan çubuk, zorunlu renklerde görünmeyen maddeler, sınanmayan iki doğrulama kuralı,
+    yanlış bir alternatif metin ve benzerleri. Eski şablonda okunan bölümün işaretlenmemesi değiştirilmedi: Profilo'da da yok.
+  - İkinci iş akışında dört denetçi içerik, kod, gezinme ve stil / erişilebilirlik alanlarını ayrı ayrı inceledi; dört doğrulayıcı bulguları
+    çürütmeye çalıştı.
+    - **İçerik, 25 bulgu:** doğrulayıcı 23'ünü doğruladı, 2'sini çürüttü (kurutma makinesi kapasitesi ve tamburu doldurma önerisi zaten
+      rehberle uyumluydu; hazırladığım yeni cümleleri geri aldım). 21'i olduğu gibi düzeltildi: ürün verisiyle çelişen cümleler (kendini
+      temizleyen filtre, fanlı pişirme, üçlü cam, taksit sayısı, yarı ankastre makinede dolap kapağı), metnin anlattığı parçayı
+      göstermeyen kadrajlar ve yazım. Aynı fotoğrafın hem kutucukta hem satırda çıkması iki sayfada giderildi, gerçek sayfaların da
+      tekrarladığı yerlerde kaldı. Klimanın dördüncü satırındaki yakın kadraj değiştirilmedi: gerçek sayfa aynı fotoğrafı aynı kadrajla
+      gösteriyor.
+    - **Kod, 8 bulgu:** hepsi doğrulandı. Üçü içerik listesindeki kadrajlarla ortaktı. Kalanlar düzeltildi: eskimiş açıklamalar (ürün, sepet,
+      kategori başlığı), sözleşmedeki kampanya sayısı, yanlış yazılmış bir filtre anahtarını fark edemeyen test, hiç gösterilmeyen bir
+      alternatif metin alanı.
+    - **Gezinme, 11 bulgu:** 10'u doğrulandı ve düzeltildi, 1'i çürütüldü (güncel tarayıcıların hepsi `:has()` seçicisini destekliyor;
+      hazırladığım yedek kuralı geri aldım). Aynı bölümün bağlantısına yeniden tıklayınca bölüme gidilmemesi, geri tuşu düzeltmemin yan
+      etkisiydi. Öbürlerinden önemlileri: çapalı adreste "Daha fazla görüntüle" sayfayı başa atıyordu; çapalı adres doğrudan açılınca bölüm
+      12–169 px kayıyordu; header'da ve bölüm çubuğunda her Tab sayfayı yarım ekran yukarı oynatıyordu; uzak bir sekmeye tıklayınca aradaki
+      sekmeler sırayla yanıp sönüyordu.
+    - **Stil ve erişilebilirlik, 10 bulgu:** hepsi doğrulandı, klima kadrajı dışında düzeltildi. En önemlisi: kartın metnine tıklayınca sayfa
+      açılmıyordu. Düğme basılıyken %98'e küçülüyor, kartı kaplayan tıklama alanı da onunla birlikte düğmenin boyuna iniyordu; aynı hata beş
+      yerde vardı. Ayrıca kırpılan odak halkası, yazı büyütülünce kesilen başlıklar ve Tab ile yarım görünen kutucuğa gelince ilerlemeyen
+      kaydırıcı düzeldi.
+  - Bu düzeltmeleri sınarken bir hata daha çıktı: F5'e basınca ana sayfa dışındaki sayfalar başa dönüyordu. vue-router'ın sayfa kapanırken
+    yazdığı konum yenilemede kayboluyor, Nuxt da bunu ilk açılış sayıp başa kaydırıyordu; artık konumu tarayıcı geri getiriyor. İlk
+    düzeltmem geliştirme sunucusunda çalıştı ama üretim derlemesinin statik sayfalarında çalışmadı; ikinci biçim ikisinde de sınandı.
+  - Ölçüm betiklerim `.env` dosyasını okuyordu; #25'ten sonra orada gerçek anahtarlar var. Betikler artık `.env.example` değerleriyle ve
+    yalnız emülatör kipinde çalışan sayfada koşuyor, gerçek projeye deneme kaydı yazılmadı.
+- **Bilinçli farklar:** README §15'te (pasif sekmenin koyuluğu, etkin sekmenin oka göre yeri, SSS satırlarının yanıtları özetlemesi, bazı
+  satır fotoğrafları, klima kartının hesaplayıcı yerine rehbere gitmesi).
+- **Dürüst not:** Bu turda yeni görsel indirilmedi; kategori satırları klondaki fotoğrafları kullanır, bir kısmı gerçek sayfadakinden
+  farklıdır. Derin dondurucunun ikinci satırındaki fotoğraf projedeki bir görselden kırpıldı (üstündeki reklam yazısı yarım kalıyordu).
+  Karşılaştırma ölçülebilen şeyler (kutular, yazı boyutları, renkler, davranış) üzerinden yapıldı; metinler bilerek aynı değildir.
+- **Doğrulama:** `typecheck` ve `check:any` temiz; Vitest 37 dosya / 487 test (emülatörler açık). Kod commit'lerinden sonra (`b8b36a5`, 193
+  commit) depo boş bir klasöre klonlandı: `npm install` (34 sn), aynı denetimler, `generate` 416 ve `build` 62 rota hatasız; başta ve sonda
+  `git status` temiz. O kopyanın üretim derlemesinde duman testi 10/10, geçiş denetimi 19/19, video akışının provası 1440 ve 1920 px'te
+  18/18; 14 sayfa × 4 genişlikte (375 / 768 / 1200 / 1600 px) yatay taşma, konsol hatası ve başarısız istek yok; çapa, geri tuşu ve F5
+  konumları yerinde (fark 0 px). Lighthouse 7 sayfada (mobil 3 koşunun medyanı / masaüstü): performans 62–80 /
+  96–99, erişilebilirlik 96–97, en iyi uygulamalar ve SEO 100. Bütün denemeler emülatöre karşı koştu; gerçek Firebase projesine kayıt
+  yazılmadı.
