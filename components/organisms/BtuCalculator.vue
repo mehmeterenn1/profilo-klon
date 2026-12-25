@@ -3,7 +3,8 @@
  * BtuCalculator — klima kapasitesi sihirbazı (/btu-calculator): dört soru, ilerleme çubuğu ve sonuç.
  *
  * - Sorular ve hesap `utils/btu.ts`'ten gelir; bileşen yalnız geçerli adımı ve yanıtları tutar (prop, emit, store ve
- *   API isteği yok). "Geri" önceki soruyu seçili yanıtıyla açar, "Baştan başla" yanıtları siler.
+ *   API isteği yok). "Geri" önceki soruyu seçili yanıtıyla açar, "Baştan başla" yanıtları siler. Adım ve yanıtlar
+ *   `useState`'tedir: sonuçtaki klima listesine gidip geri dönünce sonuç yerinde durur (sayfa yenilenince sıfırlanır).
  * - Her soru gerçek bir `<fieldset>` + `<legend>` içinde BaseRadio kartlarıdır: Tab gruba girer, ok tuşları seçer, Enter
  *   ya da "Devam" ilerletir. Seçim kendiliğinden ilerletmez: ok tuşlarıyla gezerken soru değişmesin. "Devam" pasif
  *   olmaz; yanıtsız basılınca uyarı duyurulur, odak seçeneklere gider.
@@ -40,8 +41,8 @@ const formEl = useTemplateRef<HTMLFormElement>('form')
 const headingEl = useTemplateRef<HTMLElement>('heading')
 
 /** Sıfırdan başlar; son sorudan sonraki değer sonuç adımıdır */
-const stepIndex = ref(0)
-const answers = ref<Partial<BtuAnswers>>({})
+const stepIndex = useState('btu-calculator:step', () => 0)
+const answers = useState<Partial<BtuAnswers>>('btu-calculator:answers', () => ({}))
 const unanswered = ref(false)
 
 const step = computed<BtuStep | undefined>(() => BTU_STEPS[stepIndex.value])
