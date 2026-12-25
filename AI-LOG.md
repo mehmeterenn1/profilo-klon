@@ -57,6 +57,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 
 ### 4. Teknoloji ve sürüm seçimi
 - **Araç:** Claude Code (npm registry sorguları)
+- **İstem:** Ayrı istem yok; #1'deki isteğin bir adımı (ana ajanın planı).
 - **Çıktı:** Nuxt 3.21.11 (gereksinim Nuxt 3 olduğu için Nuxt 4 seçilmedi), Vue 3.5, `@pinia/nuxt` 0.11 + Pinia 3
   (`@pinia/nuxt` 1.x Pinia 4 istediği için), TypeScript 5.9 (TS 7 yeni Go tabanlı derleyici olduğundan vue-tsc uyumluluğu riski),
   Express 5, Firebase 13, Vitest 4, tsx.
@@ -182,6 +183,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 
 ### 12. `nuxt generate` Windows hatası
 - **Araç:** Claude Code
+- **İstem:** Ayrı istem yok; ana ajan `nuxt generate`'i denerken ortaya çıktı.
 - **Sorun:** `nuxt generate` 3 sayfada 500 ile bitiyordu (`/contact?subject=other`, `/contact?subject=warranty`, `/search?q=Bulaşık makinesi`).
   Günlükteki asıl hata `EPERM: operation not permitted, rename …\.nuxt\cache\nitro\prerender\payload_contact-…`: aynı yolun sorgu
   varyantları eşzamanlı işlenince Nitro'nun prerender yük önbelleğine aynı anahtarla yazılıyor, Windows dosya kilidi yeniden adlandırmayı
@@ -232,6 +234,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 
 ### 15. Sayfa geçişinde head sızıntısı ve kaydırma hatası; render modu ve arama motoru dosyaları
 - **Araç:** Claude Code (yerleşik tarayıcıda yeniden üretme + Nuxt kaynak kodunu okuma)
+- **İstem:** Ayrı istem yok; ana ajan siteyi tarayıcıda gezerken ortaya çıktı.
 - **Sorun:** İstemci tarafı gezinmede, düzeni (layout) değişen geçişlerden sonra önceki sayfanın yapısal verisi (SSS sayfasının FAQPage
   JSON-LD'si) sonraki tüm sayfalarda kalıyor, kaydırma da eski konumda kalıyordu (ör. seri sayfasında 1500 px'teyken SSS'ye geçince).
 - **Kök neden:** `app.pageTransition` açıkken `<NuxtPage>`'in Suspense'i bekleme başında bir geçiş sözü (`~transitionPromise`) oluşturuyor ve
@@ -256,6 +259,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 ### 16. Sayfa geçişi geri açıldı: geçiş sözü koruması ve unhead yarışı
 - **Araç:** Claude Code (Nuxt 3.21 ve unhead 2.1.19 kaynak kodunu okuma + Edge başsız / Chrome DevTools Protocol ile karşılaştırmalı gezinme
   denetimi)
+- **İstem:** Ayrı istem yok; #15'te açık kalan konunun devamı (ana ajan).
 - **Amaç:** Madde 15'te sayfa geçişi tamamen kapatılarak sızıntı önlenmişti; geçiş açıkken ortaya çıkan kök neden ise çözülmemişti
   (ARCHITECTURE §17.5 madde 8). Geçiş geri açıldı — `app.pageTransition = { name: 'page', mode: 'out-in' }`, 180 ms opaklık
   (`assets/css/main.css` → `.page-enter-active` / `.page-leave-active`; `prefers-reduced-motion`'da kapanır) — ve iki ayrı kök neden giderildi.
@@ -315,6 +319,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 ### 18. Son doğrulama — bulunan ve düzeltilen hatalar
 - **Araç:** Claude Code (üretim derlemesi `npm run build` + `nuxt preview`, API 3001, Firebase emülatörleri; Edge başsız + CDP betikleri;
   Lighthouse 12.8.2)
+- **İstem:** Ayrı istem yok; ana ajanın teslim öncesi doğrulama adımı.
 - **Kapsam:** Teslim öncesi son tur: tüm doğrulama komutları, `nuxt generate`, üretim derlemesinde gezinme (madde 16) ve uçtan uca testler,
   Lighthouse ölçümü.
 - **Bulunan ve düzeltilen hatalar:**
