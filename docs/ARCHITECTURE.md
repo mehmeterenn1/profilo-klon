@@ -47,6 +47,7 @@ Profilo'ya benzeyen, **yalnızca eğitim amaçlı** bir ön yüz klonu. Gerçek 
 profilowebsite/
 ├─ app.vue                    # Kök: <NuxtLayout><NuxtPage/></NuxtLayout> + global overlay organizmaları + katalog bootstrap
 ├─ app/router.options.ts      # Kaydırma davranışı: sayfa değişiminde anında başa dön, sayfa içi çapalarda yumuşak kaydır, geri / ileride kayıtlı konum, yenilemede okunan yer
+├─ app/spa-loading-template.html # CSR sayfaların kabuğu: JavaScript yüklenene kadar boş ekran yerine dönen gösterge (Nuxt kendiliğinden kullanır)
 ├─ error.vue                  # Genel hata sayfası (404/500) — sistem sayfası
 ├─ nuxt.config.ts             # routeRules (SSR/SSG/CSR), nitro.prerender, app.pageTransition, runtimeConfig, modules
 ├─ assets/css/main.css        # Tasarım token'ları + reset + yardımcı sınıflar + geçişler
@@ -724,7 +725,9 @@ getters: effectiveBillingAddress  // billingSameAsShipping ise teslimat adresi
 ## 11. Composable'lar (`composables/`, 27)
 
 ```ts
-useApi(): $Fetch                                         // $fetch.create({ baseURL: runtimeConfig.public.apiBase })
+useApi(): $Fetch                                         // $fetch.create({ baseURL: runtimeConfig.public.apiBase }) + 10 sn süre sınırı
+// Süre sınırı (Faz 6): yanıt vermeyen API sayfayı sonsuza dek bekletmez, istek iptal edilir → ErrorState. Prerender'da kapalıdır
+// (yavaş derlemede sayfa hata durumuyla kaydedilmesin). Çağrının kendi `signal`'ı korunur (`AbortSignal.any`).
 useProducts(query: MaybeRefOrGetter<ProductQuery>, options?: { key?: string; lazy?: boolean })
   → { products: ComputedRef<ProductSummary[]>; meta: ComputedRef<(PaginationMeta & ProductListMeta) | null>; pending; error; refresh }
 useProduct(id: MaybeRefOrGetter<string>) → { product: ComputedRef<Product | null>; pending; error; refresh }
@@ -1025,7 +1028,7 @@ düzenlenmez; güncel çıktı: 46 sayfa dosyası, 5 layout, 130 bileşen — 25
 | `StepIndicator` | `steps: { key: string; label: string }[]`, `current: string`, `completed: string[]` | — |
 | `AlertBox` | `variant: 'info'\|'success'\|'warning'\|'error'`, `title?`, `dismissible?`, `icon?: IconName` (türün ikonunu değiştirir), `live?: boolean` (true; Faz 4 sonu — `false` → `role="note"`: sayfayla birlikte gelen sabit not, canlı bölge değil) | `dismiss`; slot. CSS: `--alert-accent`, `--alert-bg`, `--alert-icon-color`, `--alert-icon-size` (Faz 5; vars. 1.25rem), `--alert-title-weight`, `--alert-title-color` |
 | `EmptyState` | `icon?: IconName`, `title: string`, `description?`, `actionLabel?`, `actionTo?`, `variant?: 'default'\|'plain'` (plain: ikonsuz, sola hizalı, normal metin başlık, küçük çerçeveli düğme) | slot |
-| `ErrorState` | `title?`, `message?`, `retryLabel?` | `retry` |
+| `ErrorState` | `title?`, `message?`, `loading?` (yeniden deneme sürüyor → düğme meşgul, tıklanamaz) | `retry` |
 | `ModalShell` | `open: boolean`, `title: string`, `size?: 'sm'\|'md'\|'lg'\|'xl'` (md), `hideTitle?: boolean`, `variant?: 'dialog'\|'media'` ('dialog'; Faz 5 `media` = Profilo görsel (ödül) penceresi — köşesiz/gölgesiz, ≥1200 960px, 720–1199 672px, <720 tam ekran, %30 karartma + 16px bulanıklık; `size` yok sayılır — AwardLightbox) — `<Teleport to="#teleports">`, ESC/overlay ile kapanır, odak tuzağı, scroll kilidi; mobilde alttan kayan sayfa; başlık ve alt bölüm `<div>` (diyalog içinde banner/contentinfo bölgesi yok — DrawerShell ile aynı, Faz 3 KAL-11) | `close`; slot default, `footer` |
 | `DrawerShell` | `open: boolean`, `title?: string`, `side?: 'left'\|'right'\|'bottom'` (right), `width?: string` (tablet ve üstünde yan çekmece genişliği), `variant?: 'default'\|'menu'` (Faz 5 `menu` = Profilo menü çekmecesi: %10 karartma, gölgesiz panel, çizgisiz başlık) — <720 her yan çekmece en çok `--drawer-width-mobile` (21.5rem; daha dar `width` verilirse o), görünür alanı aşmaz | `close`; slot `header` (props: `close`, `titleId`), default, `footer` |
 | `ToastItem` | `toast: Toast` | `dismiss(id: number)` |
@@ -1298,8 +1301,8 @@ Dinamik/iç içe rotalar: `category/[slug]`, `product/[id]`, `brand/[slug]`, `ca
 
 1. **SEO:** Her herkese açık sayfa `useSeo({ title, description, image?, path })` çağırır (title kalıbı `"<Başlık> | Profilo"`).
    CSR/hesap sayfaları `noindex: true`. Ürün sayfası ek olarak `application/ld+json` Product şeması ekler.
-2. **Durumlar:** Veri çeken her sayfa/bölüm üç durumu da gösterir: yükleniyor (skeleton/spinner), hata (`ErrorState` + yeniden dene),
-   boş (`EmptyState`). Bulunamayan kaynak → `throw createError({ statusCode: 404, statusMessage: 'Not Found', message: '<Türkçe açıklama>', fatal: true })`.
+2. **Durumlar:** Veri çeken her sayfa/bölüm üç durumu da gösterir: yükleniyor (skeleton/spinner), hata (`ErrorState` + yeniden dene;
+   deneme sürerken `loading` ile düğme meşgul), boş (`EmptyState`). Bulunamayan kaynak → `throw createError({ statusCode: 404, statusMessage: 'Not Found', message: '<Türkçe açıklama>', fatal: true })`.
    `statusMessage` HTTP durum satırına yazıldığı için **yalnız ASCII** olmalıdır (Türkçe karakter h3'te temizlenir ve her 404'te
    "[h3] Please prefer using `message`…" uyarısı basılır);
    kullanıcıya gösterilen Türkçe metin `message` alanındadır (`error.vue` önce `message`'ı gösterir).

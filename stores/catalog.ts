@@ -35,7 +35,7 @@ function writeRecentIds(ids: string[]): void {
 }
 
 export const useCatalogStore = defineStore('catalog', () => {
-  const config = useRuntimeConfig()
+  const api = useApi()
 
   // ── state ────────────────────────────────────────────────────────────────
   const navigation = ref<NavItem[]>([])
@@ -57,7 +57,6 @@ export const useCatalogStore = defineStore('catalog', () => {
   let pending: Promise<void> | null = null
 
   async function load(): Promise<void> {
-    const api = $fetch.create({ baseURL: config.public.apiBase })
     const [navResult, categoryResult, brandResult] = await Promise.allSettled([
       api<ApiResponse<NavItem[]>>('/navigation'),
       api<ApiResponse<Category[]>>('/categories'),
