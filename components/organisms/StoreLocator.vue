@@ -1,10 +1,3 @@
-<script lang="ts">
-/** Yetkili satıcı filtreleri (`update:filters` yükü) — tip merkezi `types/catalog.ts`'tedir; eski içe aktarmalar için yeniden dışa aktarılır */
-import type { StoreFilters } from '~/types'
-
-export type { StoreFilters }
-</script>
-
 <script setup lang="ts">
 /**
  * StoreLocator — yetkili satıcı bulucu (Profilo "Konum" paneli): arama alanı + il seçimi + "N Konum" + satıcı listesi.
@@ -25,9 +18,11 @@ export type { StoreFilters }
  * - Mobilde (<720) alanlar Profilo'daki gibi kenardan kenara, köşesizdir.
  * - Başlık düzeni (Faz 3 KAL-13): sonuçların önünde görünmez h2 "Yetkili satıcı listesi" → sayfa H1'inden StoreCard'ların
  *   h3'üne atlama olmaz; boş sonuçta EmptyState başlığı da h2'dir.
+ * - `kind`: listelenen noktanın türü; yalnız metinleri değiştirir (`dealer` yetkili satıcı, `service-center` yetkili
+ *   servis — /service-centers).
  */
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
-import type { DealerStore, SelectOption } from '~/types'
+import type { DealerStore, SelectOption, StoreFilters } from '~/types'
 
 const props = withDefaults(
   defineProps<{
@@ -38,8 +33,9 @@ const props = withDefaults(
     filters?: StoreFilters
     /** Filtreye uyan toplam satıcı sayısı (sayfalı yanıtın meta.total değeri); verilmezse `stores.length` */
     total?: number
+    kind?: 'dealer' | 'service-center'
   }>(),
-  { loading: false, filters: () => ({ city: '', q: '' }), total: undefined },
+  { loading: false, filters: () => ({ city: '', q: '' }), total: undefined, kind: 'dealer' },
 )
 
 const emit = defineEmits<{
@@ -47,6 +43,29 @@ const emit = defineEmits<{
 }>()
 
 const SKELETON_DELAY_MS = 150
+
+const KIND_TEXTS = {
+  dealer: {
+    found: 'yetkili satıcı bulundu',
+    searchLabel: 'Yetkili satıcı ara',
+    searchPlaceholder: 'Mağaza, ilçe veya hizmet',
+    listTitle: 'Yetkili satıcı listesi',
+    emptyTitle: 'Aramanıza uygun yetkili satıcı bulunamadı',
+    emptyText:
+      'Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm satıcılar için filtreleri temizleyin.',
+  },
+  'service-center': {
+    found: 'yetkili servis bulundu',
+    searchLabel: 'Yetkili servis ara',
+    searchPlaceholder: 'Servis, ilçe veya hizmet',
+    listTitle: 'Yetkili servis listesi',
+    emptyTitle: 'Aramanıza uygun yetkili servis bulunamadı',
+    emptyText:
+      'Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm servisler için filtreleri temizleyin.',
+  },
+} as const
+
+const texts = computed(() => KIND_TEXTS[props.kind])
 
 const baseId = useId()
 const cityId = `${baseId}-city`
@@ -76,7 +95,7 @@ const summaryDetail = computed(() => {
   if (props.filters.city) parts.push(props.filters.city)
   if (props.filters.q.trim()) parts.push(`“${props.filters.q.trim()}”`)
   const scope = parts.length > 0 ? ` (${parts.join(', ')})` : ''
-  return ` — yetkili satıcı bulundu${scope}`
+  return ` — ${texts.value.found}${scope}`
 })
 
 // ---- Olaylar ----
@@ -178,7 +197,7 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
 <template>
   <div class="store-locator">
     <div class="store-locator__head">
-      <form class="store-locator__filters" role="search" aria-label="Yetkili satıcı ara" @submit.prevent="submitSearch">
+      <form class="store-locator__filters" role="search" :aria-label="texts.searchLabel" @submit.prevent="submitSearch">
         <div class="store-locator__field" :class="{ 'store-locator__field--filled': search !== '' }">
           <BaseIcon name="search" :size="16" class="store-locator__field-icon" />
           <div class="store-locator__control">
@@ -189,7 +208,7 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
               type="search"
               name="q"
               class="store-locator__input"
-              placeholder="Mağaza, ilçe veya hizmet"
+              :placeholder="texts.searchPlaceholder"
               autocomplete="off"
               enterkeyhint="search"
               :maxlength="100"
@@ -242,7 +261,7 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
       </div>
     </div>
 
-    <h2 :id="listTitleId" class="visually-hidden">Yetkili satıcı listesi</h2>
+    <h2 :id="listTitleId" class="visually-hidden">{{ texts.listTitle }}</h2>
 
     <div ref="results" class="store-locator__results">
       <ul v-if="showSkeleton" class="store-locator__list" aria-hidden="true">
@@ -257,8 +276,8 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
       <EmptyState
         v-else-if="isEmpty"
         variant="plain"
-        title="Aramanıza uygun yetkili satıcı bulunamadı"
-        description="Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm satıcılar için filtreleri temizleyin."
+        :title="texts.emptyTitle"
+        :description="texts.emptyText"
         class="store-locator__empty"
       >
         <BaseButton v-if="hasFilters" variant="outline" size="sm" icon-left="refresh" @click="clearFilters">

@@ -11,81 +11,32 @@
  *   istisnası; bilgi kartları kabı ortak 720 / 1200 kırılımlarında kalır.
  *   Gerçek harita gömülmez (dış API yok): yerine ızgara desenli bir not alanı satıcıların kurgusal olduğunu söyler.
  *   Altta bilgi kartları (InfoCardsSection `padded`: 48 / 64 / 80px dikey boşluk).
- * Veri: GET /api/stores?city=&q=&page=&limit= (meta.cities: tüm iller). Filtreler URL'de tutulur:
- * StoreLocator `update:filters` → route.query güncellenir (replace, sayfa 1'e döner); sayfalama push ile
- * (tarayıcı geri tuşu önceki sayfaya döner). useAsyncData anahtarı sorguyu içerir → sorgu değişince yeniden çekilir,
- * yeni veri gelene kadar önceki liste görünür kalır.
+ * Veri ve URL süzgeçleri: useStoreSearch (GET /api/stores); süzgeç ve sayfa adreste tutulur, geri tuşu çalışır.
  */
-import { computed, nextTick, ref } from 'vue'
-import type { DealerStore, PaginatedResponse, StoreFilters } from '~/types'
-import { getApiErrorMessage } from '~/utils/errors'
-
-type StoreListResponse = PaginatedResponse<DealerStore, { cities: string[] }>
-
-/** 12 kurgusal satıcı → sayfa başına 6 (sayfalama gerçekten kullanılır; liste panelinde 6 satır) */
-const STORES_PAGE_SIZE = 6
+import { ref } from 'vue'
 
 definePageMeta({ layout: 'default' })
 
-const route = useRoute()
-const api = useApi()
 const { isMobile } = useBreakpoint()
 const resultsTop = ref<HTMLElement | null>(null)
 
-function readParam(value: unknown): string {
-  const raw: unknown = Array.isArray(value) ? value[0] : value
-  return typeof raw === 'string' ? raw.trim().slice(0, 100) : ''
-}
-
-const city = computed(() => readParam(route.query.city))
-const q = computed(() => readParam(route.query.q))
-const page = computed(() => {
-  const parsed = Number.parseInt(readParam(route.query.page), 10)
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1
-})
-const filters = computed<StoreFilters>(() => ({ city: city.value, q: q.value }))
-
-const params = computed(() => {
-  const query: Record<string, string> = { limit: String(STORES_PAGE_SIZE) }
-  if (city.value) query.city = city.value
-  if (q.value) query.q = q.value
-  if (page.value > 1) query.page = String(page.value)
-  return query
-})
-
-const { data, status, error, refresh } = await useAsyncData(
-  () => `stores-${JSON.stringify(params.value)}`,
-  (_nuxtApp, { signal }) => api<StoreListResponse>('/stores', { query: params.value, signal }),
-)
-
-const stores = computed(() => data.value?.data ?? [])
-const meta = computed(() => data.value?.meta ?? null)
-const cities = computed(() => meta.value?.cities ?? [])
-const totalPages = computed(() => meta.value?.totalPages ?? 0)
-const loading = computed(() => status.value === 'pending')
-const errorMessage = computed(() =>
-  error.value ? getApiErrorMessage(error.value, 'Yetkili satıcı listesi yüklenemedi.') : '',
-)
-/** ?page= son sayfadan büyükse (eski bağlantı) */
-const pageOutOfRange = computed(
-  () => !loading.value && stores.value.length === 0 && page.value > 1 && totalPages.value > 0,
-)
-
-async function onFiltersUpdate(next: StoreFilters): Promise<void> {
-  if (next.city === city.value && next.q === q.value) return
-  const query: Record<string, string> = {}
-  if (next.city) query.city = next.city
-  if (next.q) query.q = next.q
-  await navigateTo({ query }, { replace: true })
-}
+const {
+  stores,
+  cities,
+  total,
+  page,
+  totalPages,
+  filters,
+  loading,
+  errorMessage,
+  pageOutOfRange,
+  refresh,
+  setFilters,
+  goToPage,
+} = await useStoreSearch({ errorText: 'Yetkili satıcı listesi yüklenemedi.' })
 
 async function onPageUpdate(next: number): Promise<void> {
-  const query: Record<string, string> = {}
-  if (city.value) query.city = city.value
-  if (q.value) query.q = q.value
-  if (next > 1) query.page = String(next)
-  await navigateTo({ query })
-  await nextTick()
+  await goToPage(next)
   // ≥720 liste panelin içinde kayar (StoreLocator başa döndürür); mobilde sayfa arama alanının başına kaydırılır
   if (isMobile.value) resultsTop.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
@@ -105,7 +56,7 @@ useSeo({
         <h1 class="stores-page__title">Konum<span class="visually-hidden">: yetkili satıcı bul</span></h1>
 
         <ErrorState
-          v-if="error"
+          v-if="errorMessage"
           class="stores-page__state"
           title="Yetkili satıcılar yüklenemedi"
           :message="errorMessage"
@@ -130,8 +81,8 @@ useSeo({
           :cities="cities"
           :loading="loading"
           :filters="filters"
-          :total="meta?.total"
-          @update:filters="onFiltersUpdate"
+          :total="total"
+          @update:filters="setFilters"
         >
           <template v-if="totalPages > 1" #footer>
             <Pagination :page="page" :total-pages="totalPages" @update:page="onPageUpdate" />
