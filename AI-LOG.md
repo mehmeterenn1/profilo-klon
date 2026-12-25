@@ -8,15 +8,15 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 
 | Araç | Kullanım amacı |
 |---|---|
-| **Claude Code** (masaüstü uygulaması, model: Claude Opus 5.5; son turlarda, #24–#26, Claude Opus 5.6) | Ana geliştirme ajanı: analiz, mimari, kod, test, dokümantasyon |
+| **Claude Code** (masaüstü uygulaması, model: Claude Opus 5.5; son turlarda, #24–#27, Claude Opus 5.6) | Ana geliştirme ajanı: analiz, mimari, kod, test, dokümantasyon |
 | Claude Code **iş akışları (Workflow) / alt ajanlar** | Birbirinden bağımsız katmanların (API, atomlar, moleküller, store'lar...) paralel yazımı ve bağımsız inceleme |
 | **Claude in Chrome** (tarayıcı eklentisi) | Hedef sitenin (profilo.com/tr/tr) sayfa yapısının, renklerinin ve kırılımlarının incelenmesi |
-| Claude yerleşik tarayıcısı | Klonun yerelde (localhost) uçtan uca test edilmesi; Firebase konsolunda projenin kurulması (#25) |
+| Claude yerleşik tarayıcısı | Klonun yerelde (localhost) uçtan uca test edilmesi; Firebase konsolunda projenin kurulması (#25); GitHub deposunun açılması (#27) |
 
 ## Gizlilik ve etik kuralları (uygulanan)
 
-- Ajana hiçbir gerçek API anahtarı, şifre ya da Firebase gizli bilgisi verilmedi; Firebase konsolundaki işlemler öğrencinin kendi açtığı
-  oturumda yapıldı (#25). O zamana kadar yalnızca yerel emülatör (`demo-profilo`) değerleri kullanıldı; gerçek projenin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı, ajan bu değerleri görmedi.
+- Ajana hiçbir gerçek API anahtarı, şifre ya da Firebase gizli bilgisi verilmedi; Firebase konsolundaki ve GitHub'daki işlemler
+  öğrencinin kendi açtığı oturumlarda yapıldı (#25, #27). #25'e kadar yalnızca yerel emülatör (`demo-profilo`) değerleri kullanıldı; gerçek projenin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı, ajan bu değerleri görmedi.
 - Hedef sitenin API'lerine otomatik istek atılmadı. Ürün adı/kodu/fiyat/enerji sınıfı gibi olgusal bilgiler, sitenin herkese açık
   sayfalarının (~20 kategori/kampanya sayfası) HTML'inden **bir kez** çıkarıldı; tek seferlik çıkarma betiği teslime dahil
   edilmedi, veri yerel JSON olarak saklandı ve çalışan uygulama hedef siteye hiç istek atmaz.
@@ -508,6 +508,8 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   ve yapılandırma commit'inden sonra (`531969c`) depo boş bir klasöre klonlandı: `npm install` (43 sn) sonrası `git status` temiz (kilit
   dosyası değişmedi) ve `.env` oluştu; typecheck ve `check:any` temiz; Vitest 35 dosya / 416 test; `build` 44 ve `generate` 398 rota,
   hata yok; sonrasında da `git status` temiz. Son iki commit yalnız `AI-LOG.md` ve `README.md`'yi değiştirir; `main`'de 114 commit.
+- **Sonradan değişti (bkz. 27):** Depo gönderilmeden önce geçmiş bir kez daha yazıldı: yazar e-postası GitHub'ın noreply adresine çevrildi,
+  görsellerin meta verisi temizlendi (telif alanları kaldı). Teslim raporunun PDF / Word hâli artık yoksayılıyor.
 
 ### 22. Hedef siteye birebir benzerlik — beş karşılaştırma turu (iş akışları, 37 ajan)
 - **Araç:** Claude Code iş akışları (5 tur: 7 + 9 + 7 + 8 + 6 ajan), Claude in Chrome (gerçek site yalnız görüntülendi: ölçüm betikleri
@@ -557,7 +559,8 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   gösteriyor, seçim kuralı veriden çıkarılamıyor; klon 8); kampanya detayında 19 / 21 ürün; arama katmanında "k" harfi 0 sonuç (katalogda
   TV yok); 404 ve rehber detayında Profilo'nun eski şablonundaki header yerine standart header.
 - **Görsel meta verisi:** 61 yeni görselin 21'inde EXIF bloğu var: çoğu boş ya da yalnız çözünürlük; ikisinde düzenleme yazılımı ve tarihi
-  (Photoshop, Windows Photo Editor), birinde Canva tasarım kimliği. GPS ya da kişi adı yok. #21'deki karar gereği değiştirilmedi.
+  (Photoshop, Windows Photo Editor), birinde Canva tasarım kimliği. GPS ya da kişi adı yok. #21'deki karar gereği değiştirilmedi (gönderilmeden önce
+  temizlendi, bkz. 27).
 - **Dürüst not:** Turların değişiklikleri çalışma ağacında birikti; sonunda katman sırasıyla 22 commit, önceden hazırlanmış mesajlarla bir
   betikle art arda yazıldı (gerçek tarihli; geçmişe tarih atılmadı, push yok). İlk denemede dizinde önceden hazırlanmış bir silme ilk
   commit'e karıştı ve betik 14. commit'te durdu; yayımlanmamış 13 yerel commit `git reset --mixed` ile geri alındı (çalışma ağacı
@@ -823,3 +826,29 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   konumları yerinde (fark 0 px). Lighthouse 7 sayfada (mobil 3 koşunun medyanı / masaüstü): performans 62–80 /
   96–99, erişilebilirlik 96–97, en iyi uygulamalar ve SEO 100. Bütün denemeler emülatöre karşı koştu; gerçek Firebase projesine kayıt
   yazılmadı.
+
+### 27. GitHub'a gönderme hazırlığı (iş akışı, 6 ajan)
+- **Araç:** Claude Code; salt okunur bir denetim iş akışı (gizli bilgi, kişisel veri ve deponun GitHub'daki görünümü için üç denetçi, onların
+  bulgularını çürütmeye çalışan üç doğrulayıcı); Claude yerleşik tarayıcısı (öğrencinin kendi hesabıyla oturum açtığı GitHub).
+- **İstem:** "ben direkt github hesabımı tarayıcında açsam sen orada projeyi public repoya pushlayıp commitler misin" (25.12.2026).
+- **Karar (öğrenci):** Commit'lerdeki kişisel e-posta GitHub'ın noreply adresine çevrildi ("Noreply'a çevir").
+- **Çıktı / değerlendirme:** Bütün geçmişte (955 dosya sürümü, 197 mesaj) gerçek anahtar, şifre ya da izlenen bir `.env` bulunmadı.
+  Doğrulanan bulgular düzeltildi:
+  - `.gitignore`, Windows'un `.env` kopyasına verdiği " - Kopya.env" adını ve servis hesabı anahtarlarını kapsamıyordu; öğrenci adı ve
+    numarası yazılacak teslim raporu (`RAPOR.pdf`, `RAPOR.docx`) da yoksayıldı.
+  - En düşük Node sürümü 20.19 yazıyordu, Firebase paketleri 24.12, iki yardımcı paket 24.15 istiyor. README'deki kurulum satırları PowerShell
+    5.1'de çalışmıyordu. GitHub `<ad>` gibi yer tutucuları HTML sanıp siliyordu. Kullanım haritasında bir composable eksikti.
+  - README'nin başına deponun Profilo ile bağlantısı olmadığı ve marka ya da görseller için izin vermediği yazıldı.
+  - Bu günlükte ajanın kendi düzeltmeleri "elle" diye geçiyordu; "ana ajan" olarak işaretlendi. Rapordaki "insan kararları" öğrencinin
+    verdiği kararlarla sınırlandı.
+- **Düzeltme / karar (ana ajan):** Henüz hiçbir yere gönderilmemiş geçmiş bir betikle son kez yeniden yazıldı:
+  - 76 görselin meta verisindeki tasarım aracı kimlikleri, kişi adları, kamera seri numarası ve dosya yolları silindi. Telif alanı (Artist,
+    Copyright) taşıyan 4 görsele dokunulmadı; değişen görsellerin pikselleri tarayıcıda karşılaştırıldı, hepsi aynı.
+  - Bu günlükteki üç ayrıntı eski sürümlerden de çıkarıldı, yerlerine genel ifadeler kondu: Firebase projesinin kimliği, deneme siparişinin
+    numarası, ders yürütücüsünün özel mesajından birebir alıntı.
+  - Commit sayısı, yazar adı, tarihler ve mesajlar aynı kaldı; commit kimlikleri değişti, belgelerde anılanlar yenilendi.
+- **Dürüst not:** Denetim düzeltmeleri 8 commit olarak, önceden hazırlanmış mesajlarla bir betikle art arda yazıldı (gerçek tarihli). Eski
+  geçmişin yedeği depo dışında duruyor.
+- **Doğrulama:** `typecheck` ve `check:any` temiz; birim 266 ve API 216 test geçti (5 kural testi emülatör ister, kurallar değişmediği için
+  bu turda koşulmadı). Yeni geçmişte `git fsck --strict` temiz; eski e-posta ve çıkarılan üç ayrıntı hiçbir nesnede yok; her commit'te dosya
+  listesi eskisiyle aynı.
