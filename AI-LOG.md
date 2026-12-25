@@ -509,7 +509,8 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   dosyası değişmedi) ve `.env` oluştu; typecheck ve `check:any` temiz; Vitest 35 dosya / 416 test; `build` 44 ve `generate` 398 rota,
   hata yok; sonrasında da `git status` temiz. Son iki commit yalnız `AI-LOG.md` ve `README.md`'yi değiştirir; `main`'de 114 commit.
 - **Sonradan değişti (bkz. 27):** Depo gönderilmeden önce geçmiş bir kez daha yazıldı: yazar e-postası GitHub'ın noreply adresine çevrildi,
-  görsellerin meta verisi temizlendi (telif alanları kaldı). Teslim raporunun PDF / Word hâli artık yoksayılıyor.
+  görsellerin meta verisi temizlendi (telif alanları kaldı). Teslim raporunun PDF / Word hâli artık yoksayılıyor. Yukarıdaki özel depo
+  önerisinin yerine öğrenci depoyu herkese açık paylaşmayı seçti.
 
 ### 22. Hedef siteye birebir benzerlik — beş karşılaştırma turu (iş akışları, 37 ajan)
 - **Araç:** Claude Code iş akışları (5 tur: 7 + 9 + 7 + 8 + 6 ajan), Claude in Chrome (gerçek site yalnız görüntülendi: ölçüm betikleri
@@ -856,3 +857,5 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   yayımlanmayacağını söylediği ve görseller BSH'ye ait olduğu için herkese açma kararı ayrıca öğrenciye bırakıldı. GitHub'dan alınan temiz
   kopyada (`b9b780d`, 207 commit, 645 dosya) `npm install` (28 sn), typecheck, `check:any`, birim ve API testleri (36 dosya / 482 test)
   ile `build` hatasız; başta ve sonda `git status` temiz.
+- **Karar (öğrenci):** Depo herkese açıldı ("Public yap", 25.12.2026). Açılmadan hemen önce bütün geçmiş gizli bilgi için bir kez daha
+  tarandı (temiz); bağlantının giriş yapmadan açıldığı denendi. Sitenin kendisi hâlâ yalnız yerelde çalışır, canlı yayını yoktur.
