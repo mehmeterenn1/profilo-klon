@@ -71,6 +71,7 @@ function reload(): void {
     </NuxtLayout>
 
     <!-- app.vue çizilmediği için uygulama genelindeki katmanlar burada da yer alır -->
+    <PageLoading />
     <NavDrawer />
     <SearchOverlay />
     <MiniCartDrawer />

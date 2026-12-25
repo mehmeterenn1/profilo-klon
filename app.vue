@@ -35,6 +35,9 @@ useHead({
       <NuxtPage />
     </NuxtLayout>
 
+    <!-- Veri bekleyen sayfa geçişinde spinner -->
+    <PageLoading />
+
     <!-- Uygulama genelindeki katmanlar (organizmalar) -->
     <NavDrawer />
     <SearchOverlay />
