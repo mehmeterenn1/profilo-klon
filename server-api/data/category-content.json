@@ -1,0 +1,704 @@
+[
+  {
+    "categorySlug": "beyaz-esya",
+    "links": [],
+    "features": [
+      {
+        "title": "Evin Yükünü Paylaşan Cihazlar",
+        "text": "Çamaşır, bulaşık, yemek, alışveriş… Evin işi bitmez ama yükü hafifler. Profilo beyaz eşyaları her gün kullanılacak kadar sağlam, herkesin çözebileceği kadar sade tasarlanır. Buzdolabından set üstü ocağa kadar evin temel cihazlarını bu sayfada bir arada bulabilirsiniz.",
+        "image": "/images/categories/kampanyalar.webp",
+        "imageAlt": "Yan yana duran buzdolabı, çamaşır ve kurutma makinesi, bulaşık makinesi ve elektrikli süpürge"
+      },
+      {
+        "title": "Her Eve Göre Bir Model",
+        "text": "Stüdyo daireye de kalabalık aileye de uyan seçenekler var: 146 cm boyundan başlayan derin dondurucular, 476 ile 631 litre arasında buzdolapları, 9 kilodan 11 kiloya kadar çamaşır makineleri. Kutucuklardan ürün grubunu seçin ya da bu sayfadaki listeyi tip, renk ve enerji sınıfı filtreleriyle daraltın.",
+        "image": "/images/lifestyle/homeconnect-1.webp",
+        "imageAlt": "Kapağı açık bulaşık makinesinin yanında elindeki tabağa bakan bir kadın"
+      },
+      {
+        "title": "Zor İşe Hazır Performans",
+        "text": "1400 devirli çamaşır makineleri suyun büyük bölümünü atar, ısı pompalı kurutma makineleri kalanını düşük sıcaklıkta alır. No Frost buzdolaplarında buz çözme derdi kalmaz, bulaşık makineleri de 14 kişilik sofranın bulaşığını tek seferde yıkar.",
+        "image": "/images/lifestyle/camasir-1.webp",
+        "imageAlt": "Yan yana duran çamaşır ve kurutma makinesinin ayarını yapan bir kadın"
+      },
+      {
+        "title": "Bütçenize Göre Karar Verin",
+        "text": "Fiyatı en çok kapasite, enerji sınıfı ve akıllı özellikler belirler. Ürünleri fiyata göre sıralayabilir, beğendiğiniz modelleri karşılaştırma listesine ekleyip özelliklerini yan yana görebilirsiniz. İki ürünü aynı siparişte almayı düşünüyorsanız kampanyalar sayfasına da bakın.",
+        "image": "/images/features/benimprofilom.webp",
+        "imageAlt": "Dizüstü bilgisayara birlikte bakan bir çift"
+      },
+      {
+        "title": "Günü Kolaylaştıran Özellikler",
+        "text": "Home Connect destekli modelleri telefonunuzdan takip edebilir, çamaşır programını evde değilken başlatabilirsiniz. Leke Uzmanı inatçı lekelere özel yıkama sunar, ExtraFresh çekmece sebze ve meyveyi nemini koruyarak saklar, HijyenEkstra bulaşıkları yüksek sıcaklıkta yıkar.",
+        "image": "/images/lifestyle/buzdolabi-extrafresh.webp",
+        "imageAlt": "Et, yeşillik ve meyvelerin ayrı bölmelerde saklandığı buzdolabı çekmeceleri"
+      },
+      {
+        "title": "Siparişten Kuruluma Yanınızdayız",
+        "text": "Ürünü sepete ekleyip ödemeyi tamamlamanız yeterli; teslimattan önce randevu için aranırsınız. Randevulu teslimatta kurulumu da aynı ziyarette yetkili servis yapar. Önce yakından görmek isterseniz size en yakın mağazayı Yetkili Satıcılar sayfasından bulabilirsiniz.",
+        "image": "/images/lifestyle/buzdolabi-1.webp",
+        "imageAlt": "Alışveriş torbasındakileri açık buzdolabına yerleştiren bir çift"
+      }
+    ]
+  },
+  {
+    "categorySlug": "buzdolabi",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/buzdolabi-secimi",
+        "image": "/images/lifestyle/buzdolabi-1.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#buzdolabi-ve-dondurucu",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Derin Dondurucu",
+        "to": "/category/derin-dondurucu",
+        "image": "/images/guides/derin-dondurucu.webp"
+      },
+      {
+        "label": "Alttan Donduruculu Buzdolabı",
+        "to": "/category/buzdolabi?type=alttan-donduruculu",
+        "image": "/images/guides/buzdolabi.webp"
+      },
+      {
+        "label": "Üstten Donduruculu Buzdolabı",
+        "to": "/category/buzdolabi?type=ustten-donduruculu",
+        "image": "/images/lifestyle/buzdolabi-ustten.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Taze Kalsın, Yer Kalsın",
+        "text": "Haftalık pazar alışverişi de tepsi dolusu börek de rafta yer bulsun diye 476 litreden 631 litreye uzanan iç hacimler var. Total No Frost soğutma buz tutmayı önler; dondurucuyu elle çözmek gerekmez, raflar her gün aynı serinlikte kalır.",
+        "image": "/images/lifestyle/buzdolabi-xxl.webp",
+        "imageAlt": "Geniş hacimli açık buzdolabının önünde alışverişlerini yerleştiren bir çift"
+      },
+      {
+        "title": "Alttan mı, Üstten mi Donduruculu?",
+        "text": "Alttan donduruculu modellerde sık açtığınız soğutucu bölüm göz hizasındadır, raflara uzanmak kolaylaşır. Üstten donduruculu model alışılmış düzeni sevenlere göredir. Buzdolaplarımızın hepsi 186 cm yüksekliğindedir; genişliği mutfağınızdaki yere göre 75 ya da 86 cm olarak seçebilirsiniz.",
+        "image": "/images/lifestyle/buzdolabi-2.webp",
+        "imageAlt": "Yeşil dolaplı mutfakta buzdolabından tencere çıkaran bir kadın"
+      },
+      {
+        "title": "Her Gıdaya Uygun Bölme",
+        "text": "Nem kontrollü sebzelikte marul diri, meyve sulu kalır; ExtraFresh çekmeceli modellerde tazelik daha da uzun sürer. Kahvaltılıklar geniş cam raflara, şişeler kapı raflarına yerleşir. Kapı açık unutulursa ya da içerisi ısınırsa alarm sizi uyarır.",
+        "image": "/images/lifestyle/buzdolabi-extrafresh.webp",
+        "imageAlt": "Yeşillik ve meyvelerin ayrı çekmecelerde saklandığı buzdolabı"
+      },
+      {
+        "title": "Almadan Önce Ölçün",
+        "text": "Buzdolabının duracağı boşluğu ölçün, arkada ve üstte hava payı bırakın, kapının tam açılabildiğinden emin olun. Evde kaç kişi yaşadığını ve ne sıklıkla alışveriş yaptığınızı düşünerek hacme karar verin. Kararsız kalırsanız satın alma rehberimiz konuyu adım adım anlatır.",
+        "image": "/images/lifestyle/buzdolabi-3.webp",
+        "imageAlt": "Buzdolabının önünde kızına çilek yediren bir anne"
+      }
+    ]
+  },
+  {
+    "categorySlug": "camasir-makinesi",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/camasir-makinesi-secimi",
+        "image": "/images/lifestyle/camasir-1.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#camasir-ve-kurutma",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Kurutma Makinesi",
+        "to": "/category/kurutma-makinesi",
+        "image": "/images/subcategories/kurutma-makinesi.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Çamaşır Günü Dert Olmaktan Çıksın",
+        "text": "Günlük tişörtten yorgana kadar her yüke uygun bir Profilo çamaşır makinesi var. 9, 10 ve 11 kiloluk modeller, 15 dakikalık ekspres programdan leke programlarına kadar geniş bir seçenekle gelir. Dengesiz yük kontrolü ve su taşma emniyeti bütün modellerde bulunur.",
+        "image": "/images/lifestyle/camasir-2.webp",
+        "imageAlt": "Katlanmış havlularla hasır sepetin arasında duran beyaz çamaşır makinesi"
+      },
+      {
+        "title": "Hepsi A Enerji Sınıfında",
+        "text": "Bu sayfadaki çamaşır makinelerinin tamamı A enerji sınıfındadır; 100 yıkamada 49 ile 55 kWh arasında elektrik harcar. Fırçasız motor hem sessiz çalışır hem uzun ömürlüdür. Tüketimi düşük tutmanın en kolay yolu tamburu doldurmak ve Eko 40-60 programını seçmektir.",
+        "image": "/images/lifestyle/camasir-1.webp",
+        "imageAlt": "Çamaşır makinesinin programını seçen bir kadın"
+      },
+      {
+        "title": "Sıkma Devri Neyi Değiştirir?",
+        "text": "Devir yükseldikçe çamaşır makineden daha kuru çıkar ve kuruma süresi kısalır. 1400 devir havlu ve kalın pamuklularda fark yaratır, 1200 devir günlük karışık yük için yeterlidir. İpek ve yün gibi narin parçalarda devri düşürmeyi unutmayın.",
+        "image": "/images/guides/camasir-makinesi.webp",
+        "imageAlt": "Gümüş renkli, önden yüklemeli çamaşır makinesi"
+      },
+      {
+        "title": "Lekeye Göre Program",
+        "text": "Leke Uzmanı'nda lekenin türünü seçersiniz, yıkama ona göre ayarlanır. Çamaşır ekleme özelliğiyle unuttuğunuz çorabı program başladıktan sonra da atabilirsiniz. Buhar destekli modeller kırışıklıkları azaltır, Home Connect'li modeller yıkama bitince telefonunuza haber verir.",
+        "image": "/images/banners/hero-camasir-2.webp",
+        "imageAlt": "Çamaşır makinesinin önünde oyuncak ayı tutan bir adam ve elinde telefonla ayakta duran bir kadın"
+      },
+      {
+        "title": "Kaç Kilo Size Yeter?",
+        "text": "Bir iki kişilik evde 9 kilo rahat yeter; dört kişilik aile için 10 kilo, sık sık nevresim ve yorgan yıkayanlar için 11 kilo uygundur. Kapasite büyüse de genişlik değişmez: bütün modeller 59,8 cm genişliğinde ve 84,8 cm yüksekliğindedir, yalnız derinlikleri farklıdır.",
+        "image": "/images/categories/camasir-makinesi.webp",
+        "imageAlt": "Yeşil dolapların yanında, önünde sepetle duran çamaşır ve kurutma makinesi"
+      }
+    ]
+  },
+  {
+    "categorySlug": "kurutma-makinesi",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/kurutma-makinesi-secimi",
+        "image": "/images/subcategories/kurutma-makinesi.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#camasir-ve-kurutma",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Çamaşır Makinesi",
+        "to": "/category/camasir-makinesi",
+        "image": "/images/subcategories/camasir-makinesi.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Yağmur Yağsın, Çamaşır Kurusun",
+        "text": "Balkonda yer aramak, hava durumunu kollamak yok. Profilo kurutma makineleri çamaşırı katlayıp dolaba kaldıracağınız kurulukta çıkarır. 8, 9 ve 10 kiloluk modeller hem küçük evlere hem kalabalık ailelere uyar.",
+        "image": "/images/lifestyle/kurutma-2.webp",
+        "imageAlt": "Kurutma makinesinden çıkardığı beyaz tişörtü tutan bir kadın"
+      },
+      {
+        "title": "Isı Pompası Ne İşe Yarar?",
+        "text": "Isı pompası sıcak havayı dışarı atmak yerine geri kazanıp yeniden kullanır; böylece makine daha az elektrikle ve daha düşük sıcaklıkta kurutur. Nem sensörü çamaşır kuruyunca programı bitirir, makine boşuna çalışmaz. Dışarıya hava borusu da gerekmez.",
+        "image": "/images/lifestyle/kurutma-1.webp",
+        "imageAlt": "Çamaşır odasında duran beyaz kurutma makinesi"
+      },
+      {
+        "title": "Ayarla ve Unut",
+        "text": "Başlama saatini 24 saate kadar erteleyebilir, kapağın açılış yönünü banyonuza göre değiştirebilirsiniz. Su haznesi dolunca makine uyarır, çocuk kilidi meraklı elleri ayarlardan uzak tutar. Yeriniz darsa birleştirme kitiyle çamaşır makinesinin üstüne de yerleştirilebilir.",
+        "image": "/images/categories/kurutma-makinesi.webp",
+        "imageAlt": "Ahşap dolabın içinde üst üste duran kurutma ve çamaşır makinesi"
+      },
+      {
+        "title": "Narin Parçalara Nazik Hava",
+        "text": "Düşük sıcaklık kumaşı daha az yıpratır, renkleri korur. Yünlü sepeti olan modellerde kazaklar tamburla birlikte dönmeden kurur. Kırışık azaltma özelliği bulunan modellerde ise ütüye daha az iş kalır.",
+        "image": "/images/products/KM10611CTR.webp",
+        "imageAlt": "Kurutma makinesinin delikli çelik tamburu"
+      },
+      {
+        "title": "Kapasiteyi Çamaşır Makinenize Uydurun",
+        "text": "Kurutma makinesi, çamaşır makinenizle aynı ya da ona yakın kapasitede olursa yıkadığınızı ikiye bölmeden kurutursunuz. Tamburu ağzına kadar doldurmayın: çamaşır rahat döndükçe hem daha çabuk kurur hem daha az kırışır.",
+        "image": "/images/products/KM9611CTR.webp",
+        "imageAlt": "Kurutma makinesi tamburunun yakından görünümü"
+      },
+      {
+        "title": "Enerji Etiketini Okuyun",
+        "text": "Kurutma makinelerimiz D ve E enerji sınıfındadır; yıllık tüketimleri 176 ile 212 kWh arasında değişir. Çamaşırı yüksek devirde sıkmak ve tüy filtresini her kullanımdan sonra temizlemek kurutma süresini de tüketimi de düşürür.",
+        "image": "/images/guides/kurutma-makinesi.webp",
+        "imageAlt": "Beyaz gövdeli kurutma makinesi"
+      },
+      {
+        "title": "Çamaşır Makinesiyle Birlikte Alın",
+        "text": "Kampanyalı çamaşır ve kurutma makinesini aynı siparişte alanlara 15.000 TL'ye varan indirim uygulanır; koşullar kampanya sayfasındadır. Hangi kapasitenin ve programın size uyduğundan emin değilseniz önce satın alma rehberine göz atın.",
+        "image": "/images/categories/camasir-makinesi.webp",
+        "imageAlt": "Yan yana duran çamaşır ve kurutma makinesi ile hasır çamaşır sepeti"
+      }
+    ]
+  },
+  {
+    "categorySlug": "bulasik-makinesi",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/bulasik-makinesi-secimi",
+        "image": "/images/lifestyle/bulasik-2.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#bulasik-makineleri",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Ankastre Bulaşık Makinesi",
+        "to": "/category/ankastre-bulasik",
+        "image": "/images/subcategories/ankastre-bulasik.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Sofra Kalkar, Keyif Kalır",
+        "text": "Misafirler gittikten sonra mutfakta kalmak zorunda değilsiniz. 13 ve 14 kişilik Profilo bulaşık makineleri tabaktan tencereye bütün sofrayı bir seferde alır. Az bulaşık biriktiğinde de yarım yük seçeneğiyle makinenin dolmasını beklemeden çalıştırabilirsiniz.",
+        "image": "/images/lifestyle/homeconnect-1.webp",
+        "imageAlt": "Kapağı açık bulaşık makinesinin yanında elindeki tabağa bakan bir kadın"
+      },
+      {
+        "title": "Fiyatı Neler Belirler?",
+        "text": "Program sayısı, üçüncü çekmece, kurutma sistemi ve Home Connect fiyat farkını yaratan başlıca özelliklerdir. Sık sık büyük tencere yıkıyorsanız üç kademeli üst sepete, çatal bıçağınız çoksa üçüncü çekmeceye öncelik verin; kullanmayacağınız özelliğe ödeme yapmazsınız.",
+        "image": "/images/lifestyle/bulasik-2.webp",
+        "imageAlt": "Çelik görünümlü solo bulaşık makinesi"
+      },
+      {
+        "title": "Elde Yıkamaktan Daha Az Su",
+        "text": "Eko 50 programı modele göre 6,7 ile 10,5 litre arasında su kullanır; açık bırakılan musluk bunu birkaç dakikada geçer. B, C ve D enerji sınıfındaki modeller arasından seçim yaparken 100 çevrimdeki elektrik tüketimini de karşılaştırın.",
+        "image": "/images/categories/bulasik-makinesi.webp",
+        "imageAlt": "Ahşap tezgâhlı mutfakta duran solo bulaşık makinesi"
+      },
+      {
+        "title": "Filtresi Kendini Temizleyen Modeller",
+        "text": "B enerji sınıfındaki modellerde filtre her yıkamada su püskürtülerek kendiliğinden temizlenir, elle temizleme ihtiyacı azalır. Otomatik programda sensörler kir düzeyini ölçüp sıcaklığı ve süreyi belirler. HijyenEkstra ise kesme tahtası ve biberon gibi parçaları yüksek sıcaklıkta daha uzun süre yıkar.",
+        "image": "/images/features/kendini-temizleyen-filtre.webp",
+        "imageAlt": "Kendini temizleyen filtre simgesiyle gösterilen bulaşık makinesi"
+      }
+    ]
+  },
+  {
+    "categorySlug": "derin-dondurucu",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/derin-dondurucu-secimi",
+        "image": "/images/lifestyle/derin-dondurucu-2.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#buzdolabi-ve-dondurucu",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Buzdolabı",
+        "to": "/category/buzdolabi",
+        "image": "/images/subcategories/buzdolabi.webp"
+      },
+      {
+        "label": "Alttan Donduruculu Buzdolabı",
+        "to": "/category/buzdolabi?type=alttan-donduruculu",
+        "image": "/images/guides/buzdolabi.webp"
+      },
+      {
+        "label": "Üstten Donduruculu Buzdolabı",
+        "to": "/category/buzdolabi?type=ustten-donduruculu",
+        "image": "/images/lifestyle/buzdolabi-ustten.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Mevsiminde Alın, Yıl Boyu Yiyin",
+        "text": "Yazın aldığınız sebze kışın da sofrada olsun. Dikey Profilo derin dondurucular çekmeceli yapısıyla yiyecekleri türüne göre ayırmanızı sağlar; aradığınızı her şeyi dışarı çıkarmadan bulursunuz. Paketlerin üzerine tarih yazarsanız ilk koyduğunuzu ilk kullanırsınız.",
+        "image": "/images/lifestyle/derin-dondurucu-2.webp",
+        "imageAlt": "Mavi mutfak dolaplarının arasında duran gri derin dondurucu"
+      },
+      {
+        "title": "195 Litreden 280 Litreye",
+        "text": "195, 220, 255 ve 280 litrelik modeller arasında hacimle birlikte çekmece sayısı da değişir: en küçüğünde dört, en büyüğünde yedi çekmece vardır. Büyük parça et ya da tepsi saklamak için bütün modellerde yüksek BigBox çekmece bulunur.",
+        "image": "/images/lifestyle/derin-dondurucu-1.webp",
+        "imageAlt": "Mavi mutfakta kapağı açık, çekmeceleri dolu derin dondurucu"
+      },
+      {
+        "title": "Aynı Genişlik, Dört Ayrı Boy",
+        "text": "Modellerin hepsi 60 cm genişliğinde ve 65 cm derinliğindedir; yükseklik 146, 161, 176 ve 186 cm olarak değişir. Buzdolabınızın yanına koyacaksanız aynı boydaki modeli seçerek düzgün bir hat elde edebilirsiniz.",
+        "image": "/images/categories/derin-dondurucu.webp",
+        "imageAlt": "Ahşap dolapların arasında duran beyaz derin dondurucu"
+      },
+      {
+        "title": "Tüketimi Düşük Tutmanın Yolları",
+        "text": "E enerji sınıfındaki dondurucularımız yılda 235 ile 290 kWh arasında elektrik tüketir. Kapıyı kısa süre açmak, yemekleri soğuduktan sonra koymak ve cihazı fırın gibi ısı kaynaklarından uzağa yerleştirmek bu değeri korumanıza yardımcı olur.",
+        "image": "/images/guides/derin-dondurucu.webp",
+        "imageAlt": "Gri renkli dikey derin dondurucu"
+      },
+      {
+        "title": "Hızlı Dondurma ve Alarmlar",
+        "text": "Hızlı dondurma işlevi yeni koyduğunuz yiyecekleri kısa sürede dondurur, yanındakilerin çözülmesini önler. Kapı açık kaldığında ya da iç sıcaklık yükseldiğinde alarm devreye girer. NoFrost modelde buz birikmez, elle buz çözmek gerekmez.",
+        "image": "/images/lifestyle/homeconnect-2.webp",
+        "imageAlt": "Dondurulmuş gıdaların kutularda saklandığı dondurucu çekmeceleri"
+      }
+    ]
+  },
+  {
+    "categorySlug": "firin",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/ankastre-firin-ocak-secimi",
+        "image": "/images/lifestyle/firin-1.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#pisirme-grubu",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Set Üstü Ocak",
+        "to": "/category/set-ustu-ocak",
+        "image": "/images/subcategories/set-ustu-ocak.webp"
+      },
+      {
+        "label": "Midi Fırınlar",
+        "to": "/category/firin?type=midi-firin",
+        "image": "/images/products/FMP212E48.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Pazar Böreği, Akşam Güveci",
+        "text": "Solo fırınlar günlük yemeğe de bayram sofrasına da yeter. Dolap ya da tezgâh kesimi istemediği için yerine koyup bağlantısını yaptırdıktan sonra kullanmaya başlarsınız; taşınırken de yanınızda götürürsünüz. Beyaz ve inox seçenekleri çoğu mutfağa kolayca uyar.",
+        "image": "/images/products/F0MS144HBL.webp",
+        "imageAlt": "Siyah cam kapaklı beyaz solo fırın"
+      },
+      {
+        "title": "Ocak ve Fırın Tek Gövdede",
+        "text": "Üstte düğmeden ateşlenen dört gözlü ocak, altta 66 litrelik fırın bulunur. Çorba kaynarken tepsi fırında pişer; iki ayrı cihaza yer ayırmazsınız. Daha küçük bir fırın işinizi görüyorsa tezgâh üstünde duran 42 litrelik midi fırına bakabilirsiniz.",
+        "image": "/images/lifestyle/firin-1.webp",
+        "imageAlt": "Üstünde dört gözlü gazlı ocak bulunan çelik görünümlü solo fırın"
+      },
+      {
+        "title": "Isıyı İçeride Tutan Kapak",
+        "text": "Ocaklı solo fırınlarımız A enerji sınıfındadır. Çift camlı kapak ısının dışarı kaçmasını azaltır; fanlı pişirmesi olan modellerde ısı daha eşit dağılır, yemek daha dengeli pişer. Fırını yemek bitmeden birkaç dakika önce kapatırsanız kalan ısıdan da yararlanırsınız.",
+        "image": "/images/products/F0ES113HBD.webp",
+        "imageAlt": "Beyaz solo fırının cam kapağı"
+      },
+      {
+        "title": "Bağlantısı Güvenle Yapılsın",
+        "text": "Alev kesme emniyeti alev söndüğünde gazı otomatik olarak keser. Ocaklı solo fırınlar doğal gaza ayarlı gelir, LPG dönüşüm seti kutunun içindedir. Gaz bağlantısını ve dönüşümü mutlaka yetkili servise yaptırın; servis kaydını sitemizden birkaç adımda oluşturabilirsiniz.",
+        "image": "/images/guides/firin-banner.webp",
+        "imageAlt": "Fırından çıkardığı yemeği aile sofrasına getiren bir kadın"
+      }
+    ]
+  },
+  {
+    "categorySlug": "set-ustu-ocak",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/ocak-secimi",
+        "image": "/images/subcategories/set-ustu-ocak.webp"
+      },
+      {
+        "label": "Fırın",
+        "to": "/category/firin",
+        "image": "/images/subcategories/solo-firin.webp"
+      },
+      {
+        "label": "Midi Fırınlar",
+        "to": "/category/firin?type=midi-firin",
+        "image": "/images/products/FMP212E48.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Tezgâhı Kesmeden Ocak Sahibi Olun",
+        "text": "Set üstü ocak tezgâhın üzerine konur, kesim gerektirmez. Küçük mutfaklarda, yazlıkta ya da kiralık evde en pratik çözümdür. Dört gözüyle çorbayı, yemeği, pilavı ve çayı aynı anda ocağa alabilirsiniz.",
+        "image": "/images/products/OE30P2B11D.webp",
+        "imageAlt": "Beyaz yüzeyli, siyah ızgaralı dört gözlü set üstü ocak"
+      },
+      {
+        "title": "Tencereniz Yerinde Dursun",
+        "text": "Sağlam ızgaralar küçük cezveyi de büyük tencereyi de dengede tutar. Emaye ya da çelik ızgaralar kolayca çıkar; ocak soğuduktan sonra ılık sabunlu suyla yıkayıp kurulamanız yeterlidir.",
+        "image": "/images/products/OD30P2B80D.webp",
+        "imageAlt": "Set üstü ocağın siyah ızgaraları ve gözleri"
+      },
+      {
+        "title": "Her Kaba Göre Alev",
+        "text": "Bir güçlü, iki orta ve bir küçük göz toplam 7,5 kW güç verir. Ateşleme düğmenin üzerindedir, çakmak aramazsınız. Alev kesme emniyeti, taşan yemek ateşi söndürdüğünde gaz akışını otomatik olarak keser.",
+        "image": "/images/subcategories/set-ustu-ocak.webp",
+        "imageAlt": "Paslanmaz çelik yüzeyli dört gözlü set üstü ocak"
+      },
+      {
+        "title": "Az Yer Kaplar, Kolay Silinir",
+        "text": "60 cm genişliği, 51 cm derinliği ve 9 cm yüksekliğiyle standart tezgâhlara rahatça sığar. İnce uzun kılıç düğmeler kolay kavranır, aralarındaki geniş boşluk yüzeyi silmeyi kolaylaştırır. Ocağın çevresinde perde gibi yanıcı eşya bırakmayın.",
+        "image": "/images/products/OD30P2B80L.webp",
+        "imageAlt": "Düğmeleri sağ kenarda duran beyaz emaye set üstü gazlı ocak"
+      },
+      {
+        "title": "Alırken Gaz Türünü Kontrol Edin",
+        "text": "Ocaklarımız doğal gaza ayarlı gelir, LPG dönüşüm seti kutunun içindedir. Dönüşümü ve ilk bağlantıyı yetkili servise yaptırın. Yüzeyde beyaz emaye ile paslanmaz çelik arasından seçim yapabilir, fiyatları listeden karşılaştırabilirsiniz.",
+        "image": "/images/products/OD30P5B80D.webp",
+        "imageAlt": "Paslanmaz çelik set üstü gazlı ocak"
+      }
+    ]
+  },
+  {
+    "categorySlug": "ankastre",
+    "links": [],
+    "features": [
+      {
+        "title": "Mutfağınızla Tek Parça",
+        "text": "Ankastre cihazlar dolapların içine yerleşir; tezgâh kesintisiz uzanır, mutfak daha derli toplu görünür. Profilo ankastre fırın, ocak ve bulaşık makineleri aynı tasarım dilini paylaştığı için yan yana geldiklerinde takım gibi durur.",
+        "image": "/images/categories/ankastre-setler.webp",
+        "imageAlt": "Mavi dolapların arasına yerleştirilmiş ankastre fırın, mikrodalga, ocak ve davlumbaz"
+      },
+      {
+        "title": "Set Kurarken Nelere Bakmalı?",
+        "text": "Önce ölçüleri alın: fırın için 60 cm'lik dolap yuvası, ocak için 56 x 49 cm'lik tezgâh kesimi gerekir. Sonra rengi belirleyin; siyah ve beyaz hem fırında hem gazlı ocakta bulunur. İki farklı üründen set yapanlara kampanyalar sayfasındaki indirim uygulanır.",
+        "image": "/images/info/hakkimizda-profilo.webp",
+        "imageAlt": "Siyah ankastre fırın, ocak ve davlumbazın bulunduğu beyaz mutfak"
+      },
+      {
+        "title": "Gazlı mı, Elektrikli mi, İndüksiyonlu mu?",
+        "text": "Alevi görerek pişirmeyi sevenler için wok gözlü gazlı ocaklar, düz yüzey isteyenler için dokunmatik kontrollü elektrikli ve indüksiyonlu ocaklar var. İndüksiyon doğrudan tencereyi ısıttığı için hızlıdır, ancak mıknatıs tutan tabanlı kap ister.",
+        "image": "/images/products/ON28Q6P11D.webp",
+        "imageAlt": "Beş gözlü siyah sert cam gazlı ocak"
+      },
+      {
+        "title": "Fırında Buhar ve Sıcak Hava",
+        "text": "71 litrelik ankastre fırınlarda 3D sıcak hava ısıyı bütün raflara dağıtır, birkaç tepsi aynı anda pişer. Buhar destekli modeller yemeğin içini sulu, dışını çıtır tutar. Home Connect'li fırınları telefonunuzdan da yönetebilirsiniz.",
+        "image": "/images/lifestyle/homeconnect-3.webp",
+        "imageAlt": "Dolap kolonuna gömülü, kapağı açık ankastre fırında pişen yemek"
+      }
+    ]
+  },
+  {
+    "categorySlug": "ankastre-firin",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/ankastre-firin-ocak-secimi",
+        "image": "/images/subcategories/ankastre-firin.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#pisirme-grubu",
+        "image": "/images/customer-service/sss.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Mutfağın Çizgisini Bozmayan Fırın",
+        "text": "Ankastre fırının gövdesi dolabın içinde kaybolur, dışarıda yalnız cam yüzü kalır. 71 litrelik iç hacim büyük tepsiyi de bütün tavuğu da rahatça alır. Siyah, beyaz ve platin gri seçenekleriyle ocağınıza ve davlumbazınıza uydurabilirsiniz.",
+        "image": "/images/lifestyle/ankastre-firin-1.webp",
+        "imageAlt": "Yeşil dolapların arasındaki ankastre fırında pişen yemek"
+      },
+      {
+        "title": "Her Tarife Bir Pişirme Şekli",
+        "text": "Alt-üst ısıtma kek ve börekte, sıcak hava dolaşımlı ızgara et ve balıkta işe yarar. 3D sıcak hava ısıyı bütün raflara dağıttığı için kurabiye tepsilerinin yerini değiştirmeniz gerekmez. 3D Fry tepsili modellerde patates çok az yağla çıtır olur.",
+        "image": "/images/info/hakkimizda-dayanikli.webp",
+        "imageAlt": "Ankastre fırından pişmiş yemeği çıkaran bir kadın"
+      },
+      {
+        "title": "Telefondan Ayar, Kolay Temizlik",
+        "text": "Home Connect'li fırınlarda sıcaklığı ve süreyi telefonunuzdan ayarlayabilir, yemek hazır olunca bildirim alabilirsiniz. Su destekli temizlik özelliği olan modellerde az miktarda su ve deterjan kiri yumuşatır, geriye silmek kalır.",
+        "image": "/images/lifestyle/homeconnect-3.webp",
+        "imageAlt": "Dolap kolonuna gömülü, kapağı açık ankastre fırında pişen yemek"
+      },
+      {
+        "title": "Buharla Gevrek Kabuk, Yumuşak İç",
+        "text": "Buhar destekli modeller pişirme sırasında içeriye nem verir. Ekmek ve hamur işleri daha iyi kabarır, et kendi suyunu korur, bir gün önceden kalan yemek kurumadan ısınır. Haftalık menünüzde hamur işi çoksa listeyi “Buhar destekli” ürün tipine göre süzün.",
+        "image": "/images/categories/ankastre-firin.webp",
+        "imageAlt": "Kapağı açık ankastre fırında üç rafta pişen sebzeler ve hamur işleri"
+      },
+      {
+        "title": "Dolap Yuvasını Ölçmeden Almayın",
+        "text": "Montaj için 60 cm yüksekliğinde, 56 cm genişliğinde ve 55 cm derinliğinde bir yuva gerekir. Yeni mutfak yaptırıyorsanız bu ölçüleri marangozunuzla önceden paylaşın; arkada hava payı bırakmayı ve elektrik hattını kontrol ettirmeyi de unutmayın.",
+        "image": "/images/guides/firin.webp",
+        "imageAlt": "Siyah cam yüzlü ankastre fırın"
+      },
+      {
+        "title": "A Enerji Sınıfıyla Pişirin",
+        "text": "Bu sayfadaki ankastre fırınların tamamı A enerji sınıfındadır. Ön ısıtmayı yalnız tarif istediğinde yapmak, kapağı sık açmamak ve birkaç yemeği arka arkaya pişirmek tüketimi daha da düşürür.",
+        "image": "/images/products/FRMA356G.webp",
+        "imageAlt": "Gri ankastre fırının cam kapağı ve iç rafları"
+      },
+      {
+        "title": "Ocakla Birlikte Daha Avantajlı",
+        "text": "Fırını tek başına alabileceğiniz gibi ocak ya da bulaşık makinesiyle birlikte de seçebilirsiniz; set indiriminin koşulları kampanyalar sayfasındadır. Hangi özelliğin işinize yarayacağından emin değilseniz fırın satın alma rehberi iyi bir başlangıçtır.",
+        "image": "/images/categories/ankastre-setler.webp",
+        "imageAlt": "Mavi dolapların arasındaki ankastre fırın, mikrodalga, ocak ve davlumbaz"
+      }
+    ]
+  },
+  {
+    "categorySlug": "ankastre-ocak",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/ocak-secimi",
+        "image": "/images/products/ON28Q6P11D.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#pisirme-grubu",
+        "image": "/images/customer-service/sss.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Tezgâhla Aynı Hizada",
+        "text": "Ankastre ocak tezgâha açılan yuvaya oturur, mutfağın düz çizgisini bozmaz. 60 cm'lik elektrikli ve indüksiyonlu modellerde dört, 75 cm'lik gazlı modellerde beş pişirme gözü vardır. Dış ölçüler farklı olsa da hepsi 56 x 49 cm'lik tezgâh kesimine yerleşir.",
+        "image": "/images/categories/ankastre-setler.webp",
+        "imageAlt": "Ahşap tezgâha gömülü ocak, üstünde davlumbaz, yanında ankastre fırın"
+      },
+      {
+        "title": "Gazlı Ocak Sevenlere",
+        "text": "Alevi görerek pişirmek isteyenler için sert cam yüzeyli gazlı ocaklar var. Ortadaki wok gözü yüksek ısı isteyen tariflerde işe yarar, döküm ızgaralar ağır tencereyi dengede tutar. Alev söndüğünde alev kesme emniyeti gazı otomatik olarak keser.",
+        "image": "/images/products/ON28Q6P11D.webp",
+        "imageAlt": "Ortasında wok gözü bulunan siyah sert cam gazlı ocak"
+      },
+      {
+        "title": "Tek Silmede Temizlenen Yüzey",
+        "text": "Elektrikli ve indüksiyonlu ocakların cam seramik yüzeyinde sökülecek ızgara yoktur; soğuyunca silmeniz yeter. İndüksiyonlu ocak yalnız tencerenin tabanını ısıttığı için hızlıdır ve mıknatıs tutan kap ister. İkisinde de dokunmatik kontrol ve zamanlayıcı bulunur.",
+        "image": "/images/products/OI06ET010.webp",
+        "imageAlt": "Dört pişirme alanlı siyah indüksiyonlu ocak"
+      }
+    ]
+  },
+  {
+    "categorySlug": "ankastre-bulasik",
+    "links": [
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/bulasik-makinesi-secimi",
+        "image": "/images/lifestyle/ankastre-1.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#bulasik-makineleri",
+        "image": "/images/customer-service/sss.webp"
+      },
+      {
+        "label": "Bulaşık Makinesi",
+        "to": "/category/bulasik-makinesi",
+        "image": "/images/guides/bulasik-makinesi.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Dolabın İçindeki Yardımcı",
+        "text": "Ankastre bulaşık makinesi mutfak dolaplarıyla aynı hizaya yerleşir; tezgâhınız bölünmez, mutfak daha sakin görünür. 13 ve 14 kişilik modeller kalabalık sofranın bulaşığını tek seferde yıkar.",
+        "image": "/images/lifestyle/ankastre-1.webp",
+        "imageAlt": "Ahşap tezgâhlı mutfakta dolapların arasına yerleştirilmiş bulaşık makinesi"
+      },
+      {
+        "title": "Tam Ankastre mi, Yarı Ankastre mi?",
+        "text": "Tam ankastre modelde bütün ön yüz dolap kapağınızla kaplanır, makine kapalıyken fark edilmez. Yarı ankastre modelde kapak panelin altına takılır; kontrol paneli görünür kalır, hangi programın çalıştığını makineyi açmadan görürsünüz. İki tip için de dolaplarınızla aynı kapağı önceden hazırlatın.",
+        "image": "/images/subcategories/ankastre-bulasik.webp",
+        "imageAlt": "Çelik kontrol panelli, beyaz kapaklı yarı ankastre bulaşık makinesi"
+      },
+      {
+        "title": "Büyük Tencereye de Yer Var",
+        "text": "Üst sepet, doluyken bile üç kademede ayarlanır; altta büyük tencereye, üstte uzun bardağa yer açılır. HijyenEkstra yüksek sıcaklıkta daha uzun yıkar, çocuk kilidi ve tam su taşma emniyeti güvenliği tamamlar.",
+        "image": "/images/lifestyle/homeconnect-1.webp",
+        "imageAlt": "Kapağı açık ankastre bulaşık makinesinin yanında duran bir kadın"
+      },
+      {
+        "title": "Anlaşılır Kontrol Paneli",
+        "text": "Tam ankastre modelde düğmeler kapağın üst kenarındadır: programı seçer, kapağı kapatırsınız. Gecikmeli başlatma ile yıkamayı 24 saate kadar erteleyebilir, Home Connect'li yarı ankastre modeli telefonunuzdan da çalıştırabilirsiniz.",
+        "image": "/images/products/BMA600MV.webp",
+        "imageAlt": "Kapağı açık tam ankastre bulaşık makinesinin kontrol paneli"
+      },
+      {
+        "title": "Tezgâh Altını Ölçün",
+        "text": "Makineler 81,5 cm yüksekliğinde, 59,8 cm genişliğinde ve 55 cm derinliğindedir. Tezgâh altındaki boşluğun uygun olduğunu, su ve elektrik bağlantısının yakında bulunduğunu siparişten önce kontrol edin. Kurulumu yetkili servis yapar.",
+        "image": "/images/guides/ankastre-solo.webp",
+        "imageAlt": "Solda tezgâh altında duran bulaşık makinesi, sağda dolaba yerleştirilmiş ankastre fırın"
+      }
+    ]
+  },
+  {
+    "categorySlug": "elektrikli-supurge",
+    "links": [],
+    "features": [
+      {
+        "title": "Toz Kalkar, Ev Ferahlar",
+        "text": "Halıda, parkede, koltukta… Profilo elektrikli süpürgeler farklı zeminlere uygun başlıklarla gelir. Kablolu modellerde boru boyunuza göre uzar, kablo tek hareketle kendi yuvasına sarılır; temizlik biter bitmez süpürge dolaba kalkar.",
+        "image": "/images/categories/elektrikli-supurge.webp",
+        "imageAlt": "Parke zeminde duran lacivert toz torbasız elektrikli süpürge"
+      },
+      {
+        "title": "Üç Tip, Üç Alışkanlık",
+        "text": "Şarjlı dikey süpürge 2,9 kg ağırlığıyla her gün kısa temizlik yapanlara, toz torbalı süpürge tozla temas etmek istemeyenlere, torbasız süpürge ise torba almakla uğraşmak istemeyenlere göredir. Şarjlı modeller tek dolumda 60 dakikaya kadar çalışır.",
+        "image": "/images/products/PSM62GAC.webp",
+        "imageAlt": "Şarjlı dikey elektrikli süpürge ve başlıkları"
+      },
+      {
+        "title": "Toz Torbalı Süpürgeler",
+        "text": "Toz kapalı bir torbada toplanır, torbayı atarken yeniden havaya karışmaz. 3,5 ve 4 litrelik torbalar sık değişim istemez. Evde alerjisi olan varsa UltraAllergy filtreli modele bakmanızı öneririz.",
+        "image": "/images/products/PSU5LU1.webp",
+        "imageAlt": "Lacivert toz torbalı elektrikli süpürge"
+      },
+      {
+        "title": "Torbasız Kolaylık",
+        "text": "Toz haznesini çıkarıp boşaltın, ara sıra filtresini yıkayın; hepsi bu. Torba satın almak gerekmez, hazne 1,4 ya da 2 litredir. Toz ayırma sistemi tozu havadan ayrıştırdığı için emiş gücü temizlik boyunca korunur.",
+        "image": "/images/products/PSP5UPOW.webp",
+        "imageAlt": "Kırmızı toz torbasız elektrikli süpürge"
+      },
+      {
+        "title": "Kablolu Süpürgenin Avantajı",
+        "text": "Şarj beklemeden, aynı güçle bütün evi dolaşırsınız. 9 ile 10 metrelik etki alanı sayesinde odadan odaya geçerken daha az priz değiştirirsiniz. Büyük tekerlekler süpürgenin arkanızdan rahatça gelmesini sağlar.",
+        "image": "/images/products/PSP6U630.webp",
+        "imageAlt": "Siyah toz torbasız elektrikli süpürgenin gövdesi ve kablosu"
+      },
+      {
+        "title": "Az Watt, Temiz Halı",
+        "text": "Motor gücü tek başına temizlik gücünü göstermez. 600 ile 750 W arasındaki verimli motorlar, iyi tasarlanmış hava kanalı ve doğru başlıkla halıyı az elektrikle temizler. Karşılaştırırken yalnız watt değerine değil filtreye ve başlığa da bakın.",
+        "image": "/images/products/PSP5U200.webp",
+        "imageAlt": "Lacivert toz torbasız elektrikli süpürge"
+      },
+      {
+        "title": "Emiş Gücünü Koruyun",
+        "text": "Torba dolunca ya da filtre tıkanınca süpürge zayıflar; torbayı zamanında değiştirmek, yıkanabilir filtreyi de yıkayıp iyice kuruttuktan sonra takmak emiş gücünü geri getirir. Halıda turbo başlık, sert zeminde fırçalı ayar kullanmak da aynı güçle daha çok toz toplamanızı sağlar.",
+        "image": "/images/products/PSU5BPOW.webp",
+        "imageAlt": "Siyah toz torbalı elektrikli süpürge ve zemin başlığı"
+      }
+    ]
+  },
+  {
+    "categorySlug": "klima",
+    "links": [
+      {
+        "label": "Kaç BTU Gerekir?",
+        "to": "/buying-guides/klima-secimi#btu-ve-kapasite",
+        "image": "/images/guides/klima.webp"
+      },
+      {
+        "label": "Satın Alma Rehberi",
+        "to": "/buying-guides/klima-secimi",
+        "image": "/images/lifestyle/klima-1.webp"
+      },
+      {
+        "label": "Sıkça Sorulan Sorular",
+        "to": "/buying-guides/sikca-sorulan-sorular#klimalar",
+        "image": "/images/customer-service/sss.webp"
+      }
+    ],
+    "features": [
+      {
+        "title": "Yazın Serin, Kışın Ilık",
+        "text": "Duvar tipi Profilo klimalar hem soğutur hem ısıtır; mevsim geçişlerinde kombiyi açmadan odayı ılıtabilirsiniz. Beyaz ve antrasit paneller salona da yatak odasına da yakışır. Bütün modeller Home Connect ile telefondan yönetilir.",
+        "image": "/images/categories/klima.webp",
+        "imageAlt": "Mavi koltuğun üstündeki duvarda asılı klima"
+      },
+      {
+        "title": "Kaç BTU Gerekir?",
+        "text": "BTU/h, klimanın bir saatte odadan uzaklaştırdığı ısıyı gösterir. 15-20 m² için 9.000, 20-25 m² için 12.000, 30-40 m² için 18.000, 40-50 m² için 24.000 BTU/h önerilir. Güneş alan cephede, çatı katında ve kalabalık odada bir üst kapasiteyi düşünün.",
+        "image": "/images/guides/klima.webp",
+        "imageAlt": "Beyaz duvar tipi klima iç ünitesi"
+      },
+      {
+        "title": "İnverter ile Verimli Çalışma",
+        "text": "Oda istenen sıcaklığa gelince inverter kompresör durup yeniden kalkmak yerine gücünü düşürür; sıcaklık dalgalanmaz, elektrik tüketimi azalır. Klimalarımızın mevsimsel verimlilik değeri (SEER) 6,1 ile 7,0 arasındadır; cihazlar beklemede yalnız 1 W harcar.",
+        "image": "/images/lifestyle/klima-1.webp",
+        "imageAlt": "Antrasit panelli duvar tipi klima iç ünitesi"
+      },
+      {
+        "title": "Satın Alma ve Montaj",
+        "text": "Odanızın metrekaresini ve cephesini not alın, iç ve dış ünitenin yerini önceden düşünün. Montajı yetkili servis yapar; doğru montaj hem verimi hem garantiyi etkiler. Kampanyalı modellerde 18.000 BTU/h ve üzerinde 9, diğer kapasitelerde 6 aya varan vade farksız taksit uygulanır.",
+        "image": "/images/products/KSX18XB32N.webp",
+        "imageAlt": "Antrasit panelli klima iç ünitesinin yakından görünümü"
+      }
+    ],
+    "promo": {
+      "title": "Odanıza Uygun Kapasiteyi Bulun",
+      "text": "Odanın metrekaresini, cephesini ve içindeki kişi sayısını düşünün; satın alma rehberimizdeki tabloyla size yetecek BTU değerini keşif beklemeden, birkaç dakikada kendiniz belirleyin.",
+      "image": "/images/lifestyle/homeconnect-4.webp",
+      "linkLabel": "BTU değerinizi öğrenin",
+      "link": "/buying-guides/klima-secimi#btu-ve-kapasite"
+    }
+  }
+]

@@ -110,7 +110,7 @@ describe('veri dosyaları', () => {
     expect(hero?.tabletImage).toBe('/images/banners/hero-camasir-tablet.webp')
   })
 
-  it("kampanya listeleri: ana sayfa slider'ı 11, kampanyalar sayfası 8 aktif kampanya (Profilo sırası)", () => {
+  it("kampanya listeleri: ana sayfa slider'ı 11, kampanyalar sayfası 9 aktif kampanya (Profilo sırası)", () => {
     const ordered = (key: CampaignListKey) =>
       catalog.campaigns
         .filter((campaign) => campaign.listing[key] !== null)
@@ -190,6 +190,29 @@ describe('veri dosyaları', () => {
       if (items[0]) items[0].ctaLabel = null
     })
     expect(nullLabel).not.toThrow()
+  })
+
+  it('doğrulama: kategori içeriği var olan bir kategoriye aittir; bağlantı site içi, görsel /images/ altındadır', () => {
+    const unknown = loadWithEdited('category-content.json', (items) => {
+      if (items[0]) items[0].categorySlug = 'uzay-gemisi'
+    })
+    expect(unknown).toThrow(/category-content\.json "uzay-gemisi" kategorisi bulunamadı/)
+    const duplicate = loadWithEdited('category-content.json', (items) => {
+      if (items[1]) items[1].categorySlug = items[0]?.categorySlug
+    })
+    expect(duplicate).toThrow(/category-content\.json/)
+    const external = loadWithEdited('category-content.json', (items) => {
+      if (items[0]) items[0].links = [{ label: 'Dış site', to: 'https://example.com', image: '/images/guides/klima.webp' }]
+    })
+    expect(external).toThrow(/category-content\.json\[0\]\.links\[0\]\.to/)
+    const wrongImage = loadWithEdited('category-content.json', (items) => {
+      if (items[0]) items[0].features = [{ title: 'Başlık', text: 'Metin', image: 'klima.webp' }]
+    })
+    expect(wrongImage).toThrow(/category-content\.json\[0\]\.features\[0\]\.image/)
+    const brandRow = loadWithEdited('brands.json', (items) => {
+      if (items[0]) items[0].features = [{ title: '', text: 'Metin', image: '/images/guides/klima.webp' }]
+    })
+    expect(brandRow).toThrow(/brands\.json\[0\]\.features\[0\]\.title/)
   })
 
   it('ürün kayıtları tutarlıdır', () => {

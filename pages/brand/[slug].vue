@@ -9,7 +9,7 @@
  * → "Diğer seriler" (catalog.brands) → bilgi kartları. FilterPanel ("Tüm filtreler" çekmecesi) teleport ile açılır.
  * Üstte breadcrumb yoktur; yol footer'da çizilir (useFooterBreadcrumb: Ana Sayfa / Seriler / seri adı).
  */
-import type { ApiResponse, Brand, BrandFeature, BreadcrumbItem, ProductQuery } from '~/types'
+import type { ApiResponse, Brand, BreadcrumbItem, FeatureRow, ProductQuery } from '~/types'
 
 definePageMeta({ layout: 'default' })
 
@@ -58,7 +58,7 @@ const brandErrorMessage = computed(() =>
 
 const otherBrands = computed(() => catalog.brands.filter((entry) => entry.slug !== slug.value))
 /** Tanıtım satırları (Profilo "spotlight"; isteğe bağlı veri — yoksa bölüm çizilmez) */
-const features = computed<BrandFeature[]>(() => brand.value?.features ?? [])
+const features = computed<FeatureRow[]>(() => brand.value?.features ?? [])
 
 // ---- Liste durumu ----
 const loading = computed(() => productsPending.value || productsStatus.value === 'idle')

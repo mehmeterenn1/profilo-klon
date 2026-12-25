@@ -49,6 +49,8 @@ const header = computed<CategoryDetail>(() => ({
   facetKeys: [],
   children: catalog.rootCategories,
   breadcrumb: [{ label: 'Ana Sayfa', to: '/' }, { label: PAGE_TITLE }],
+  links: [],
+  features: [],
 }))
 
 const loading = computed(() => pending.value || status.value === 'idle')
@@ -175,6 +177,10 @@ useSeo({
 
   .products-page .products-page__more {
     margin-top: var(--space-8);
+  }
+
+  .products-page__info {
+    padding-block: var(--space-16);
   }
 }
 

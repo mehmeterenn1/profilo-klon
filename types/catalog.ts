@@ -38,8 +38,40 @@ export interface CategoryNode extends Category {
   children: CategoryNode[]
 }
 
+/** Görsel + metin satırı (MediaTextRow): kategori ve seri sayfalarının tanıtım satırları; görsel sırayla sola / sağa geçer */
+export interface FeatureRow {
+  title: string
+  text: string
+  /** `/images/...` altında görsel */
+  image: string
+  /** Görselin alternatif metni; verilmezse görsel dekoratif sayılır (alt="") */
+  imageAlt?: string
+  /** Satırın altındaki bağlantı metni ve hedefi (ikisi birlikte verilirse çizilir) */
+  linkLabel?: string
+  link?: string
+}
+
+/** "Kategoriler" kutucuğu: satın alma rehberi, SSS bölümü, hazır filtreli liste ya da komşu kategori */
+export interface CategoryLink {
+  label: string
+  /** Site içi yol ("/buying-guides/…", "/category/…?type=…") */
+  to: string
+  /** `/images/...` altında görsel (16:9 alana kırpılarak yerleşir) */
+  image: string
+}
+
+/** Kategori sayfasına özgü içerik (category-content.json); yalnız ayrıntı ucunda döner, listeler küçük kalır */
+export interface CategoryContent {
+  /** "Kategoriler" kutucukları; alt kategorisi olan sayfada boştur (kutucuklar alt kategorilerdir) */
+  links: CategoryLink[]
+  /** Ürün listesinin altındaki tanıtım satırları */
+  features: FeatureRow[]
+  /** Ürün ızgarasının dördüncü hücresindeki tanıtım kartı (Profilo'da yalnız klima sayfasında) */
+  promo?: FeatureRow
+}
+
 /** GET /api/categories/:slug */
-export interface CategoryDetail extends Category {
+export interface CategoryDetail extends Category, CategoryContent {
   children: Category[]
   breadcrumb: BreadcrumbItem[]
 }
@@ -49,19 +81,6 @@ export interface CategoryDetail extends Category {
  * Profilo tek markalı bir üretici sitesi olduğundan gereksinimdeki "marka/mağaza" sayfası
  * bu seri sayfalarıyla karşılanır (bkz. README).
  */
-/** Seri sayfasında görsel + metin satırı (Profilo "spotlight" bölümleri; satırlar sırayla sol/sağ dönüşümlü dizilir) */
-export interface BrandFeature {
-  title: string
-  text: string
-  /** `/images/...` altında yatay (16:9) görsel */
-  image: string
-  /** Görselin alternatif metni; verilmezse görsel dekoratif sayılır (alt="") */
-  imageAlt?: string
-  /** Satırın altındaki bağlantı metni ve hedefi (ikisi birlikte verilirse çizilir) */
-  linkLabel?: string
-  link?: string
-}
-
 export interface Brand {
   slug: string
   name: string
@@ -72,7 +91,7 @@ export interface Brand {
   highlights: string[]
   productCount: number
   /** İsteğe bağlı tanıtım satırları (BrandHero ile ürün listesi arasında gösterilir) */
-  features?: BrandFeature[]
+  features?: FeatureRow[]
 }
 
 export type CampaignChannel = 'online' | 'store' | 'all'
@@ -137,6 +156,9 @@ export interface Banner {
   link: string
   order: number
 }
+
+/** FeatureSlider kartı: bannerın kartta çizilen alanları (ana sayfa bannerı ya da rehber sonundaki yönlendirme kartı) */
+export type FeatureSlide = Pick<Banner, 'id' | 'title' | 'text' | 'image' | 'link' | 'ctaLabel'>
 
 /** Header çekmece menüsünün (3 seviyeli) düğümü */
 export interface NavItem {

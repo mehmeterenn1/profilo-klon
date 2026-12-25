@@ -14,6 +14,7 @@ import type {
   Campaign,
   CampaignListKey,
   Category,
+  CategoryContent,
   Coupon,
   DealerStore,
   FaqGroup,
@@ -97,10 +98,29 @@ function strList(value: unknown, where: string): void {
   list(value, where, str)
 }
 
+function sitePath(value: unknown, where: string): void {
+  if (typeof value !== 'string' || !/^\/(?!\/)/.test(value)) fail(where, 'site içi yol ("/…")')
+}
+
+function imagePath(value: unknown, where: string): void {
+  if (typeof value !== 'string' || !value.startsWith('/images/')) fail(where, '/images/ ile başlayan görsel yolu')
+}
+
 function spec(value: unknown, where: string): void {
   const r = record(value, where)
   str(r.label, `${where}.label`)
   str(r.value, `${where}.value`)
+}
+
+/** Görsel + metin satırı (FeatureRow): seri ve kategori sayfaları */
+function featureRow(value: unknown, where: string): void {
+  const r = record(value, where)
+  nonEmpty(r.title, `${where}.title`)
+  nonEmpty(r.text, `${where}.text`)
+  imagePath(r.image, `${where}.image`)
+  if (r.imageAlt !== undefined) str(r.imageAlt, `${where}.imageAlt`)
+  if (r.linkLabel !== undefined) nonEmpty(r.linkLabel, `${where}.linkLabel`)
+  if (r.link !== undefined) sitePath(r.link, `${where}.link`)
 }
 
 function assertProduct(value: unknown, where: string): asserts value is Product {
@@ -193,6 +213,22 @@ function assertCategory(value: unknown, where: string): asserts value is Categor
   list(r.facetKeys, `${where}.facetKeys`, (item, w) => oneOf(item, w, FACET_KEYS))
 }
 
+/** category-content.json kaydı: içerik + ait olduğu kategori */
+type CategoryContentRecord = CategoryContent & { categorySlug: string }
+
+function assertCategoryContent(value: unknown, where: string): asserts value is CategoryContentRecord {
+  const r = record(value, where)
+  nonEmpty(r.categorySlug, `${where}.categorySlug`)
+  list(r.links, `${where}.links`, (item, w) => {
+    const link = record(item, w)
+    nonEmpty(link.label, `${w}.label`)
+    sitePath(link.to, `${w}.to`)
+    imagePath(link.image, `${w}.image`)
+  })
+  list(r.features, `${where}.features`, featureRow)
+  if (r.promo !== undefined) featureRow(r.promo, `${where}.promo`)
+}
+
 function assertBrand(value: unknown, where: string): asserts value is Brand {
   const r = record(value, where)
   nonEmpty(r.slug, `${where}.slug`)
@@ -203,6 +239,7 @@ function assertBrand(value: unknown, where: string): asserts value is Brand {
   str(r.logoText, `${where}.logoText`)
   strList(r.highlights, `${where}.highlights`)
   num(r.productCount, `${where}.productCount`)
+  if (r.features !== undefined) list(r.features, `${where}.features`, featureRow)
 }
 
 function assertCampaign(value: unknown, where: string): asserts value is Campaign {
@@ -332,6 +369,8 @@ export interface Catalog {
   /** order'a göre sıralı düz liste */
   categories: Category[]
   categoryBySlug: Map<string, Category>
+  /** Kategori sayfasına özgü kutucuklar ve tanıtım satırları (yalnız ayrıntı ucunda döner) */
+  categoryContentBySlug: Map<string, CategoryContent>
   brands: Brand[]
   brandBySlug: Map<string, Brand>
   campaigns: Campaign[]
@@ -348,6 +387,7 @@ export interface Catalog {
 export function loadCatalog(dir: URL = DATA_DIR): Catalog {
   const products = readList(dir, 'products.json', assertProduct)
   const categories = readList(dir, 'categories.json', assertCategory).sort((a, b) => a.order - b.order)
+  const categoryContent = readList(dir, 'category-content.json', assertCategoryContent)
   const brands = readList(dir, 'brands.json', assertBrand)
   const campaigns = readList(dir, 'campaigns.json', assertCampaign)
   const banners = readList(dir, 'banners.json', assertBanner)
@@ -359,6 +399,7 @@ export function loadCatalog(dir: URL = DATA_DIR): Catalog {
 
   const productById = uniqueIndex(products, (p) => p.id, 'products.json')
   const categoryBySlug = uniqueIndex(categories, (c) => c.slug, 'categories.json')
+  const categoryContentBySlug = uniqueIndex(categoryContent, (c) => c.categorySlug, 'category-content.json')
   const brandBySlug = uniqueIndex(brands, (b) => b.slug, 'brands.json')
   const campaignBySlug = uniqueIndex(campaigns, (c) => c.slug, 'campaigns.json')
   const couponByCode = uniqueIndex(coupons, (c) => c.code.toUpperCase(), 'coupons.json')
@@ -369,6 +410,11 @@ export function loadCatalog(dir: URL = DATA_DIR): Catalog {
   for (const category of categories) {
     if (category.parentSlug !== null && !categoryBySlug.has(category.parentSlug)) {
       throw new Error(`Veri dosyası hatalı: categories.json "${category.slug}" üst kategorisi "${category.parentSlug}" bulunamadı.`)
+    }
+  }
+  for (const slug of categoryContentBySlug.keys()) {
+    if (!categoryBySlug.has(slug)) {
+      throw new Error(`Veri dosyası hatalı: category-content.json "${slug}" kategorisi bulunamadı.`)
     }
   }
   for (const product of products) {
@@ -415,6 +461,7 @@ export function loadCatalog(dir: URL = DATA_DIR): Catalog {
     productById,
     categories,
     categoryBySlug,
+    categoryContentBySlug,
     brands,
     brandBySlug,
     campaigns,

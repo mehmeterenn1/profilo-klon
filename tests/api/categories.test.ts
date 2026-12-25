@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Category, CategoryDetail, CategoryNode, PaginatedResponse, ProductSummary } from '../../types'
+import { catalog } from '../../server-api/lib/data'
+import { guideCatalog } from '../../server-api/lib/guides'
 import { getData, getError, getPage } from './helpers'
 
 describe('GET /api/categories', () => {
@@ -85,5 +87,107 @@ describe('GET /api/categories/:slug', () => {
   it('bilinmeyen kategori → 404', async () => {
     const error = await getError('/api/categories/uzay-gemisi', 404)
     expect(error).toMatchObject({ status: 404, code: 'NOT_FOUND' })
+  })
+})
+
+describe('Kategori sayfası içeriği (links + features)', () => {
+  /** Profilo'nun kategori sayfalarındaki tanıtım satırı sayıları */
+  const FEATURE_COUNTS = {
+    'beyaz-esya': 6,
+    buzdolabi: 4,
+    'camasir-makinesi': 5,
+    'kurutma-makinesi': 7,
+    'bulasik-makinesi': 4,
+    'derin-dondurucu': 5,
+    firin: 4,
+    'set-ustu-ocak': 5,
+    ankastre: 4,
+    'ankastre-firin': 7,
+    'ankastre-ocak': 3,
+    'ankastre-bulasik': 5,
+    'elektrikli-supurge': 7,
+    klima: 4,
+  }
+
+  it('yalnız ayrıntı ucunda döner; liste, ağaç ve ana sayfa yanıtları küçük kalır', async () => {
+    const lists = await Promise.all([
+      getData<object[]>('/api/categories'),
+      getData<object[]>('/api/categories', { tree: 'true' }),
+      getData<object[]>('/api/categories', { home: 'true' }),
+    ])
+    for (const entry of lists.flat()) {
+      expect(entry).not.toHaveProperty('links')
+      expect(entry).not.toHaveProperty('features')
+    }
+    const detail = await getData<CategoryDetail>('/api/categories/camasir-makinesi')
+    expect(detail.links.map((link) => link.label)).toEqual(['Satın Alma Rehberi', 'Sıkça Sorulan Sorular', 'Kurutma Makinesi'])
+    expect(detail.features[0]).toMatchObject({ image: '/images/lifestyle/camasir-2.webp' })
+    expect(detail).not.toHaveProperty('categorySlug')
+  })
+
+  it('satır sayıları Profilo ile aynıdır; içeriği olmayan kategori boş listeler döndürür', async () => {
+    const counts = Object.fromEntries(
+      [...catalog.categoryContentBySlug].map(([slug, content]) => [slug, content.features.length]),
+    )
+    expect(counts).toEqual(FEATURE_COUNTS)
+    const tea = await getData<CategoryDetail>('/api/categories/cay-makinesi')
+    expect(tea.links).toEqual([])
+    expect(tea.features).toEqual([])
+  })
+
+  it('ızgaradaki tanıtım kartı yalnız klima sayfasındadır ve klima rehberinin BTU bölümüne götürür', async () => {
+    const withPromo = [...catalog.categoryContentBySlug].filter(([, content]) => content.promo !== undefined)
+    expect(withPromo.map(([slug]) => slug)).toEqual(['klima'])
+    const detail = await getData<CategoryDetail>('/api/categories/klima')
+    expect(detail.promo?.link).toBe('/buying-guides/klima-secimi#btu-ve-kapasite')
+    expect(detail.promo?.linkLabel).toBeTruthy()
+    const sectionIds = guideCatalog.guideBySlug.get('klima-secimi')?.sections.map((section) => section.id)
+    expect(sectionIds).toContain('btu-ve-kapasite')
+  })
+
+  it('alt kategorisi olan sayfanın kendi kutucuğu yoktur (kutucuklar alt kategorilerdir)', () => {
+    for (const [slug, content] of catalog.categoryContentBySlug) {
+      const hasChildren = catalog.categories.some((category) => category.parentSlug === slug)
+      if (hasChildren) expect(content.links, slug).toEqual([])
+    }
+  })
+
+  it('satırlar: sayfa içinde başlık ve görsel yinelenmez, her fotoğrafın alternatif metni vardır', () => {
+    for (const [slug, { features }] of catalog.categoryContentBySlug) {
+      expect(new Set(features.map((feature) => feature.title)).size, slug).toBe(features.length)
+      expect(new Set(features.map((feature) => feature.image)).size, slug).toBe(features.length)
+      for (const feature of features) {
+        expect(feature.imageAlt?.trim(), `${slug}: ${feature.title}`).toBeTruthy()
+        expect(feature.text.length, `${slug}: ${feature.title}`).toBeGreaterThan(120)
+      }
+    }
+  })
+
+  it('kutucuklar var olan bir rehber bölümüne ya da ürünü olan bir listeye gider, sayfa kendine bağlanmaz', async () => {
+    for (const [slug, { links }] of catalog.categoryContentBySlug) {
+      expect(new Set(links.map((link) => link.to)).size, slug).toBe(links.length)
+      for (const link of links) {
+        const where = `${slug} → ${link.to}`
+        const [, kind, target = '', search = '', hash = ''] =
+          /^\/(buying-guides|category)\/([a-z0-9-]+)(?:\?([^#]+))?(?:#([a-z0-9-]+))?$/.exec(link.to) ?? []
+        if (kind === 'buying-guides') {
+          const guide = guideCatalog.guideBySlug.get(target)
+          expect(guide, where).toBeDefined()
+          if (hash) expect(guide?.sections.map((section) => section.id), where).toContain(hash)
+          continue
+        }
+        expect(kind, where).toBe('category')
+        // Kendi kategorisine yalnız hazır filtreyle bağlanabilir (ör. alttan donduruculu buzdolapları)
+        expect(target !== slug || search !== '', where).toBe(true)
+        const query = Object.fromEntries(new URLSearchParams(search))
+        const page = await getPage<ProductSummary>('/api/products', { category: target, ...query, limit: 1 })
+        expect(page.meta.total, where).toBeGreaterThan(0)
+        // Uç, tanımadığı sorgu anahtarını yok sayar: yazım hatalı filtre bütün kategoriyi döndürürdü
+        if (search) {
+          const all = await getPage<ProductSummary>('/api/products', { category: target, limit: 1 })
+          expect(page.meta.total, where).toBeLessThan(all.meta.total)
+        }
+      }
+    }
   })
 })

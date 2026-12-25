@@ -3,7 +3,7 @@
  *  GET /api/categories            → ApiResponse<Category[]> (düz, order sıralı)
  *  GET /api/categories?tree=true  → ApiResponse<CategoryNode[]> (iç içe)
  *  GET /api/categories?home=true  → ApiResponse<Category[]> (ana sayfa vitrini, sırayla)
- *  GET /api/categories/:slug      → ApiResponse<CategoryDetail> (children + breadcrumb) / 404
+ *  GET /api/categories/:slug      → ApiResponse<CategoryDetail> (children + breadcrumb + links + features + promo?) / 404
  */
 import express from 'express'
 import type { Router } from 'express'
@@ -44,10 +44,14 @@ export function categoriesRouter(): Router {
     .get(cacheCatalog, (req, res) => {
       const category = catalog.categoryBySlug.get(req.params.slug)
       if (!category) throw notFound(`"${req.params.slug}" kategorisi bulunamadı.`)
+      const content = catalog.categoryContentBySlug.get(category.slug)
       const detail: CategoryDetail = {
         ...category,
         children: catalog.categories.filter((item) => item.parentSlug === category.slug),
         breadcrumb: buildBreadcrumb(category),
+        links: content?.links ?? [],
+        features: content?.features ?? [],
+        promo: content?.promo,
       }
       sendData(res, detail)
     })
