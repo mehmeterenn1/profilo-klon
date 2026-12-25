@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Profilo (profilo.com/tr/tr) e-ticaret ön yüz klonu — Web Programlama dönem projesi (Nuxt 3 · Vue 3 · TypeScript · Pinia · Express · Firebase · Atomic Design). Yalnızca eğitim amaçlıdır.",
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=24.15.0"
   },
   "scripts": {
     "dev": "nuxt dev",
