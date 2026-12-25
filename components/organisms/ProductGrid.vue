@@ -12,16 +12,20 @@
  *   işaretsiz kartların kutusu devre dışı). Ödül kutusu (`open-award`) → CE işaretinin büyük görseli (AwardLightbox).
  * - Listede sıkma devri etiketli (çamaşır makinesi) kart varsa tüm kartlara `spec-row` verilir: etiketsiz kartlar da
  *   20px etiket satırını boş ayırır (Profilo karışık listeleri).
+ * - `promo` verilirse dördüncü hücreye tanıtım kartı (FeatureCard) girer (Profilo klima listesi: BTU kartı); dörtten az
+ *   ürün varken çizilmez, ürün sayısına katılmaz.
  * - Kart görselleri varsayılan `lazy`; `eagerCount` ile ilk N kart (en fazla 4) `eager` + `fetchpriority="high"` (LCP).
  * - Favori/karşılaştırma durumu yalnız istemcide bilinir; kalıcılık eklentisi store'ları hidrasyon tamamen bittikten
  *   sonra (`app:suspense:resolve`) doldurduğu için SSR ile hidrasyon çıktısı aynıdır (yükleme sonrası kartlar güncellenir).
  */
 import { computed, onBeforeUnmount, ref } from 'vue'
-import type { ProductSummary } from '~/types'
+import type { FeatureRow, ProductSummary } from '~/types'
 import type { IconName } from '~/utils/icons'
 
 /** "Ekleniyor" göstergesinin süresi (ms) — art arda tıklamada çift eklemeyi de önler */
 const ADDING_FEEDBACK_MS = 600
+/** Tanıtım kartından önceki ürün sayısı (kart dördüncü hücrededir) */
+const PROMO_AFTER = 3
 
 const props = withDefaults(
   defineProps<{
@@ -45,6 +49,8 @@ const props = withDefaults(
      * ör. arama sonuçları). Varsayılan 0: tüm kart görselleri `lazy`.
      */
     eagerCount?: number
+    /** Ürünlerin arasındaki tanıtım kartı */
+    promo?: FeatureRow
   }>(),
   {
     loading: false,
@@ -58,6 +64,7 @@ const props = withDefaults(
     headingLevel: 3,
     ariaLabel: 'Ürün listesi',
     eagerCount: 0,
+    promo: undefined,
   },
 )
 
@@ -157,23 +164,35 @@ onBeforeUnmount(() => {
     </ul>
 
     <ul v-else-if="hasProducts" class="product-grid__list" :aria-label="ariaLabel">
-      <li v-for="(product, index) in products" :key="product.id" class="product-grid__item">
-        <ProductCard
-          :product="product"
-          :is-favorite="isFavorite(product.id)"
-          :is-compared="isCompared(product.id)"
-          :compare-disabled="isCompareDisabled(product)"
-          :adding="isAdding(product.id)"
-          :heading-level="headingLevel"
-          :priority="index < safeEagerCount"
-          :spec-row="specRow"
-          layout="grid"
-          @add-to-cart="onAddToCart"
-          @toggle-favorite="onToggleFavorite"
-          @toggle-compare="onToggleCompare"
-          @open-award="onOpenAward"
-        />
-      </li>
+      <template v-for="(product, index) in products" :key="product.id">
+        <li v-if="promo && index === PROMO_AFTER" class="product-grid__item">
+          <FeatureCard
+            :title="promo.title"
+            :text="promo.text"
+            :image="promo.image"
+            :to="promo.link"
+            :cta-label="promo.linkLabel"
+            size="lg"
+          />
+        </li>
+        <li class="product-grid__item">
+          <ProductCard
+            :product="product"
+            :is-favorite="isFavorite(product.id)"
+            :is-compared="isCompared(product.id)"
+            :compare-disabled="isCompareDisabled(product)"
+            :adding="isAdding(product.id)"
+            :heading-level="headingLevel"
+            :priority="index < safeEagerCount"
+            :spec-row="specRow"
+            layout="grid"
+            @add-to-cart="onAddToCart"
+            @toggle-favorite="onToggleFavorite"
+            @toggle-compare="onToggleCompare"
+            @open-award="onOpenAward"
+          />
+        </li>
+      </template>
     </ul>
 
     <div v-else class="product-grid__empty">
