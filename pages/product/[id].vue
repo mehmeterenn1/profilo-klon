@@ -195,7 +195,8 @@ useSeo(() => {
   const baseName = current.nameParts[0] ?? current.name
   return {
     title: pickSeoTitle([`${current.name} ${current.id}`, `${baseName} ${current.id}`, baseName]),
-    description: summarize(current.description || `${current.name} — ${current.id}`),
+    // Aynı ailenin modelleri tanıtım metnini paylaşır; ürün kodu açıklamayı benzersiz yapar
+    description: summarize(`${current.id}: ${current.description || current.name}`),
     image: current.images[0]?.src ?? current.image,
     path: pagePath.value,
     type: 'product',
