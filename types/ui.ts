@@ -69,10 +69,11 @@ export interface PopularSearch {
   query: string
 }
 
-/** TabNav sekmesi */
+/** TabNav sekmesi; `href` verilirse sekme düğme yerine bağlantıdır (ör. sayfa içi çapa: '#olculer') */
 export interface TabNavItem {
   id: string
   label: string
+  href?: string
 }
 
 /** SliderTrack: kırılım başına görünür slayt sayısı (kesirli değer → sonraki slaytın bir kısmı görünür) */

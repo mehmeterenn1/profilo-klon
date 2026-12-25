@@ -40,11 +40,22 @@ export type GuideMediaSide = 'start' | 'end'
  */
 export type GuideTemplate = 'classic' | 'spotlight'
 
+/**
+ * Bölümün düzeyi (yalnız 'spotlight' şablonda; yoksa kendi başına bir bölüm — h2, sekme çubuğunda bir sekme):
+ * 'group' altındaki satırları toplayan büyük başlık (sayfa başlığı ölçüsünde h2; metni olmayabilir), 'sub' üstündeki
+ * bölümün alt satırı (h3; sekme çubuğunda yer almaz).
+ */
+export type GuideSectionLevel = 'group' | 'sub'
+
 /** Rehberin bir bölümü — `id` sayfa içi çapa (TOC) olarak kullanılır, rehber içinde benzersizdir */
 export interface GuideSection {
   id: string
   title: string
+  level?: GuideSectionLevel
+  /** Yalnız `level: 'group'` bölümünde boş olabilir */
   paragraphs: string[]
+  /** Paragrafların altındaki maddeler (turuncu noktalı liste) */
+  bullets?: string[]
   /** "İpucu" kutusunda listelenen kısa öneriler */
   tips?: string[]
   table?: GuideTable
@@ -54,6 +65,14 @@ export interface GuideSection {
    * önceki / sonraki düğmeli kaydırıcı); yoksa yalnız metin.
    */
   images?: GuideImage[]
+}
+
+/** Yeni şablonda rehberin sonundaki yönlendirme kartı (FeatureSlider'da çizilir); `to` yalnız site içi yol */
+export interface GuideTeaser {
+  title: string
+  text: string
+  image: string
+  to: string
 }
 
 export interface BuyingGuide {
@@ -66,11 +85,11 @@ export interface BuyingGuide {
   summary: string
   /** Liste satırının başlığı (Profilo listesindeki kısa ad, ör. "Buzdolapları"); yoksa `title` */
   cardTitle?: string
-  /** Liste satırının metni ve detay sayfasının giriş paragrafı; yoksa `summary` */
+  /** Liste satırının metni ve (giriş bölümü varsa) detay sayfasının giriş paragrafı; yoksa `summary` */
   intro?: string
   /**
-   * Detaydaki giriş bölümünün başlığı; yoksa bütün rehberlerin ortak başlığı kullanılır. `null`: başlık çizilmez, metin
-   * doğrudan başlar (Profilo'da ankastre / solo farkı sayfası).
+   * Detaydaki giriş bölümünün başlığı; yoksa bütün rehberlerin ortak başlığı kullanılır. `null`: detayda giriş bölümü
+   * ve içindekiler yoktur, sayfa doğrudan satırlarla başlar (Profilo'da ankastre / solo farkı ve SSS sayfaları).
    */
   introTitle?: string | null
   /** Liste satırının bağlantı metni (ör. "Buzdolabı rehberi için tıklayın"); yoksa bileşenin varsayılanı */
@@ -110,14 +129,16 @@ export interface BuyingGuide {
   /** Liste sırası (artan, benzersiz) */
   order: number
   sections: GuideSection[]
-  /** Satın almadan önce kontrol listesi */
+  /** Satın almadan önce kontrol listesi (boş dizi: bölüm çizilmez) */
   checklist: string[]
+  /** Yeni şablonda rehberin sonundaki yönlendirme kartları (Profilo'da buzdolabı, derin dondurucu ve kurutma makinesi) */
+  teasers?: GuideTeaser[]
 }
 
 /** Liste yanıtındaki özet: bölümler, kontrol listesi ve yalnız detay sayfasını ilgilendiren alanlar çıkarılır */
 export type BuyingGuideSummary = Omit<
   BuyingGuide,
-  'sections' | 'checklist' | 'introTitle' | 'template' | 'banner' | 'tocTitle' | 'firstMediaSide'
+  'sections' | 'checklist' | 'teasers' | 'introTitle' | 'template' | 'banner' | 'tocTitle' | 'firstMediaSide'
 >
 
 /** "Bu rehberde" içindekiler öğesi (bölüm çapası) */

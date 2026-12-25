@@ -47,12 +47,22 @@ describe('okuma süresi', () => {
   })
 
   it('countGuideWords sayfada gösterilen giriş paragrafını (intro) özetin yerine, giriş ve içindekiler başlığını da sayar', () => {
-    // özet (4) yerine giriş paragrafı (7); içindekiler başlığı +3, giriş başlığı +2 (null: başlıksız)
+    // özet (4) yerine giriş paragrafı (7); içindekiler başlığı +3, giriş başlığı +2 (null: sayfada giriş yok)
     const withIntro = { ...GUIDE, intro: 'Bu giriş paragrafı yedi kelimeden oluşuyor burada.' }
     expect(countGuideWords(withIntro)).toBe(33 - 4 + 7)
     expect(countGuideWords({ ...withIntro, tocTitle: 'Öne çıkan konular' })).toBe(33 - 4 + 7 + 3)
     expect(countGuideWords({ ...withIntro, introTitle: 'Merak ettikleriniz' })).toBe(33 - 4 + 7 + 2)
-    expect(countGuideWords({ ...withIntro, introTitle: null })).toBe(33 - 4 + 7)
+    expect(countGuideWords({ ...withIntro, introTitle: null })).toBe(33 - 4)
+  })
+
+  it('countGuideWords maddeleri sayar, yönlendirme kartlarını saymaz', () => {
+    const sections = [...GUIDE.sections, { id: 'olculer', title: 'Ölçüler', paragraphs: [], bullets: ['Bir iki', 'Üç'] }]
+    const withTeasers: BuyingGuide = {
+      ...GUIDE,
+      teasers: [{ title: 'Aksesuarlar', text: 'Kart metni.', image: '/images/a.webp', to: '/products' }],
+    }
+    expect(countGuideWords({ ...GUIDE, sections })).toBe(33 + 4)
+    expect(countGuideWords(withTeasers)).toBe(33)
   })
 
   it('formatGuideTableCell sayıyı birimiyle bölünmez boşlukla birleştirir, aralık tirelerine dokunmaz', () => {
@@ -88,6 +98,23 @@ describe('buildGuideToc', () => {
   it('kontrol listesi boşsa o öğe eklenmez; başlıksız bölüm atlanır', () => {
     const guide = { ...GUIDE, checklist: [], sections: [...GUIDE.sections, { id: 'bos', title: '  ', paragraphs: ['x'] }] }
     expect(buildGuideToc(guide).map((item) => item.id)).toEqual(['kapasite', 'enerji'])
+  })
+
+  it('alt satırlar (sub) listelenmez, grup başlıkları listelenir', () => {
+    const guide: BuyingGuide = {
+      ...GUIDE,
+      sections: [
+        { id: 'tipler', title: 'Tipler', level: 'group', paragraphs: [] },
+        { id: 'solo', title: 'Solo', level: 'sub', paragraphs: ['x'] },
+        ...GUIDE.sections,
+      ],
+    }
+    expect(buildGuideToc(guide).map((item) => item.id)).toEqual(['tipler', 'kapasite', 'enerji', GUIDE_CHECKLIST_ID])
+  })
+
+  it('girişi olmayan rehberde (introTitle null) içindekiler yoktur', () => {
+    expect(buildGuideToc({ ...GUIDE, introTitle: null })).toEqual([])
+    expect(buildGuideToc({ ...GUIDE, introTitle: 'Merak ettikleriniz' })).toHaveLength(3)
   })
 })
 

@@ -42,19 +42,19 @@ function countWords(text: string): number {
 }
 
 /**
- * Rehber sayfasında okunan veri metninin kelime sayısı: başlık, giriş paragrafı (sayfada gösterilen `intro`; yoksa
- * `summary`), giriş ve içindekiler başlığı (veride varsa), bölüm başlıkları, paragraflar, ipuçları, tablolar, kontrol
- * listesi.
- * `intro` varken `summary` yalnız meta açıklamasıdır (sayfada görünmez) → sayılmaz.
+ * Rehber sayfasında okunan veri metninin kelime sayısı: başlık, giriş (paragrafı ve veride varsa başlığı), içindekiler
+ * başlığı (veride varsa), bölüm başlıkları, paragraflar, maddeler, ipuçları, tablolar, kontrol listesi.
+ * Giriş paragrafı sayfada gösterilen `intro`'dur (yoksa `summary`); `introTitle: null` olan rehberin girişi yoktur.
  */
 export function countGuideWords(
   guide: Pick<BuyingGuide, 'title' | 'summary' | 'intro' | 'introTitle' | 'tocTitle' | 'sections' | 'checklist'>,
 ): number {
-  let total = countWords(guide.title) + countWords(guide.intro ?? guide.summary)
-  total += countWords(guide.introTitle ?? '') + countWords(guide.tocTitle ?? '')
+  let total = countWords(guide.title) + countWords(guide.tocTitle ?? '')
+  if (guide.introTitle !== null) total += countWords(guide.introTitle ?? '') + countWords(guide.intro ?? guide.summary)
   for (const section of guide.sections) {
     total += countWords(section.title)
-    for (const text of [...section.paragraphs, ...(section.tips ?? [])]) total += countWords(text)
+    const texts = [...section.paragraphs, ...(section.bullets ?? []), ...(section.tips ?? [])]
+    for (const text of texts) total += countWords(text)
     if (section.table) {
       total += countWords(section.table.caption)
       for (const cell of [...section.table.columns, ...section.table.rows.flat()]) total += countWords(cell)
@@ -70,10 +70,14 @@ export function estimateGuideReadingMinutes(words: number, wordsPerMinute = GUID
   return Math.max(1, Math.round(words / wordsPerMinute))
 }
 
-/** "Bu rehberde" içindekiler: veri bölümleri (sırasıyla) + kontrol listesi (varsa) */
-export function buildGuideToc(guide: Pick<BuyingGuide, 'sections' | 'checklist'>): GuideTocItem[] {
+/**
+ * "Bu rehberde" içindekiler: veri bölümleri (sırasıyla; 'sub' alt satırlar üstteki bölümün parçasıdır, listelenmez) +
+ * kontrol listesi (varsa). Girişi olmayan rehberde (`introTitle: null`) içindekiler de yoktur → boş liste.
+ */
+export function buildGuideToc(guide: Pick<BuyingGuide, 'introTitle' | 'sections' | 'checklist'>): GuideTocItem[] {
+  if (guide.introTitle === null) return []
   const items: GuideTocItem[] = guide.sections
-    .filter((section) => section.id.trim() !== '' && section.title.trim() !== '')
+    .filter((section) => section.level !== 'sub' && section.id.trim() !== '' && section.title.trim() !== '')
     .map((section) => ({ id: section.id, title: section.title }))
   if (guide.checklist.length > 0) items.push({ id: GUIDE_CHECKLIST_ID, title: GUIDE_CHECKLIST_TITLE })
   return items
