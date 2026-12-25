@@ -97,7 +97,7 @@ ay, CVV herhangi 3 hane. Kupon kodları: `PROFILO10`, `HOSGELDIN500`, `KAHVE15`.
 |---|---|
 | `npm run dev:full` | API + Nuxt + Firebase emülatörleri + örnek veri (önerilen) |
 | `npm run dev:all` | API + Nuxt (Firebase olmadan) |
-| `npm run api` / `npm run dev` | Yalnız API (tsx watch) / yalnız Nuxt geliştirme sunucusu |
+| `npm run api` / `npm run dev` | Yalnız API (tsx watch; kod ya da `server-api/data/*.json` değişince kendiliğinden yeniden başlar) / yalnız Nuxt geliştirme sunucusu |
 | `npm run emulators` | Firebase Auth (9099) + Firestore (8080) emülatörleri, arayüz 4000 — `firebase-tools@15.40.0` sabit sürüm |
 | `npm run seed:firebase` | Örnek veriyi (yeniden) yükler — idempotent |
 | `npm run build` | Üretim derlemesi (API'yi geçici başlatır; SSG sayfaları build sırasında API'den beslenir; 62 rota prerender edilir — §8) |
@@ -549,7 +549,8 @@ fonksiyonundadır: iç hata çizimleri hiç sıkıştırılmaz, `;q=0` dikkate a
   (ana sayfa, hakkımızda, iletişim, rehber listesi, üyelik avantajları, Home Connect serisi) 1600 px genişliğinde dosyadır, daha geniş
   ekranda büyütüldüğü için hafif yumuşak görünür (2560 px'te 1,6–1,8 kat); Profilo'da karşılığı olmayan öbür 8 seri sayfasının görseli
   600–800 px'tir ve 2560 px'te belirgin yumuşaktır; `/api/health` rehber sayısını raporlamaz; bilinmeyen bir rehber adresine istemci
-  tarafı gezinmede 404 sayfasından önce konsola Nuxt'ın "Cannot load payload" uyarısı düşer.
+  tarafı gezinmede 404 sayfasından önce konsola Nuxt'ın "Cannot load payload" uyarısı düşer; "Öne çıkan özellik" filtresi her ürünün
+  yalnız ana özelliğine bakar (ör. "Leke Uzmanı" süzgeci, ana özelliği Home Connect olan modelleri göstermez).
 - **Satın alma rehberleri:** İki şablon da Profilo'nun kendi rehber sayfalarında ölçüldü. Bilinçli farklar: bölüm çubuğunda pasif sekme
   metni %65 yerine %68 koyulukta (karşıtlık 4,3 → 4,6:1); çubuk kaydırılınca etkin sekme sol okun altında kalmaz, hemen sağında durur; SSS
   rehberinin satırları ayrı soru sayfalarına bağlantı vermek yerine yanıtı özetler; her rehbere kontrol listesi ve ilgili ürünler eklendi.
