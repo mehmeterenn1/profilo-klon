@@ -12,17 +12,18 @@
  *   Tablet / ≥1200 / ≥1600'da o genişlikte 3 satıra sığan (karakter sayısıyla) açıklamanın altında düğme yer de
  *   kaplamaz (Profilo'daki gibi). Profilo düğmesi metnin hemen altında tam genişlikte blok: 43px · 44px · ≥1200 48px,
  *   12/16 · 14/20 · 16/24 ince alt çizgili turuncu metin + 14 · 16 · 20px chevron.
- * - "Kategoriler": alt kategori kutucukları (Profilo: 8px köşeli beyaz kart, üstte kenara dayalı 16:9 görsel
- *   (`tileImage ?? image` sığdırılmış), altta ortalı ad; ürün sayısı/chevron yok). Her genişlikte yatay kaydırıcı
- *   (SliderTrack, Profilo Swiper ayarı: 2.2 / 4.2 / 5 kutucuk `sizing="swiper"`, aralık 16 / 24px (alt kategoride
- *   tablette 16px) → yuva 375'te 147.17px, ana kategoride 768'de 149.33px, 1024'te 210.28px, 1440'ta 241.6px; ok adımı
+ * - "Kategoriler" kutucukları (Profilo: 8px köşeli beyaz kart, üstte kenara dayalı 16:9 görsel, altta ortalı ad; ürün
+ *   sayısı/chevron yok): alt kategoriler (`tileImage ?? image`, sığdırılmış); alt kategori yoksa sayfanın kendi
+ *   bağlantıları (`category.links`: satın alma rehberi, SSS, hazır filtre, komşu kategori; fotoğraf alanı doldurur), o da
+ *   yoksa `related` (kardeş kategoriler). Hiçbiri yoksa bölüm çizilmez. Her genişlikte yatay kaydırıcı
+ *   (SliderTrack, Profilo Swiper ayarı: 2.2 / 4.2 / 5 kutucuk `sizing="swiper"`, aralık 16 / 24px (bağlantı
+ *   kutucuklarında tablette 16px) → yuva 375'te 147.17px, alt kategorili sayfada 768'de 149.33px, 1024'te 210.28px, 1440'ta 241.6px; ok adımı
  *   `step="page"` — tablette / masaüstünde bir tıklama bir sayfa (kutucuk sayısı azsa doğrudan sona)) + altta Profilo
  *   kaydırma çubuğu (beyaz iz, açık mavi tutamaç; bütün kutucuklar sığıyorsa SliderTrack çizmez, yer de ayırmaz);
  *   ≥720 başlık satırının sağında saydam kare oklar (CarouselControls; Profilo'daki gibi kaydırılacak yoksa da
  *   görünür, ikisi de pasif).
- *   Alt kategori yoksa isteğe bağlı `related` (ör. kardeş kategoriler) "İlgili kategoriler" başlığıyla gösterilir.
  *   Yer işaretleri (ProductCarousel gibi): `<section>` adını h2 başlığı verir, içteki SliderTrack kaydırıcı bölgesinin
- *   adı "<başlık> kaydırıcısı" (iç içe aynı adlı iki bölge oluşmaz).
+ *   adı "Kategoriler kaydırıcısı" (iç içe aynı adlı iki bölge oluşmaz).
  * - "Toplam N Ürün" (h2) — `total` verilirse.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
@@ -33,7 +34,7 @@ const props = withDefaults(
   defineProps<{
     category: CategoryDetail
     total?: number
-    /** Alt kategori yoksa gösterilecek ilgili kategoriler (kardeşler) */
+    /** Ne alt kategorisi ne kendi bağlantısı olan sayfada gösterilecek kategoriler (kardeşler) */
     related?: Category[]
   }>(),
   { total: undefined, related: () => [] },
@@ -82,20 +83,41 @@ const hideMoreWide = computed(() => fitsWide.value && !expanded.value && !measur
 const slider = useTemplateRef<InstanceType<typeof SliderTrack>>('slider')
 
 /**
- * Ana kategori sayfası (üst kategorisi yok; "Tüm Ürünler" dahil): Profilo'da 720–1199 aralığında kutucuklar arası 24px,
- * alt kategori sayfalarında 16px (≥1200 ikisinde de 24px).
+ * Kutucukları alt kategorileri olan sayfa (Beyaz Eşya, Ankastre, "Tüm Ürünler" …): Profilo'da 720–1199 aralığında
+ * kutucuklar arası 24px; bağlantı kutucuklu sayfalarda (klima dahil) 16px (≥1200 ikisinde de 24px).
  */
-const isRoot = computed(() => props.category.parentSlug === null)
+const hasChildren = computed(() => props.category.children.length > 0)
 /**
  * Görünür kutucuk sayısı — Profilo Swiper `slidesPerView` değerleri doğrudan (SliderTrack `sizing="swiper"`):
- * yuva (alan − (n − 1) × aralık) / n; kutucuk yuvanın 4px içindedir (375'te 139px, ana kategoride 768'de 141px).
+ * yuva (alan − (n − 1) × aralık) / n; kutucuk yuvanın 4px içindedir (375'te 139px, 768'de 147px, alt kategorili sayfada 141px).
  * Bütün kutucuklar sığıyorsa (mobil ≤2, tablet ≤4, masaüstü ≤5) kaydırma çubuğu çizilmez (Profilo 1440: 5 kutucukta
  * çubuk yok, oklar pasif) — SliderTrack slayt sayısından karar verir (SSR ile aynı).
  */
 const TILES_PER_VIEW: SliderPerView = { mobile: 2.2, tablet: 4.2, desktop: 5 }
 
-const tiles = computed<Category[]>(() => (props.category.children.length > 0 ? props.category.children : props.related))
-const tilesTitle = computed(() => (props.category.children.length > 0 ? 'Kategoriler' : 'İlgili kategoriler'))
+interface HeaderTile {
+  label: string
+  to: string
+  image: string
+  /** Dekupe ürün görseli sığdırılır, fotoğraf alanı doldurur */
+  fit: 'contain' | 'cover'
+}
+
+function categoryTile(category: Category): HeaderTile {
+  return {
+    label: category.name,
+    to: `/category/${category.slug}`,
+    image: category.tileImage ?? category.image,
+    fit: 'contain',
+  }
+}
+
+const tiles = computed<HeaderTile[]>(() => {
+  const { children, links } = props.category
+  if (children.length > 0) return children.map(categoryTile)
+  if (links.length > 0) return links.map((link): HeaderTile => ({ ...link, fit: 'cover' }))
+  return props.related.map(categoryTile)
+})
 
 const totalText = computed(() => {
   if (props.total === undefined || !Number.isFinite(props.total)) return ''
@@ -139,7 +161,7 @@ function toggleDescription(): void {
 </script>
 
 <template>
-  <header class="category-header" :class="{ 'category-header--root': isRoot }">
+  <header class="category-header" :class="{ 'category-header--parent': hasChildren }">
     <div class="category-header__intro">
       <BaseHeading :level="1" size="3xl" class="category-header__title">{{ category.name }}</BaseHeading>
 
@@ -182,13 +204,13 @@ function toggleDescription(): void {
     <section v-if="tiles.length > 0" class="category-header__tiles" :aria-labelledby="`${descriptionId}-tiles`">
       <div class="category-header__tiles-head">
         <BaseHeading :id="`${descriptionId}-tiles`" :level="2" size="2xl" class="category-header__tiles-title">
-          {{ tilesTitle }}
+          Kategoriler
         </BaseHeading>
         <CarouselControls
           class="category-header__tiles-controls"
           :can-prev="slider?.canPrev ?? false"
           :can-next="slider?.canNext ?? true"
-          :label="`${tilesTitle} kaydırma kontrolleri`"
+          label="Kategoriler kaydırma kontrolleri"
           @prev="slider?.prev()"
           @next="slider?.next()"
         />
@@ -196,7 +218,7 @@ function toggleDescription(): void {
       <SliderTrack
         ref="slider"
         class="category-header__slider"
-        :ariaLabel="`${tilesTitle} kaydırıcısı`"
+        ariaLabel="Kategoriler kaydırıcısı"
         :per-view="TILES_PER_VIEW"
         sizing="swiper"
         step="page"
@@ -204,13 +226,8 @@ function toggleDescription(): void {
         :show-controls="false"
         progress-variant="thumb"
       >
-        <div v-for="tile in tiles" :key="tile.slug" class="category-header__tile">
-          <CategoryTile
-            :name="tile.name"
-            :image="tile.tileImage ?? tile.image"
-            :to="`/category/${tile.slug}`"
-            fit="contain"
-          />
+        <div v-for="tile in tiles" :key="tile.to" class="category-header__tile">
+          <CategoryTile :name="tile.label" :image="tile.image" :to="tile.to" :fit="tile.fit" />
         </div>
       </SliderTrack>
     </section>
@@ -223,7 +240,7 @@ function toggleDescription(): void {
 .category-header {
   /* "Daha fazla göster" chevron'u (BaseIcon `size` değişkeni okur): Profilo 14px, ≥720 16px, ≥1200 20px */
   --category-header-more-icon: 0.875rem;
-  /* Kutucuklar arası boşluk (SliderTrack `gap`): Profilo 16px; ana kategoride 720–1199'da ve ≥1200 her sayfada 24px */
+  /* Kutucuklar arası boşluk (SliderTrack `gap`): Profilo 16px; alt kategorili sayfada ≥720, diğerlerinde ≥1200 24px */
   --category-header-tiles-gap: var(--space-4);
 
   display: flex;
@@ -302,7 +319,7 @@ function toggleDescription(): void {
   }
 }
 
-/* ---- Alt kategori kutucukları ---- */
+/* ---- "Kategoriler" kutucukları ---- */
 /* Profilo: açıklamadan mobil 48px, ≥720 64px, ≥1200 80px sonra; başlık satırından kaydırıcıya mobil 24px, ≥720 32px */
 .category-header__tiles {
   display: flex;
@@ -353,7 +370,7 @@ function toggleDescription(): void {
   gap: var(--space-4);
   padding: 0 0 var(--space-4);
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-border-blue) 70%, transparent);
+  border: 1px solid var(--color-border-soft);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   transition:
@@ -380,14 +397,9 @@ function toggleDescription(): void {
 }
 
 .category-header .category-header__tile :deep(.category-tile__name) {
-  display: -webkit-box;
-  overflow: hidden;
   font-size: var(--fs-xs);
   font-weight: var(--fw-regular);
   line-height: 1rem;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .category-header .category-header__tile :deep(.category-tile__chevron) {
@@ -439,7 +451,7 @@ function toggleDescription(): void {
     --category-header-more-icon: 1rem;
   }
 
-  .category-header--root {
+  .category-header--parent {
     --category-header-tiles-gap: var(--space-6);
   }
 
