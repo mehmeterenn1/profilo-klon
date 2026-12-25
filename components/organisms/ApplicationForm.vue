@@ -52,6 +52,9 @@ const FIELDS: readonly ApplicationField[] = [
   'kvkkAccepted',
 ]
 
+/** Üç haneden uzun yazılabilir: 1250 sessizce 125'e kısalmaz, "0-999" kuralı hatayı gösterir */
+const COUNT_INPUT_MAX_LENGTH = 6
+
 const CITY_OPTIONS: SelectOption[] = TURKISH_CITIES.map((city) => ({ value: city, label: city }))
 
 const api = useApi()
@@ -336,7 +339,7 @@ async function startNewApplication(): Promise<void> {
             :id="fieldId('staffCount')"
             label="Personel sayısı"
             required
-            hint="Personeliniz yoksa 0 yazın."
+            hint="0-999 arası bir sayı yazın; personeliniz yoksa 0."
             :error="errors.staffCount"
             class="application-form__third"
           >
@@ -346,7 +349,7 @@ async function startNewApplication(): Promise<void> {
               name="staffCount"
               autocomplete="off"
               inputmode="numeric"
-              :maxlength="3"
+              :maxlength="COUNT_INPUT_MAX_LENGTH"
               required
               :invalid="invalid"
               :describedby="describedby"
@@ -359,7 +362,7 @@ async function startNewApplication(): Promise<void> {
             :id="fieldId('vehicleCount')"
             label="Araç sayısı"
             required
-            hint="Aracınız yoksa 0 yazın."
+            hint="0-999 arası bir sayı yazın; aracınız yoksa 0."
             :error="errors.vehicleCount"
             class="application-form__third"
           >
@@ -369,7 +372,7 @@ async function startNewApplication(): Promise<void> {
               name="vehicleCount"
               autocomplete="off"
               inputmode="numeric"
-              :maxlength="3"
+              :maxlength="COUNT_INPUT_MAX_LENGTH"
               required
               :invalid="invalid"
               :describedby="describedby"
