@@ -251,6 +251,19 @@ function openCart(): void {
   height: var(--app-header-compact);
 }
 
+/* Header sayfanın üst kaydırma payının (main.css `scroll-padding-top`) içindedir: tarayıcı orada odaklanan düğmeyi
+   örtülü sayar ve her Tab'da sayfayı yarım ekran yukarı kaydırırdı. Düğmelerin kaydırma alanı payın altına taşınır;
+   aşağı açılan hesap menüsü header'ın altında başladığı için daha az taşınır. */
+.app-header-shell :deep(:is(a, button)) {
+  --app-header-scroll-shift: calc(var(--scroll-line) + var(--header-height) - var(--header-height-compact));
+
+  scroll-margin-block: calc(-1 * var(--app-header-scroll-shift)) var(--app-header-scroll-shift);
+}
+
+.app-header-shell :deep(.user-menu__panel :is(a, button)) {
+  --app-header-scroll-shift: calc(var(--scroll-line) - var(--header-height-compact));
+}
+
 .app-header-shell--hidden {
   transition-timing-function: ease-out;
 }
@@ -258,6 +271,13 @@ function openCart(): void {
 /* Sayfa çubuğu header'ın yerini aldığında (Profilo: translateY(-96px)); klavye odağı içerideyse görünür kalır */
 .app-header-shell--hidden:not(:focus-within) {
   transform: translateY(-100%);
+}
+
+/* Kâğıtta yapışkan header metnin üstüne basılmasın */
+@media print {
+  .app-header-shell {
+    position: static;
+  }
 }
 
 .app-header {
