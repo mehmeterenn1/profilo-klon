@@ -4,7 +4,7 @@
  *
  * - Ortalanmış kırmızı ikon dairesi + başlık + mesaj; metin bloğu `role="alert"` ile duyurulur.
  * - "Tekrar dene" düğmesi `retry` yayar; üst bileşen `@retry` dinlemiyorsa düğme çizilmez
- *   (işe yaramayan düğme gösterilmesin diye).
+ *   (işe yaramayan düğme gösterilmesin diye). `loading`: deneme sürüyor → düğme meşgul görünür ve tıklanamaz.
  */
 import { getCurrentInstance } from 'vue'
 
@@ -12,12 +12,12 @@ withDefaults(
   defineProps<{
     title?: string
     message?: string
-    retryLabel?: string
+    /** Yeniden deneme sürüyor */
+    loading?: boolean
   }>(),
   {
     title: 'Bir sorun oluştu',
     message: 'İçerik yüklenirken bir hata oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyin.',
-    retryLabel: 'Tekrar dene',
   },
 )
 
@@ -40,10 +40,11 @@ const hasRetryListener = Boolean(getCurrentInstance()?.vnode.props?.onRetry)
       v-if="hasRetryListener"
       variant="outline"
       icon-left="refresh"
+      :loading="loading"
       class="error-state__retry"
       @click="emit('retry')"
     >
-      {{ retryLabel }}
+      Tekrar dene
     </BaseButton>
   </section>
 </template>

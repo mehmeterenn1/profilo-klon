@@ -97,6 +97,7 @@ useSeo({
             v-if="error && products.length === 0"
             title="Ürünler yüklenemedi"
             :message="errorMessage"
+            :loading="loading"
             @retry="refresh"
           />
 

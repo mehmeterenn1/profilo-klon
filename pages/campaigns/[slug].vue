@@ -169,6 +169,7 @@ useHead(() => {
           v-if="!campaign"
           title="Kampanya yüklenemedi"
           :message="campaignErrorMessage"
+          :loading="loading"
           @retry="retryAll"
         />
 
@@ -203,6 +204,7 @@ useHead(() => {
               v-if="productsError && products.length === 0"
               title="Ürünler yüklenemedi"
               :message="productsErrorMessage"
+              :loading="loading"
               @retry="refreshProducts"
             />
 

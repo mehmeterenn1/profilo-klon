@@ -109,6 +109,7 @@ useSeo({
           class="stores-page__state"
           title="Yetkili satıcılar yüklenemedi"
           :message="errorMessage"
+          :loading="loading"
           @retry="refresh()"
         />
 

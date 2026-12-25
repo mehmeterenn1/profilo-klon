@@ -111,7 +111,7 @@ useHead({
       <ErrorState
         title="Ana sayfa içeriği yüklenemedi"
         :message="errorMessage(hero.error.value)"
-        :retry-label="retryingAll ? 'Deneniyor…' : 'Tekrar dene'"
+        :loading="retryingAll"
         @retry="retryAll"
       />
     </div>
@@ -127,6 +127,7 @@ useHead({
           class="home-page__container"
           title="Kampanyalar yüklenemedi"
           :message="errorMessage(campaigns.error.value)"
+          :loading="campaigns.status.value === 'pending'"
           @retry="campaigns.refresh()"
         />
 
@@ -142,6 +143,7 @@ useHead({
           class="home-page__container"
           title="Kategoriler yüklenemedi"
           :message="errorMessage(categories.error.value)"
+          :loading="categories.status.value === 'pending'"
           @retry="categories.refresh()"
         />
 

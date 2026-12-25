@@ -110,7 +110,7 @@ useSeo(() => ({
   <div class="brand-page listing-page">
     <div v-if="!brand" class="brand-page__band">
       <div class="brand-page__container container-wide">
-        <ErrorState title="Seri yüklenemedi" :message="brandErrorMessage" @retry="retryAll" />
+        <ErrorState title="Seri yüklenemedi" :message="brandErrorMessage" :loading="loading" @retry="retryAll" />
       </div>
     </div>
 
@@ -152,6 +152,7 @@ useSeo(() => ({
               v-if="productsError && products.length === 0"
               title="Ürünler yüklenemedi"
               :message="productsErrorMessage"
+              :loading="loading"
               @retry="refreshProducts"
             />
 
