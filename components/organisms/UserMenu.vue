@@ -5,9 +5,10 @@
  * - Profilo gibi ≥1200'de tetikleyicinin 16px altında, sağ kenarına hizalı açılır pencere (266px, 4px köşe, katmanlı
  *   gölge, karartma yok); <1200'de sağdan açılan çekmece (Profilo: mobil 21.5rem, tablet 26rem; %20 karartma + 2px
  *   bulanıklık, başlıkta turuncu ×). İkisi de `role="dialog"`; çekmecede odak tuzağı ve sayfa kaydırma kilidi vardır.
- * - Misafir: "Benim Profilom" başlığı, "Ürününüzü kaydedin" satırı (klonda garanti sayfası) ve turuncu
+ * - Misafir: "Benim Profilom" başlığı, "Ürününüzü kaydedin" satırı (/account/products) ve turuncu
  *   "Oturum aç/Hesap oluştur" düğmesi (/login?redirect=<mevcut yol>; kayıt bağlantısı giriş sayfasındadır).
- * - Oturum açık: "Merhaba, <ad>" + Profilim, Siparişlerim, Adreslerim, Favorilerim, Değerlendirmelerim, Çıkış yap.
+ * - Oturum açık: "Merhaba, <ad>" + Profilim, Siparişlerim, Ürünlerim, Adreslerim, Favorilerim, Değerlendirmelerim,
+ *   Çıkış yap.
  * - auth.status 'unavailable' (Firebase yapılandırılmamış) → kısa bilgi notu; 'idle'/'loading' → yükleniyor satırı.
  * - Açılınca odak ilk satıra gider; ↑/↓ satırlar arasında gezdirir. Esc kapatır ve odağı düğmeye döndürür; açılır
  *   pencere dışarı tıklanınca / odak dışarı çıkınca, çekmece karartmaya tıklanınca kapanır.
@@ -26,13 +27,14 @@ interface AccountLink {
 const ACCOUNT_LINKS: readonly AccountLink[] = [
   { label: 'Profilim', to: '/account', icon: 'user' },
   { label: 'Siparişlerim', to: '/account/orders', icon: 'package' },
+  { label: 'Ürünlerim', to: '/account/products', icon: 'shield' },
   { label: 'Adreslerim', to: '/account/addresses', icon: 'map-pin' },
   { label: 'Favorilerim', to: '/account/favorites', icon: 'heart' },
   { label: 'Değerlendirmelerim', to: '/account/reviews', icon: 'star' },
 ]
 
-/** Profilo'daki ürün kaydı sayfası klonda yok: seri numarasıyla garanti kaydını anlatan garanti sayfasına gider */
-const PRODUCT_REGISTRATION_PATH = '/warranty'
+/** Misafir önce girişe yönlenir, giriş yapınca bu sayfaya döner (auth middleware) */
+const PRODUCT_REGISTRATION_PATH = '/account/products'
 /** Giriş sonrası geri dönülmeyecek yollar (guest middleware zaten reddeder) */
 const AUTH_PATHS = ['/login', '/register', '/forgot-password']
 /** Açılır pencerenin görünür alan kenarına en az uzaklığı (px) */

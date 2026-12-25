@@ -3,8 +3,8 @@
  * AccountSidebar — "Hesabım" menüsü (layouts/account.vue yerleştirir).
  *
  * - Üstte kullanıcı (baş harf avatarı, ad, e-posta — auth store).
- * - Menü: Profilim, Siparişlerim, Adreslerim, Favorilerim (+ favori sayısı), Değerlendirmelerim ve "Çıkış yap"
- *   (useLogout — UserMenu ile aynı akış: onaysız → ana sayfa → auth.logout → başarı toast'ı).
+ * - Menü: Profilim, Siparişlerim, Ürünlerim, Adreslerim, Favorilerim (+ favori sayısı), Değerlendirmelerim ve
+ *   "Çıkış yap" (useLogout — UserMenu ile aynı akış: onaysız → ana sayfa → auth.logout → başarı toast'ı).
  * - Etkin öğe `aria-current="page"` + vurgu: /account yalnız tam eşleşmede, diğerleri alt yollarda da etkin
  *   (/account/orders/<id> → Siparişlerim).
  * - ≥1200px dikey kart (layout sticky yapar); daha dar ekranlarda yatay kaydırmalı sekme şeridi
@@ -32,6 +32,7 @@ const listRef = ref<HTMLUListElement | null>(null)
 const items = computed<AccountNavItem[]>(() => [
   { to: '/account', label: 'Profilim', icon: 'user', exact: true },
   { to: '/account/orders', label: 'Siparişlerim', icon: 'package' },
+  { to: '/account/products', label: 'Ürünlerim', icon: 'shield' },
   { to: '/account/addresses', label: 'Adreslerim', icon: 'map-pin' },
   { to: '/account/favorites', label: 'Favorilerim', icon: 'heart', count: favorites.count },
   { to: '/account/reviews', label: 'Değerlendirmelerim', icon: 'star' },

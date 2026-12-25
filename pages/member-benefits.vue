@@ -7,7 +7,7 @@
  *   "BenimProfilom" banner'ı, ortalı `cover`): sol altta "Üye ol" kutusu — başlık, kısa metin ve turuncu "Oturum açın
  *   veya hesap oluşturun" düğmesi (/login; BaseButton `responsive`: 32 / 48 / 64px).
  * - Açık mavi-gri (--color-surface-alt) tam genişlik bant (üst / alt 48 / 64 / 80px, bloklar arası aynı):
- *   1) Ürün kaydı kartı: başlık + "Yeni bir ürün ekle" (/account) ve 5 onay maddesi (masaüstünde 3 sütun).
+ *   1) Ürün kaydı kartı: başlık + "Yeni bir ürün ekle" (/account/products) ve 5 onay maddesi (masaüstünde 3 sütun).
  *   2) "BenimProfilom hesabınızla…" başlığı + 6 avantaj kartı (mobil 1, tablet 2, masaüstü 3 sütun; turuncu ikon,
  *      24/32 başlık, 14/20 metin).
  * - İkinci kahraman alanı (aynı görsel, kutu dikeyde ortada, başlık h2) → sayfa sonu bilgi kartları (info layout).
@@ -143,7 +143,13 @@ useSeo({
             <h2 id="member-register-title" class="member-register__title">
               Ürün kaydedin, avantajlardan yararlanın!
             </h2>
-            <BaseButton to="/account" variant="outline" size="sm" icon-left="plus" class="member-register__button">
+            <BaseButton
+              to="/account/products"
+              variant="outline"
+              size="sm"
+              icon-left="plus"
+              class="member-register__button"
+            >
               Yeni bir ürün ekle
             </BaseButton>
           </div>
