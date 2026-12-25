@@ -6,6 +6,8 @@
  *   yalnız ≥720) | "Tüm filtreler" (huni ikonu → ui.openDrawer('filter') → FilterPanel). Profilo gibi çubukta ürün
  *   sayısı ve seçim rozeti yoktur (toplam başlıkta: "Toplam N Ürün"); `total` geriye dönük uyum için kabul edilir.
  *   Kaç açılır menünün sığdığı tek satıra göre ölçülür (ResizeObserver; sığmayanlar yalnız çekmecede kalır).
+ *   Denetimler arası boşluk ve satırın sonunda bırakılan pay 720–1199'da 16px, ≥1200'de 24px'tir (Profilo); sığan
+ *   menü sayısı etiketlerin uzunluğuna bağlıdır (çamaşır makinesinde 1024'te iki, 1440'ta dört).
  *   SSR/ilk çizim için güvenli varsayılan: tablet 1, masaüstü 3, ≥1600 5 menü. Mobil: "Sıralama" + "Tüm filtreler".
  * - Durum URL'dedir: useProductFilters(facets) — seçim/sıralama değişince sayfa 1'e döner (navigateTo replace).
  *   Tarayıcı geri/ileri tuşları ve yenileme aynı filtreleri geri getirir.
@@ -347,6 +349,13 @@ onBeforeUnmount(() => {
   box-shadow: 0 0.125rem 0.5rem color-mix(in srgb, var(--color-text) 12%, transparent);
 }
 
+/* Kâğıtta sabit çubuk listenin üstüne basılmasın: akıştaki yuvasına döner */
+@media print {
+  .filter-bar__bar--stuck {
+    position: static;
+  }
+}
+
 .filter-bar__controls {
   display: flex;
   flex-wrap: wrap;
@@ -424,7 +433,13 @@ onBeforeUnmount(() => {
   }
 
   .filter-bar__controls {
-    gap: var(--space-4) var(--space-6);
+    gap: var(--space-4);
+    padding-inline-end: var(--space-4);
+  }
+
+  /* Sabit çubuk tablette kenara 8px yaklaşır → bir menü daha sığabilir */
+  .filter-bar__bar--stuck .filter-bar__inner {
+    padding-inline: var(--space-2);
   }
 
   /* Ölçüm öncesi tablet varsayılanı ya da ölçülen sığan menüler */
@@ -448,6 +463,15 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 1200px) {
+  .filter-bar__controls {
+    column-gap: var(--space-6);
+    padding-inline-end: var(--space-6);
+  }
+
+  .filter-bar__bar--stuck .filter-bar__inner {
+    padding-inline: var(--container-wide-pad);
+  }
+
   .filter-bar__controls .filter-bar__facet--desktop {
     display: inline-block;
   }
