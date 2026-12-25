@@ -399,6 +399,10 @@ useHead(() => {
 }
 
 @media (min-width: 720px) {
+  .campaign-page__info {
+    padding-block: var(--space-16);
+  }
+
   .campaign-page__band {
     padding-top: var(--space-16);
   }

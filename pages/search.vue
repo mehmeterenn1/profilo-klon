@@ -602,8 +602,7 @@ useSeo(() => ({
     line-height: 1.5rem;
   }
 
-  /* Profilo sonuçsuz sayfa: bilgi kartları bandı 720–1199'da 64px iç boşluklu */
-  .search-page--no-results .search-page__info {
+  .search-page__info {
     padding-block: var(--space-16);
   }
 }
@@ -657,8 +656,7 @@ useSeo(() => ({
     margin-top: var(--space-4);
   }
 
-  .search-page__info,
-  .search-page--no-results .search-page__info {
+  .search-page__info {
     padding-block: var(--space-20);
   }
 
