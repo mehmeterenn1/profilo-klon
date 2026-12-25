@@ -8,19 +8,27 @@ Hocanın beklentisi: videoda **kod + arayüz** birlikte görünsün; hangi **Pin
 Kaydın nasıl alınacağı, kesileceği ve yükleneceği adım adım 7. bölümdedir.
 
 Kaynak: hangi store/bileşenin nerede kullanıldığı koddan otomatik üretilen [`docs/USAGE-MAP.md`](docs/USAGE-MAP.md) dosyasındadır
-(`npm run docs:usage` ile güncellenir; kodda 46 sayfa dosyası, 5 layout, 130 bileşen — 25 atom, 53 molekül, 52 organizma — ve 7 store
-var; kayıttan önce dosyayı bir kez yeniden üretin). Videoda bu dosyayı açıp göstermek, "nerede kullanılıyor" sorusunun kanıtıdır.
+(`npm run docs:usage` ile güncellenir; kodda 46 sayfa dosyası, 5 layout, 130 bileşen — 25 atom, 53 molekül, 52 organizma —, 7 store
+ve 28 composable var; dosya bu kodla yeniden üretildi, kod değişmedikçe yeniden üretmek gerekmez). Videoda bu dosyayı açıp göstermek,
+"nerede kullanılıyor" sorusunun kanıtıdır.
 
 ---
 
 ## 1. Kayıttan önce hazırlık (videoya girmez)
 
-1. `npm install` → `npm run dev:full` (API 3001 + site 3000 + Firebase emülatörleri + örnek veri). Terminalde
-   `[seed] Tamam. Test kullanıcısı ve örnek sipariş hazır` iletisini bekleyin.
+1. `npm install`, sonra sitenin bağlı olduğu Firebase'e göre (bunu `.env` belirler):
+   - **Gerçek Firebase projesi:** `npm run dev:all` (API 3001 + site 3000). Terminalde `Profilo katalog API'si hazır` ve
+     `Local: http://localhost:3000/` satırlarını bekleyin. Provada ve kayıtta verilen siparişler gerçek projeye yazılır.
+   - **Yerel emülatör** (`.env.example` değerleri; hesap gerekmez): `npm run dev:full` (+ emülatörler + örnek veri). Terminalde
+     `[seed] Tamam. Test kullanıcısı ve örnek sipariş hazır` iletisini bekleyin (~45 sn).
+
+   Tarayıcıda ilk sayfa 10–15 sn sürer (geliştirme sunucusu ilk açılışta derler); kayıttan önce akışı bir kez gezin, sonraki geçişler
+   hızlıdır.
 2. Tarayıcıda sekmeler (soldan sağa): **gerçek site** `https://www.profilo.com/tr/tr` · **klon** `http://localhost:3000` ·
-   **emülatör arayüzü** `http://127.0.0.1:4000/firestore`.
+   **Firestore**: gerçek projede Firebase Console → Firestore Database → Data → `orders` (Proje ayarları sayfasını açmayın, anahtarlar
+   oradadır), emülatörde `http://127.0.0.1:4000/firestore`.
 3. Editörde (VS Code) şu dosyaları sırayla açık tutun: `stores/cart.ts`, `components/molecules/ProductCard.vue`,
-   `components/molecules/QuantitySelector.vue`, `components/molecules/GuideToc.vue`, `layouts/default.vue`, `docs/USAGE-MAP.md`,
+   `components/molecules/QuantitySelector.vue`, `components/molecules/TabNav.vue`, `layouts/default.vue`, `docs/USAGE-MAP.md`,
    `nuxt.config.ts` (routeRules bölümü), `server-api/routes/products.ts`.
 4. Klonda çıkış yapılmış ve sepet boş olsun; çerez bandında bir kez "Tümünü reddet" seçin.
 5. Ekranı kendi çözünürlüğünde bırakın; Windows ölçeği ve tarayıcı yakınlaştırması %100 olsun (yakınlaştırma farklıysa iki sitenin
@@ -29,7 +37,8 @@ var; kayıttan önce dosyayı bir kez yeniden üretin). Videoda bu dosyayı aç�
    `.env` dosyasını ekranda açmayın.
 6. Demo kart: `4111 1111 1111 1111`, son kullanma tarihi gelecekte bir ay, CVV `123`. (Reddedilen kart örneği: `4000 0000 0000 0002`.)
 7. Giriş adımı için demo kullanıcının e-postası ve şifresi README'deki "Test kullanıcısı" notunda anlatıldığı gibi `.env` içindedir;
-   şifreyi videoda göstermeyin, bu rehbere ya da başka bir yere yazmayın.
+   şifreyi videoda göstermeyin, bu rehbere ya da başka bir yere yazmayın. E-posta formunu kullanın: "Google ile devam et" gerçek
+   projede açık değildir, hata verir.
 8. Onarım takibi için kurgusal tohum kaydı: kayıt numarası `SR-2026-100001`, telefonun son 4 hanesi `4521` (durum "Tamamlandı"). Servis
    talepleri API belleğinde tutulur: provada oluşturduğunuz talepler API yeniden başlayınca silinir, tohum kayıtları kalır.
 
@@ -37,16 +46,23 @@ var; kayıttan önce dosyayı bir kez yeniden üretin). Videoda bu dosyayı aç�
 
 | Süre | Ekran | Ne gösterilir / ne söylenir |
 |---|---|---|
-| 0:00–0:45 | Gerçek site ↔ klon | "Hedef site Profilo. Bir sekmede gerçek site, diğerinde Nuxt 3 ile yaptığım klon: iki satırlı header, hero, kampanya kartları, kategori kutucukları ve footer aynı düzende." Tam ekranda iki sekme arasında Ctrl+Tab ile geçin (geniş ekran düzeni) → header'ı kaydırıp kompaktlaşmasını gösterin → iki tarafta aynı kategori listesi (filtre, sıralama) → ürün detayı (galeri, satın alma kutusu). Ardından iki sekmede de F12 → Ctrl+Shift+M (cihaz araç çubuğu, ör. iPhone 12 Pro) ile telefon görünümü: mobil menü (3 seviye) ve mobil filtre paneli. |
-| 0:45–1:45 | Klon — ana akış | Arama ikonuna tıkla → "buzdolabı" yaz (öneriler) → Enter → arama sonuçları → bir filtre seç (URL değişir) → ürün → adet (varyant seçici çok seçenekli ürünlerde görünür, ör. `/product/KSX09VW32N`) → **Sepete Ekle** (toast + mini sepet) → Sepet (adet, kupon `PROFILO10`) → **Alışverişi Tamamla** → giriş → adres → kargo → ödeme (kart doğrulaması) → **Sipariş onayı** → emülatör arayüzünde `orders` belgesi (kart için yalnız marka + son 4 hane). |
-| 1:45–2:15 | Klon — yeni sayfalar (alt bilgideki bağlantılar) | Logoyla ana sayfaya dön → alt bilgide (1600 px'ten dar pencerede gruplar akordeondur; önce grubu açın) "Ürün Kategorileri" → **Satın Alma Rehberleri** → "Çamaşır Makineleri" satırındaki "Çamaşır makinesi rehberi için tıklayın" → giriş metninin altındaki "Bu rehberde" bağlantı listesinden "Enerji etiketi ve tüketim değerleri"ne tıkla (bölüme kayar; doğrudan adres `/buying-guides/camasir-makinesi-secimi#enerji-etiketi`) → alt bilgide "Müşteri Hizmetleri" → **Onarım Takibi** → "Ev Aletleri" karosu (Servis Hizmetlerimiz sayfasındaki "Servis talebi oluşturun" formuna kayar, talep türü "Arıza / onarım" seçili gelir) → tarayıcıda geri → `SR-2026-100001` + `4521` → **Sorgula** (durum "Tamamlandı" + "Durum geçmişi" zaman çizelgesi). Geçerken tek cümle: "Sayfalar arasında 180 ms'lik bir solma geçişi var; layout değişse de başlık ve yapısal veri doğru kalıyor (`plugins/page-transition.client.ts`)." |
+| 0:00–0:45 | Gerçek site ↔ klon | "Hedef site Profilo. Bir sekmede gerçek site, diğerinde Nuxt 3 ile yaptığım klon: iki satırlı header, hero, kampanya kartları, kategori kutucukları ve footer aynı düzende." Tam ekranda iki sekme arasında Ctrl+Tab ile geçin (geniş ekran düzeni) → header'ı kaydırıp kompaktlaşmasını gösterin → iki tarafta aynı kategori listesi (ör. Çamaşır Makineleri: "Kategoriler" kutucukları, filtre çubuğu, ürünlerin altında görseli sırayla solda ve sağda duran tanıtım satırları) → ürün detayı (galeri, satın alma kutusu). Ardından iki sekmede de F12 → Ctrl+Shift+M (cihaz araç çubuğu, ör. iPhone 12 Pro) ile telefon görünümü: mobil menü (3 seviye) ve mobil filtre paneli. |
+| 0:45–1:45 | Klon — ana akış | Arama ikonuna tıkla → "buzdolabı" yaz (öneriler) → Enter → arama sonuçları → bir filtre seç (URL değişir) → ürün → adet (varyant seçici çok seçenekli ürünlerde görünür, ör. `/product/KSX09VW32N`) → **Sepete Ekle** (toast + mini sepet) → Sepet (adet, kupon `PROFILO10`) → **Alışverişi Tamamla** → giriş → adres → kargo → ödeme (kart doğrulaması) → **Sipariş onayı** → Firestore sekmesinde `orders` belgesi (kart için yalnız marka + son 4 hane). |
+| 1:45–2:15 | Klon — yeni sayfalar (alt bilgideki bağlantılar) | Logoyla ana sayfaya dön → alt bilgide (1600 px'ten dar pencerede gruplar akordeondur; önce grubu açın) "Ürün Kategorileri" → **Satın Alma Rehberleri** → "Buzdolapları" satırındaki "Buzdolabı rehberi için tıklayın" → giriş metninin altındaki bölüm çubuğunda "Enerji sınıfı ve sessizlik" sekmesine tıkla (bölüme kayar; çubuk header'ın altında yapışık kalır ve okunan bölümün sekmesini işaretler; doğrudan adres `/buying-guides/buzdolabi-secimi#enerji-ve-sessizlik`) → alt bilgide "Müşteri Hizmetleri" → **Onarım Takibi** → "Ev Aletleri" karosu (Servis Hizmetlerimiz sayfasındaki "Servis talebi oluşturun" formuna kayar, talep türü "Arıza / onarım" seçili gelir) → tarayıcıda geri → `SR-2026-100001` + `4521` → **Sorgula** (durum "Tamamlandı" + "Durum geçmişi" zaman çizelgesi). Geçerken tek cümle: "Sayfalar arasında 180 ms'lik bir solma geçişi var; layout değişse de başlık ve yapısal veri doğru kalıyor (`plugins/page-transition.client.ts`)." |
 | 2:15–3:00 | Editör + `USAGE-MAP.md` + klon | **Pinia store turu** (3. bölüm). |
 | 3:00–3:55 | Editör + `USAGE-MAP.md` + klon | **Molekül turu ve template'ler** (4. ve 5. bölüm). |
-| 3:55–4:20 | Editör + tarayıcı | Render modları (`routeRules`: SSR / SSG — 17 bilgi sayfası + 4 rehber detayı / CSR), Express API (24 uç; ör. `/api/products?category=camasir-makinesi&sort=price-asc&page=2`), Firebase kuralları (yalnız sahibi okur/yazar). |
-| 4:20–4:55 | Terminal | `npm test` (emülatörler açıkken 35 dosya / 416 test geçiyor; kapalıysa Firestore kural testleri atlanır), `npm run typecheck`, `npm run check:any`; tek cümleyle Lighthouse (masaüstü performans 96–99; erişilebilirlik, en iyi uygulamalar ve SEO 100; mobil performans 68–85, nedeni AI-LOG madde 18'de). Kapanış. |
+| 3:55–4:20 | Editör + tarayıcı | Render modları (`routeRules`: SSR / SSG — 17 bilgi sayfası + 13 rehber detayı / CSR), Express API (24 uç; ör. `/api/products?category=camasir-makinesi&sort=price-asc&page=2`), Firebase kuralları (yalnız sahibi okur/yazar). |
+| 4:20–4:55 | Terminal | `npm test` (emülatörler açıkken 37 dosya / 487 test geçiyor; kapalıysa 5 Firestore kural testi atlanır — onlar için ayrı bir terminalde `npm run emulators` açın), `npm run typecheck`, `npm run check:any`; tek cümleyle Lighthouse (masaüstü performans 96–99; erişilebilirlik 96–97 — Profilo'nun turuncusu bilerek korundu, README §15; en iyi uygulamalar ve SEO 100; mobil performans 62–80, makinenin yüküne göre oynar, nedeni README §13 ve AI-LOG madde 18). Kapanış. |
 
-> Süre aşılırsa önce 3:55–4:20 bölümünü, sonra yeni sayfalarda servis formu adımını kısaltın (rehber çapası ve onarım sorgusu kalsın);
+> Süre aşılırsa önce 3:55–4:20 bölümünü, sonra yeni sayfalarda servis formu adımını kısaltın (rehberdeki bölüm çubuğu ve onarım sorgusu kalsın);
 > store ve molekül turu hocanın özellikle istediği kısımdır.
+>
+> Ana akışta süreyi en çok yazı yazmak yer: giriş adımını montajda kesin (e-posta ve şifre de videoda görünmez), kart
+> numarasını panodan yapıştırın.
+>
+> Girişten sonra sepetteki adet artabilir: hesabın kayıtlı sepetinde ürün varsa (örnek veride 1 buzdolabı, `BD3186ICFP`) misafir
+> sepetiyle birleşir. Hata değildir; "misafir sepetim girişte hesabımdaki sepetle birleşti" diye söyleyin (ilk siparişten sonra hesap
+> sepeti boştur).
 
 ## 3. Pinia store turu — "mobilyacı gibi"
 
@@ -83,7 +99,9 @@ Moleküller yalnız atomlardan oluşur, store'a dokunmaz; veriyi props ile alır
 | `QuantitySelector` | yalnız `ProductBuyBox` (ürün sayfası; "Karşılaştırın" satırının sağında) | Ürün sayfasında −/+ ile adet değiştirin |
 | `FormField` | 10 form organizmasında (giriş, kayıt, adres, ödeme, iletişim, profil, yorum, şifre sıfırlama, servis talebi, onarım sorgusu) | Giriş formunda boş gönderip hata mesajını gösterin |
 | `DrawerShell` / `ModalShell` | mini sepet, menü çekmecesi, filtre paneli / giriş modalı, adres modalı, taksit penceresi, onay penceresi, çerez özelleştirme, ürün kartındaki ödül görseli (`AwardLightbox`), galeri büyütme, öne çıkan özellik ayrıntısı, yorum bilgisi, ödeme sözleşmeleri | Mini sepeti ve giriş modalını açıp ESC ile kapatın |
-| `GuideToc` | yalnız satın alma rehberi detayında (`/buying-guides/:slug`); sayfa doğrudan kullanır, okunan bölümü `activeId` prop'uyla verir | Yeni sayfalar bölümünde tıklanan "Bu rehberde" bağlantı listesi (giriş metninin altında); `GuideToc.vue`'da yalnız props olduğunu gösterin |
+| `TabNav` | üç yerde, iki görünümle: `StickyProductBar` organizması → ürün sayfasında kaydırınca üstte beliren bölüm sekmeleri ve satın alma rehberinin yapışkan bölüm çubuğu (ikisi de `segment`); `/account/orders` sipariş süzgeci (`variant="pill"`) | Yeni sayfalar bölümünde tıklanan rehber çubuğu ile ürün sayfasındaki sekmelerin **aynı parça** olduğunu gösterin; `TabNav.vue`'da yalnız props (`tabs`, `active`, `variant`) ve `select` olayı var, etkin sekmeyi üst bileşen verir |
+| `MediaTextRow` | kategori sayfalarında ürünlerin altındaki tanıtım satırları (`variant="card"`) ve seri sayfası, ör. `/brand/home-connect` (çerçevesiz `plain`) | "Aynı koltuk, iki kumaş": `/category/camasir-makinesi` sonundaki satırlarla seri sayfasındakileri art arda gösterin; fark yalnız `variant` prop'u |
+| `FeatureCard` | `FeatureSlider` organizması → ana sayfadaki özellik kartları ve rehberin sonundaki kartlar; `ProductGrid` → klima listesindeki tanıtım kartı | `/category/klima` ızgarasında ürünlerin arasındaki kart (rehberdeki BTU bölümüne götürür) |
 | `StatusTimeline` | `RepairStatusLookup` organizması → `/repair` | Onarım sorgusundaki "Durum geçmişi" adımları |
 
 **Örnek anlatım (`components/molecules/ProductCard.vue` açıkken):**
@@ -96,7 +114,7 @@ Moleküller yalnız atomlardan oluşur, store'a dokunmaz; veriyi props ile alır
 | Layout | İçindekiler | Kullanan sayfalar |
 |---|---|---|
 | `default` | `AppHeader` + `<slot />` + `AppFooter` | ana sayfa, kategori, tüm ürünler, ürün, arama, seri, kampanyalar (liste + detay), sepet, karşılaştırma, yetkili satıcılar, müşteri hizmetleri, onarım takibi, 404 |
-| `info` | header/footer + tek sütun içerik + sonda `InfoCardsSection` (rehber detayında yok); yan menü yok; kahraman görselli sayfalarda (hakkımızda, iletişim, satın alma rehberleri, servis hizmetleri, üyelik avantajları) en üstte tam genişlik `InfoHero` | hakkımızda, SSS, iletişim, gizlilik, iade, koşullar, kargo, ödeme seçenekleri, garanti, satın alma rehberleri (liste + detay), servis hizmetleri, üyelik avantajları, satış sonrası hizmet koşulları, müşteri memnuniyeti politikası, ürün güvenlik açığı bildirimi |
+| `info` | header/footer + tek sütun içerik + sonda `InfoCardsSection` (rehber detayında layout'unki `infoCards: false` ile kapalıdır: Profilo'nun yeni şablonundaki 5 rehberde aynı kartları sayfa kendisi çizer, öbür 8'inde kart yoktur); yan menü yok; kahraman görselli sayfalar (hakkımızda, iletişim, satın alma rehberleri, 5 rehber detayı, servis hizmetleri, üyelik avantajları) tam genişlik `InfoHero`'yu kendileri çizer — layout `InfoHero` içermez, yalnız `infoHero: true` ile üst boşluğu kaldırır (kahramanla biten üyelik avantajlarında `infoHeroEnd: true` ile kartlara kadarki boşluğu da daraltır) | hakkımızda, SSS, iletişim, gizlilik, iade, koşullar, kargo, ödeme seçenekleri, garanti, satın alma rehberleri (liste + detay), servis hizmetleri, üyelik avantajları, satış sonrası hizmet koşulları, müşteri memnuniyeti politikası, ürün güvenlik açığı bildirimi |
 | `checkout` | tek satırlık sade header (logo + "Güvenli Alışveriş" + "Yardım mı lazım?" telefonu), alt bilgide Visa / Mastercard + 4 yasal bağlantı — mağaza menüsü ve arama yok, dikkat dağılmaz | `/checkout/*`, sipariş onayı |
 | `account` | header/footer + `AccountSidebar` | profil, siparişler (liste + detay), adresler, favoriler, değerlendirmeler |
 | `auth` | Profilo giriş sayfası düzeni: 720 px'ten genişte solda eğik kenarlı beyaz panel (logo + form), sağda büyük görsel; telefonda üstte lacivert şerit, görsel yok; altta "Ana sayfaya dön" / Gizlilik / Koşullar | giriş, kayıt, şifre sıfırlama |
@@ -112,7 +130,7 @@ durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic 
 - [ ] Video 3–5 dakika; kod ve arayüz birlikte görünüyor.
 - [ ] Gerçek siteyle yan yana karşılaştırma var.
 - [ ] Ana akış baştan sona: arama → ürün → sepet → ödeme → sipariş (+ Firestore'daki sipariş belgesi).
-- [ ] Yeni sayfalar kısaca: rehberde "Bu rehberde" çapası, servis talep formu, onarım takibi (`SR-2026-100001` / `4521`).
+- [ ] Yeni sayfalar kısaca: rehberde yapışkan bölüm çubuğu, servis talep formu, onarım takibi (`SR-2026-100001` / `4521`).
 - [ ] En az bir store (tercihen `cart`) ve en az iki molekül "nerede kullanılıyor" kanıtıyla (`USAGE-MAP.md`) gösterildi.
 - [ ] Layout'ların hangi sayfalarda kullanıldığı söylendi.
 - [ ] SSR/SSG/CSR, Express API ve Firebase bir cümleyle de olsa gösterildi.
@@ -132,8 +150,10 @@ durumu rotadan ve `checkout` store'undan gelir, layout'lar store okumaz (Atomic 
 
 **Adımlar:**
 
-1. 1. bölümdeki hazırlığı bitirin. Windows'ta "Rahatsız etmeyin"i açın, telefonu sessize alın. Tarayıcıda yer imleri çubuğunu gizleyin
-   (Ctrl+Shift+B); ekranda e-posta, WhatsApp, kişisel sekme olmasın.
+1. 1. bölümdeki hazırlığı bitirin. Windows'ta "Rahatsız etmeyin"i açın, telefonu sessize alın. Kaydı tarayıcının misafir / konuk
+   penceresinde alın (profil simgesinden açılır): yer imleri, uzantılar, şifre ve kart kaydetme önerileri görünmez. Gerçek Firebase
+   projesini gösterecekseniz konsola bu pencerede kayıttan önce giriş yapın ve `orders` ekranını açık bırakın. Kendi profilinizde
+   çekecekseniz yer imleri çubuğunu gizleyin (Ctrl+Shift+B); ekranda e-posta, WhatsApp, kişisel sekme olmasın.
 2. Yazıları büyütün: VS Code'da Ctrl+= ile iki kademe, terminalde de aynı. 10 saniyelik deneme kaydı alıp izleyin: ses net mi, kod
    okunuyor mu?
 3. Bir kez **kayıtsız prova** yapın ve süreyi tutun (hedef 4:00–4:30). 2. bölümdeki tabloyu kâğıtta ya da telefonda açık tutun;
