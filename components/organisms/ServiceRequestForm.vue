@@ -284,9 +284,9 @@ async function onSubmit(): Promise<void> {
     copied.value = false
     copyFallback.value = false
     copyStatus.value = ''
-    reset()
-    prefilledFields.clear()
     await nextTick()
+    reset() // form kapandıktan sonra: kapanırken odaktaki alan blur alıp dokunulmuş sayılır
+    prefilledFields.clear()
     revealAndFocus(successPanel.value)
   } catch (error: unknown) {
     const details = getApiErrorDetails(error)

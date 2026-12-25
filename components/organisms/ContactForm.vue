@@ -138,8 +138,8 @@ async function onSubmit(): Promise<void> {
       body: toContactInput(values),
     })
     result.value = response.data
-    reset()
     await nextTick()
+    reset() // form kapandıktan sonra: kapanırken odaktaki alan blur alıp dokunulmuş sayılır
     successPanel.value?.focus()
   } catch (error: unknown) {
     const details = getApiErrorDetails(error)
