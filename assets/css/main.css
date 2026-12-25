@@ -247,11 +247,11 @@ html {
      Kendi yapışkan çubuğu olan sayfa (rehber, ürün detayı) çizgiyi çubuğunun altına alır (WCAG 2.4.11). */
   --scroll-line: calc(var(--header-height-compact) + var(--space-4));
   scroll-padding-top: var(--scroll-line);
-  /* WCAG 2.4.11: Tab ile odaklanan öğe alttaki sabit katmanların (çerez bandı, karşılaştırma çubuğu, başa dön düğmesi)
-     altında kalmasın — değişkenleri katmanlar görünürken yayınlar (§17.3), gizliyken 0 */
+  /* WCAG 2.4.11: Tab ile odaklanan öğe alttaki sabit katmanların (çerez bandı ya da düğmesi, karşılaştırma çubuğu, başa
+     dön düğmesi) altında kalmasın — değişkenleri katmanlar görünürken yayınlar (§17.3), gizliyken 0 */
   scroll-padding-bottom: calc(
-    var(--cookie-banner-height, 0px) + var(--compare-bar-height, 0px) + var(--back-to-top-offset, 0px) +
-      var(--space-4)
+    var(--cookie-banner-height, 0px) + var(--compare-bar-height, 0px) +
+      max(var(--back-to-top-offset, 0px), var(--cookie-button-offset, 0px)) + var(--space-4)
   );
 }
 

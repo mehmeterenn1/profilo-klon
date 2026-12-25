@@ -12,15 +12,18 @@
  *   `useLocalStorage` ile okunur/yazılır: /privacy sayfasındaki "Çerez tercihlerimi değiştir" düğmesi (footer'daki
  *   "Gizlilik ve Çerez Politikaları" bağlantısı oraya gider) aynı anahtarı `null` yapınca bu örnek de eşitlenir ve
  *   bant yeniden açılır.
+ * - Karar verildikten sonra her sayfanın sol altında Profilo'daki gibi 32px beyaz daire düğme durur; bandı yeniden açar.
+ *   Belge sonuna (`#teleports`) çizilir: sekme sırasında sayfadan sonra gelir, "İçeriğe geç" bağlantısının önüne geçmez.
+ *   Yeniden açılan pencerede anahtarlar önceki kararla gelir.
  * - SSR ve hidrasyonda bant çizilmez; karar, kayıt okunduktan SONRA (mount) verilir → hidrasyon uyumsuzluğu ve
  *   CSR sayfalarında "açılıp hemen kapanma" titremesi olmaz.
  * - Görünürken bant yüksekliğini `--cookie-banner-height` CSS değişkeniyle yayınlar (CompareBar bandın üstüne,
  *   BackToTop/ToastContainer ikisinin de üstüne yerleşir; main.css `html { scroll-padding-bottom }` Tab ile odaklanan
  *   öğeyi bandın üstüne kaydırır — WCAG 2.4.11); `#teleports`'a çizilen boşluk öğesi sayfa sonunun bant altında kalmasını önler.
  * - app.vue / error.vue'da sayfadan (NuxtLayout) ÖNCE yer alır: klavye kullanıcısı karara ilk Tab'da ulaşır.
- * - Odak: ilk ziyarette (bant yüklenince görünür) odak taşınmaz. Sayfa açıkken yeniden açılınca (/privacy "Çerez
- *   tercihlerimi değiştir") bant DOM'da kullanıcının gerisinde kalacağı için odak bandın kendisine (tabindex="-1" bölge)
- *   taşınır. Karar verilince odak banda gelmeden önceki öğeye (yeniden açan düğme dahil; v-if ile yeniden
+ * - Odak: ilk ziyarette (bant yüklenince görünür) odak taşınmaz. Sayfa açıkken yeniden açılınca (sol alttaki düğme ya da
+ *   /privacy "Çerez tercihlerimi değiştir") bant DOM'da kullanıcının gerisinde kalacağı için odak bandın kendisine
+ *   (tabindex="-1" bölge) taşınır. Karar verilince odak banda gelmeden önceki öğeye (yeniden açan düğme dahil; v-if ile yeniden
  *   oluşturulduysa aynı sayfadaki aynı id'li yeni öğeye), o da yoksa `#main`'e döner.
  *   Başka sekmede sıfırlanınca (belge odakta değil) bant görünür ama odak taşınmaz.
  */
@@ -83,6 +86,8 @@ onMounted(() => {
 const visible = computed(() => ready.value && consent.value === null)
 
 const customizeOpen = ref(false)
+/** Yeniden açılan bandın önceki kararı: özelleştirme penceresi onunla başlar */
+let lastDecision: CookieConsent | null = null
 const choices = reactive<Record<OptionalCookieCategory, boolean>>({
   functional: false,
   performance: false,
@@ -124,10 +129,10 @@ function saveSelection(): void {
 }
 
 function openCustomize(): void {
-  // Varsayılan: isteğe bağlı çerezler kapalı (gizliliği koruyan seçim)
-  choices.functional = false
-  choices.performance = false
-  choices.marketing = false
+  // İlk kararda isteğe bağlı çerezler kapalı gelir (gizliliği koruyan seçim); yeniden açılınca önceki karar görünür
+  choices.functional = lastDecision?.functional ?? false
+  choices.performance = lastDecision?.performance ?? false
+  choices.marketing = lastDecision?.marketing ?? false
   customizeOpen.value = true
 }
 
@@ -138,6 +143,11 @@ watch(
     customizeOpen.value = false
   },
 )
+
+/** Sol alttaki düğme: kararı siler → bant yeniden açılır (odağı aşağıdaki izleyici taşır) */
+function reopenBanner(): void {
+  consent.value = null
+}
 
 // ── Odak yönetimi ──────────────────────────────────────────────────────────
 const bannerRef = ref<HTMLElement | null>(null)
@@ -164,7 +174,9 @@ function rememberReturnTarget(element: HTMLElement | null): void {
 watch(
   consent,
   (value, previous) => {
-    if (!ready.value || value !== null || previous === null || !document.hasFocus()) return
+    if (!ready.value || value !== null || previous === null) return
+    lastDecision = previous
+    if (!document.hasFocus()) return
     const active = document.activeElement
     rememberReturnTarget(active instanceof HTMLElement && active !== document.body ? active : null)
     focusOnShow = true
@@ -245,6 +257,17 @@ onBeforeUnmount(() => {
          (app.vue) olduğundan boşluk belge sonuna (#teleports, #__nuxt'tan sonra) çizilir. -->
     <Teleport to="#teleports">
       <div v-if="visible" class="cookie-banner__spacer" aria-hidden="true" />
+      <!-- Sabit id: karar verilince düğme yeniden oluşur, odak bu id ile geri döner -->
+      <button
+        v-else-if="ready"
+        id="cookie-preferences"
+        type="button"
+        class="cookie-button"
+        aria-label="Çerez tercihlerini aç"
+        @click="reopenBanner"
+      >
+        <BaseIcon name="hexagon-check" :size="20" />
+      </button>
     </Teleport>
 
     <!-- tabindex="-1": yeniden açılınca odak programla bölgeye taşınır (Tab sırasına girmez) -->
@@ -287,8 +310,8 @@ onBeforeUnmount(() => {
     <ModalShell :open="visible && customizeOpen" title="Çerez tercihleriniz" size="md" @close="customizeOpen = false">
       <div class="cookie-prefs">
         <p class="cookie-prefs__intro">
-          Hangi çerez kategorilerine izin verdiğinizi seçin. Kararınız yalnızca bu tarayıcıda saklanır; sayfanın altındaki
-          "Gizlilik ve Çerez Politikaları" bağlantısından istediğiniz zaman yeniden düzenleyebilirsiniz.
+          Hangi çerez kategorilerine izin verdiğinizi seçin. Kararınız yalnızca bu tarayıcıda saklanır; ekranın sol
+          altındaki düğmeyle istediğiniz zaman yeniden düzenleyebilirsiniz.
         </p>
 
         <ul class="cookie-prefs__list">
@@ -340,6 +363,58 @@ onBeforeUnmount(() => {
 <style scoped>
 .cookie-banner__spacer {
   height: var(--cookie-banner-height, 0px);
+}
+
+/* ---- Sol alttaki düğme (Profilo): 32px beyaz daire, kenarlardan 12px, 20px gri ikon ---- */
+.cookie-button {
+  position: fixed;
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px) + var(--compare-bar-height, 0px));
+  left: calc(var(--space-3) + env(safe-area-inset-left, 0px));
+  z-index: var(--z-sticky);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: #808080;
+  box-shadow: var(--shadow-float);
+  cursor: pointer;
+  transition:
+    bottom var(--transition),
+    color var(--transition);
+}
+
+/* Dokunma alanı 44px */
+.cookie-button::after {
+  position: absolute;
+  inset: -0.375rem;
+  border-radius: 50%;
+  content: '';
+}
+
+@media (hover: hover) {
+  .cookie-button:hover {
+    color: var(--color-text);
+  }
+}
+
+.cookie-button:focus-visible {
+  border-radius: 50%;
+}
+
+/* Klavyeyle odaklanan öğe düğmenin altında kalmasın (main.css `scroll-padding-bottom`) */
+:global(html:has(.cookie-button)) {
+  --cookie-button-offset: calc(2rem + var(--space-3));
+}
+
+@media print {
+  .cookie-button {
+    display: none;
+  }
 }
 
 .cookie-banner {
