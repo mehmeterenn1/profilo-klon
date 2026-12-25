@@ -59,6 +59,11 @@ const dataCategories: readonly DataCategoryRow[] = [
     storage: 'Firestore (addresses)',
   },
   {
+    category: 'Ürün kaydı',
+    examples: 'Hesabınıza kaydettiğiniz ürünler ve satın alma tarihleri',
+    storage: 'Firestore (users)',
+  },
+  {
     category: 'Değerlendirme',
     examples: 'Ürün puanı, yorum başlığı ve metni, görünen ad',
     storage: 'Firestore (reviews)',
@@ -99,7 +104,7 @@ const retention: readonly RetentionRow[] = [
     data: 'Sipariş ve fatura kayıtları',
     period: 'Ticari ve vergisel mevzuatta öngörülen süre boyunca (genel olarak 10 yıl).',
   },
-  { data: 'Adresler', period: 'Hesabınızdan silene ya da üyeliğiniz sona erene kadar.' },
+  { data: 'Adresler ve kayıtlı ürünler', period: 'Hesabınızdan silene ya da üyeliğiniz sona erene kadar.' },
   { data: 'Ürün değerlendirmeleri', period: 'Yayında kaldığı sürece; talebiniz üzerine kaldırılır.' },
   { data: 'İletişim ve servis talepleri, başvurular', period: 'Sonuçlanmasından itibaren 2 yıl.' },
   {

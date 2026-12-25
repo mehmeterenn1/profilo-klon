@@ -14,7 +14,7 @@
  *      çizimini kullanır. Bölümün adı görünmez h2 (SLIDER_LABEL), içteki kaydırıcı bölgesinin adı "SLIDER_LABEL
  *      kaydırıcısı" (ProductCarousel gibi; iç içe aynı adlı iki bölge oluşmaz).
  * - Klonun işlevsel eki: servis talebi formu (#servis-talebi, ServiceRequestForm → POST /api/service-requests;
- *   SİMÜLASYON). `?type=installation|repair|maintenance` formdaki talep türünü önceden seçer.
+ *   SİMÜLASYON). `?type=installation|repair|maintenance` formdaki talep türünü önceden seçer, `?model=` ürün modelini yazar.
  * Sayfa sonu bilgi kartlarını info layout'u çizer. Gerçek telefon yoktur: CUSTOMER_SERVICE_PHONE (kurgusal).
  * Çağrı merkezi Profilo'daki gibi 7/24 açıktır (/contact ile aynı); e-posta ve form da 7/24 alınır.
  * Metinler Profilo sayfasından yeniden yazılmıştır.
