@@ -10,6 +10,7 @@ import express from 'express'
 import type { Express, NextFunction, Request, Response } from 'express'
 import type { ApiErrorBody } from '../types'
 import { ApiError, isRecord, notFound } from './lib/http'
+import { applicationsRouter } from './routes/applications'
 import { bannersRouter } from './routes/banners'
 import { brandsRouter } from './routes/brands'
 import { campaignsRouter } from './routes/campaigns'
@@ -112,6 +113,7 @@ export function createApp(): Express {
     commerceRouter(),
     contactRouter(contactInbox),
     serviceRequestsRouter(serviceRequests),
+    applicationsRouter(),
   ]
   for (const router of routers) app.use('/api', router)
 

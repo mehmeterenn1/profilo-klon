@@ -27,8 +27,8 @@ export function calculateInstallments(amount: number): InstallmentOption[] {
 // İletişim formu
 // ─────────────────────────────────────────────────────────────────────────────
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const MOBILE_PATTERN = /^05\d{9}$/
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+export const MOBILE_PATTERN = /^05\d{9}$/
 
 /** "+90 (555) 000-45-67", "0555 000 45 67", "5550004567" → "05550004567" (biçim tanınmazsa sadeleştirilmiş hali) */
 export function normalizeTrMobile(input: string): string {
@@ -39,7 +39,7 @@ export function normalizeTrMobile(input: string): string {
   return digits
 }
 
-function readText(value: unknown): string {
+export function readText(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
 }
 
