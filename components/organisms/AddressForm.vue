@@ -11,9 +11,10 @@
  * - Olaylar: `submit(input: AddressInput)`, `cancel` ("Vazgeç" düğmesi yalnız `@cancel` dinleniyorsa çizilir).
  * - `initial` değişirse form o değerlerle sıfırlanır (aynı form başka bir adres için yeniden kullanılabilir).
  */
-import { computed, getCurrentInstance, nextTick, ref, useId, watch } from 'vue'
+import { computed, getCurrentInstance, ref, useId, watch } from 'vue'
 import type { AddressInput, AddressType, SelectOption, ValidationRule, ValidationSchema } from '~/types'
 import { TURKISH_CITIES } from '~/utils/constants'
+import { focusFirstInvalid } from '~/utils/dom'
 import { formatPhone } from '~/utils/format'
 import { rules } from '~/utils/validators'
 
@@ -170,16 +171,10 @@ function buildInput(): AddressInput {
   }
 }
 
-async function focusFirstInvalid(): Promise<void> {
-  await nextTick()
-  const field = formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
-  field?.focus()
-}
-
 function onSubmit(): void {
   if (props.submitting) return
   if (!validate()) {
-    void focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
   emit('submit', buildInput())

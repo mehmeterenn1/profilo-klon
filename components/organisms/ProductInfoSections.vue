@@ -22,6 +22,7 @@
  * - Doküman kartları demo bildirimi (toast) gösterir (gerçek dosya indirilmez).
  */
 import type { Product, ProductDocument, ProductHighlight } from '~/types'
+import { scrollBehavior } from '~/utils/dom'
 import { PRODUCT_SECTION_IDS, highlightSearchMatches, searchSpecGroups } from '~/utils/product-detail'
 
 const props = defineProps<{
@@ -121,14 +122,10 @@ function clearSearch(): void {
   void nextTick(() => document.getElementById(`${uid}-search`)?.focus())
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 function focusSection(id: string): void {
   const section = document.getElementById(id)
   if (!section) return
-  section.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  section.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   section.querySelector<HTMLElement>('[data-section-heading]')?.focus({ preventScroll: true })
 }
 

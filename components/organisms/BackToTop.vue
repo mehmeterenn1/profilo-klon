@@ -35,14 +35,10 @@ function update(): void {
   scrolledPast.value = window.scrollY > SHOW_AFTER_PX
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 function scrollToTop(event: MouseEvent): void {
   // Klavye (Enter/Boşluk) ile tetiklenen tıklamada `detail` 0'dır
   const viaKeyboard = event.detail === 0
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  window.scrollTo({ top: 0, behavior: scrollBehavior() })
 
   const skipLink = document.querySelector<HTMLElement>('.skip-link')
   const main = document.getElementById('main')

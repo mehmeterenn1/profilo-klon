@@ -7,7 +7,7 @@
  *   ilçe, açık adres; ardından KVKK onayı. İstemci kuralları API'deki `validateServiceRequestInput` ile aynıdır.
  * - Randevu penceresi (yarın … +30 gün, pazar yok, "bugün" Europe/Istanbul) yalnız istemcide hesaplanır: tarih
  *   alanının min/max öznitelikleri onMounted'dan sonra eklenir → SSG çıktısı deterministik, hidrasyon uyumlu.
- * - Gönderimde ilk hatalı alana odaklanılır (FIELD_ORDER = DOM sırası); 422 `details` alanlara eşlenir; ağ/sunucu
+ * - Gönderimde ilk hatalı alana odaklanılır; 422 `details` alanlara eşlenir; ağ/sunucu
  *   hatası → AlertBox (odak kutuya). Gönderim sürerken düğme `loading` (çift gönderim engellenir).
  * - 201 → form yerine onay paneli: kayıt numarası (Kopyala: navigator.clipboard yalnız tıklama işleyicisinde;
  *   başarısızsa numara sessizce seçili bırakılır), randevu tercihi, sonraki adımlar, "Onarım takibine git"
@@ -27,6 +27,7 @@ import type {
   ValidationRule,
 } from '~/types'
 import { TURKISH_CITIES } from '~/utils/constants'
+import { focusFirstInvalid, revealAndFocus } from '~/utils/dom'
 import { getApiErrorDetails, getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
 import { formatPhone } from '~/utils/format'
 import {
@@ -78,8 +79,8 @@ interface SubmittedSummary {
   phoneLast4: string
 }
 
-/** DOM sırası: ilk hatalı alana odaklanmak için */
-const FIELD_ORDER: readonly ServiceField[] = [
+/** Formun alanları (422 yanıtındaki `details` anahtarlarını süzmek için) */
+const FIELDS: readonly ServiceField[] = [
   'requestType',
   'productGroup',
   'modelNumber',
@@ -188,6 +189,7 @@ const submitting = ref(false)
 const formError = ref<string | null>(null)
 const result = ref<ServiceRequestReceipt | null>(null)
 const submitted = ref<SubmittedSummary | null>(null)
+const formEl = ref<HTMLFormElement | null>(null)
 const successPanel = ref<HTMLElement | null>(null)
 const errorPanel = ref<HTMLElement | null>(null)
 const referenceEl = ref<HTMLElement | null>(null)
@@ -220,34 +222,7 @@ function fieldId(field: ServiceField): string {
 }
 
 function isServiceField(value: string): value is ServiceField {
-  return FIELD_ORDER.some((field) => field === value)
-}
-
-function focusFirstInvalid(): void {
-  const first = FIELD_ORDER.find((field) => errors.value[field])
-  if (!first) return
-  void nextTick(() => {
-    document.getElementById(fieldId(first))?.focus()
-  })
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-/**
- * Paneli görünür alana getirip odaklar. Tarayıcının odak kaydırması görüntü alanından uzun paneli ortaladığı için
- * (dar ekranda onay başlığı üst çubuğun altında kalıyordu) gerekirse önce üst kenar hizalanır
- * (html `scroll-padding-top` üst çubuk payını bırakır), sonra odak `preventScroll` ile verilir.
- */
-function revealAndFocus(element: HTMLElement | null): void {
-  if (!element) return
-  const offset = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
-  const top = element.getBoundingClientRect().top
-  if (top < offset || top > window.innerHeight * 0.6) {
-    element.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
-  }
-  element.focus({ preventScroll: true })
+  return FIELDS.some((field) => field === value)
 }
 
 /** Telefon geçerliyse blur'da okunur biçime getirilir (0555 000 22 33) */
@@ -281,7 +256,7 @@ async function onSubmit(): Promise<void> {
   formError.value = null
   today.value = toServiceIsoDate(new Date())
   if (!validate()) {
-    focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
   const input = toServiceRequestInput(values)
@@ -292,7 +267,7 @@ async function onSubmit(): Promise<void> {
       ...(isServiceProductGroup(values.productGroup) ? {} : { productGroup: 'Lütfen ürün grubunu seçin.' }),
       ...(isServiceTimeSlot(values.timeSlot) ? {} : { timeSlot: 'Lütfen bir saat aralığı seçin.' }),
     })
-    focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
 
@@ -324,7 +299,7 @@ async function onSubmit(): Promise<void> {
       }
       setErrors(fieldErrors)
       formError.value = ['Lütfen işaretli alanları kontrol edin.', ...otherMessages].join(' ')
-      focusFirstInvalid()
+      void focusFirstInvalid(formEl.value)
     } else {
       formError.value = getApiErrorMessage(error, 'Servis talebiniz gönderilemedi. Lütfen daha sonra tekrar deneyin.')
       await nextTick()
@@ -533,7 +508,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ---- Form ---- -->
-    <form v-else class="service-form__form" novalidate @submit.prevent="onSubmit">
+    <form v-else ref="formEl" class="service-form__form" novalidate @submit.prevent="onSubmit">
       <p class="service-form__required-note">
         <span aria-hidden="true">*</span> ile işaretli alanların doldurulması zorunludur.
       </p>

@@ -14,6 +14,7 @@
  * (`product.rating` / `reviewCount`) gösterilir. İlk çizim her zaman katalog verisidir → hidrasyon uyuşmazlığı olmaz.
  */
 import type { BreadcrumbItem, Product, RatingBreakdown } from '~/types'
+import { scrollBehavior } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -57,8 +58,7 @@ function goToReviews(event: MouseEvent): void {
   const target = document.getElementById('yorumlar')
   if (!target) return
   event.preventDefault()
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+  target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   const heading = target.querySelector<HTMLElement>('[data-section-heading]')
   heading?.focus({ preventScroll: true })
 }

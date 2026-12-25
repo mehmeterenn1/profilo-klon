@@ -23,6 +23,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ActiveFilterChip, ProductFacet, ProductSort } from '~/types'
+import { scrollBehavior } from '~/utils/dom'
 
 /** Ölçüm yapılana kadar (SSR ve ilk çizim) gösterilen açılır filtre sayısı: tablet / masaüstü / ≥1600 */
 const BASE_TABLET_FACETS = 1
@@ -202,9 +203,8 @@ function revealListStart(): void {
   if (!import.meta.client || !stuck.value) return
   const element = slotEl.value
   if (!element) return
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const top = window.scrollY + element.getBoundingClientRect().top - stuckPadding
-  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
+  window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() })
 }
 
 /** Sayfa sayısı (`page`, "Daha fazla görüntüle") liste durumundan sayılmaz: yükleme kaydırma yapmaz */

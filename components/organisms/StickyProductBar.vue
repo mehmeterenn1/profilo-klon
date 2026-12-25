@@ -18,14 +18,10 @@
  * - Görünürlük: `triggerId` öğesi (vars. ProductBuyBox'ın "Sepete Ekle" alanı) ekranın üstünden çıkınca görünür olur.
  *   İlk çizimde gizlidir (SSR ile aynı) → hidrasyon uyuşmazlığı yok.
  */
-import type { Product } from '~/types'
+import type { Product, ProductSectionLink } from '~/types'
 import { getMaxCartQuantity } from '~/utils/cart'
+import { scrollBehavior } from '~/utils/dom'
 import { toProductSummary } from '~/utils/product-detail'
-
-interface ProductSection {
-  id: string
-  label: string
-}
 
 /** ui store'da header'ı gizleyen kaynak anahtarı */
 const HEADER_HIDER_KEY = 'product-bar'
@@ -40,7 +36,7 @@ const BAR_HEIGHT_MOBILE = 106
 const props = withDefaults(
   defineProps<{
     product: Product
-    sections: ProductSection[]
+    sections: ProductSectionLink[]
     /** Görünürlüğü izlenen öğenin id'si (vars. satın alma kutusundaki "Sepete Ekle" alanı) */
     triggerId?: string
   }>(),
@@ -65,10 +61,6 @@ watch(visible, (shown) => {
   else ui.showHeader(HEADER_HIDER_KEY)
 })
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 // ── Sekme tıklaması → bölüme kaydır ─────────────────────────────────────────
 /** Programla kaydırma sürerken gözlemci etkin sekmeyi değiştirmez (sekme titremesi olmaz) */
 const spy = useScrollSpyLock()
@@ -78,7 +70,7 @@ function onSelect(id: string): void {
   if (!target) return
   activeId.value = id
   spy.lock()
-  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   const heading = target.querySelector<HTMLElement>('[data-section-heading]')
   heading?.focus({ preventScroll: true })
 }

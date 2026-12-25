@@ -1,10 +1,3 @@
-<script lang="ts">
-/** Sekme tipi merkezi `types/ui.ts`'tedir; eski içe aktarmalar için yeniden dışa aktarılır */
-import type { TabNavItem } from '~/types'
-
-export type { TabNavItem }
-</script>
-
 <script setup lang="ts">
 /**
  * TabNav — yatay sekme şeridi: ürün detayının ve satın alma rehberinin yapışkan bölüm çubukları, sipariş filtreleri.
@@ -23,6 +16,8 @@ export type { TabNavItem }
  *   Profilo'daki gibi başa, `pill`'de ortaya.
  */
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { TabNavItem } from '~/types'
+import { scrollBehavior } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -39,13 +34,9 @@ const emit = defineEmits<{ select: [id: string] }>()
 
 const list = ref<HTMLUListElement | null>(null)
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 /** Şeridi yatayda kaydırır (tarayıcı sınırlara kırpar) */
 function scrollStrip(container: HTMLElement, left: number, smooth: boolean): void {
-  container.scrollTo({ left: Math.max(0, left), behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto' })
+  container.scrollTo({ left: Math.max(0, left), behavior: smooth ? scrollBehavior() : 'auto' })
 }
 
 /** Sekmenin şeritte duracağı yer: `pill`'de orta; bölüm şeritlerinde baş (`segment`'te sol okun hemen sağı) */

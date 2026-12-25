@@ -15,6 +15,7 @@
  * - Firebase yapılandırılmamışsa (auth.status 'unavailable') uyarı kutusu gösterilir ve düğmeler devre dışı kalır.
  */
 import type { LoginInput } from '~/types'
+import { focusFirstInvalid } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -57,12 +58,6 @@ function errorMessage(cause: unknown, fallback: string): string {
 }
 
 /** Gönderimde ilk hatalı alana odaklan (ekran okuyucu hata metnini alanla birlikte okur) */
-function focusFirstInvalid(): void {
-  void nextTick(() => {
-    formRef.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  })
-}
-
 async function completeLogin(): Promise<void> {
   const name = auth.user?.firstName.trim() || auth.displayName
   toast.success(name ? `Hoş geldiniz, ${name}!` : 'Hoş geldiniz!', 'Giriş yapıldı')
@@ -76,7 +71,7 @@ async function onSubmit(): Promise<void> {
   if (busy.value) return
   formError.value = null
   if (!validate()) {
-    focusFirstInvalid()
+    void focusFirstInvalid(formRef.value)
     return
   }
   pendingMethod.value = 'password'

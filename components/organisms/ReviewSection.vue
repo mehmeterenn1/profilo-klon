@@ -18,6 +18,7 @@
  *   yüklenmemiş, hatalı ya da Firebase'siz durumda `null`. Sayfa bunu ProductHeading'in üst puan özetine verir.
  */
 import type { Product, RatingBreakdown, Review, ReviewInput, ReviewSort, SelectOption } from '~/types'
+import { scrollBehavior } from '~/utils/dom'
 import { PRODUCT_SECTION_IDS, reviewStar, sortReviews } from '~/utils/product-detail'
 
 const props = defineProps<{
@@ -135,15 +136,11 @@ watch(productId, () => {
   pendingWrite = false
 })
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 /** Formu görünür alana getirir ve odağı form başlığına taşır */
 function revealForm(): void {
   const card = formCard.value
   if (!card) return
-  card.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  card.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   card.querySelector<HTMLElement>('[data-form-heading]')?.focus({ preventScroll: true })
 }
 

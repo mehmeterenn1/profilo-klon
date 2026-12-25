@@ -10,9 +10,10 @@
  * - Gönderim: `submit({ card: CardFormInput, installments })` — kart numarası yalnız rakamlarla iletilir.
  *   Bileşen hiçbir şeyi saklamaz/loglamaz; kalıcı kayıt (yalnız marka + son 4 hane) checkout store'undadır.
  */
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import type { ApiResponse, CardFormInput, InstallmentOption, ValidationSchema } from '~/types'
 import { DEMO_CARD_NUMBER, DEMO_DECLINED_CARD_NUMBER } from '~/utils/constants'
+import { focusFirstInvalid } from '~/utils/dom'
 import { getApiErrorMessage } from '~/utils/errors'
 import { formatCardNumber, formatExpiry, formatPrice, getCardBrand } from '~/utils/format'
 import { rules } from '~/utils/validators'
@@ -174,16 +175,10 @@ function acceptAgreement(): void {
 }
 
 // ── Gönderim ─────────────────────────────────────────────────────────────
-async function focusFirstInvalid(): Promise<void> {
-  await nextTick()
-  const field = formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
-  field?.focus()
-}
-
 function onSubmit(): void {
   if (props.submitting) return
   if (!validate()) {
-    void focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
   emit('submit', {

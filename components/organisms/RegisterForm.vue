@@ -9,6 +9,7 @@
  * - Başarı → hoş geldin toast'ı + `success`; `redirectTo` verilmişse (güvenli site içi yol) oraya gidilir (`replace`).
  */
 import type { RegisterInput } from '~/types'
+import { focusFirstInvalid } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -68,18 +69,12 @@ function onPhoneBlur(): void {
   touch('phone')
 }
 
-function focusFirstInvalid(): void {
-  void nextTick(() => {
-    formRef.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
-  })
-}
-
 async function onSubmit(): Promise<void> {
   if (submitting.value) return
   formError.value = null
   if (values.phone.trim() && rules.phoneTR()(values.phone, {}) === true) values.phone = formatPhone(values.phone)
   if (!validate()) {
-    focusFirstInvalid()
+    void focusFirstInvalid(formRef.value)
     return
   }
   submitting.value = true

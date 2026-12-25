@@ -15,6 +15,7 @@
  * - Sahne odaktayken ←/→/Home/End tuşları önceki/sonraki/ilk/son görsele geçer; değişiklik ekran okuyucuya duyurulur.
  */
 import type { ProductImage } from '~/types'
+import { scrollBehavior } from '~/utils/dom'
 
 const props = defineProps<{
   images: ProductImage[]
@@ -43,10 +44,6 @@ const atLast = computed(() => activeIndex.value >= count.value - 1)
 const counterText = computed(() => `${Math.min(activeIndex.value + 1, Math.max(count.value, 1))} / ${count.value}`)
 const liveText = ref('')
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
 function clampIndex(index: number): number {
   if (count.value === 0) return 0
   return Math.min(Math.max(index, 0), count.value - 1)
@@ -74,7 +71,7 @@ function goTo(index: number, smooth = true): void {
         current.scrollTo({ left: target * current.clientWidth, behavior: 'auto' })
       }
     }, 900)
-    element.scrollTo({ left: next * element.clientWidth, behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto' })
+    element.scrollTo({ left: next * element.clientWidth, behavior: smooth ? scrollBehavior() : 'auto' })
   }
   revealThumb(next)
 }
@@ -107,7 +104,7 @@ function revealThumb(index: number): void {
   const item = list?.children[index]
   if (!list || !(item instanceof HTMLElement) || list.scrollWidth <= list.clientWidth) return
   const left = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
-  list.scrollTo({ left: Math.max(0, left), behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  list.scrollTo({ left: Math.max(0, left), behavior: scrollBehavior() })
 }
 
 /** Kaydırma konumundan etkin görseli hesaplar */

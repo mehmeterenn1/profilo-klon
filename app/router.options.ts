@@ -26,6 +26,7 @@
  */
 import type { RouterConfig } from '@nuxt/schema'
 import { START_LOCATION, type RouteLocationNormalized, type RouterScrollBehavior } from 'vue-router'
+import { prefersReducedMotion } from '~/utils/dom'
 import { holdDocumentScrollAnchoring } from '~/utils/scroll-anchoring'
 
 type ScrollResult = Awaited<ReturnType<RouterScrollBehavior>>
@@ -106,7 +107,7 @@ export default {
     if (samePath) {
       if (!from.hash && !to.hash) return false
       // Azaltılmış harekette (main.css: scroll-behavior auto) kaydırma anlıktır → yeni sayfadaki gibi sabitleme kapatılır
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) holdDocumentScrollAnchoring()
+      if (prefersReducedMotion()) holdDocumentScrollAnchoring()
       if (savedPosition && historyTraversal) return savedPosition
       if (to.hash) return { el: to.hash, top: hashOffset(to.hash) }
       const listingUpdate = window.history.state?.replaced === true && JSON.stringify(to.query) !== JSON.stringify(from.query)

@@ -10,6 +10,7 @@
  * - ≥1200px dikey kart (layout sticky yapar); daha dar ekranlarda yatay kaydırmalı sekme şeridi
  *   (etkin sekme görünür alana kaydırılır).
  */
+import { scrollBehavior } from '~/utils/dom'
 import type { IconName } from '~/utils/icons'
 
 interface AccountNavItem {
@@ -55,8 +56,7 @@ function revealActive(smooth: boolean): void {
   if (!active) return
   const item = active.closest('li') ?? active
   const left = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  list.scrollTo({ left: Math.max(0, left), behavior: smooth && !reduced ? 'smooth' : 'auto' })
+  list.scrollTo({ left: Math.max(0, left), behavior: smooth ? scrollBehavior() : 'auto' })
 }
 
 onMounted(() => revealActive(false))

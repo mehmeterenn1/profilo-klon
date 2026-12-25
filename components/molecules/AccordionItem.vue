@@ -15,6 +15,7 @@
  * - `id` verilirse kök öğenin id'si olur (bağlantıyla doğrudan bu satıra gelinebilir) ve iç id'lerin önekidir.
  */
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { prefersReducedMotion } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -45,7 +46,7 @@ watch(open, (value) => {
   clearTimeout(settleTimer)
   settled.value = false
   if (!value || !import.meta.client) return
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (prefersReducedMotion()) {
     settled.value = true
     return
   }

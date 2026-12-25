@@ -1,9 +1,7 @@
 <script lang="ts">
-/** Kırılım başına görünür slayt sayısı — tip merkezi `types/ui.ts`'tedir; eski içe aktarmalar için yeniden dışa aktarılır */
 import type { SliderPerView } from '~/types'
 
-export type { SliderPerView }
-
+/** Kırılım başına görünür slayt sayısı (`perView` verilmezse) */
 const DEFAULT_PER_VIEW: Readonly<SliderPerView> = { mobile: 2.2, tablet: 4.2, desktop: 5 }
 </script>
 
@@ -61,6 +59,7 @@ import {
   type ComponentPublicInstance,
   type VNode,
 } from 'vue'
+import { scrollBehavior } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -266,10 +265,6 @@ function scheduleMeasure(): void {
     frame = 0
     measure()
   })
-}
-
-function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }
 
 function getSlideElements(element: HTMLElement): HTMLElement[] {

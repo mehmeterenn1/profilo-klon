@@ -14,8 +14,9 @@
  */
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import type { ApiResponse, ContactInput, ContactResult, SelectOption, ValidationRule } from '~/types'
-import { formatDate } from '~/utils/format'
+import { focusFirstInvalid } from '~/utils/dom'
 import { getApiErrorDetails, getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
+import { formatDate } from '~/utils/format'
 import { rules } from '~/utils/validators'
 
 interface ContactFormValues {
@@ -45,7 +46,7 @@ const SUBJECTS: readonly { key: string; label: string }[] = [
 
 const SUBJECT_OPTIONS: SelectOption[] = SUBJECTS.map((subject) => ({ value: subject.label, label: subject.label }))
 
-const FIELD_ORDER: readonly ContactField[] = ['name', 'email', 'phone', 'orderNumber', 'subject', 'message', 'kvkkAccepted']
+const FIELDS: readonly ContactField[] = ['name', 'email', 'phone', 'orderNumber', 'subject', 'message', 'kvkkAccepted']
 
 const MESSAGE_MAX_LENGTH = 1950
 const ORDER_NUMBER_MAX_LENGTH = 20
@@ -95,6 +96,7 @@ const { values, errors, validate, touch, reset, setErrors } = useFormValidation<
 const submitting = ref(false)
 const formError = ref<string | null>(null)
 const result = ref<ContactResult | null>(null)
+const formEl = ref<HTMLFormElement | null>(null)
 const successPanel = ref<HTMLElement | null>(null)
 const errorPanel = ref<HTMLElement | null>(null)
 
@@ -105,15 +107,7 @@ function fieldId(field: ContactField): string {
 }
 
 function isContactField(value: string): value is ContactField {
-  return FIELD_ORDER.some((field) => field === value)
-}
-
-function focusFirstInvalid(): void {
-  const first = FIELD_ORDER.find((field) => errors.value[field])
-  if (!first) return
-  void nextTick(() => {
-    document.getElementById(fieldId(first))?.focus()
-  })
+  return FIELDS.some((field) => field === value)
 }
 
 function toContactInput(form: ContactFormValues): ContactInput {
@@ -133,7 +127,7 @@ async function onSubmit(): Promise<void> {
   if (submitting.value) return
   formError.value = null
   if (!validate()) {
-    focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
 
@@ -158,7 +152,7 @@ async function onSubmit(): Promise<void> {
       }
       setErrors(fieldErrors)
       formError.value = ['Lütfen işaretli alanları kontrol edin.', ...otherMessages].join(' ')
-      focusFirstInvalid()
+      void focusFirstInvalid(formEl.value)
     } else {
       formError.value = getApiErrorMessage(error, 'Mesajınız gönderilemedi. Lütfen daha sonra tekrar deneyin.')
       await nextTick()
@@ -216,7 +210,7 @@ watch(
       </BaseButton>
     </div>
 
-    <form v-else class="contact-form__form" novalidate @submit.prevent="onSubmit">
+    <form v-else ref="formEl" class="contact-form__form" novalidate @submit.prevent="onSubmit">
       <p class="contact-form__required-note"><span aria-hidden="true">*</span> ile işaretli alanların doldurulması zorunludur.</p>
 
       <div v-if="formError" ref="errorPanel" class="contact-form__error" tabindex="-1">

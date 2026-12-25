@@ -22,6 +22,7 @@ import type {
   ServiceRequestStatusView,
   ValidationRule,
 } from '~/types'
+import { focusFirstInvalid, revealAndFocus } from '~/utils/dom'
 import { getApiErrorDetails, getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
 import {
   SERVICE_DEMO_LOOKUPS,
@@ -62,7 +63,7 @@ const props = withDefaults(
 const titleTag = computed(() => `h${props.headingLevel}`)
 const subTitleTag = computed(() => `h${props.headingLevel + 1}`)
 
-const FIELD_ORDER: readonly LookupField[] = ['reference', 'phoneLast4']
+const FIELDS: readonly LookupField[] = ['reference', 'phoneLast4']
 
 const referenceRule: ValidationRule<string> = (value) =>
   value.trim() === '' || isServiceReference(value)
@@ -90,6 +91,7 @@ const problem = ref('')
 const liveMessage = ref('')
 const prefilled = ref(false)
 const lastQuery = ref<ServiceRequestLookupInput | null>(null)
+const formEl = ref<HTMLFormElement | null>(null)
 const resultEl = ref<HTMLElement | null>(null)
 const notFoundEl = ref<HTMLElement | null>(null)
 const errorEl = ref<HTMLElement | null>(null)
@@ -118,38 +120,13 @@ function fieldId(field: LookupField): string {
 }
 
 function isLookupField(value: string): value is LookupField {
-  return FIELD_ORDER.some((field) => field === value)
+  return FIELDS.some((field) => field === value)
 }
 
 function focusField(field: LookupField): void {
   void nextTick(() => {
     document.getElementById(fieldId(field))?.focus()
   })
-}
-
-function focusFirstInvalid(): void {
-  const first = FIELD_ORDER.find((field) => errors.value[field])
-  if (first) focusField(first)
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-/**
- * Sonuç bölgesini görünür alana getirir ve odağı ona taşır. Tarayıcının kendi odak kaydırması görüntü alanından
- * uzun kartı ortaladığı için başlık sabit üst çubuğun altında kalıyordu; bu yüzden gerekirse önce kartın üst
- * kenarı hizalanır (html `scroll-padding-top` üst çubuk payını bırakır), sonra odak `preventScroll` ile verilir.
- * Geniş ekranda sonuç formun yanında ve zaten görünürken sayfa kaydırılmaz.
- */
-function revealAndFocus(element: HTMLElement | null): void {
-  if (!element) return
-  const offset = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
-  const top = element.getBoundingClientRect().top
-  if (top < offset || top > window.innerHeight * 0.6) {
-    element.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
-  }
-  element.focus({ preventScroll: true })
 }
 
 /** Yazarken büyük harf; uzunluk değişmediği için imleç olduğu yerde kalır (BaseInput modeli bu değeri okur) */
@@ -219,7 +196,7 @@ async function lookup(query: ServiceRequestLookupInput): Promise<void> {
       state.value = 'idle'
       liveMessage.value = ''
       setErrors(fieldErrors)
-      focusFirstInvalid()
+      void focusFirstInvalid(formEl.value)
     } else {
       state.value = 'error'
       problem.value = getApiErrorMessage(error, 'Sorgu şu anda yapılamıyor. Lütfen biraz sonra tekrar deneyin.')
@@ -234,7 +211,7 @@ async function onSubmit(): Promise<void> {
   if (loading.value) return
   if (values.reference.trim() !== '') values.reference = normalizeServiceReference(values.reference)
   if (!validate()) {
-    focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
   await lookup({ reference: values.reference, phoneLast4: values.phoneLast4 })
@@ -282,7 +259,7 @@ onMounted(() => {
         hanesini girin.
       </p>
 
-      <form class="repair-lookup__form" novalidate @submit.prevent="onSubmit">
+      <form ref="formEl" class="repair-lookup__form" novalidate @submit.prevent="onSubmit">
         <FormField
           v-slot="{ id, describedby, invalid }"
           :id="fieldId('reference')"
