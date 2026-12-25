@@ -18,7 +18,7 @@ export interface Toast {
 export type ToastInput = Omit<Toast, 'id' | 'duration'> & { duration?: number }
 
 /** Uygulama genelindeki modal pencereler */
-export type ModalName = 'login' | 'address' | 'installments' | 'confirm'
+export type ModalName = 'login' | 'address' | 'installments' | 'quickView' | 'confirm'
 
 /** Uygulama genelindeki çekmeceler (drawer) */
 export type DrawerName = 'miniCart' | 'nav' | 'filter' | 'search'
@@ -28,6 +28,7 @@ export interface ModalPayloads {
   login: { redirectTo?: string; reason?: string } | null
   address: { addressId: string | null } | null
   installments: { amount: number } | null
+  quickView: { productId: string } | null
   confirm: { title: string; message: string; confirmLabel: string; onConfirm: () => void | Promise<void> } | null
 }
 
