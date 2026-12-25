@@ -8,6 +8,7 @@
  * - İl: aynı görünümde alan (sabit küçük etiket "İl", "Tüm iller" + `cities`); seçim hemen `update:filters` yayar.
  * - Veri çekmez: sayfa `update:filters` ile route.query'yi günceller, yeni sonuçları `stores` / `total` olarak verir.
  *   `filters` prop'u URL'deki değerdir; tarayıcı geri/ileri ile değişince alanlar eşitlenir (tekrar olay yayılmaz).
+ *   Kendi yaydığı arama adresten geri gelince alana yazılmaz: o sırada yazılan harfler silinmez.
  * - Yükleniyor: eski sonuçlar soluklaşır, 150 ms'yi aşan yüklemede iskelet satırlar; sonuç yoksa sade EmptyState +
  *   filtreleri temizle.
  * - Odak: "Aramayı temizle" ve iki "Filtreleri temizle" düğmesi (sonuç satırı / boş sonuç) işlemden sonra DOM'dan
@@ -103,8 +104,12 @@ function sameAsCurrent(next: StoreFilters): boolean {
   return next.city === props.filters.city && next.q === props.filters.q.trim()
 }
 
+/** Son yaydığımız arama; adresten geri gelince tanınsın diye tutulur */
+let emittedQ: string | null = null
+
 function emitFilters(next: StoreFilters): void {
   if (sameAsCurrent(next)) return
+  emittedQ = next.q
   emit('update:filters', next)
 }
 
@@ -139,12 +144,14 @@ watch(debouncedSearch, (value) => {
   emitFilters({ city: city.value, q: value.trim() })
 })
 
-// URL değişince (geri/ileri, bağlantı) alanları eşitle
+// URL değişince (geri/ileri, bağlantı) alanları eşitle; kendi aramamız geri geldiyse alan zaten ondan yenidir
 watch(
   () => [props.filters.city, props.filters.q] as const,
   ([nextCity, nextQ]) => {
+    const isOwnSearch = nextQ === emittedQ
+    emittedQ = null
     if (city.value !== nextCity) city.value = nextCity
-    if (search.value.trim() !== nextQ.trim()) search.value = nextQ
+    if (!isOwnSearch && search.value.trim() !== nextQ.trim()) search.value = nextQ
   },
 )
 
