@@ -37,7 +37,7 @@ const faqs: readonly RepairFaq[] = [
     question: 'Onarım gerekli mi, yoksa sorunu kendim çözebilir miyim?',
     answer:
       'Pek çok küçük sorun, kullanım kılavuzundaki sorun giderme adımlarıyla ya da sık sorulan sorulardaki önerilerle giderilebilir. Sorun sürerse yetkili servisten randevu alın.',
-    link: { label: 'Sorun giderme önerilerine göz atın', to: '/faq' },
+    link: { label: 'Sorun giderme önerilerine göz atın', to: '/spotlight/teknik-destek' },
   },
   {
     id: 'yedek-parca',
@@ -55,14 +55,14 @@ const faqs: readonly RepairFaq[] = [
   {
     id: 'yakinimda-servis',
     question: 'Yakınımda bir yetkili servis ya da satış noktası var mı?',
-    answer: `Size en yakın yetkili satıcıyı Yetkili Satıcılar sayfasından bulabilir ya da ${CUSTOMER_SERVICE_PHONE} numaralı çağrı merkezimizi arayabilirsiniz.`,
-    link: { label: 'Yetkili satıcıları görün', to: '/stores' },
+    answer: `Size en yakın servisi Yetkili Servisler sayfasından bulabilir ya da ${CUSTOMER_SERVICE_PHONE} numaralı çağrı merkezimizi arayabilirsiniz.`,
+    link: { label: 'Yetkili servisleri görün', to: '/service-centers' },
   },
 ]
 
 const links: readonly RepairLink[] = [
-  { label: 'Sorun giderme, hata kodları ve destek', to: '/faq' },
-  { label: 'Kullanım kılavuzları', to: '/buying-guides' },
+  { label: 'Sorun giderme ve destek', to: '/spotlight/teknik-destek' },
+  { label: 'Kullanım kılavuzları', to: '/manuals' },
   { label: 'Üretici garantisi', to: '/warranty' },
   { label: 'Aksesuarlar', to: '/category/temizlik-bakim' },
   { label: 'Profilo Servisi ile İletişime Geçin', to: '/contact' },

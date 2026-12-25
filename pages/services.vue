@@ -66,7 +66,7 @@ const highlights: readonly ServiceHighlight[] = [
     image: serviceImage('yaygin-servis-agi', 500),
     title: 'Yaygın Servis Ağı',
     text: 'Türkiye genelindeki 8 fabrika merkez servisi ve 400’e yakın yetkili servis noktasıyla size her yerde kaliteli hizmet sunuyoruz. En yakın servisi bulmak için bağlantıyı kullanın.',
-    cta: { label: 'Profilo Yetkili Servis', to: '/stores' },
+    cta: { label: 'Profilo Yetkili Servis', to: '/service-centers' },
   },
   {
     id: 'randevu',
@@ -168,7 +168,7 @@ useSeo({
             <li v-for="item in introItems" :key="item" class="services-intro__item">{{ item }}</li>
           </ul>
         </div>
-        <BaseButton to="/stores" size="sm-md" class="services-intro__button">Size en yakın yetkili servis</BaseButton>
+        <BaseButton to="/service-centers" size="sm-md" class="services-intro__button">Size en yakın yetkili servis</BaseButton>
       </section>
 
       <section class="services-highlights" aria-labelledby="services-highlights-title">

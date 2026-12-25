@@ -61,20 +61,20 @@ const tiles: readonly HubTile[] = [
   { image: tileImage('bize-ulasin'), label: 'Bize Ulaşın', to: '/contact' },
   { image: tileImage('servis-hizmetlerimiz'), label: 'Servis Hizmetlerimiz', to: '/services' },
   { image: tileImage('aksesuarlar'), label: 'Aksesuarlar', to: '/category/temizlik-bakim' },
-  { image: tileImage('kullanim-kilavuzlari'), label: 'Kullanım Kılavuzları', to: '/buying-guides' },
-  { image: tileImage('ek-garanti'), label: 'Ek Garanti', to: '/warranty' },
+  { image: tileImage('kullanim-kilavuzlari'), label: 'Kullanım Kılavuzları', to: '/manuals' },
+  { image: tileImage('ek-garanti'), label: 'Ek Garanti', to: '/spotlight/ek-garanti' },
   { image: tileImage('sss'), label: 'Sık Sorulan Sorular', to: '/faq' },
   { image: tileImage('temizlik-bakim-urunleri'), label: 'Temizlik ve Bakım Ürünleri', to: '/category/temizlik-bakim' },
-  { image: tileImage('urun-etiketi-sorgulama'), label: 'Ürün Etiketi Sorgulama', to: '/search' },
+  { image: tileImage('urun-etiketi-sorgulama'), label: 'Ürün Etiketi Sorgulama', to: '/product-label' },
   { image: tileImage('online-servis-kaydi'), label: 'Online Servis Kaydı', to: '/services#servis-talebi' },
   {
     // Profilo bu karoda yetkili satıcı başvurusu çizimini kullanır (600×338)
     image: { src: '/images/info/yetkili-satici-basvuru.webp', width: 600, height: 338 },
     label: 'Yetkili Servis Başvuru Formu',
-    to: '/contact?subject=other#iletisim-formu',
+    to: '/applications/service-center',
   },
-  { image: tileImage('yedek-parcalar', 387, 227), label: 'Yedek Parçalar', to: '/contact?subject=product#iletisim-formu' },
-  { image: tileImage('guvenlik-uyarisi'), label: 'Güvenlik Uyarısı', to: '/product-security' },
+  { image: tileImage('yedek-parcalar', 387, 227), label: 'Yedek Parçalar', to: '/spotlight/yedek-parcalar' },
+  { image: tileImage('guvenlik-uyarisi'), label: 'Güvenlik Uyarısı', to: '/spotlight/guvenlik-bildirimleri' },
 ]
 
 const teasers: readonly HubTeaser[] = [
