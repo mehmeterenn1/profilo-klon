@@ -4,7 +4,7 @@
 > "Doğrudan" = dosyanın kendisinde çağrılıyor; "Rotalar" = sayfa + layout + iç içe üst sayfa üzerinden (bileşen ve composable
 > zinciri izlenerek) devreye girdiği sayfalar. `app.vue` içindeki global katmanlar (header dışı modal/çekmeceler) ayrıca belirtilir.
 
-Özet: 46 sayfa dosyası · 5 layout · 25 atom · 53 molekül · 52 organizma · 7 store · 27 composable
+Özet: 46 sayfa dosyası · 5 layout · 25 atom · 53 molekül · 52 organizma · 7 store · 28 composable
 
 Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SSG · 18 CSR
 
@@ -243,6 +243,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `useRecentSearches` (composables/useRecentSearches.ts) | SearchOverlay (organizma) |
 | `useReviews` (composables/useReviews.ts) | ReviewSection (organizma), sayfa `/account/reviews` |
 | `useScrollLock` (composables/useScrollLock.ts) | DrawerShell (molekül), ModalShell (molekül), SearchOverlay (organizma), UserMenu (organizma) |
+| `useScrollSpyLock` (composables/useScrollSpyLock.ts) | StickyProductBar (organizma), sayfa `/buying-guides/:slug` |
 | `useSearchSuggestions` (composables/useSearchSuggestions.ts) | SearchOverlay (organizma) |
 | `useSeo` (composables/useSeo.ts) | `error.vue`, sayfa `/*`, sayfa `/`, sayfa `/about`, sayfa `/account/addresses`, sayfa `/account/favorites`, sayfa `/account/orders/:id`, sayfa `/account/orders`, sayfa `/account/reviews`, sayfa `/account`, sayfa `/account`, sayfa `/after-sales-terms`, sayfa `/brand/:slug`, sayfa `/buying-guides/:slug`, sayfa `/buying-guides`, sayfa `/campaigns/:slug`, sayfa `/campaigns`, sayfa `/cart`, sayfa `/category/:slug`, sayfa `/checkout/address`, sayfa `/checkout/payment`, sayfa `/checkout/shipping`, sayfa `/checkout`, sayfa `/compare`, sayfa `/contact` … (+21) |
 | `useStickyHeader` (composables/useStickyHeader.ts) | AppHeader (organizma) |
