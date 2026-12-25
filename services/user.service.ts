@@ -89,12 +89,6 @@ function applyPatch(base: AppUser, patch: Partial<StoredUser>): AppUser {
   return merged
 }
 
-export async function getUserProfile(uid: string): Promise<AppUser | null> {
-  const { db } = requireFirebase()
-  const snapshot = await withTimeout(getDoc(doc(db, USERS, uid)))
-  return snapshot.exists() ? toAppUser(uid, snapshot.data()) : null
-}
-
 /**
  * Kullanıcının `users/{uid}` belgesini garanti eder ve AppUser döndürür.
  * - Belge yoksa Auth bilgileri + `extra` ile oluşturur (kayıt, ilk Google girişi).

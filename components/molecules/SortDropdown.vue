@@ -1,9 +1,6 @@
 <script lang="ts">
 import type { ProductSort, SortOption } from '~/types'
 
-/** Sıralama seçeneği tipi merkezi `types/ui.ts`'tedir; eski içe aktarmalar için yeniden dışa aktarılır */
-export type { SortOption }
-
 /**
  * Listeleme sıralama seçenekleri (değerler API `sort` parametresi ile birebir) — Profilo menüsündeki yedi seçenek,
  * aynı sırayla. Varsayılan (`recommended`) Profilo'daki gibi "Sıralama" etiketini taşır. "En çok satanlar" sentetik

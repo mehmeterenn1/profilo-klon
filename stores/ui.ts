@@ -31,10 +31,7 @@ export const useUiStore = defineStore('ui', () => {
   const headerHiders = ref<string[]>([])
 
   // ── getters ──────────────────────────────────────────────────────────────
-  /** Aktif modalın verisi (tür daraltması için getModalPayload(name) tercih edilir) */
-  const modalPayload = computed(() => (activeModal.value ? (modalPayloads.value[activeModal.value] ?? null) : null))
   const isAnyDrawerOpen = computed(() => Object.values(drawers.value).some(Boolean))
-  const isOverlayOpen = computed(() => activeModal.value !== null || isAnyDrawerOpen.value)
   /** En az bir sayfa çubuğu header'ın gizlenmesini istiyor (AppHeader yalnız kompakt moddayken uygular) */
   const isHeaderHidden = computed(() => headerHiders.value.length > 0)
 
@@ -141,11 +138,6 @@ export const useUiStore = defineStore('ui', () => {
     if (name === 'nav') navSection.value = null
   }
 
-  function toggleDrawer(name: DrawerName): void {
-    if (drawers.value[name]) closeDrawer(name)
-    else openDrawer(name)
-  }
-
   /** Menü çekmecesini açar; `section` verilirse ilgili L1 bölümü (ör. "Ürünler") açık gelir */
   function openNav(section?: string): void {
     openDrawer('nav')
@@ -173,9 +165,7 @@ export const useUiStore = defineStore('ui', () => {
     activeModal,
     drawers,
     navSection,
-    modalPayload,
     isAnyDrawerOpen,
-    isOverlayOpen,
     isHeaderHidden,
     showToast,
     dismissToast,
@@ -186,7 +176,6 @@ export const useUiStore = defineStore('ui', () => {
     resolveConfirm,
     openDrawer,
     closeDrawer,
-    toggleDrawer,
     openNav,
     hideHeader,
     showHeader,

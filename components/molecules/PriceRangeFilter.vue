@@ -1,10 +1,3 @@
-<script lang="ts">
-/** Fiyat filtresi değeri (alt/üst sınır, TL) — tip merkezi `types/ui.ts`'tedir; eski içe aktarmalar için yeniden dışa aktarılır */
-import type { PriceRangeValue } from '~/types'
-
-export type { PriceRangeValue }
-</script>
-
 <script setup lang="ts">
 /**
  * PriceRangeFilter — "Tüm filtreler" çekmecesindeki fiyat aralığı: "En Az" / "En Fazla" alanları + çift tutamaçlı
@@ -21,6 +14,7 @@ export type { PriceRangeValue }
  * - İç içe <form> oluşmasın diye kök öğe <fieldset>'tir (filtre paneli bir formun içinde olabilir).
  */
 import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+import type { PriceRangeValue } from '~/types'
 import { formatPrice } from '~/utils/format'
 
 /** Kaydırıcıda art arda gelen değişiklikler (ör. ok tuşu basılı tutulunca) bu süre içinde tek uygulamada birleşir */

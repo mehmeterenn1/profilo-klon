@@ -48,24 +48,9 @@ export const useCatalogStore = defineStore('catalog', () => {
   // ── getters ──────────────────────────────────────────────────────────────
   /** Ana kategoriler (parentSlug = null), sıralı */
   const rootCategories = computed(() => categories.value.filter((category) => category.parentSlug === null).sort(byOrder))
-  /** Ana sayfa vitrinindeki kategoriler (API sırası korunur) */
-  const homeCategories = computed(() => categories.value.filter((category) => category.showOnHome))
-  /** Alt kategorisi olmayan (ürün listelenen) kategoriler */
-  const leafCategories = computed(() => {
-    const parents = new Set(categories.value.map((category) => category.parentSlug).filter((slug) => slug !== null))
-    return categories.value.filter((category) => !parents.has(category.slug))
-  })
-
-  function categoryBySlug(slug: string): Category | null {
-    return categories.value.find((category) => category.slug === slug) ?? null
-  }
 
   function childrenOf(slug: string): Category[] {
     return categories.value.filter((category) => category.parentSlug === slug).sort(byOrder)
-  }
-
-  function brandBySlug(slug: string): Brand | null {
-    return brands.value.find((brand) => brand.slug === slug) ?? null
   }
 
   // ── actions ──────────────────────────────────────────────────────────────
@@ -141,11 +126,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     loaded,
     error,
     rootCategories,
-    homeCategories,
-    leafCategories,
-    categoryBySlug,
     childrenOf,
-    brandBySlug,
     bootstrap,
     loadRecentlyViewed,
     addRecentlyViewed,

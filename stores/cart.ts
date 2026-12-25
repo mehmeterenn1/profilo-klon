@@ -60,10 +60,6 @@ export const useCartStore = defineStore('cart', () => {
     return items.value.find((item) => item.productId === id)
   }
 
-  function getQuantity(id: string): number {
-    return findItem(id)?.quantity ?? 0
-  }
-
   function hasItem(id: string): boolean {
     return findItem(id) !== undefined
   }
@@ -170,7 +166,6 @@ export const useCartStore = defineStore('cart', () => {
     subtotal,
     totals,
     freeShippingRemaining,
-    getQuantity,
     hasItem,
     addItem,
     updateQuantity,

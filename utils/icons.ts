@@ -450,9 +450,6 @@ export function isIconName(value: unknown): value is IconName {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ICONS, value)
 }
 
-/** Tüm ikon adları (önizleme / test için). */
-export const ICON_NAMES: readonly IconName[] = Object.keys(ICONS).filter(isIconName)
-
 /** `<svg>` etiketine `v-bind` ile verilecek sunum öznitelikleri (dolgu/çizgi ayrımı dahil). */
 export interface IconSvgAttrs {
   viewBox: string

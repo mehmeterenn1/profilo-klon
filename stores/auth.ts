@@ -40,7 +40,6 @@ export const useAuthStore = defineStore('auth', () => {
 
   // ── getters ──────────────────────────────────────────────────────────────
   const isLoggedIn = computed(() => status.value === 'authenticated' && user.value !== null)
-  const isAvailable = computed(() => status.value !== 'unavailable')
 
   const displayName = computed(() => {
     const current = user.value
@@ -298,7 +297,6 @@ export const useAuthStore = defineStore('auth', () => {
     profileLoading,
     profileStale,
     isLoggedIn,
-    isAvailable,
     displayName,
     initials,
     init,
