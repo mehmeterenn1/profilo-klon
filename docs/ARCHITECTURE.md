@@ -304,7 +304,8 @@ Atom dışındaki katmanlar ikon için `<BaseIcon>` kullanır; atomlar kendi `<s
 
 - Taban: `http://localhost:3001/api` (`NUXT_PUBLIC_API_BASE`). Port `API_PORT` (3001). `.env` → `process.loadEnvFile()` ile okunur.
 - `server-api/app.ts` → `export function createApp(): Express` (supertest için); `server-api/index.ts` dinlemeyi başlatır.
-- CORS: `API_CORS_ORIGIN` listesi (varsayılan `http://localhost:3000,http://127.0.0.1:3000`). JSON gövde limiti 100kb.
+- CORS: `API_CORS_ORIGIN` listesi (varsayılan `http://localhost:*,http://127.0.0.1:*`; `:*` o adresin bütün portlarıdır — 3000 doluysa
+  Nuxt başka bir porta geçer, site yine API'ye ulaşır). JSON gövde limiti 100kb.
 - `API_DELAY_MS` > 0 ise her yanıta yapay gecikme (skeleton durumlarını göstermek için).
 - Tüm başarılı yanıtlar `{ data }` (`ApiResponse<T>`) veya `{ data, meta }` (`PaginatedResponse<T, M>`) biçimindedir.
 - Tüm hatalar `ApiErrorBody`: `{ error: { status, code, message, details? } }` — kodlar: 400 `BAD_REQUEST`, 404 `NOT_FOUND`,
@@ -1110,7 +1111,7 @@ düzenlenmez; güncel çıktı: 46 sayfa dosyası, 5 layout, 130 bileşen — 25
     ve `getOrderStatusMeta(status: OrderStatus)` (bilinmeyen değer → `received`). `OrderDetail` durum zaman çizelgesi etiket/ikonları buradan okur (yeniden yazılmaz).
 - Organizmalar molekül kullanabilir: fiyat için `ProductPrice` (ürün detayı `size="lg" show-vat-note`, sepet/özet `size="sm"`), sipariş durumu için `OrderStatusBadge`.
 - Gerçek props/emits farkları yukarıdaki Grup A/B notlarındadır (olay yükleri, eklenen isteğe bağlı prop'lar, SFC'den dışa aktarılan tipler, slot props, `defineExpose`).
-- `.env.example` `API_CORS_ORIGIN` §8'deki varsayılana eşitlendi: `http://localhost:3000,http://127.0.0.1:3000`.
+- `.env.example` `API_CORS_ORIGIN` §8'deki varsayılana eşitlendi: `http://localhost:*,http://127.0.0.1:*`.
 - Çalışma zamanı doğrulaması (geçici `pages/sandbox-check.vue`, silindi): 25 atom + 48 molekül canlı API verisiyle SSR'da çizildi; 375px ve masaüstünde
   hidrasyon uyarısı / Vue uyarısı / konsol hatası yok, yatay taşma yok; modal/çekmece odak tuzağı, Esc, odak iadesi ve scroll kilidi
   (`<html>` `overflow: hidden` + `--scroll-lock-gap`) çalışıyor. Sayfalar eklenene kadar `NuxtLink` hedefleri için "No match found" router uyarısı beklenir.

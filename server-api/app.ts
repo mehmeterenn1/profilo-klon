@@ -2,7 +2,7 @@
  * Express uygulama fabrikası — dinleme yapmaz (index.ts başlatır), böylece supertest ile doğrudan test edilir.
  *
  * Ortam değişkenleri (createApp çağrıldığı anda okunur):
- *  - API_CORS_ORIGIN : virgüllü izinli kaynaklar (vars. http://localhost:3000,http://127.0.0.1:3000)
+ *  - API_CORS_ORIGIN : virgüllü izinli kaynaklar (vars. http://localhost:*,http://127.0.0.1:* → bu bilgisayarın bütün portları)
  *  - API_DELAY_MS    : > 0 ise her yanıta yapay gecikme (skeleton durumlarını göstermek için; /api/health hariç)
  */
 import cors from 'cors'
@@ -27,7 +27,8 @@ import { createServiceRequestStore } from './lib/service-requests'
 import { serviceRequestsRouter } from './routes/service-requests'
 import { storesRouter } from './routes/stores'
 
-export const DEFAULT_CORS_ORIGINS = ['http://localhost:3000', 'http://127.0.0.1:3000']
+/** 3000 doluysa Nuxt başka bir porta geçer; `:*` sayesinde site o adresten de API'ye ulaşır */
+export const DEFAULT_CORS_ORIGINS = ['http://localhost:*', 'http://127.0.0.1:*']
 const MAX_DELAY_MS = 10_000
 
 export function parseCorsOrigins(value: string | undefined): string[] {
@@ -36,6 +37,12 @@ export function parseCorsOrigins(value: string | undefined): string[] {
     .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter((origin) => origin !== '')
   return origins.length > 0 ? origins : DEFAULT_CORS_ORIGINS
+}
+
+/** Kaynak listede mi? `http://localhost:*` girdisi o adresin bütün portlarını kapsar. */
+export function isAllowedOrigin(origin: string, allowed: string[]): boolean {
+  const withoutPort = origin.replace(/:\d+$/, '')
+  return allowed.some((entry) => entry === origin || entry === `${withoutPort}:*`)
 }
 
 export function parseDelay(value: string | undefined): number {
@@ -68,7 +75,7 @@ export function createApp(): Express {
   app.use(
     cors({
       // Origin başlığı olmayan istekler (curl, SSR, testler) serbest; tarayıcı kaynakları listeye göre
-      origin: (origin, callback) => callback(null, origin === undefined || allowedOrigins.includes(origin)),
+      origin: (origin, callback) => callback(null, origin === undefined || isAllowedOrigin(origin, allowedOrigins)),
       methods: ['GET', 'HEAD', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Accept'],
       maxAge: 600,

@@ -41,10 +41,20 @@ describe('CORS', () => {
     expect(res.headers['access-control-allow-origin']).toBe('http://localhost:3000')
   })
 
-  it('izinsiz kaynağa CORS başlığı eklenmez', async () => {
-    const res = await request(app).get('/api/brands').set('Origin', 'http://kotu-site.example').expect(200)
-    expect(res.headers['access-control-allow-origin']).toBeUndefined()
+  it('bu bilgisayarın öbür portlarına da izin verir (3000 doluysa Nuxt başka porta geçer)', async () => {
+    for (const origin of ['http://localhost:3002', 'http://127.0.0.1:4173']) {
+      const res = await request(app).get('/api/brands').set('Origin', origin).expect(200)
+      expect(res.headers['access-control-allow-origin']).toBe(origin)
+    }
   })
+
+  it.each(['http://kotu-site.example', 'http://localhost.kotu-site.example:3000', 'https://localhost:3000'])(
+    'izinsiz kaynağa CORS başlığı eklenmez: %s',
+    async (origin) => {
+      const res = await request(app).get('/api/brands').set('Origin', origin).expect(200)
+      expect(res.headers['access-control-allow-origin']).toBeUndefined()
+    },
+  )
 
   it('ön uçuş (preflight) isteği 204', async () => {
     const res = await request(app)
