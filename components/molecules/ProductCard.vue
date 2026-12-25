@@ -13,6 +13,8 @@
  * enerji etiketi → kartın dibinde sağa yaslı 32px "Sepete Ekle" + "Karşılaştırın" (`comparable` false ise yalnız buton).
  * Profilo'daki gibi ödül kutusuna tıklamak büyük görseli açar: kart `open-award` yayar, pencereyi (AwardLightbox) kartı
  * çizen organizma açar; tıklama ürün sayfasına gitmez.
+ * Kartın üzerine gelince (ya da klavye odağı kartın içindeyken) görselin altında "Hızlı Bak" düğmesi belirir ve
+ * `quick-view` yayar: üst bileşen önizleme penceresini (QuickViewModal) açar. Dokunmatik ekranda düğme çizilmez.
  *
  * `layout` Profilo'nun iki kart çeşidini çizer:
  * - 'grid' (ProductGrid): listeleme kartı — 24px rozet satırı, kod 10/12 (≥1200 12/16), başlık 14/20 (≥1200 20/28),
@@ -74,6 +76,8 @@ const emit = defineEmits<{
   'toggle-compare': [product: ProductSummary]
   /** Ödül kutusuna (CE işareti) tıklandı: üst bileşen büyük görseli (AwardLightbox) açar */
   'open-award': [product: ProductSummary]
+  /** "Hızlı Bak" tıklandı: üst bileşen ürün önizleme penceresini (QuickViewModal) açar */
+  'quick-view': [product: ProductSummary]
 }>()
 
 interface CardBadge {
@@ -232,6 +236,17 @@ function onCompareChange(): void {
           :loading="priority ? 'eager' : 'lazy'"
           :fetchpriority="priority ? 'high' : undefined"
         />
+        <BaseButton
+          class="product-card__quick-view"
+          variant="outline"
+          size="sm"
+          icon-left="eye"
+          aria-haspopup="dialog"
+          :aria-label="`Hızlı Bak: ${accessibleName}`"
+          @click="emit('quick-view', product)"
+        >
+          Hızlı Bak
+        </BaseButton>
       </div>
     </div>
 
@@ -566,6 +581,39 @@ function onCompareChange(): void {
 
 .product-card--out-of-stock .product-card__image {
   opacity: 0.6;
+}
+
+/*
+ * "Hızlı Bak" (Profilo kartında yok; ders gereksinimi): görselin alt kenarında ortalı, beyaz zeminli çerçeveli düğme.
+ * Kartın olağan görünümü değişmesin diye yalnız fareyle üzerine gelince ya da klavye odağı kartın içindeyken görünür;
+ * dokunmatik ekranda yer almaz (dokunma doğrudan ürün sayfasını açar).
+ */
+.product-card .product-card__quick-view {
+  --btn-bg: var(--color-surface);
+
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  width: fit-content;
+  margin-inline: auto;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.product-card:has(:focus-visible) .product-card__quick-view {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .product-card:hover .product-card__quick-view {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .product-card .product-card__quick-view {
+    display: none;
+  }
 }
 
 .product-card .product-card__divider {
