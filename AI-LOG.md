@@ -852,3 +852,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 - **Doğrulama:** `typecheck` ve `check:any` temiz; birim 266 ve API 216 test geçti (5 kural testi emülatör ister, kurallar değişmediği için
   bu turda koşulmadı). Yeni geçmişte `git fsck --strict` temiz; eski e-posta ve çıkarılan üç ayrıntı hiçbir nesnede yok; her commit'te dosya
   listesi eskisiyle aynı.
+- **Gönderme:** Depo önce özel oluşturuldu ve `git push` ile gönderildi. İstem herkese açık depoydu; ödev belgesi projenin
+  yayımlanmayacağını söylediği ve görseller BSH'ye ait olduğu için herkese açma kararı ayrıca öğrenciye bırakıldı. GitHub'dan alınan temiz
+  kopyada (`b9b780d`, 207 commit, 645 dosya) `npm install` (28 sn), typecheck, `check:any`, birim ve API testleri (36 dosya / 482 test)
+  ile `build` hatasız; başta ve sonda `git status` temiz.
