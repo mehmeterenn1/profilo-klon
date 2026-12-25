@@ -35,7 +35,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `/account/reviews` | pages/account/reviews.vue | account | CSR | AccountSidebar, AppFooter, AppHeader, BackToTop, ReviewForm, UserMenu | useAuthStore, useCartStore, useCatalogStore, useFavoritesStore, useUiStore |
 | `/after-sales-terms` | pages/after-sales-terms.vue | info | SSG | AppFooter, AppHeader, BackToTop, InfoCardsSection, UserMenu | useAuthStore, useCartStore, useCatalogStore, useUiStore |
 | `/brand/:slug` | pages/brand/[slug].vue | default | SSR | AppFooter, AppHeader, AwardLightbox, BackToTop, BrandHero, FilterBar, FilterPanel, InfoCardsSection, ProductGrid, UserMenu | useAuthStore, useCartStore, useCatalogStore, useCompareStore, useFavoritesStore, useUiStore |
-| `/buying-guides/:slug` | pages/buying-guides/[slug].vue | info | SSG | AppFooter, AppHeader, AwardLightbox, BackToTop, InfoCardsSection, InfoHero, ProductCarousel, UserMenu | useAuthStore, useCartStore, useCatalogStore, useCompareStore, useFavoritesStore, useUiStore |
+| `/buying-guides/:slug` | pages/buying-guides/[slug].vue | info | SSG | AppFooter, AppHeader, AwardLightbox, BackToTop, FeatureSlider, InfoCardsSection, InfoHero, ProductCarousel, UserMenu | useAuthStore, useCartStore, useCatalogStore, useCompareStore, useFavoritesStore, useUiStore |
 | `/buying-guides` | pages/buying-guides/index.vue | info | SSG | AppFooter, AppHeader, BackToTop, InfoCardsSection, InfoHero, UserMenu | useAuthStore, useCartStore, useCatalogStore, useUiStore |
 | `/campaigns/:slug` | pages/campaigns/[slug].vue | default | SSR | AppFooter, AppHeader, AwardLightbox, BackToTop, FilterBar, FilterPanel, InfoCardsSection, ProductGrid, UserMenu | useAuthStore, useCartStore, useCatalogStore, useCompareStore, useFavoritesStore, useUiStore |
 | `/campaigns` | pages/campaigns/index.vue | default | SSR | AppFooter, AppHeader, BackToTop, HeroBanner, InfoCardsSection, UserMenu | useAuthStore, useCartStore, useCatalogStore, useUiStore |
@@ -94,7 +94,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `ContactForm` | sayfa `/contact` | — | `/contact` |
 | `CookieBanner` | `app.vue`, `error.vue` | evet | — |
 | `FaqAccordion` | sayfa `/faq` | — | `/faq` |
-| `FeatureSlider` | sayfa `/` | — | `/` |
+| `FeatureSlider` | sayfa `/`, sayfa `/buying-guides/:slug` | — | `/buying-guides/:slug`, `/` |
 | `FilterBar` | sayfa `/brand/:slug`, sayfa `/campaigns/:slug`, sayfa `/category/:slug`, sayfa `/products`, sayfa `/search` | — | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
 | `FilterPanel` | sayfa `/brand/:slug`, sayfa `/campaigns/:slug`, sayfa `/category/:slug`, sayfa `/products`, sayfa `/search` | — | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
 | `ForgotPasswordForm` | sayfa `/forgot-password` | — | `/forgot-password` |
@@ -145,7 +145,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `DrawerShell` | FilterPanel (organizma), MiniCartDrawer (organizma), NavDrawer (organizma) | evet | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
 | `EmptyState` | FaqAccordion (organizma), MiniCartDrawer (organizma), ProductGrid (organizma), StoreLocator (organizma), sayfa `/account/addresses`, sayfa `/account/favorites`, sayfa `/account/orders/:id`, sayfa `/account/orders`, sayfa `/account/reviews`, sayfa `/brand/:slug`, sayfa `/buying-guides/:slug`, sayfa `/buying-guides`, sayfa `/campaigns/:slug`, sayfa `/campaigns`, sayfa `/category/:slug`, sayfa `/checkout/shipping`, sayfa `/compare`, sayfa `/faq`, sayfa `/order-confirmation/:id`, sayfa `/products`, sayfa `/search`, sayfa `/shipping`, sayfa `/stores` | evet | `/account/addresses`, `/account/favorites`, `/account/orders/:id`, `/account/orders`, `/account/reviews`, `/brand/:slug`, `/buying-guides/:slug`, `/buying-guides`, `/campaigns/:slug`, `/campaigns`, `/category/:slug`, `/checkout/shipping`, `/compare`, `/faq`, `/order-confirmation/:id`, `/products`, `/search`, `/shipping`, `/stores` |
 | `ErrorState` | AddressFormModal (organizma), InstallmentsModal (organizma), RepairStatusLookup (organizma), ReviewSection (organizma), sayfa `/`, sayfa `/account/addresses`, sayfa `/account/favorites`, sayfa `/account/orders/:id`, sayfa `/account/orders`, sayfa `/account/reviews`, sayfa `/brand/:slug`, sayfa `/buying-guides/:slug`, sayfa `/buying-guides`, sayfa `/campaigns/:slug`, sayfa `/campaigns`, sayfa `/category/:slug`, sayfa `/checkout/address`, sayfa `/checkout/shipping`, sayfa `/compare`, sayfa `/faq`, sayfa `/order-confirmation/:id`, sayfa `/product/:id`, sayfa `/products`, sayfa `/search`, sayfa `/shipping` … (+1) | evet | `/account/addresses`, `/account/favorites`, `/account/orders/:id`, `/account/orders`, `/account/reviews`, `/brand/:slug`, `/buying-guides/:slug`, `/buying-guides`, `/campaigns/:slug`, `/campaigns`, `/category/:slug`, `/checkout/address`, `/checkout/shipping`, `/compare`, `/faq`, `/`, `/order-confirmation/:id`, `/product/:id`, `/products`, `/repair`, `/search`, `/shipping`, `/stores` |
-| `FeatureCard` | FeatureSlider (organizma) | — | `/` |
+| `FeatureCard` | FeatureSlider (organizma), ProductGrid (organizma) | — | `/account/favorites`, `/brand/:slug`, `/buying-guides/:slug`, `/campaigns/:slug`, `/category/:slug`, `/`, `/products`, `/search` |
 | `FilterChips` | FilterBar (organizma) | — | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
 | `FilterDropdown` | FilterBar (organizma) | — | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
 | `FilterGroup` | FilterPanel (organizma) | — | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
@@ -156,7 +156,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `InfoCard` | InfoCardsSection (organizma) | — | `/about`, `/after-sales-terms`, `/brand/:slug`, `/buying-guides/:slug`, `/buying-guides`, `/campaigns/:slug`, `/campaigns`, `/cart`, `/category/:slug`, `/contact`, `/customer-satisfaction`, `/faq`, `/`, `/member-benefits`, `/payment-options`, `/privacy`, `/product-security`, `/products`, `/returns`, `/search`, `/services`, `/shipping`, `/stores`, `/terms`, `/warranty` |
 | `InstallmentTable` | InstallmentsModal (organizma), PaymentForm (organizma) | evet | `/checkout/payment` |
 | `ListingLoadMore` | sayfa `/brand/:slug`, sayfa `/campaigns/:slug`, sayfa `/category/:slug`, sayfa `/products`, sayfa `/search` | — | `/brand/:slug`, `/campaigns/:slug`, `/category/:slug`, `/products`, `/search` |
-| `MediaTextRow` | sayfa `/brand/:slug` | — | `/brand/:slug` |
+| `MediaTextRow` | sayfa `/brand/:slug`, sayfa `/category/:slug` | — | `/brand/:slug`, `/category/:slug` |
 | `ModalShell` | AddressFormModal (organizma), AwardLightbox (organizma), ConfirmDialog (organizma), CookieBanner (organizma), InstallmentsModal (organizma), LoginModal (organizma), PaymentForm (organizma), ProductGallery (organizma), ProductInfoSections (organizma), ReviewSection (organizma) | evet | `/account/favorites`, `/brand/:slug`, `/buying-guides/:slug`, `/campaigns/:slug`, `/cart`, `/category/:slug`, `/checkout/payment`, `/product/:id`, `/products`, `/search` |
 | `OrderCard` | sayfa `/account/orders` | — | `/account/orders` |
 | `OrderStatusBadge` | OrderDetail (organizma), sayfa `/account` | — | `/account`, `/account/orders/:id`, `/order-confirmation/:id` |
@@ -182,7 +182,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `StatusTimeline` | RepairStatusLookup (organizma) | — | `/repair` |
 | `StepIndicator` | sayfa `/checkout` | — | `/checkout`, `/checkout/address`, `/checkout`, `/checkout/payment`, `/checkout/shipping` |
 | `StoreCard` | StoreLocator (organizma) | — | `/stores` |
-| `TabNav` | StickyProductBar (organizma), sayfa `/account/orders` | — | `/account/orders`, `/product/:id` |
+| `TabNav` | StickyProductBar (organizma), sayfa `/account/orders`, sayfa `/buying-guides/:slug` | — | `/account/orders`, `/buying-guides/:slug`, `/product/:id` |
 | `ToastItem` | ToastContainer (organizma) | evet | — |
 | `VariantSelector` | ProductBuyBox (organizma) | — | `/product/:id` |
 
@@ -197,7 +197,7 @@ Render (sayfa dosyası bazında, nuxt.config.ts → routeRules): 10 SSR · 18 SS
 | `BaseDivider` | 1 | ProductCard (molekül) |
 | `BaseEnergyLabel` | 3 | CompareTable (organizma), ProductBuyBox (organizma), ProductCard (molekül) |
 | `BaseHeading` | 9 | CategoryHeader (organizma), CookieBanner (organizma), DrawerShell (molekül), EmptyState (molekül), ErrorState (molekül), MediaTextRow (molekül) … (+3) |
-| `BaseIcon` | 82 | AccordionItem (molekül), AccountSidebar (organizma), AddressCard (molekül), AlertBox (molekül), AppHeader (organizma), BrandHero (organizma) … (+76) |
+| `BaseIcon` | 83 | AccordionItem (molekül), AccountSidebar (organizma), AddressCard (molekül), AlertBox (molekül), AppHeader (organizma), BrandHero (organizma) … (+77) |
 | `BaseIconButton` | 23 | AlertBox (molekül), AppHeader (organizma), BackToTop (organizma), CarouselControls (molekül), CartLineItem (molekül), CompareBar (organizma) … (+17) |
 | `BaseImage` | 29 | AwardLightbox (organizma), BrandHero (organizma), CampaignCard (molekül), CartLineItem (molekül), CategoryTile (molekül), CompareBar (organizma) … (+23) |
 | `BaseInput` | 16 | AddressForm (organizma), ContactForm (organizma), CouponForm (molekül), FaqAccordion (organizma), ForgotPasswordForm (organizma), LoginForm (organizma) … (+10) |
