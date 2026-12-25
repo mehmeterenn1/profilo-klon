@@ -11,6 +11,7 @@
  *   48px kart turuncusu metinli "Sepete Ekle"), ≥1600 150px (sekme satırı 12px dikey boşluklu).
  * - < 720px (Profilo 375: 106px): ürün satırında yalnız fiyat (12px) ve 32px kare turuncu sepet düğmesi; altında yatay
  *   kaydırılan 32px sekmeler. Kare düğmelerde metin görünmez ama ekran okuyucuya "Sepete Ekle" olarak okunur.
+ * - Sekmeler satın alma rehberindekiyle aynı moleküldür (TabNav `segment`); sığmayınca ≥720'de uçlarda ok belirir.
  * - Sekmeye tıklamak bölüme yumuşak kaydırır (bölümlerin `scroll-margin-top` değeri çubuk yüksekliğini hesaba katar —
  *   sayfa `--product-bar-offset` verir) ve odağı bölüm başlığına taşır. Etkin sekme IntersectionObserver ile (ekranın üst
  *   bandındaki bölüm) güncellenir.
@@ -70,28 +71,13 @@ function prefersReducedMotion(): boolean {
 
 // ── Sekme tıklaması → bölüme kaydır ─────────────────────────────────────────
 /** Programla kaydırma sürerken gözlemci etkin sekmeyi değiştirmez (sekme titremesi olmaz) */
-let spyLocked = false
-let lockTimer: ReturnType<typeof setTimeout> | undefined
-
-function releaseSpyLock(): void {
-  spyLocked = false
-  clearTimeout(lockTimer)
-  window.removeEventListener('scrollend', releaseSpyLock)
-}
-
-/** Kilit kaydırma bitince (scrollend) ya da en geç 1,5 sn sonra kalkar (scrollend desteklemeyen tarayıcılar) */
-function lockSpy(): void {
-  releaseSpyLock()
-  spyLocked = true
-  window.addEventListener('scrollend', releaseSpyLock, { once: true })
-  lockTimer = setTimeout(releaseSpyLock, 1500)
-}
+const spy = useScrollSpyLock()
 
 function onSelect(id: string): void {
   const target = document.getElementById(id)
   if (!target) return
   activeId.value = id
-  lockSpy()
+  spy.lock()
   target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
   const heading = target.querySelector<HTMLElement>('[data-section-heading]')
   heading?.focus({ preventScroll: true })
@@ -133,7 +119,7 @@ function observeTrigger(): void {
 }
 
 function updateActiveFromIntersections(): void {
-  if (spyLocked) return
+  if (spy.isLocked()) return
   const first = props.sections.find((section) => intersecting.has(section.id))
   if (first) activeId.value = first.id
 }
@@ -187,14 +173,19 @@ onMounted(() => {
 onBeforeUnmount(() => {
   triggerObserver?.disconnect()
   sectionObserver?.disconnect()
-  releaseSpyLock()
   ui.showHeader(HEADER_HIDER_KEY)
 })
 </script>
 
 <template>
   <Transition name="sticky-product-bar">
-    <div v-show="visible" class="sticky-product-bar" role="region" aria-label="Ürün özeti ve bölüm sekmeleri">
+    <div
+      v-show="visible"
+      class="sticky-product-bar"
+      :class="{ 'sticky-product-bar--visible': visible }"
+      role="region"
+      aria-label="Ürün özeti ve bölüm sekmeleri"
+    >
       <div class="sticky-product-bar__main">
         <p class="sticky-product-bar__name">{{ product.name }}</p>
         <ProductPrice
@@ -226,6 +217,18 @@ onBeforeUnmount(() => {
   z-index: var(--z-sticky);
   padding-right: var(--scroll-lock-gap, 0px);
   background: var(--color-surface);
+}
+
+/* Kâğıtta sabit çubuk her sayfanın başına, metnin üstüne basılmasın */
+@media print {
+  .sticky-product-bar {
+    display: none;
+  }
+}
+
+/* Çubuk görünürken kaydırma çizgisi (main.css) çubuk yüksekliği + 1rem'dir: klavyeyle odaklanan öğe arkasında kalmaz */
+:global(html:has(.sticky-product-bar--visible)) {
+  --scroll-line: 7.625rem;
 }
 
 /* Ürün satırı (Profilo 375: 12px 16px boşluk + 32px düğme = 57px; 720–1199: 12px + 48px = 73px; ≥1200: 16px + 48px = 81px) */
@@ -298,46 +301,32 @@ onBeforeUnmount(() => {
 }
 
 /*
- * Bölüm sekmeleri (Profilo): 8px dikey boşluklu satırda kutu sekmeler — mobil 32px (8px 12px, 12px / 16px), ≥720 44px
- * (12px 16px, 14px / 20px) yarı kalın koyu metin, köşe 4px; etkin olan açık mavi-gri zeminli. TabNav'ın alt çizgili
- * görünümü burada kutu görünümüne çevrilir.
+ * Bölüm sekmeleri: TabNav'ın `segment` çubuğu. Profilo'da ürün sayfasının çubuğu rehberdekinden şu noktalarda ayrılır:
+ * metin tam koyudur (üzerine gelince %80), aralar dardır (3 / 5 / 6.5px), 44px sekmeler 720'de başlar, mobilde ok
+ * yoktur ve kaydırılan şeritte etkin sekme 720–1199'da soldan 96px'te durur.
  */
 .sticky-product-bar__tabs {
-  padding-block: var(--space-2);
   border-bottom: 1px solid var(--color-border-soft);
   box-shadow: var(--shadow-sm);
 }
 
 .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__list) {
   gap: 0.1875rem;
-  padding-inline: var(--container-wide-pad);
-  box-shadow: none;
-}
-
-/* Otomatik kenar boşlukları sekmeleri ortalar; sığmayınca sıfırlanır (kaydırmada baş kırpılmaz) */
-.sticky-product-bar__tabs :deep(.tab-nav .tab-nav__item:first-child) {
-  margin-inline-start: auto;
-}
-
-.sticky-product-bar__tabs :deep(.tab-nav .tab-nav__item:last-child) {
-  margin-inline-end: auto;
+  scroll-padding-inline: var(--container-wide-pad);
 }
 
 .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__tab) {
-  min-height: 2rem;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
   color: var(--color-text);
-  font-size: var(--fs-xs);
-  line-height: 1rem;
 }
 
-.sticky-product-bar__tabs :deep(.tab-nav .tab-nav__tab::after) {
-  content: none;
+.sticky-product-bar__tabs :deep(.tab-nav__arrow) {
+  display: none;
 }
 
-.sticky-product-bar__tabs :deep(.tab-nav .tab-nav__tab--active) {
-  background: var(--color-surface-alt);
+@media (hover: hover) {
+  .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__tab:hover) {
+    color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  }
 }
 
 .sticky-product-bar-enter-active,
@@ -354,6 +343,10 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 720px) {
+  :global(html:has(.sticky-product-bar--visible)) {
+    --scroll-line: 9.375rem;
+  }
+
   .sticky-product-bar__name {
     display: block;
   }
@@ -386,9 +379,17 @@ onBeforeUnmount(() => {
   }
 
   .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__list) {
-    gap: 0.375rem;
+    gap: 0.3125rem;
+    scroll-padding-inline: 6rem;
   }
 
+  .sticky-product-bar__tabs :deep(.tab-nav__arrow) {
+    display: flex;
+  }
+}
+
+/* ≥1200'de TabNav'ın kendi ölçüsü zaten 44px */
+@media (min-width: 720px) and (max-width: 1199.98px) {
   .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__tab) {
     min-height: 2.75rem;
     padding: var(--space-3) var(--space-4);
@@ -402,6 +403,14 @@ onBeforeUnmount(() => {
  * metinli (20px ikon + 6px + 14px / 20px metin, 24px yatay boşluk; BaseButton md), kart turuncusu
  */
 @media (min-width: 1200px) {
+  :global(html:has(.sticky-product-bar--visible)) {
+    --scroll-line: 9.875rem;
+  }
+
+  .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__list) {
+    gap: 0.40625rem;
+  }
+
   .sticky-product-bar__main {
     padding-block: var(--space-4);
   }
@@ -428,14 +437,9 @@ onBeforeUnmount(() => {
   }
 }
 
-/* ≥1600px (Profilo 2560): sekme satırı 12px dikey boşluklu (çubuk 150px), sekmeler 24px yatay boşluklu */
 @media (min-width: 1600px) {
-  .sticky-product-bar__tabs {
-    padding-block: var(--space-3);
-  }
-
-  .sticky-product-bar__tabs :deep(.tab-nav .tab-nav__tab) {
-    padding-inline: var(--space-6);
+  :global(html:has(.sticky-product-bar--visible)) {
+    --scroll-line: 10.375rem;
   }
 }
 </style>
