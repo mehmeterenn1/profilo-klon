@@ -66,9 +66,9 @@ README'de, yapay zekâ kullanımı AI-LOG'da.
   kendi önceki iki hatası (yok sayılan prerender ayarı, boş 404 üreten sıkıştırma) da ancak son doğrulamada bulundu.
 - **Platform sürprizleri** (Windows dosya kilidi, Git Bash'in yol dönüştürmesi, emülatörün Java sürümü, bağımlılıklarla gelen Nuxt 4
   şemasının geçersiz bir ayarı geçerli göstermesi) öngörülemedi; kök neden hata günlüğünden bulunarak çözüldü.
-- **İnsan kararları.** Referansa renkler dahil birebir benzerlik isteği (turuncu etiketlerin karşıtlık bedeli README §15'te), referans
-  sitedeki iki satırlı header'ın sözleşmeye tercih
-  edilmesi, metinlerin özgün yazılması ve demo videosunun hazırlanması öğrencinin kararı/işidir.
+- **İnsan kararları.** Hedef sitenin seçimi, renkler dahil birebir benzerlik isteği (turuncu etiketlerin karşıtlık bedeli README §15'te),
+  görsel indirmelerinin onayı ve gerçek Firebase projesinin bağlanması öğrencinin kararıdır. Metinleri yapay zekâ özgün olarak yazdı; demo
+  videosunu öğrenci çeker, anlatım planını yapay zekâ hazırladı.
 
 ## 5. Sonuç
 

@@ -1,7 +1,8 @@
 # AI-LOG — Yapay Zekâ Kullanım Günlüğü
 
 Bu projede yapay zekâ araçları açıkça kullanılmıştır (gereksinim belgesi: "yapay zekâ kullanımı serbesttir, gizlenmesi ihlaldir").
-Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl değerlendirildiğini ve elle yapılan düzeltmeleri içerir.
+Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl değerlendirildiğini ve yapılan düzeltmeleri içerir. "Ana ajan" diye
+işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, kararları ve onayları ayrıca belirtilir.
 
 ## Kullanılan araçlar
 
@@ -14,8 +15,8 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
 
 ## Gizlilik ve etik kuralları (uygulanan)
 
-- Ajana hiçbir gerçek API anahtarı, Firebase gizli bilgisi veya kişisel veri verilmedi. #25'e kadar yalnızca yerel emülatör (`demo-profilo`)
-  değerleri kullanıldı; gerçek projenin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı, ajan bu değerleri görmedi.
+- Ajana hiçbir gerçek API anahtarı, şifre ya da Firebase gizli bilgisi verilmedi; Firebase konsolundaki işlemler öğrencinin kendi açtığı
+  oturumda yapıldı (#25). O zamana kadar yalnızca yerel emülatör (`demo-profilo`) değerleri kullanıldı; gerçek projenin anahtarlarını ve test şifresini öğrenci `.env` dosyasına kendisi yazdı, ajan bu değerleri görmedi.
 - Hedef sitenin API'lerine otomatik istek atılmadı. Ürün adı/kodu/fiyat/enerji sınıfı gibi olgusal bilgiler, sitenin herkese açık
   sayfalarının (~20 kategori/kampanya sayfası) HTML'inden **bir kez** çıkarıldı; tek seferlik çıkarma betiği teslime dahil
   edilmedi, veri yerel JSON olarak saklandı ve çalışan uygulama hedef siteye hiç istek atmaz.
@@ -52,7 +53,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
 - **Çıktı:** 140 ham ürün kaydı, 15 kategori açıklaması; 207 görsel (ürün, kategori, kampanya, banner, yaşam tarzı, ödeme logoları).
 - **Değerlendirme:** Görsel sayıları ve dosya varlığı betikle doğrulandı; kategori kutucuk görsellerinin hangi kategoriye ait olduğu
   görsellere tek tek bakılarak doğrulandı ve anlamlı adlarla yeniden adlandırıldı (ör. `tile-04.webp` → `buzdolabi.webp`).
-- **Elle düzeltme:** Klima iç/dış ünite kayıtları (KSI/KSO) tekrar ürettiği için veri setinden çıkarılmasına karar verildi.
+- **Düzeltme (ana ajan):** Klima iç/dış ünite kayıtları (KSI/KSO) tekrar ürettiği için veri setinden çıkarıldı.
 
 ### 4. Teknoloji ve sürüm seçimi
 - **Araç:** Claude Code (npm registry sorguları)
@@ -134,7 +135,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
   - `FilterDropdown` seçenek etiketine tıklanınca kapanıyordu (odak `<main tabindex=-1>`'e kaçıyordu) → odak kaybı kontrolü düzeltildi.
   - `formatPhone` +90/0090 önekli numaraları bozuyordu → düzeltildi, test eklendi.
   - Örnek veride katalogda olmayan bir ürün (TKP2061) vardı → TKP1001 ile değiştirildi.
-- **Elle verilen kararlar:** Gerçek sitenin mobil header'ı 2 satır olduğu için sözleşmedeki tek satır yerine referans izlendi; pazarlama
+- **Kararlar (ana ajan):** Gerçek sitenin mobil header'ı 2 satır olduğu için sözleşmedeki tek satır yerine referans izlendi; pazarlama
   metinleri yeniden yazıldı; erişilebilirlik için hero slider'da otomatik geçiş kullanılmadı.
 
 ### 10. Faz 3 hazırlığı — güvenlik kuralları, geliştirici deneyimi, kaydırma davranışı
@@ -437,7 +438,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
   sayımıyla 49, #21) kaynak sitenin tasarım yazılımından kalma EXIF/XMP meta verisi vardı; commit'lerdeki git kimliği depo herkese açık
   yayımlanırsa görünür olur. Bu denetim gizli anahtar, kişisel veri, yerel yol ve izlenmemesi gereken dosya bulmadı (görsel meta
   verisindeki üçüncü kişi bilgileri yeniden denetimde çıktı, #21).
-- **Elle düzeltme / karar:** Geçmiş henüz hiçbir yere gönderilmediği için yeniden oluşturuldu (önceki 73 commit'lik depo repo dışına
+- **Düzeltme / karar (ana ajan):** Geçmiş henüz hiçbir yere gönderilmediği için yeniden oluşturuldu (önceki 73 commit'lik depo repo dışına
   yedeklendi). Yeni plandaki her grup kod bağımlılık grafiğine karşı denetlendi (eski planda 29 ters sıra bulan betik yenide 0 buldu;
   bu sayım yalnız koddaki bağımlılıkları kapsar — ilk commit son `nuxt.config.ts` ve `package.json`'u içerdiği için CSS, betikler ve
   sunucu rotaları gibi sonraki 13 dosyaya ileri başvurur): iskelet ve kurallar → tipler → saf yardımcılar (birim testleriyle) → görseller
@@ -485,7 +486,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
   `.env.example`'daki herkese açık şifreyle gerçek projede hesap açabiliyordu; `.gitignore`'da `.firebase/`, `desktop.ini` ve
   `*.tsbuildinfo` yoktu. (c) Commit mesajlarında küçük eksikler — birkaç konu satırı bir dosyayı adlandırmıyor (ör. `BaseDivider`,
   `useCompare`, arama composable'ları, `utils/constants.ts`), 9 commit kapsamsız, kapsam adları karışık.
-- **Elle düzeltme / karar:** Geçmiş üçüncü kez yeniden yazılmadı; kronoloji gerçek kalsın diye düzeltmeler üstüne 8 commit olarak
+- **Düzeltme / karar (ana ajan):** Geçmiş üçüncü kez yeniden yazılmadı; kronoloji gerçek kalsın diye düzeltmeler üstüne 8 commit olarak
   eklendi: kilit dosyasındaki fazlalık `@nuxt/schema` kaydı silindi (`npm prune`; dosya temiz kurulumun ürettiğiyle bayt bayt aynı),
   kalan `0532` örnekleri ve `formatPhone` yorumu düzeltildi, kurgusal e-postalar RFC 2606'nın ayrılmış `.example` uzantısına taşındı
   (yerel `.env` de aynı biçimde güncellendi), örnek veri betiği emülatör kapalıyken demo şifresiyle çalışmayı reddediyor, `.gitignore`
@@ -510,8 +511,8 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
 
 ### 22. Hedef siteye birebir benzerlik — beş karşılaştırma turu (iş akışları, 37 ajan)
 - **Araç:** Claude Code iş akışları (5 tur: 7 + 9 + 7 + 8 + 6 ajan), Claude in Chrome (gerçek site yalnız görüntülendi: ölçüm betikleri
-  sayfanın kendi DOM'unda kutu, yazı tipi, renk ve boşluk değerlerini okudu; API isteği, sepete ekleme, giriş, form doldurma ve indirme
-  yapılmadı, yalnız sitenin kendi arama kutusuna yazıldı), klon için başsız Edge + CDP ölçüm betiği (aynı genişliklerde).
+  sayfanın kendi DOM'unda kutu, yazı tipi, renk ve boşluk değerlerini okudu; API isteği, sepete ekleme, giriş ve form doldurma
+  yapılmadı, yalnız sitenin kendi arama kutusuna yazıldı; onaylanan görsel indirmesi aşağıda), klon için başsız Edge + CDP ölçüm betiği (aynı genişliklerde).
 - **İstem:** "öncelikle tüm herşey birebir aynı olmamış onu düzelt sonra bana aşama aşama nasıl video çekip anlatacağımı söyle"
 - **Yöntem:** Her turda sayfa aileleri (kabuk ve ana sayfa, listeleme ve arama, ürün detayı ve sepet, bilgi ve servis sayfaları, rehberler,
   kampanyalar, bayi bulucu ...) ajanlara bölündü. Her ajan aynı sayfayı gerçek sitede ve klonda 375 / 768 / 1024 / 1440 / 2560 px'te ölçtü,
@@ -543,7 +544,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
     klasöründe biçim ve boyutları denetlendi; 61'i yerleştirildi. Biri (çağrı merkezi görseli) Türkçe karakterli dosya adı ASCII
     yazıldığı için 700×700 bir yer tutucu PNG döndü ve atıldı; doğru adresi, 11 rehberin üst görseli ve büyük CE işaretiyle birlikte
     ikinci bir listeye yazıldı (onayı ve yerleştirilmesi: #24).
-- **Elle düzeltme / karar (ana ajan):** Çağrı merkezi Profilo'nun "Bize ulaşın" ve "Servis hizmetlerimiz" sayfalarındaki gibi 7/24
+- **Düzeltme / karar (ana ajan):** Çağrı merkezi Profilo'nun "Bize ulaşın" ve "Servis hizmetlerimiz" sayfalarındaki gibi 7/24
   yazıldı (iletişim, servis hizmetleri, müşteri memnuniyeti sayfaları). Gerçek kampanyalar sayfasının 9. satırı (ücretsiz teslimat ve
   koşulsuz iade, düğmesiz) 13. kampanya olarak eklendi; görseli gerçek satırla aynı 651×488 dosya. Kampanya detayının sırası gerçek sitedeki
   gibi kampanyanın ürün listesi sırası oldu (`NaturalOrder` `curated`; başka sıralama seçilince o uygulanır). Ürünlerdeki `campaignSlugs`
@@ -608,8 +609,8 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
     - başka hesabın bayrağını temizleyen kayıt kuyruğu;
     - çerez bandında başka sayfadaki aynı kimliğe odak;
     - hiç kaydırılamayan kategori kaydırıcısında iki odaklanabilir ölü ok.
-- **Elle düzeltme / karar (ana ajan):**
-  - info-1: yalnız CSS'li yaklaşımı ben seçtim. Doğrulayıcı, `overflow-anchor: none`'ın tek başına yumuşak geçişi düzeltmediğini
+- **Düzeltme / karar (ana ajan):**
+  - info-1: yalnız CSS'li yaklaşımı ana ajan seçti. Doğrulayıcı, `overflow-anchor: none`'ın tek başına yumuşak geçişi düzeltmediğini
     göstermişti.
   - auth-2: misafir sekmenin silmesi korundu. Ortak bilgisayarda "Beni hatırla" kapalı oturumun sekmesi kapandıktan sonra veriyi
     temizler. Oturumlu sekmenin silinen veriyi geri yazması onun yerine geçti.
@@ -618,13 +619,13 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
       koşulmamıştı).
     - Başka sayfadan gelinen çapa 72px aşağıda kalıyordu (bu turun CSS düzeltmesinin yan etkisi).
     İkisinin nedeni aynıydı: anlık atlamadan sonra header küçülünce tarayıcının kaydırma sabitlemesi içeriği yerinde tutuyordu.
-    `utils/scroll-anchoring.ts` → `holdScrollAnchoring` ekledim. Bu yardımcı, router'ın anlık atlamalarında ve AppHeader'ın ilk
+    `utils/scroll-anchoring.ts` → `holdScrollAnchoring` eklendi. Bu yardımcı, router'ın anlık atlamalarında ve AppHeader'ın ilk
     montajında sabitlemeyi birkaç kare kapatır (ilk sürüm yalnız `<html>`'i tutuyordu, 3 birim testi; doğrulamadan sonraki hâli
     aşağıda).
   - Duman testinin hero adımı güncellendi. Ana sayfa hero'su 5. turdan beri Profilo gibi tek, sabit görsel; slayt düğmesi
     aranmıyor.
   - Ürün sayfasındaki ve `useStickyHeader`'daki eskimiş yorumlar düzeltildi.
-  - Yeni derlemedeki doğrulama 6 kod ve 9 belge bulgusunu doğruladı; düzeltmeleri ben yaptım:
+  - Yeni derlemedeki doğrulama 6 kod ve 9 belge bulgusunu doğruladı; düzeltmeleri ana ajan yaptı:
     - Sabitlemeyi yalnız `<html>`'de kapatmak Edge'de yetmiyordu: /services'e 720–2560 px'te, /privacy ve /contact'a 768 / 1440 px'te
       anlık atlama yine 40–72 px aşağıda bitiyordu. Sabitleme artık `<html>` ve `<body>`'de birlikte kapatılıyor
       (`holdDocumentScrollAnchoring`; olası neden: Chromium bu değeri `overflow` gibi `<body>`'den görünüm alanına aktarır). Birim
@@ -693,7 +694,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
     makinesi, ankastre / solo farkı, SSS) hakkımızda ve iletişim sayfalarıyla aynı yeni düzendedir (geniş görselin üstünde başlık kutusu, ortalı
     içindekiler, 616 + 640 px'lik metin + görsel satırları, sonda bilgi kartları); öbür 8'i eski düzendedir. Klon hepsini eski düzende çiziyordu.
     Şablon artık veriden gelir (`guides.json` → `template`), tek sayfa dosyası ikisini de çizer.
-- **Elle düzeltme / karar (ana ajan):**
+- **Düzeltme / karar (ana ajan):**
   - Yeni şablonda görsel kaydırıcısı yoktur: çok görselli iki bölüm (buzdolabında dondurucu konumu, ankastre / solo farkı) Profilo'daki gibi
     ayrı satırlara bölündü; metinleri özgün yazıldı. Bir test yeni şablondaki bölümlerde birden çok görsel olmasını engeller.
   - Ankastre / solo rehberinin girişi başlıksızdır, SSS rehberinin kendi giriş başlığı vardır → `introTitle` alanı (`null`: başlık yok).
@@ -715,7 +716,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
     - Üst görsel testi yalnız dosya adlarını karşılaştırıyordu, yanlış kopyalanmış dosyayı yakalamazdı → içerikleri karşılaştırıyor.
     - Ankastre / solo karşılaştırma tablosu "Solo ürünler" başlığı altında kalmıştı → kendi bölümü. CE penceresinin alternatif metni,
       ARCHITECTURE'daki üç ifade ve iki kod yorumu düzeltildi.
-  - Çürütülen iki bulgu için hazırladığım düzeltmeleri uygulamadım: derin dondurucu rehberinin üst görseli dar ekranda dondurucuyu kadraj
+  - Çürütülen iki bulgu için hazırlanan düzeltmeler uygulanmadı: derin dondurucu rehberinin üst görseli dar ekranda dondurucuyu kadraj
     dışında bırakıyor, ama kayıtlı gerçek sayfalar da ortadan kırpıyor; "Tekrar dene" sayfa sonundaki isteğe bağlı kartları yenilemiyor,
     ürün sayfasındaki kaydırıcılarla aynı tercih.
   - Hiçbir yerde kullanılmayan 6 görsel silindi. `scripts/with-api.mjs`, Nuxt süreci başarısız bitince bunu ve olası nedeni (bellek)
@@ -775,7 +776,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
     alanları ve denetimleriyle birlikte eklendi (`category-content.json`).
   - **Aralıklar ve kurallar:** filtre çubuğunun ve bilgi kartlarının tablet boşlukları, ürün kaydırıcısında kaç kart göründüğü, elektrikli
     süpürge açıklamasının uzunluğu.
-- **Elle düzeltme / karar (ana ajan):**
+- **Düzeltme / karar (ana ajan):**
   - Tanıtım kartının ölçüleri `FeatureSlider`'ın `:deep` kurallarındaydı; kart ürün ızgarasında da kullanılınca `FeatureCard`'a taşındı. Ana
     sayfada bir şey bozulmadığı, 245 öğenin hesaplanmış stili önce ve sonra karşılaştırılarak gösterildi.
   - Klavyeyle gezinince 85 odak durağının 7'si yapışkan çubuğun altında tümüyle gizleniyordu. Sayfanın kaydırma çizgisi tek değişkene
@@ -788,7 +789,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
   - İkinci iş akışında dört denetçi içerik, kod, gezinme ve stil / erişilebilirlik alanlarını ayrı ayrı inceledi; dört doğrulayıcı bulguları
     çürütmeye çalıştı.
     - **İçerik, 25 bulgu:** doğrulayıcı 23'ünü doğruladı, 2'sini çürüttü (kurutma makinesi kapasitesi ve tamburu doldurma önerisi zaten
-      rehberle uyumluydu; hazırladığım yeni cümleleri geri aldım). 21'i olduğu gibi düzeltildi: ürün verisiyle çelişen cümleler (kendini
+      rehberle uyumluydu; hazırlanan yeni cümleler geri alındı). 21'i olduğu gibi düzeltildi: ürün verisiyle çelişen cümleler (kendini
       temizleyen filtre, fanlı pişirme, üçlü cam, taksit sayısı, yarı ankastre makinede dolap kapağı), metnin anlattığı parçayı
       göstermeyen kadrajlar ve yazım. Aynı fotoğrafın hem kutucukta hem satırda çıkması iki sayfada giderildi, gerçek sayfaların da
       tekrarladığı yerlerde kaldı. Klimanın dördüncü satırındaki yakın kadraj değiştirilmedi: gerçek sayfa aynı fotoğrafı aynı kadrajla
@@ -797,7 +798,7 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
       kategori başlığı), sözleşmedeki kampanya sayısı, yanlış yazılmış bir filtre anahtarını fark edemeyen test, hiç gösterilmeyen bir
       alternatif metin alanı.
     - **Gezinme, 11 bulgu:** 10'u doğrulandı ve düzeltildi, 1'i çürütüldü (güncel tarayıcıların hepsi `:has()` seçicisini destekliyor;
-      hazırladığım yedek kuralı geri aldım). Aynı bölümün bağlantısına yeniden tıklayınca bölüme gidilmemesi, geri tuşu düzeltmemin yan
+      hazırlanan yedek kural geri alındı). Aynı bölümün bağlantısına yeniden tıklayınca bölüme gidilmemesi, geri tuşu düzeltmesinin yan
       etkisiydi. Öbürlerinden önemlileri: çapalı adreste "Daha fazla görüntüle" sayfayı başa atıyordu; çapalı adres doğrudan açılınca bölüm
       12–169 px kayıyordu; header'da ve bölüm çubuğunda her Tab sayfayı yarım ekran yukarı oynatıyordu; uzak bir sekmeye tıklayınca aradaki
       sekmeler sırayla yanıp sönüyordu.
@@ -807,9 +808,9 @@ Her kayıt; kullanılan aracı, amacı, verilen ana istemi, çıktının nasıl 
       kaydırıcı düzeldi.
   - Bu düzeltmeleri sınarken bir hata daha çıktı: F5'e basınca ana sayfa dışındaki sayfalar başa dönüyordu. vue-router'ın sayfa kapanırken
     yazdığı konum yenilemede kayboluyor, Nuxt da bunu ilk açılış sayıp başa kaydırıyordu; artık konumu tarayıcı geri getiriyor. İlk
-    düzeltmem geliştirme sunucusunda çalıştı ama üretim derlemesinin statik sayfalarında çalışmadı; ikinci biçim ikisinde de sınandı.
-  - Ölçüm betiklerim `.env` dosyasını okuyordu; #25'ten sonra orada gerçek anahtarlar var. Betikler artık `.env.example` değerleriyle ve
-    yalnız emülatör kipinde çalışan sayfada koşuyor, gerçek projeye deneme kaydı yazılmadı.
+    düzeltme geliştirme sunucusunda çalıştı ama üretim derlemesinin statik sayfalarında çalışmadı; ikinci biçim ikisinde de sınandı.
+  - Ölçüm betikleri ayarlarını `.env` dosyasından alıyordu (değerleri yazdırmadan); #25'ten sonra orada gerçek anahtarlar var. Betikler artık
+    `.env.example` değerleriyle ve yalnız emülatör kipinde çalışan sayfada koşuyor, gerçek projeye deneme kaydı yazılmadı.
 - **Bilinçli farklar:** README §15'te (pasif sekmenin koyuluğu, etkin sekmenin oka göre yeri, SSS satırlarının yanıtları özetlemesi, bazı
   satır fotoğrafları, klima kartının hesaplayıcı yerine rehbere gitmesi).
 - **Dürüst not:** Bu turda yeni görsel indirilmedi; kategori satırları klondaki fotoğrafları kullanır, bir kısmı gerçek sayfadakinden
