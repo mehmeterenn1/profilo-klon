@@ -98,6 +98,8 @@ const cta = computed(() =>
 
 /* Profilo ikincil CTA = BaseButton `sm-md-wide` (1600px altında S: 32px, 12 / 16px yarı kalın; ≥1600 M: 48px, 14 / 20px) */
 .promo-block .promo-block__cta {
+  --btn-press: none;
+
   position: static;
 }
 

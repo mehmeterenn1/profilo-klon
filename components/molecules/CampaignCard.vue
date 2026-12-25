@@ -223,6 +223,8 @@ const endDateText = computed(() => formatLongDate(toLocalNoon(props.campaign.end
 /* Profilo küçük çerçeveli düğmesi (BaseButton `sm-md-wide`: 1600px altında S 32px); görünmez genişletme ile 44px
    dokunma alanı */
 .campaign-card .campaign-card__cta {
+  --btn-press: none;
+
   margin-top: auto;
 }
 
@@ -230,15 +232,6 @@ const endDateText = computed(() => formatLongDate(toLocalNoon(props.campaign.end
   position: absolute;
   inset: -0.375rem 0;
   content: '';
-}
-
-/*
- * CTA'nın ::after'ı metin alanının tamamını kaplayabilir (satır düzeni, ana sayfa slider'ı). Basılıyken düğmeye
- * transform verilirse düğme ::after için kapsayıcı blok olur, tıklama alanı düğmeye küçülür ve fare bırakıldığında
- * tıklama bağlantıya ulaşmaz. Bu yüzden basılı durumda ölçekleme yapılmaz (renk değişimi kalır).
- */
-.campaign-card .campaign-card__body .campaign-card__cta:active {
-  transform: none;
 }
 
 /*

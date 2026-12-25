@@ -367,6 +367,8 @@ useSeo({
 
 /* Profilo CTA: çerçeveli düğme (size="sm-md": S, ≥1200 M); satırın tamamı bağlantı (::after örtüsü) */
 .cs-hub .cs-teaser__cta {
+  --btn-press: none;
+
   position: static;
 }
 
@@ -388,7 +390,6 @@ useSeo({
   border-color: var(--btn-border-active);
   background: var(--btn-bg-active);
   color: var(--btn-fg-active);
-  transform: scale(0.98);
 }
 
 @media (min-width: 720px) {

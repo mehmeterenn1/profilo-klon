@@ -352,13 +352,15 @@ function onClick(event: MouseEvent): void {
   }
 }
 
-/* Basılı durum (Profilo): dolgulu/çerçeveli düğmede koyu ton + hafif küçülme */
+/* Basılı durum (Profilo): dolgulu/çerçeveli düğmede koyu ton + hafif küçülme. Bağlantısı `::after` ile kartı kaplayan
+   düğmede kart `--btn-press: none` verir: transform düğmeyi `::after`ın kapsayıcı bloğu yapar, tıklama alanı basılıyken
+   düğmeye küçülür ve fare bırakılınca tıklama bağlantıya ulaşmaz. */
 .base-button--primary:not(.base-button--inactive):active,
 .base-button--outline:not(.base-button--inactive):active {
   background: var(--btn-bg-active);
   border-color: var(--btn-border-active);
   color: var(--btn-fg-active);
-  transform: scale(0.98);
+  transform: var(--btn-press, scale(0.98));
 }
 
 .base-button--outline:not(.base-button--inactive):active {

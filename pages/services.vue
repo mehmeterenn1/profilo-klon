@@ -386,6 +386,8 @@ useSeo({
 
 /* Profilo CTA: çerçeveli düğme (size="sm-md-wide": S, ≥1600 M), kartın altında; kartın tamamı bağlantı (::after örtüsü) */
 .services-page .service-card__cta {
+  --btn-press: none;
+
   position: static;
   margin-top: auto;
 }
