@@ -7,7 +7,7 @@
  * yazılır → geri/ileri önceki sonucu açar. useAsyncData anahtarı sorguyu içerir: sorgu değişince yeniden çekilir, yeni
  * veri gelene kadar önceki liste soluk görünür.
  * - Adresteki bozuk ay, başlangıçtan önceki bitiş ve bozuk sayfa yok sayılır: 400 dönecek istek atılmaz.
- * - Hata: ErrorState + "Tekrar dene" (noindex). Boş sonuç ve son sayfadan büyük ?page= PressList'te.
+ * - Hata, boş sonuç ve son sayfadan büyük ?page= PressList'tedir: arama formu her durumda ekranda kalır. Hatada noindex.
  * - Bültenler haber değil, mevsimlik kullanım ve bakım notlarıdır; H1 altındaki not metinlerin örnek olduğunu söyler.
  */
 import { computed } from 'vue'
@@ -65,6 +65,8 @@ const { data, status, error, refresh } = await useAsyncData(
 
 const releases = computed(() => data.value?.data ?? [])
 const meta = computed(() => data.value?.meta ?? null)
+/** İstek hata verince son bilinen yıllar kalır: seçim kutuları boşalmaz */
+const years = computed<number[]>((previous) => meta.value?.years ?? previous ?? [])
 const loading = computed(() => status.value === 'pending')
 const errorMessage = computed(() => (error.value ? getApiErrorMessage(error.value, 'Bültenler yüklenemedi.') : ''))
 
@@ -94,19 +96,18 @@ useSeo(() => ({
       </AlertBox>
     </header>
 
-    <ErrorState v-if="error" title="Bültenler yüklenemedi" :message="errorMessage" :loading="loading" @retry="refresh()" />
-
     <PressList
-      v-else
       :releases="releases"
-      :years="meta?.years ?? []"
+      :years="years"
       :filters="filters"
       :total="meta?.total"
       :page="page"
       :total-pages="meta?.totalPages"
       :loading="loading"
+      :error-message="errorMessage"
       @update:filters="onFiltersUpdate"
       @update:page="onPageUpdate"
+      @retry="refresh()"
     />
   </article>
 </template>

@@ -8,9 +8,10 @@
  * - Arama yalnız "Ara" ile yapılır. Yalnız yıl seçilirse yılın tamamı aranır (başlangıç ocak, bitiş aralık). Yılı
  *   seçilmemiş ay ve başlangıçtan önceki bitiş alan hatasıdır: olay yayılmaz (istek atılmaz), odak ilk hatalı kutuya gider.
  * - Sonuç satırı (`role="status"`) aralığı ve toplamı söyler. Yükleniyor: satır "Yükleniyor…" olur, eski sonuçlar
- *   soluklaşır. Boş sonuç: sade EmptyState + "Aramayı temizle"; son sayfadan büyük `page`: "İlk sayfaya dön".
- * - Odak: sayfa değişince listenin başına, arama temizlenince ilk seçim kutusuna gider (tıklanan düğme ekrandan
- *   kalkınca odak boşa düşmez).
+ *   soluklaşır (eski sonuç yoksa iskelet). Boş sonuç: sade EmptyState + "Aramayı temizle"; son sayfadan büyük `page`:
+ *   "İlk sayfaya dön". `errorMessage` doluysa listenin yerinde ErrorState + "Tekrar dene" (`retry`); form yerinde kalır.
+ * - Odak: sayfa değişince ve başarılı "Tekrar dene" sonrasında listenin başına, arama temizlenince ilk seçim kutusuna
+ *   gider (tıklanan düğme ekrandan kalkınca odak boşa düşmez).
  * - Satır: <720 tarih başlığın üstünde, ≥720 solda ayrı sütunda ve başlıkla aynı taban çizgisinde. Ayırıcı çizgi satırın
  *   tamamındadır; AccordionItem'ın kendi çizgisi kapatılır.
  */
@@ -38,13 +39,23 @@ const props = withDefaults(
     page?: number
     totalPages?: number
     loading?: boolean
+    /** Bültenler yüklenemediyse kullanıcıya gösterilecek mesaj ('' = hata yok) */
+    errorMessage?: string
   }>(),
-  { filters: () => ({ from: '', to: '' }), total: undefined, page: 1, totalPages: 1, loading: false },
+  {
+    filters: () => ({ from: '', to: '' }),
+    total: undefined,
+    page: 1,
+    totalPages: 1,
+    loading: false,
+    errorMessage: '',
+  },
 )
 
 const emit = defineEmits<{
   'update:filters': [filters: PressFilters]
   'update:page': [page: number]
+  retry: []
 }>()
 
 const MONTHS = [
@@ -76,6 +87,7 @@ const FIELDS: readonly { name: keyof SearchValues; label: string; kind: 'month' 
 ]
 
 const RANGE_ERROR = 'Bitiş, başlangıçtan önce olamaz.'
+const SKELETON_COUNT = 4
 
 const baseId = useId()
 const searchTitleId = `${baseId}-search-title`
@@ -164,6 +176,7 @@ const outOfRange = computed(() => isEmpty.value && resultCount.value > 0)
 
 const summary = computed(() => {
   if (props.loading) return 'Yükleniyor…'
+  if (props.errorMessage) return ''
   const { from, to } = props.filters
   const count = resultCount.value > 0 ? `${resultCount.value} bülten` : 'bülten bulunmuyor'
   if (from && from === to) return `${formatMonth(from)} ayında ${count}`
@@ -248,8 +261,20 @@ function goToPage(page: number): void {
         :class="{ 'press-list__content--stale': loading }"
         :aria-busy="loading ? 'true' : undefined"
       >
+        <ErrorState
+          v-if="errorMessage"
+          title="Bültenler yüklenemedi"
+          :message="errorMessage"
+          :loading="loading"
+          @retry="emit('retry')"
+        />
+
+        <div v-else-if="loading && isEmpty" class="press-list__skeleton" aria-hidden="true">
+          <BaseSkeleton v-for="index in SKELETON_COUNT" :key="index" variant="rect" width="100%" height="3.5rem" />
+        </div>
+
         <EmptyState
-          v-if="outOfRange"
+          v-else-if="outOfRange"
           variant="plain"
           title="Bu sayfada bülten bulunmuyor"
           description="Aradığınız sayfa artık mevcut değil. Listenin başından devam edebilirsiniz."
@@ -368,6 +393,12 @@ function goToPage(page: number): void {
 
 .press-list__content--stale {
   opacity: 0.55;
+}
+
+.press-list__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .press-list__items {

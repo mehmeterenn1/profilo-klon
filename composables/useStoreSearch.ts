@@ -26,6 +26,7 @@ function toQuery(filters: StoreFilters, page: number): Record<string, string> {
  * - Süzgeçler URL'dedir: `setFilters` replace ile yazar ve 1. sayfaya döner; `goToPage` push ile gezinir (tarayıcı geri
  *   tuşu önceki sayfaya döner).
  * - useAsyncData anahtarı sorguyu içerir → sorgu değişince yeniden çekilir, yeni veri gelene kadar önceki liste görünür kalır.
+ * - `cities`: istek hata verince son bilinen iller kalır (il kutusu boşalmaz). Sayfa olarak okunamayan `?page=` → 1.
  * - `service`: yalnız o hizmeti veren noktalar (`cities` de buna göre süzülür). `errorText`: yükleme hatasının yedek metni.
  *
  *   const { stores, filters, setFilters, … } = await useStoreSearch({ errorText: 'Liste yüklenemedi.' })
@@ -37,7 +38,7 @@ export async function useStoreSearch(options: { service?: string; errorText: str
   const filters = computed<StoreFilters>(() => ({ city: readParam(route.query.city), q: readParam(route.query.q) }))
   const page = computed(() => {
     const parsed = Number.parseInt(readParam(route.query.page), 10)
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : 1
   })
   const params = computed<Record<string, string>>(() => ({
     ...(options.service ? { service: options.service } : {}),
@@ -51,15 +52,11 @@ export async function useStoreSearch(options: { service?: string; errorText: str
   )
 
   const stores = computed(() => data.value?.data ?? [])
-  const cities = computed(() => data.value?.meta.cities ?? [])
+  const cities = computed<string[]>((previous) => data.value?.meta.cities ?? previous ?? [])
   const total = computed(() => data.value?.meta.total)
   const totalPages = computed(() => data.value?.meta.totalPages ?? 0)
   const loading = computed(() => status.value === 'pending')
   const errorMessage = computed(() => (error.value ? getApiErrorMessage(error.value, options.errorText) : ''))
-  /** ?page= son sayfadan büyük (eski bağlantı) */
-  const pageOutOfRange = computed(
-    () => !loading.value && stores.value.length === 0 && page.value > 1 && totalPages.value > 0,
-  )
 
   async function setFilters(next: StoreFilters): Promise<void> {
     if (next.city === filters.value.city && next.q === filters.value.q) return
@@ -81,7 +78,6 @@ export async function useStoreSearch(options: { service?: string; errorText: str
     filters,
     loading,
     errorMessage,
-    pageOutOfRange,
     refresh,
     setFilters,
     goToPage,

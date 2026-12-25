@@ -10,12 +10,14 @@
  *   `filters` prop'u URL'deki değerdir; tarayıcı geri/ileri ile değişince alanlar eşitlenir (tekrar olay yayılmaz).
  *   Kendi yaydığı arama adresten geri gelince alana yazılmaz: o sırada yazılan harfler silinmez.
  * - Yükleniyor: eski sonuçlar soluklaşır, 150 ms'yi aşan yüklemede iskelet satırlar; sonuç yoksa sade EmptyState +
- *   filtreleri temizle.
+ *   filtreleri temizle; son sayfadan büyük `page`: "İlk sayfaya dön". `errorMessage` doluysa listenin yerinde
+ *   ErrorState + "Tekrar dene" (`retry`). Arama alanları her durumda ekranda kalır.
  * - Odak: "Aramayı temizle" ve iki "Filtreleri temizle" düğmesi (sonuç satırı / boş sonuç) işlemden sonra DOM'dan
- *   kalktığı için odak, çizimden sonra (nextTick) her zaman yerinde kalan arama alanına taşınır.
+ *   kalktığı için odak, çizimden sonra (nextTick) her zaman yerinde kalan arama alanına taşınır. "İlk sayfaya dön" ve
+ *   başarılı "Tekrar dene" sonrasında odak liste bölümüne geçer (`tabindex="-1"`).
  * - Liste tek sütundur (satırlar ince çizgiyle ayrılır). Kapsayıcı yükseklik verirse (≥720 sayfa paneli) arama alanı
- *   sabit kalır, liste kendi içinde kayar; yeni sonuçlar gelince liste başa döner. `footer` slotu listenin sonuna
- *   (kayan alanın içine) eklenir — sayfa sayfalamayı buraya koyar.
+ *   sabit kalır, liste kendi içinde kayar; yeni sonuçlar gelince liste başa döner. Sayfalama listenin sonundadır
+ *   (kayan alanın içinde) ve `update:page` yayar.
  * - Mobilde (<720) alanlar Profilo'daki gibi kenardan kenara, köşesizdir.
  * - Başlık düzeni (Faz 3 KAL-13): sonuçların önünde görünmez h2 "Yetkili satıcı listesi" → sayfa H1'inden StoreCard'ların
  *   h3'üne atlama olmaz; boş sonuçta EmptyState başlığı da h2'dir.
@@ -24,6 +26,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import type { DealerStore, SelectOption, StoreFilters } from '~/types'
+import { revealAndFocus } from '~/utils/dom'
 
 const props = withDefaults(
   defineProps<{
@@ -34,13 +37,27 @@ const props = withDefaults(
     filters?: StoreFilters
     /** Filtreye uyan toplam satıcı sayısı (sayfalı yanıtın meta.total değeri); verilmezse `stores.length` */
     total?: number
+    page?: number
+    totalPages?: number
+    /** Liste yüklenemediyse kullanıcıya gösterilecek mesaj ('' = hata yok) */
+    errorMessage?: string
     kind?: 'dealer' | 'service-center'
   }>(),
-  { loading: false, filters: () => ({ city: '', q: '' }), total: undefined, kind: 'dealer' },
+  {
+    loading: false,
+    filters: () => ({ city: '', q: '' }),
+    total: undefined,
+    page: 1,
+    totalPages: 1,
+    errorMessage: '',
+    kind: 'dealer',
+  },
 )
 
 const emit = defineEmits<{
   'update:filters': [filters: StoreFilters]
+  'update:page': [page: number]
+  retry: []
 }>()
 
 const SKELETON_DELAY_MS = 150
@@ -48,21 +65,27 @@ const SKELETON_DELAY_MS = 150
 const KIND_TEXTS = {
   dealer: {
     found: 'yetkili satıcı bulundu',
+    notFound: 'yetkili satıcı bulunamadı',
     searchLabel: 'Yetkili satıcı ara',
     searchPlaceholder: 'Mağaza, ilçe veya hizmet',
     listTitle: 'Yetkili satıcı listesi',
     emptyTitle: 'Aramanıza uygun yetkili satıcı bulunamadı',
     emptyText:
       'Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm satıcılar için filtreleri temizleyin.',
+    outOfRangeTitle: 'Bu sayfada satıcı bulunmuyor',
+    errorTitle: 'Yetkili satıcılar yüklenemedi',
   },
   'service-center': {
     found: 'yetkili servis bulundu',
+    notFound: 'yetkili servis bulunamadı',
     searchLabel: 'Yetkili servis ara',
     searchPlaceholder: 'Servis, ilçe veya hizmet',
     listTitle: 'Yetkili servis listesi',
     emptyTitle: 'Aramanıza uygun yetkili servis bulunamadı',
     emptyText:
       'Farklı bir il seçebilir ya da arama ifadenizi değiştirebilirsiniz. Tüm servisler için filtreleri temizleyin.',
+    outOfRangeTitle: 'Bu sayfada servis bulunmuyor',
+    errorTitle: 'Yetkili servisler yüklenemedi',
   },
 } as const
 
@@ -87,16 +110,21 @@ const cityOptions = computed<SelectOption[]>(() => {
 const resultCount = computed(() => props.total ?? props.stores.length)
 const hasFilters = computed(() => props.filters.city !== '' || props.filters.q.trim() !== '')
 const isEmpty = computed(() => !props.loading && props.stores.length === 0)
+/** Sonuç var ama istenen sayfa yok (eski bağlantı) */
+const outOfRange = computed(() => isEmpty.value && resultCount.value > 0)
 
-/** Görünen kısa özet ("12 Konum"); ekran okuyucu için kapsam görünmez ekle okunur */
-const summary = computed(() => (props.loading ? 'Aranıyor…' : `${resultCount.value} Konum`))
+/** Görünen kısa özet ("12 Konum"); ekran okuyucu için kapsam görünmez ekle okunur. Hatayı ErrorState duyurur */
+const summary = computed(() => {
+  if (props.loading) return 'Aranıyor…'
+  return props.errorMessage ? '' : `${resultCount.value} Konum`
+})
 const summaryDetail = computed(() => {
-  if (props.loading) return ''
+  if (props.loading || props.errorMessage) return ''
   const parts: string[] = []
   if (props.filters.city) parts.push(props.filters.city)
   if (props.filters.q.trim()) parts.push(`“${props.filters.q.trim()}”`)
   const scope = parts.length > 0 ? ` (${parts.join(', ')})` : ''
-  return ` — ${texts.value.found}${scope}`
+  return `, ${resultCount.value > 0 ? texts.value.found : texts.value.notFound}${scope}`
 })
 
 // ---- Olaylar ----
@@ -198,6 +226,11 @@ watch(
 
 onBeforeUnmount(clearSkeletonTimer)
 
+function goToFirstPage(): void {
+  emit('update:page', 1)
+  revealAndFocus(results.value)
+}
+
 const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 6))
 </script>
 
@@ -270,8 +303,16 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
 
     <h2 :id="listTitleId" class="visually-hidden">{{ texts.listTitle }}</h2>
 
-    <div ref="results" class="store-locator__results">
-      <ul v-if="showSkeleton" class="store-locator__list" aria-hidden="true">
+    <div ref="results" class="store-locator__results" tabindex="-1">
+      <ErrorState
+        v-if="errorMessage"
+        :title="texts.errorTitle"
+        :message="errorMessage"
+        :loading="loading"
+        @retry="emit('retry')"
+      />
+
+      <ul v-else-if="showSkeleton" class="store-locator__list" aria-hidden="true">
         <li v-for="index in skeletonCount" :key="`skeleton-${index}`" class="store-locator__item store-locator__skeleton">
           <BaseSkeleton width="65%" :height="20" />
           <BaseSkeleton width="35%" :height="14" />
@@ -279,6 +320,16 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
           <BaseSkeleton variant="rect" width="7.5rem" :height="32" />
         </li>
       </ul>
+
+      <EmptyState
+        v-else-if="outOfRange"
+        variant="plain"
+        :title="texts.outOfRangeTitle"
+        description="Aradığınız sayfa artık mevcut değil. Listenin başından devam edebilirsiniz."
+        class="store-locator__empty"
+      >
+        <BaseButton variant="outline" size="sm" icon-left="arrow-left" @click="goToFirstPage">İlk sayfaya dön</BaseButton>
+      </EmptyState>
 
       <EmptyState
         v-else-if="isEmpty"
@@ -305,9 +356,12 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
         </li>
       </ul>
 
-      <div v-if="$slots.footer" class="store-locator__footer">
-        <slot name="footer" />
-      </div>
+      <Pagination
+        v-if="totalPages > 1 && !outOfRange"
+        :page="page"
+        :total-pages="totalPages"
+        @update:page="emit('update:page', $event)"
+      />
     </div>
   </div>
 </template>
@@ -522,6 +576,12 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
   padding: 0 var(--store-locator-pad) var(--space-8);
 }
 
+/* Programla odaklanır (tabindex="-1"): listenin çevresine halka çizilmez */
+.store-locator__results:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .store-locator__list {
   margin: 0;
   padding: 0;
@@ -551,10 +611,6 @@ const skeletonCount = computed(() => Math.min(Math.max(props.stores.length, 3), 
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.store-locator__footer:empty {
-  display: none;
 }
 
 @media (min-width: 720px) {

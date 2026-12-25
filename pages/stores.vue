@@ -11,7 +11,8 @@
  *   istisnası; bilgi kartları kabı ortak 720 / 1200 kırılımlarında kalır.
  *   Gerçek harita gömülmez (dış API yok): yerine ızgara desenli bir not alanı satıcıların kurgusal olduğunu söyler.
  *   Altta bilgi kartları (InfoCardsSection `padded`: 48 / 64 / 80px dikey boşluk).
- * Veri ve URL süzgeçleri: useStoreSearch (GET /api/stores); süzgeç ve sayfa adreste tutulur, geri tuşu çalışır.
+ * Veri ve URL süzgeçleri: useStoreSearch (GET /api/stores); süzgeç ve sayfa adreste tutulur, geri tuşu çalışır. Boş sonuç,
+ * hata ve sayfalama StoreLocator'dadır; liste yüklenemezse sayfa noindex olur.
  */
 import { ref } from 'vue'
 
@@ -20,20 +21,8 @@ definePageMeta({ layout: 'default' })
 const { isMobile } = useBreakpoint()
 const resultsTop = ref<HTMLElement | null>(null)
 
-const {
-  stores,
-  cities,
-  total,
-  page,
-  totalPages,
-  filters,
-  loading,
-  errorMessage,
-  pageOutOfRange,
-  refresh,
-  setFilters,
-  goToPage,
-} = await useStoreSearch({ errorText: 'Yetkili satıcı listesi yüklenemedi.' })
+const { stores, cities, total, page, totalPages, filters, loading, errorMessage, refresh, setFilters, goToPage } =
+  await useStoreSearch({ errorText: 'Yetkili satıcı listesi yüklenemedi.' })
 
 async function onPageUpdate(next: number): Promise<void> {
   await goToPage(next)
@@ -41,12 +30,13 @@ async function onPageUpdate(next: number): Promise<void> {
   if (isMobile.value) resultsTop.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
 }
 
-useSeo({
+useSeo(() => ({
   title: 'Yetkili Satıcılar',
   description:
     'Size en yakın Profilo yetkili satıcısını il ve ilçeye göre bulun; adres, telefon, çalışma saatleri ve sunulan hizmetleri görün. (Eğitim amaçlı klon — satıcılar kurgusaldır.)',
   path: '/stores',
-})
+  noindex: errorMessage.value !== '',
+}))
 </script>
 
 <template>
@@ -55,39 +45,20 @@ useSeo({
       <div ref="resultsTop" class="stores-page__panel">
         <h1 class="stores-page__title">Konum<span class="visually-hidden">: yetkili satıcı bul</span></h1>
 
-        <ErrorState
-          v-if="errorMessage"
-          class="stores-page__state"
-          title="Yetkili satıcılar yüklenemedi"
-          :message="errorMessage"
-          :loading="loading"
-          @retry="refresh()"
-        />
-
-        <EmptyState
-          v-else-if="pageOutOfRange"
-          class="stores-page__state"
-          icon="store"
-          title="Bu sayfada satıcı bulunmuyor"
-          description="Aradığınız sayfa artık mevcut değil. Listenin başından devam edebilirsiniz."
-        >
-          <BaseButton variant="outline" icon-left="arrow-left" @click="onPageUpdate(1)">İlk sayfaya dön</BaseButton>
-        </EmptyState>
-
         <StoreLocator
-          v-else
           class="stores-page__results"
           :stores="stores"
           :cities="cities"
           :loading="loading"
           :filters="filters"
           :total="total"
+          :page="page"
+          :total-pages="totalPages"
+          :error-message="errorMessage"
           @update:filters="setFilters"
-        >
-          <template v-if="totalPages > 1" #footer>
-            <Pagination :page="page" :total-pages="totalPages" @update:page="onPageUpdate" />
-          </template>
-        </StoreLocator>
+          @update:page="onPageUpdate"
+          @retry="refresh()"
+        />
       </div>
 
       <div class="stores-page__map" role="note" aria-labelledby="stores-map-title">
@@ -139,10 +110,6 @@ useSeo({
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-.stores-page__state {
-  margin: var(--space-6) var(--space-4);
 }
 
 /* ---- Harita yerine not alanı (ızgara desenli zemin) ---- */
@@ -233,10 +200,6 @@ useSeo({
     min-height: 0;
   }
 
-  .stores-page__state {
-    margin: 0 var(--space-8);
-  }
-
   .stores-page__map {
     padding: var(--space-8);
   }
@@ -256,10 +219,6 @@ useSeo({
     padding-inline: var(--space-12);
     font-size: var(--fs-2xl);
     line-height: 2.25rem;
-  }
-
-  .stores-page__state {
-    margin-inline: var(--space-12);
   }
 }
 

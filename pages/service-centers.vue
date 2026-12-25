@@ -5,7 +5,8 @@
  *
  * - Veri ve URL süzgeçleri /stores ile ortaktır: useStoreSearch, `service: 'Teknik Servis'` (bu hizmeti veren noktalar).
  * - StoreLocator /stores'taki dar panel yerine sayfa genişliğindedir: ≥720 arama alanları yan yana, liste 2 / 3 sütun
- *   kart; mobilde alanlar /stores'taki gibi kenardan kenaradır.
+ *   kart; mobilde alanlar /stores'taki gibi kenardan kenaradır. Boş sonuç, hata ve sayfalama bileşendedir; liste
+ *   yüklenemezse sayfa noindex olur.
  * - Servis adı, adres ve telefonlar kurgusaldır (stores.json) ve listenin altında belirtilir; çağrı merkezi numarası
  *   CUSTOMER_SERVICE_PHONE sabitidir.
  */
@@ -23,33 +24,22 @@ const PHONE_HREF = `tel:${CUSTOMER_SERVICE_PHONE.replace(/\s/g, '')}`
 
 const finder = ref<HTMLElement | null>(null)
 
-const {
-  stores,
-  cities,
-  total,
-  page,
-  totalPages,
-  filters,
-  loading,
-  errorMessage,
-  pageOutOfRange,
-  refresh,
-  setFilters,
-  goToPage,
-} = await useStoreSearch({ service: 'Teknik Servis', errorText: 'Yetkili servis listesi yüklenemedi.' })
+const { stores, cities, total, page, totalPages, filters, loading, errorMessage, refresh, setFilters, goToPage } =
+  await useStoreSearch({ service: 'Teknik Servis', errorText: 'Yetkili servis listesi yüklenemedi.' })
 
 async function onPageUpdate(next: number): Promise<void> {
   await goToPage(next)
   finder.value?.scrollIntoView({ block: 'start' })
 }
 
-useSeo({
+useSeo(() => ({
   title: 'Yetkili Servisler',
   description:
     'Size en yakın Profilo yetkili servisini il ve ilçeye göre bulun, servis talebi oluşturun. Eğitim amaçlı klon: listelenen servisler kurgusaldır.',
   path: '/service-centers',
   image: HERO_IMAGE,
-})
+  noindex: errorMessage.value !== '',
+}))
 </script>
 
 <template>
@@ -85,25 +75,7 @@ useSeo({
     </section>
 
     <div ref="finder" class="service-centers__finder">
-      <ErrorState
-        v-if="errorMessage"
-        title="Yetkili servisler yüklenemedi"
-        :message="errorMessage"
-        :loading="loading"
-        @retry="refresh()"
-      />
-
-      <EmptyState
-        v-else-if="pageOutOfRange"
-        icon="store"
-        title="Bu sayfada servis bulunmuyor"
-        description="Aradığınız sayfa artık mevcut değil. Listenin başından devam edebilirsiniz."
-      >
-        <BaseButton variant="outline" icon-left="arrow-left" @click="onPageUpdate(1)">İlk sayfaya dön</BaseButton>
-      </EmptyState>
-
       <StoreLocator
-        v-else
         kind="service-center"
         class="service-centers__locator"
         :stores="stores"
@@ -111,12 +83,13 @@ useSeo({
         :loading="loading"
         :filters="filters"
         :total="total"
+        :page="page"
+        :total-pages="totalPages"
+        :error-message="errorMessage"
         @update:filters="setFilters"
-      >
-        <template v-if="totalPages > 1" #footer>
-          <Pagination :page="page" :total-pages="totalPages" @update:page="onPageUpdate" />
-        </template>
-      </StoreLocator>
+        @update:page="onPageUpdate"
+        @retry="refresh()"
+      />
 
       <p v-if="stores.length > 0" class="service-centers__note">
         Listelenen servisler, adresler ve telefon numaraları eğitim amaçlı oluşturulmuş kurgusal verilerdir.
