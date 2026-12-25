@@ -26,6 +26,7 @@
  */
 import { useId } from 'vue'
 import type { CookieConsent, OptionalCookieCategory } from '~/types'
+import { isRecord } from '~/utils/guards'
 
 interface CookieCategoryInfo {
   key: OptionalCookieCategory
@@ -52,10 +53,6 @@ const OPTIONAL_CATEGORIES: readonly CookieCategoryInfo[] = [
     description: 'İlgi alanlarınıza uygun kampanya ve ürün önerilerinin gösterilmesini sağlar.',
   },
 ]
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function isCookieConsent(value: unknown): value is CookieConsent {
   return (

@@ -33,6 +33,7 @@ import { loadCartService, loadFavoritesService } from '~/services/firebase-share
 import { readAddressSnapshot } from '~/utils/address'
 import { mergeCartItems, parseCartItems, parseCoupon } from '~/utils/cart'
 import { STORAGE_KEYS } from '~/utils/constants'
+import { isRecord } from '~/utils/guards'
 import { getWebStorage, resolveRemoteChange, type WebStorageKind } from '~/utils/persistence'
 
 const CHECKOUT_KEY = 'profilo:checkout'
@@ -53,10 +54,6 @@ interface SyncState {
   uid: string | null
   cartDirty: boolean
   favoritesDirty: boolean
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** Depolama alanı; site verileri engelliyse null (erişim SecurityError fırlatır) → durum yalnızca bellekte tutulur */

@@ -6,6 +6,7 @@
  */
 import type { CartItem, CartTotals, Coupon, ProductSummary, ShippingMethod } from '../types'
 import { FREE_SHIPPING_THRESHOLD, MAX_QUANTITY_PER_ITEM, STANDARD_SHIPPING_FEE } from './constants'
+import { isRecord, readString } from './guards'
 
 /** Tutarı kuruşa yuvarlar: 0.30000000000000004 → 0.3 */
 export function roundMoney(value: number): number {
@@ -109,20 +110,12 @@ export function mergeCartItems(base: readonly CartItem[], incoming: readonly Car
   return merged.filter((item) => item.quantity > 0)
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-function readText(value: unknown): string {
-  return typeof value === 'string' ? value : ''
-}
-
 const EPOCH_ISO = new Date(0).toISOString()
 
 /** Güvenilmeyen veriyi (localStorage, Firestore) CartItem'a dönüştürür; geçersizse null */
 function parseCartItem(value: unknown): CartItem | null {
   if (!isRecord(value)) return null
-  const productId = readText(value.productId).trim()
+  const productId = readString(value.productId).trim()
   const price = Number(value.price)
   const quantity = Math.floor(Number(value.quantity))
   if (!productId || !Number.isFinite(price) || price < 0 || !Number.isFinite(quantity) || quantity < 1) return null
@@ -130,14 +123,14 @@ function parseCartItem(value: unknown): CartItem | null {
   const oldPrice = typeof value.oldPrice === 'number' && Number.isFinite(value.oldPrice) ? value.oldPrice : null
   return {
     productId,
-    name: readText(value.name),
-    image: readText(value.image),
-    categorySlug: readText(value.categorySlug),
+    name: readString(value.name),
+    image: readString(value.image),
+    categorySlug: readString(value.categorySlug),
     price,
     oldPrice,
     quantity: Math.min(quantity, maxQuantity),
     maxQuantity,
-    addedAt: readText(value.addedAt) || EPOCH_ISO,
+    addedAt: readString(value.addedAt) || EPOCH_ISO,
   }
 }
 
@@ -156,11 +149,11 @@ export function parseCartItems(value: unknown): CartItem[] {
 /** Güvenilmeyen veriyi Coupon nesnesine dönüştürür; geçersizse null */
 export function parseCoupon(value: unknown): Coupon | null {
   if (!isRecord(value)) return null
-  const code = readText(value.code).trim()
+  const code = readString(value.code).trim()
   const type = value.type
   const amount = value.value
   if (!code || (type !== 'percent' && type !== 'fixed')) return null
   if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return null
   const minAmount = typeof value.minAmount === 'number' && Number.isFinite(value.minAmount) && value.minAmount > 0 ? value.minAmount : 0
-  return { code, type, value: amount, minAmount, description: readText(value.description) }
+  return { code, type, value: amount, minAmount, description: readString(value.description) }
 }
