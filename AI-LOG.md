@@ -8,7 +8,7 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 
 | Araç | Kullanım amacı |
 |---|---|
-| **Claude Code** (masaüstü uygulaması, model: Claude Opus 5.5; son turlarda, #24–#27, Claude Opus 5.6) | Ana geliştirme ajanı: analiz, mimari, kod, test, dokümantasyon |
+| **Claude Code** (masaüstü uygulaması, model: Claude Opus 5.5; son turlarda, #24–#28, Claude Opus 5.6) | Ana geliştirme ajanı: analiz, mimari, kod, test, dokümantasyon |
 | Claude Code **iş akışları (Workflow) / alt ajanlar** | Birbirinden bağımsız katmanların (API, atomlar, moleküller, store'lar...) paralel yazımı ve bağımsız inceleme |
 | **Claude in Chrome** (tarayıcı eklentisi) | Hedef sitenin (profilo.com/tr/tr) sayfa yapısının, renklerinin ve kırılımlarının incelenmesi |
 | Claude yerleşik tarayıcısı | Klonun yerelde (localhost) uçtan uca test edilmesi; Firebase konsolunda projenin kurulması (#25); GitHub deposunun açılması (#27) |
@@ -866,3 +866,43 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   tarandı (temiz); bağlantının giriş yapmadan açıldığı denendi. Sitenin kendisi hâlâ yalnız yerelde çalışır, canlı yayını yoktur.
   Günlükte anılan video anlatım rehberi (`SUNUM-REHBERI.md`) kişisel çalışma notu olduğu için öğrencinin isteğiyle sonradan depodan
   çıkarıldı.
+
+### 28. Gereksinim belgesinin baştan sona denetimi ve eksik sayfalar (iş akışları, 8 + 9 ajan)
+- **Araç:** Claude Code; iki iş akışı ve üç alt ajan. Birinci iş akışı belgeyi 205 maddeye bölüp deponun temiz kopyasında denetledi (beş
+  denetçi, bulguları çürütmeye çalışan iki doğrulayıcı, bir tamlık denetçisi). İkincisi eksik sayfaları yazdı (üç içerik yazarı, dört
+  yapımcı, iki gözden geçiren). Alt ajanlar rehber ve müşteri hizmetleri sayfalarını organizmalara böldü, ürün kaydı sayfasını ve beş ürün
+  grubu yazısını hazırladı. Claude in Chrome: hedef sitenin menüsüne ve 25 kadar sayfasının düzenine tek tek bakmak için; veri ya da görsel
+  alınmadı.
+- **İstem:** "sunum rehberini depodan kaldır" ve "ayrıca proje gereksinimleri pdf imizi baştan sona bi analiz et eksik bi kısmımız kaldı mı
+  projede diye. ve yapmam gereken adımların tamamını söyle ödevi yüklemeden." (25.12.2026).
+- **Çıktı (denetim):** 205 maddenin 159'u karşılanıyor, 23'ü kısmen, 4'ü eksik; 18'i öğrencinin işi (rapora ad ve numara, video, onay
+  tarihi, savunma gibi), 1'i uygulanamaz. Eksik dördün biri hızlı ürün önizleme, üçü isteğe bağlı bonus (canlı yayın, çoklu dil, karanlık
+  tema). Bonuslar yapılmadı; canlı yayın belgenin "yayımlanmaz" notuyla da çelişirdi.
+- **Düzeltilenler (ana ajan):**
+  - **Hızlı ürün önizleme** geri getirildi. Belge "modal veya çekmece" örneği olarak sayıyor; benzerlik turunda Profilo'da olmadığı için
+    kaldırılmıştı (#22).
+  - **Eksik sayfalar.** Belge "hedef sitede bunların dışında kalan her sayfa da yapılmalıdır" diyor. Gerçek menü ve altbilgi klonla bağlantı
+    bağlantı karşılaştırıldı; ürün kategorileri dışında karşılığı olmayan sayfalar eklendi: 56 içerik sayfası (`/spotlight/:slug`, tek şablon
+    ve tek veri dosyası), basın bültenleri, yetkili servisler, iki başvuru formu, BTU hesaplama asistanı, kılavuz ve ürün etiketi sorgusu,
+    ürün kaydı. Bunun için 4 yeni API ucu yazıldı (toplam 28). Klonda olmayan ürün grupları README §15'te yazılı.
+  - **Firestore'a ulaşılamayınca** Siparişlerim ve Adreslerim "kaydınız yok" diyordu; artık hata ve "Tekrar dene" çıkıyor. Ödeme anında
+    bağlantı koparsa ikinci sipariş oluşmuyor.
+  - Yanıt vermeyen API'ye 10 saniyelik süre sınırı; yavaş geçişte ve CSR sayfaların ilk açılışında yüklenme göstergesi; hatalı aramada
+    "0 sonuç" yazılmaması; dolu portta anlaşılır ileti; ürün meta açıklamalarının benzersizleşmesi. `nuxt build` ve `nuxt generate` artık
+    doğrudan çalıştırılınca da API'yi kendisi açıyor (`modules/build-api.ts`).
+  - Kampanya metinleri sepetin gerçek hesabıyla uyumlu yazıldı. Kullanılmayan kod ve üç test paketi kaldırıldı. 1.634 satırlık rehber sayfası
+    organizmalara bölündü.
+- **Gözden geçirme:** İçerik denetçisi yeni metinlerde 55 bulgu yazdı (4 hata, 11 önemli, 40 küçük). Yapay zekâ gaz kokusunda ne yapılacağını
+  eksik, sıcak fırını silmeyi tehlikeli, yiyeceğin tezgâhta bekleme süresini yanlış anlatmış; katalogda olmayan özellikleri "modellerimizde"
+  diye yazmış; fırınlara yanlış enerji ölçeği notu koymuştu. Kod denetçisi 15 bulgu yazdı (2 hata, 1 önemli, 12 küçük): model sorgusu
+  sürerken yazılan ikinci numara yok sayılıyor, konum aramasında ara vererek yazınca harf siliniyor, liste hatasında arama formu ve klavye
+  odağı kayboluyordu. Bulgular düzeltildi ve kod denetçisinin senaryoları tarayıcıda yeniden denendi (27/27). Yeni testlerin işe yaradığı,
+  altı kural bilerek bozulup altısında da testin düştüğü görülerek denendi.
+- **Karar (ana ajan):** Gerçek ödül, basın haberi, geri çağırma, firma künyesi ya da ücret uydurulmadı; bu sayfalar konuyu genel olarak
+  anlatır ve bunu açıkça yazar (README §15). Yeni görsel indirilmedi, klondaki dosyalar kullanıldı.
+- **Karar (öğrenci):** Video anlatım rehberi depodan çıkarıldı; dosya yalnız kendi bilgisayarında.
+- **Doğrulama:** `typecheck` ve `check:any` temiz; 48 dosyada 670 test (birim, API, Firestore kuralları); `build` 184, `generate` 543 rota,
+  hata yok. Üretim derlemesinde 316 iç bağlantının hepsi 200, 49 herkese açık adres ve 6 hesap sayfası üç genişlikte temiz, duman testi
+  10/10, video akışının provası 18/18. Lighthouse 7 sayfada yeniden ölçüldü (mobil 3 koşunun medyanı / masaüstü): performans 69–85 /
+  96–99, erişilebilirlik 96–97, en iyi uygulamalar ve SEO 100. GitHub'dan alınan temiz kopya (`98cc7c3`, 307 commit) `npm install` ve
+  `npm run dev:full` ile açıldı; testler, `build` ve `generate` orada da hatasız.
