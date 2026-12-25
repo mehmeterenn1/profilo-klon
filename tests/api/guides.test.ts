@@ -27,6 +27,7 @@ import {
   estimateGuideReadingMinutes,
 } from '../../utils/guide'
 import { app, errorOf, get, getData, getError, getPage } from './helpers'
+import { expectRealImage } from './site-paths'
 
 /**
  * Profilo "Satın Alma Rehberleri" sırası. nuxt.config.ts prerender listesi ve sitemap bu slug'lara dayanır;
@@ -80,30 +81,6 @@ const SUMMARY_KEYS = [
   'title',
   'updatedAt',
 ].sort()
-
-/** WebP dosyasının piksel boyutu (VP8 / VP8L / VP8X başlıkları) */
-function webpSize(file: URL): { width: number; height: number } {
-  const buf = readFileSync(file)
-  expect(buf.toString('ascii', 0, 4)).toBe('RIFF')
-  expect(buf.toString('ascii', 8, 12)).toBe('WEBP')
-  const chunk = buf.toString('ascii', 12, 16)
-  if (chunk === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) }
-  if (chunk === 'VP8L') {
-    const bits = buf.readUInt32LE(21)
-    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) }
-  }
-  expect(chunk).toBe('VP8 ')
-  return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff }
-}
-
-/** Görsel public/ altında var, boyutu dosyanın gerçek boyutuyla aynı ve açıklaması dolu */
-function expectRealImage(image: GuideImage, where: string): void {
-  expect(image.src.startsWith('/images/'), where).toBe(true)
-  const file = new URL(image.src.slice(1), PUBLIC_DIR)
-  expect(existsSync(file), `${where}: ${image.src}`).toBe(true)
-  expect(webpSize(file), `${where}: ${image.src}`).toEqual({ width: image.width, height: image.height })
-  expect(image.alt.trim().length, `${where}: ${image.src}`).toBeGreaterThan(10)
-}
 
 describe('GET /api/guides', () => {
   it('13 rehberin özetini Profilo sırasıyla döndürür; bölümler, kontrol listesi, kartlar, şablon, banner ve görsel tarafı listede yok', async () => {
