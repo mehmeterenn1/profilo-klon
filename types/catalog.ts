@@ -51,10 +51,10 @@ export interface FeatureRow {
   link?: string
 }
 
-/** "Kategoriler" kutucuğu: satın alma rehberi, SSS bölümü, hazır filtreli liste ya da komşu kategori */
+/** "Kategoriler" kutucuğu: "… Hakkında Bilgi" sayfası, satın alma rehberi, SSS bölümü, hazır filtreli liste ya da komşu kategori */
 export interface CategoryLink {
   label: string
-  /** Site içi yol ("/buying-guides/…", "/category/…?type=…") */
+  /** Site içi yol ("/spotlight/…", "/buying-guides/…", "/category/…?type=…") */
   to: string
   /** `/images/...` altında görsel (16:9 alana kırpılarak yerleşir) */
   image: string
@@ -62,7 +62,7 @@ export interface CategoryLink {
 
 /** Kategori sayfasına özgü içerik (category-content.json); yalnız ayrıntı ucunda döner, listeler küçük kalır */
 export interface CategoryContent {
-  /** "Kategoriler" kutucukları; alt kategorisi olan sayfada boştur (kutucuklar alt kategorilerdir) */
+  /** Sayfanın kendi "Kategoriler" kutucukları; alt kategorisi olan sayfada (ankastre) alt kategorilerin önünde çizilir */
   links: CategoryLink[]
   /** Ürün listesinin altındaki tanıtım satırları */
   features: FeatureRow[]

@@ -45,6 +45,11 @@
     "categorySlug": "buzdolabi",
     "links": [
       {
+        "label": "Buzdolapları Hakkında Bilgi",
+        "to": "/spotlight/buzdolabi-ve-derin-dondurucular",
+        "image": "/images/subcategories/buzdolabi.webp"
+      },
+      {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/buzdolabi-secimi",
         "image": "/images/lifestyle/buzdolabi-1.webp"
@@ -101,6 +106,11 @@
     "categorySlug": "camasir-makinesi",
     "links": [
       {
+        "label": "Çamaşır Makineleri Hakkında Bilgi",
+        "to": "/spotlight/camasir-ve-kurutma-makineleri",
+        "image": "/images/subcategories/camasir-makinesi.webp"
+      },
+      {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/camasir-makinesi-secimi",
         "image": "/images/lifestyle/camasir-1.webp"
@@ -152,6 +162,11 @@
   {
     "categorySlug": "kurutma-makinesi",
     "links": [
+      {
+        "label": "Kurutma Makineleri Hakkında Bilgi",
+        "to": "/spotlight/camasir-ve-kurutma-makineleri",
+        "image": "/images/lifestyle/kurutma-1.webp"
+      },
       {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/kurutma-makinesi-secimi",
@@ -217,6 +232,11 @@
     "categorySlug": "bulasik-makinesi",
     "links": [
       {
+        "label": "Bulaşık Makineleri Hakkında Bilgi",
+        "to": "/spotlight/bulasik-makineleri-hakkinda",
+        "image": "/images/guides/bulasik-makinesi.webp"
+      },
+      {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/bulasik-makinesi-secimi",
         "image": "/images/lifestyle/bulasik-2.webp"
@@ -262,6 +282,11 @@
   {
     "categorySlug": "derin-dondurucu",
     "links": [
+      {
+        "label": "Derin Dondurucular Hakkında Bilgi",
+        "to": "/spotlight/buzdolabi-ve-derin-dondurucular",
+        "image": "/images/guides/derin-dondurucu.webp"
+      },
       {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/derin-dondurucu-secimi",
@@ -325,6 +350,11 @@
     "categorySlug": "firin",
     "links": [
       {
+        "label": "Solo Fırınlar Hakkında Bilgi",
+        "to": "/spotlight/firinlar-ve-ocaklar",
+        "image": "/images/subcategories/solo-firin.webp"
+      },
+      {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/ankastre-firin-ocak-secimi",
         "image": "/images/lifestyle/firin-1.webp"
@@ -376,9 +406,14 @@
     "categorySlug": "set-ustu-ocak",
     "links": [
       {
+        "label": "Set Üstü Ocaklar Hakkında Bilgi",
+        "to": "/spotlight/firinlar-ve-ocaklar",
+        "image": "/images/subcategories/set-ustu-ocak.webp"
+      },
+      {
         "label": "Satın Alma Rehberi",
         "to": "/buying-guides/ocak-secimi",
-        "image": "/images/subcategories/set-ustu-ocak.webp"
+        "image": "/images/guides/ocak.webp"
       },
       {
         "label": "Fırın",
@@ -426,7 +461,18 @@
   },
   {
     "categorySlug": "ankastre",
-    "links": [],
+    "links": [
+      {
+        "label": "Ankastre Ürünler Hakkında Bilgi",
+        "to": "/spotlight/ankastre-urunler",
+        "image": "/images/lifestyle/ankastre-1.webp"
+      },
+      {
+        "label": "Ankastre Set",
+        "to": "/spotlight/ankastre-set-modelleri",
+        "image": "/images/categories/ankastre-setler.webp"
+      }
+    ],
     "features": [
       {
         "title": "Mutfağınızla Tek Parça",
@@ -653,7 +699,7 @@
     "links": [
       {
         "label": "Kaç BTU Gerekir?",
-        "to": "/buying-guides/klima-secimi#btu-ve-kapasite",
+        "to": "/btu-calculator",
         "image": "/images/guides/klima.webp"
       },
       {
@@ -688,17 +734,17 @@
       },
       {
         "title": "Satın Alma ve Montaj",
-        "text": "Odanızın metrekaresini ve cephesini not alın, iç ve dış ünitenin yerini önceden düşünün. Montajı yetkili servis yapar; doğru montaj hem verimi hem garantiyi etkiler. Kampanyalı modellerde 18.000 BTU/h ve üzerinde 9, diğer kapasitelerde 6 aya varan vade farksız taksit uygulanır.",
+        "text": "Odanızın metrekaresini ve cephesini not alın, iç ve dış ünitenin yerini önceden düşünün. Montajı yetkili servis yapar; doğru montaj hem verimi hem garantiyi etkiler. Kredi kartıyla 3 taksite kadar vade farkı uygulanmaz.",
         "image": "/images/products/KSX18XB32N.webp",
         "imageAlt": "Antrasit panelli klima iç ünitesinin yakından görünümü"
       }
     ],
     "promo": {
       "title": "Odanıza Uygun Kapasiteyi Bulun",
-      "text": "Odanın metrekaresini, cephesini ve içindeki kişi sayısını düşünün; satın alma rehberimizdeki tabloyla size yetecek BTU değerini keşif beklemeden, birkaç dakikada kendiniz belirleyin.",
+      "text": "Odanızın büyüklüğünü, aldığı güneşi, yalıtımını ve içindeki kişi sayısını seçin; BTU hesaplama asistanı yaklaşık ihtiyacınızı ve bakmanız gereken kapasiteyi göstersin.",
       "image": "/images/lifestyle/homeconnect-4.webp",
       "linkLabel": "BTU değerinizi öğrenin",
-      "link": "/buying-guides/klima-secimi#btu-ve-kapasite"
+      "link": "/btu-calculator"
     }
   }
 ]

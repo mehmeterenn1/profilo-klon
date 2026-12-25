@@ -77,14 +77,15 @@ describe('Veri bütünlüğü', () => {
     for (const { to } of Object.values(SPOTLIGHT_AREA_LINKS)) expect(isSitePath(to), to).toBe(true)
   })
 
-  it('her sayfaya menüden, footerdan ya da başka bir sayfadan ulaşılıyor', () => {
+  it('her sayfaya menüden, footerdan, kategori kutucuğundan ya da başka bir içerik sayfasından ulaşılıyor', () => {
     const pathsOf = (items: NavItem[]): string[] => items.flatMap((item) => [item.to ?? '', ...pathsOf(item.children ?? [])])
     const inMenu = pathsOf(catalog.navigation)
+    const inTiles = [...catalog.categoryContentBySlug.values()].flatMap(({ links }) => links.map((link) => link.to))
     const footer = readFileSync(new URL('../../components/organisms/AppFooter.vue', import.meta.url), 'utf8')
     for (const page of pages) {
       const path = spotlightPath(page.slug)
       const inPages = pages.some((other) => other.slug !== page.slug && linksOf(other).some((to) => to.replace(/[?#].*$/, '') === path))
-      expect(inMenu.includes(path) || footer.includes(`'${path}'`) || inPages, path).toBe(true)
+      expect(inMenu.includes(path) || inTiles.includes(path) || footer.includes(`'${path}'`) || inPages, path).toBe(true)
     }
   })
 

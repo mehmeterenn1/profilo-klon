@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { Category, CategoryDetail, CategoryNode, PaginatedResponse, ProductSummary } from '../../types'
 import { catalog } from '../../server-api/lib/data'
 import { guideCatalog } from '../../server-api/lib/guides'
+import { spotlightCatalog } from '../../server-api/lib/spotlights'
 import { getData, getError, getPage } from './helpers'
+
+/** Klima sayfasındaki BTU hesaplama asistanı (pages/btu-calculator.vue) */
+const BTU_CALCULATOR_PATH = '/btu-calculator'
 
 describe('GET /api/categories', () => {
   it('düz liste, order sırasıyla, ürün sayılarıyla', async () => {
@@ -120,7 +124,9 @@ describe('Kategori sayfası içeriği (links + features)', () => {
       expect(entry).not.toHaveProperty('features')
     }
     const detail = await getData<CategoryDetail>('/api/categories/camasir-makinesi')
-    expect(detail.links.map((link) => link.label)).toEqual(['Satın Alma Rehberi', 'Sıkça Sorulan Sorular', 'Kurutma Makinesi'])
+    expect(detail.links.map((link) => link.label)).toEqual([
+      'Çamaşır Makineleri Hakkında Bilgi', 'Satın Alma Rehberi', 'Sıkça Sorulan Sorular', 'Kurutma Makinesi',
+    ])
     expect(detail.features[0]).toMatchObject({ image: '/images/lifestyle/camasir-2.webp' })
     expect(detail).not.toHaveProperty('categorySlug')
   })
@@ -135,20 +141,30 @@ describe('Kategori sayfası içeriği (links + features)', () => {
     expect(tea.features).toEqual([])
   })
 
-  it('ızgaradaki tanıtım kartı yalnız klima sayfasındadır ve klima rehberinin BTU bölümüne götürür', async () => {
+  it('ızgaradaki tanıtım kartı yalnız klima sayfasındadır ve BTU hesaplama asistanına götürür', async () => {
     const withPromo = [...catalog.categoryContentBySlug].filter(([, content]) => content.promo !== undefined)
     expect(withPromo.map(([slug]) => slug)).toEqual(['klima'])
     const detail = await getData<CategoryDetail>('/api/categories/klima')
-    expect(detail.promo?.link).toBe('/buying-guides/klima-secimi#btu-ve-kapasite')
+    expect(detail.promo?.link).toBe(BTU_CALCULATOR_PATH)
     expect(detail.promo?.linkLabel).toBeTruthy()
-    const sectionIds = guideCatalog.guideBySlug.get('klima-secimi')?.sections.map((section) => section.id)
-    expect(sectionIds).toContain('btu-ve-kapasite')
+    expect(detail.links[0]).toMatchObject({ label: 'Kaç BTU Gerekir?', to: BTU_CALCULATOR_PATH })
   })
 
-  it('alt kategorisi olan sayfanın kendi kutucuğu yoktur (kutucuklar alt kategorilerdir)', () => {
-    for (const [slug, content] of catalog.categoryContentBySlug) {
+  it('"… Hakkında Bilgi" kutucuğu Profilo\'daki 8 kategoridedir ve ilk sıradadır', () => {
+    const withAbout = [...catalog.categoryContentBySlug]
+      .filter(([, { links }]) => links.some((link) => link.label.endsWith('Hakkında Bilgi')))
+    expect(withAbout.map(([slug]) => slug).sort()).toEqual([
+      'ankastre', 'bulasik-makinesi', 'buzdolabi', 'camasir-makinesi', 'derin-dondurucu', 'firin', 'kurutma-makinesi', 'set-ustu-ocak',
+    ])
+    for (const [slug, { links }] of withAbout) expect(links[0]?.label, slug).toMatch(/Hakkında Bilgi$/)
+  })
+
+  it('alt kategorisi olan sayfanın kutucukları alt kategorilerdir; yalnız ankastre sayfasında önlerinde iki bilgi kutucuğu vardır', () => {
+    for (const [slug, { links }] of catalog.categoryContentBySlug) {
       const hasChildren = catalog.categories.some((category) => category.parentSlug === slug)
-      if (hasChildren) expect(content.links, slug).toEqual([])
+      if (!hasChildren) continue
+      const labels = slug === 'ankastre' ? ['Ankastre Ürünler Hakkında Bilgi', 'Ankastre Set'] : []
+      expect(links.map((link) => link.label), slug).toEqual(labels)
     }
   })
 
@@ -163,13 +179,18 @@ describe('Kategori sayfası içeriği (links + features)', () => {
     }
   })
 
-  it('kutucuklar var olan bir rehber bölümüne ya da ürünü olan bir listeye gider, sayfa kendine bağlanmaz', async () => {
+  it('kutucuklar var olan bir bilgi sayfasına, rehber bölümüne ya da ürünü olan bir listeye gider, sayfa kendine bağlanmaz', async () => {
     for (const [slug, { links }] of catalog.categoryContentBySlug) {
       expect(new Set(links.map((link) => link.to)).size, slug).toBe(links.length)
       for (const link of links) {
+        if (slug === 'klima' && link.to === BTU_CALCULATOR_PATH) continue
         const where = `${slug} → ${link.to}`
         const [, kind, target = '', search = '', hash = ''] =
-          /^\/(buying-guides|category)\/([a-z0-9-]+)(?:\?([^#]+))?(?:#([a-z0-9-]+))?$/.exec(link.to) ?? []
+          /^\/(buying-guides|category|spotlight)\/([a-z0-9-]+)(?:\?([^#]+))?(?:#([a-z0-9-]+))?$/.exec(link.to) ?? []
+        if (kind === 'spotlight') {
+          expect(spotlightCatalog.pageBySlug.has(target), where).toBe(true)
+          continue
+        }
         if (kind === 'buying-guides') {
           const guide = guideCatalog.guideBySlug.get(target)
           expect(guide, where).toBeDefined()
