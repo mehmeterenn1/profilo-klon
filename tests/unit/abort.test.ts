@@ -31,6 +31,14 @@ describe('withTimeout', () => {
     expect(signal.reason).toBe('sayfa değişti')
   })
 
+  it('AbortSignal.timeout olmayan tarayıcıda da süre dolunca kesilir', async () => {
+    vi.stubGlobal('AbortSignal', {})
+    const signal = withTimeout(undefined, 10)
+    expect(signal.aborted).toBe(false)
+    await waitForAbort(signal)
+    expect((signal.reason as DOMException).name).toBe('TimeoutError')
+  })
+
   it('AbortSignal.any olmayan tarayıcıda çağıranın sinyali kullanılır', () => {
     const { signal } = new AbortController()
     vi.stubGlobal('AbortSignal', { timeout: () => new AbortController().signal })
