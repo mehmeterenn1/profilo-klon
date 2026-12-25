@@ -8,6 +8,8 @@ import { getCurrentScope, onScopeDispose, watch, type Ref } from 'vue'
  * - Tab / Shift+Tab son ↔ ilk öğe arasında döngü yapar; odak kapsayıcı dışındaysa içeri geri alınır.
  * - Devre dışı kalınca (veya bileşen yok edilince) odak, tuzak açılmadan önceki öğeye geri verilir.
  * - İç içe tuzaklar desteklenir (yığın): yalnızca en son açılan tuzak Tab tuşunu yönetir.
+ * - Üstünde daha yeni bir katman açıkken kapanan tuzak odağı geri çekmez (ör. ürün önizlemede "Sepete Ekle": pencere
+ *   kapanırken mini sepet açılır); geri dönülecek öğeyi yeni katmana devreder, odak en son o kapanınca tetikleyiciye döner.
  */
 
 const FOCUSABLE_SELECTOR = [
@@ -27,6 +29,8 @@ const FOCUSABLE_SELECTOR = [
 
 interface TrapEntry {
   getContainer: () => HTMLElement | null
+  /** Tuzak kapanınca odağın döneceği öğe (açılmadan önce odakta olan) */
+  restoreTarget: HTMLElement | null
 }
 
 const trapStack: TrapEntry[] = []
@@ -97,23 +101,25 @@ export function useFocusTrap(container: Ref<HTMLElement | null>, active: Ref<boo
   if (!import.meta.client) return
 
   let entry: TrapEntry | null = null
-  let previouslyFocused: HTMLElement | null = null
 
   function activate(element: HTMLElement): void {
-    previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    entry = { getContainer: () => container.value }
+    entry = {
+      getContainer: () => container.value,
+      restoreTarget: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+    }
     pushTrap(entry)
     focusInitial(element)
   }
 
   function deactivate(): void {
     if (!entry) return
-    removeTrap(entry)
+    const closing = entry
     entry = null
+    const newer = trapStack[trapStack.indexOf(closing) + 1]
+    removeTrap(closing)
 
-    const restoreTarget = previouslyFocused
-    previouslyFocused = null
-    if (restoreTarget?.isConnected) restoreTarget.focus({ preventScroll: true })
+    if (newer) newer.restoreTarget = closing.restoreTarget
+    else if (closing.restoreTarget?.isConnected) closing.restoreTarget.focus({ preventScroll: true })
   }
 
   watch(
