@@ -294,10 +294,9 @@ Tipler auto-import edilmez: `import type { IconName } from '~/types'` (Faz 3 UYU
 dışa aktarır — tek kaynak ikon verisidir; eski `from '~/utils/icons'` içe aktarmaları da geçerlidir).
 
 **Ek dışa aktarımlar (atom katmanı, eklendi):** ek ikonlar `arrow-down`, `image`; Faz 3'te `bell` (ürün detayı "Ek Garanti Fırsatları"
-satırı), `menu-start` / `menu-end` (Profilo'nun kademeli hamburger çizgileri; Faz 3 GS-12) — güncel toplam `ICON_NAMES.length`
-ile okunur (Faz 2 sonunda 83).
+satırı), `menu-start` / `menu-end` (Profilo'nun kademeli hamburger çizgileri; Faz 3 GS-12).
 `iconPaths(name): readonly string[]`, `isFilledIcon(name): boolean`, `isIconName(value: unknown): value is IconName`
-(ör. `ProductBadge.icon` / `NavItem.icon` string'ini daraltmak için), `ICON_NAMES: readonly IconName[]`, `ICON_STROKE_WIDTH` (1.75),
+(ör. `ProductBadge.icon` / `NavItem.icon` string'ini daraltmak için), `ICON_STROKE_WIDTH` (1.75),
 `ICON_VIEWBOX` ('0 0 24 24'), `iconSvgAttrs(name, strokeWidth?)` → `<svg v-bind>` için viewBox/fill/stroke öznitelikleri (`IconSvgAttrs` tipi).
 Atom dışındaki katmanlar ikon için `<BaseIcon>` kullanır; atomlar kendi `<svg>`'lerini `iconSvgAttrs` + `iconPaths` ile çizer.
 
@@ -544,7 +543,6 @@ export async function signOutUser(): Promise<void>
 export async function sendResetEmail(email: string): Promise<void>
 
 // services/user.service.ts
-export async function getUserProfile(uid: string): Promise<AppUser | null>
 export async function ensureUserProfile(user: User, extra?: Partial<AppUser>): Promise<AppUser>
 export async function updateUserProfile(uid: string, input: ProfileUpdateInput): Promise<void>
 
@@ -580,6 +578,11 @@ export function profileFromAuthUser(user: User): AppUser            // Firestore
 // utils/guards.ts (saf)
 export function isRecord(value: unknown): value is Record<string, unknown>
 export function readString(value: unknown, fallback?: string): string   // + readNumber, readBoolean, readStringArray, readIsoDate (Timestamp → ISO)
+// utils/dom.ts (yalnız tarayıcıda, olay işleyicisi / onMounted sonrası; Faz 6'da bileşenlerdeki kopyalardan toplandı)
+export function prefersReducedMotion(): boolean
+export function scrollBehavior(): ScrollBehavior                               // azaltılmış harekette 'auto', yoksa 'smooth'
+export async function focusFirstInvalid(form: ParentNode | null): Promise<void>  // ilk aria-invalid="true" alanı (7 form kullanır)
+export function revealAndFocus(element: HTMLElement | null): void               // paneli üst çubuğun altına hizalar, sonra odaklar
 // utils/address.ts (saf; ödeme adımı ve kalıcılık eklentisi de kullanır)
 export function readAddressType(value: unknown): AddressType
 export function toAddressSnapshot(address: Address): AddressSnapshot
@@ -620,7 +623,7 @@ hata durumunda anlaşılır Türkçe mesaj + çıkış kodu 1, başarıda özet 
 state:   user: Ref<AppUser | null>; status: Ref<AuthStatus>; error: Ref<string | null>
          profileLoading: Ref<boolean>       // oturum açık, Firestore profili (telefon, ileti izni …) arka planda okunuyor
          profileStale: Ref<boolean>         // profil okunamadı → `user` yalnız Auth bilgileri (ProfileForm kaydetmeyi kapatır)
-getters: isLoggedIn, displayName, initials, isAvailable (status !== 'unavailable')
+getters: isLoggedIn, displayName, initials
 actions: init(): void                       // firebase.client plugin onNuxtReady'de çağırır; auth servisini (SDK) yükleyip subscribeToAuth başlatır (tek sefer)
          waitForInit(): Promise<void>       // status 'idle'/'loading' değilse hemen çözülür; Firestore profilini BEKLEMEZ
          waitForProfile(): Promise<void>    // ilk durum + (oturum varsa) profil okuması bitene kadar; hata fırlatmaz
@@ -633,7 +636,7 @@ actions: init(): void                       // firebase.client plugin onNuxtRead
 // stores/cart.ts — useCartStore
 state:   items: Ref<CartItem[]>; coupon: Ref<Coupon | null>; hydrated: Ref<boolean>
 getters: itemCount, isEmpty, totals: ComputedRef<CartTotals> (utils/cart.ts calculateCartTotals; standart kargo), freeShippingRemaining
-actions: getQuantity(id): number; hasItem(id): boolean
+actions: hasItem(id): boolean
          addItem(product: ProductSummary, quantity?: number): { added: number; limited: boolean }   // MAX_QUANTITY_PER_ITEM ve stok sınırı
          updateQuantity(id: string, quantity: number): void; removeItem(id: string): void; clear(): void
          applyCoupon(code: string): Promise<Coupon>   // GET /api/coupons/:code + minAmount kontrolü; hata → Türkçe Error
@@ -649,20 +652,20 @@ actions: has(id); toggle(id): 'added' | 'removed' | 'limit'; remove(id); clear()
 
 // stores/catalog.ts — useCatalogStore
 state:   navigation: NavItem[]; categories: Category[]; brands: Brand[]; recentlyViewed: string[]; loaded: boolean; error: string | null
-getters: rootCategories, homeCategories, leafCategories, categoryBySlug(slug), childrenOf(slug), brandBySlug(slug)
+getters: rootCategories, childrenOf(slug)
 actions: bootstrap(): Promise<void>   // navigation + categories + brands paralel; hata yutulur → error doldurulur (site çalışmaya devam eder)
          addRecentlyViewed(id: string): void   // en fazla 12, localStorage; plugins/persistence.client.ts ürün detayına her gidişte çağırır
                                                // (page:finish, rota adı 'product-id', hata sayfası değilse); tek okuyucu SearchOverlay
                                                // "En son görüntülenen ürünler" (GET /products?ids=…)
 
 // stores/ui.ts — useUiStore
-state:   toasts: Toast[]; activeModal: ModalName | null; modalPayload; drawers: Record<DrawerName, boolean>; navSection: string | null
+state:   toasts: Toast[]; activeModal: ModalName | null; drawers: Record<DrawerName, boolean>; navSection: string | null
          // ModalName = 'login' | 'address' | 'installments' | 'quickView' | 'confirm';
          // DrawerName = 'miniCart' | 'nav' | 'filter' | 'search'
          headerHiders: string[]                // header'ı gizletmek isteyen sayfa çubuklarının anahtarları (iç durum)
 actions: showToast(input: ToastInput): number; dismissToast(id: number)
          openModal<N extends ModalName>(name: N, payload: ModalPayloads[N]): void; closeModal(): void
-         openDrawer(name: DrawerName): void; closeDrawer(name: DrawerName): void; toggleDrawer(name: DrawerName): void
+         openDrawer(name: DrawerName): void; closeDrawer(name: DrawerName): void
          openNav(section?: string): void      // NavDrawer'ı belirli L1 bölümüyle açar
          hideHeader(key: string): void; showHeader(key: string): void   // Faz 5: listeleme filtre çubuğu sabitlenince / ürün sayfasının
                                               // yapışkan çubuğu görününce kompakt header yukarı kayar (Profilo); getter isHeaderHidden
@@ -702,7 +705,7 @@ actions: markHydrated(): void          // persistence eklentisi localStorage'ı 
 actions: loadRecentlyViewed(): void    // localStorage 'profilo:recent-products' (persistence eklentisi çağırır); clearRecentlyViewed(): void
          // bootstrap(): üç istekten biri başarısızsa `error` dolar, loaded false kalır (sonraki çağrı yeniden dener); başarıdan sonra istek atmaz
 // stores/ui.ts
-getters: modalPayload (aktif modalın verisi), isAnyDrawerOpen, isOverlayOpen
+getters: isAnyDrawerOpen
 actions: resolveConfirm(result: boolean): void   // ConfirmDialog: "Onayla" → resolveConfirm(true), "Vazgeç"/ESC → resolveConfirm(false) veya closeModal()
          getModalPayload<N extends ModalName>(name: N): ModalPayloads[N] | null   // tip güvenli okuma (modal açık değilse null)
          // toast varsayılan süresi 4000 ms (zamanlayıcı yalnız istemcide; duration 0 → kalıcı), aynı anda en fazla 4 toast;
@@ -940,7 +943,7 @@ düzenlenmez; güncel çıktı: 46 sayfa dosyası, 5 layout, 130 bileşen — 25
 | `BaseLink` | `to: string`, `external?: boolean`, `variant?: 'default'\|'brand'\|'muted'\|'underline'\|'inverse'` | slot |
 | `BaseLabel` | `for: string`, `required?: boolean` | slot |
 | `BaseDivider` | `orientation?`, `spacing?: 'none'\|'sm'\|'md'\|'lg'` | — |
-| `BaseEnergyLabel` | `energyClass: EnergyClass`, `size?: 'sm'\|'md'\|'lg'`, `showInfoLink?: boolean` ("AB Ürün Bilgi Formu") — Profilo biçimi: sınıf renginde ok + sağda "A–G" ölçek kutusu; bağlantı turuncu metin + açık turuncu alt çizgi (`--color-primary-underline`), her yerde aynı (Faz 3 GS-10) | `info-click` |
+| `BaseEnergyLabel` | `energyClass: EnergyClass`, `size?: 'sm'\|'md'\|'lg'`, `infoTo?: string` ("AB Ürün Bilgi Formu" bağlantısı; ürün kartı ürün sayfasının belgeler bölümüne götürür), `showInfoLink?: boolean` (aynı metin düğme olarak, `info-click`) — Profilo biçimi: sınıf renginde ok + sağda "A–G" ölçek kutusu; bağlantı turuncu metin + açık turuncu alt çizgi (`--color-primary-underline`), her yerde aynı (Faz 3 GS-10) | `info-click` |
 | `BaseStockStatus` | `status: StockStatus`, `quantity?: number`, `tone?: 'status'\|'muted'` (eklendi; `muted`: gri 13px metin), `dot?: 'start'\|'end'` (eklendi; `end`: nokta metnin sağında — ürün kartı) | — |
 | `BaseCounterBadge` | `count: number`, `max?: number` (99), `variant?: 'orange'\|'blue'` | — |
 | `BaseLogo` | `to?: string` ('/'), `variant?: 'default'\|'white'`, `size?: 'sm'\|'md'\|'lg'` — SVG satır içi, `currentColor` | — |
@@ -993,8 +996,8 @@ düzenlenmez; güncel çıktı: 46 sayfa dosyası, 5 layout, 130 bileşen — 25
 | `SliderTrack` | `ariaLabel: string`, `perView?: SliderPerView` (`{ mobile, tablet, desktop }`, vars. 2.2/4.2/5), `gap?: string` ('var(--space-4)'), `showControls?` (true), `showProgress?` (true), `progressVariant?: 'bar'\|'thumb'` ('bar'; `thumb` = Profilo kaydırma çubuğu: açık iz üzerinde görünen oran genişliğinde ilerleyen mavi tutamaç), `bleed?` (false; kaydırma alanı sayfa kenarına uzanır, kartlar içerik kabı hizasından başlar — ana sayfa slider'ları), `step?: 'slide'\|'page'` ('slide'; ok başına bir slayt / kırılımdaki tam görünen slayt sayısı — kategori kutucukları), `sizing?: 'swiper'\|'legacy'` ('legacy'; `swiper` = Profilo Swiper formülü (genişlik − (perView − 1) × gap) / perView, Profilo değerleri doğrudan verilir) — scroll-snap; oklar Profilo eylem düğmesi (<1200 32px / ≥1200 48px, `chevron-*-long`, etkin turuncu, sınırda `aria-disabled="true"` — odaklanabilir kalır — + mavi kenarlık %40; sınırda `prev()` / `next()` hiçbir şey yapmaz, dışa açık API'den çağrılsa da); ok durakları Swiper `snapGrid`'i gibi: adım başına slayt konumları + son konum (son kart sağ kenara hizalı; son adım sona kırpılır, geri ok sondan bir önceki durağa döner), kaydırma sürerken art arda tıklamalar bekleyen hedeften devam eder; bütün slaytlar sığıyorsa alt satır (çubuk + oklar) çizilmez (Swiper `watchOverflow`) | slot default (her çocuk bir slayt); `defineExpose({ prev, next, scrollToIndex, canPrev, canNext, progress, scrollable })` |
 | `CarouselControls` | `canPrev: boolean`, `canNext: boolean`, `progress?: number` (0-1; verilmezse yalnız oklar), `label?: string` ('Kaydırma kontrolleri'), `controls?: string` (okların `aria-controls` id'si), `size?: 'sm'\|'sm-md'\|'sm-md-wide'` ('sm-md'; 32px/16px ok → `sm-md` ≥1200, `sm-md-wide` ≥1600 48px/20px ok; `sm` hep 32px) — Profilo eylem düğmesi: uzun ince chevron, 4px köşe, saydam zemin, aralarında 16px; etkin turuncu kenarlık + ok, hover/odak #fef4e1 + #d36200, basılı #f9e3bf + #ba5700 + %98 ölçek; sınırda (`canPrev` / `canNext` false) yerel `disabled` değil `aria-disabled="true"` — ok odaklanabilir kalır, tıklaması olay yaymaz —, mavi kenarlık, koyu ok, %40 soluk (öğe değil boya → odak halkası tam renkte); ikisi birden false ise (kaydırılacak içerik yok — sınır değil, kullanılamaz durum; ör. CategoryHeader okları yine çizer) iki ok da yerel `disabled` alır (sekme sırasına girmez, görünüm aynı; bir ok tıklamasının sonucu olamayacağından odaktaki ok düşmez) | `prev`, `next` (yalnız etkin oktan) |
 | `SortDropdown` | `modelValue: ProductSort`, `options?: SortOption[]` (vars. `DEFAULT_SORT_OPTIONS` — Profilo menüsündeki 7 seçenek, aynı sırayla: "Sıralama" (`recommended`), "Fiyata göre artan", "Fiyata göre azalan", "En çok satanlar", "En çok incelenenler", "En yüksek puanlılar", "En yeni ürünler") — düğmede her genişlikte yalnız "Sıralama" + `chevron-up-down` (mobil 86×32, 10/12 etiket, 6px etiket–ikon aralığı, 16px chevron, görünmez genişletmeyle 44px dokunma alanı; ≥720 48px, 14px, 24px; seçili değer ekran okuyucuya okunur); liste düğmenin 24px altında 400px panel, 48px satırlar, solda 24px turuncu radyo; etkin seçenek açık gri zemin, klavye odağında ayrıca mavi çerçeve; ≥720'de alta sığmazsa (ve üstte daha çok yer varsa) yukarı açılır — panelin alt kenarı düğmenin üst kenarından 8px aşağıda (Profilo 1440×900 ölçümü) (Faz 3 GS-13, KAL-08; Faz 5) | `update:modelValue` |
-| `FilterGroup` | `facet: ProductFacet`, `selected: string[]` — "Tüm filtreler" çekmecesinde tek özelliğin alt görünümü: üstte 64px açık mavi-gri arama kutusu (seçenekleri adına göre süzer), 48px onay kutusu satırları (24px turuncu kutu + yarı kalın etiket, sağda soluk adet); sayısı 0 olan seçili olmayan seçenek devre dışı; seçim anında uygulanır, görünüm açık kalır (Faz 5) | `update:selected(values: string[])` |
-| `FilterDropdown` | `facet: ProductFacet`, `selected: string[]` (filtre çubuğundaki açılır menü) — beyaz kenarlıksız 48px düğme, 14px yarı kalın etiket + 24px chevron; seçim varken 1px turuncu kenarlık (sayı yalnız ekran okuyucuya); panel düğmenin 24px altında 400px, üstte 64px arama satırı, 48px satırlar. Profilo gibi "Temizle/Uygula" yok: kutu işaretlenince seçim HEMEN uygulanır, panel kapanır, odak düğmeye döner; ekranın sağından taşacaksa sağa hizalanır; ≥720'de alta sığmazsa (ve üstte daha çok yer varsa) yukarı açılır — alt kenar düğmenin üst kenarından 8px aşağıda (Faz 3 GS-13; Faz 5) | `update:selected` |
+| `FilterGroup` | `facet: ProductFacet`, `selected: string[]`, `variant?: 'drawer'\|'panel'` ('drawer') — tek özelliğin seçenekleri; "Tüm filtreler" çekmecesi (`drawer`) ve `FilterDropdown` (`panel`) kullanır: üstte açık mavi-gri arama kutusu (64px; panelde 48px; seçenekleri adına göre süzer), 48px onay kutusu satırları (24px turuncu kutu + yarı kalın etiket, sağda soluk adet); sayısı 0 olan seçili olmayan seçenek devre dışı; seçim anında uygulanır, görünüm açık kalır (Faz 5) | `update:selected(values: string[])` |
+| `FilterDropdown` | `facet: ProductFacet`, `selected: string[]` (filtre çubuğundaki açılır menü) — beyaz kenarlıksız 48px düğme, 14px yarı kalın etiket + 24px chevron; seçim varken 1px turuncu kenarlık (sayı yalnız ekran okuyucuya); panel düğmenin 24px altında 400px, içeriği `FilterGroup` (`panel`). Profilo gibi "Temizle/Uygula" yok: kutu işaretlenince seçim HEMEN uygulanır, panel kapanır, odak düğmeye döner; ekranın sağından taşacaksa sağa hizalanır; ≥720'de alta sığmazsa (ve üstte daha çok yer varsa) yukarı açılır — alt kenar düğmenin üst kenarından 8px aşağıda (Faz 3 GS-13; Faz 5) | `update:selected` |
 | `PriceRangeFilter` | `min: number`, `max: number`, `modelValue: PriceRangeValue` (`{ min?: number; max?: number }`) — "En Az" / "En Fazla" alanları (48px; Türkçe tutar biçimi, change/Enter'da doğrulama, `role="alert"` hata) + çift tutamaçlı kaydırıcı (iki yerel `range`, 32px tutamaçlar, turuncu dolgu); kök `<fieldset>`; katalog sınırına eşit uç filtre sayılmaz — yalnız sınırdan farklı uçlar yayılır (Faz 5) | `update:modelValue` |
 | `FilterChips` | `chips: ActiveFilterChip[]` — Profilo görünümü: üstte 1px açık mavi ayraç + 24px boşluk; çipler filtre düğmeleriyle aynı beyaz kutu (mobil 32px, ≥720 48px), "Başlık: Değer" + "×"; çipin tamamı düğme ("Filtreyi kaldır: …"); en az 2 çip varken sonda "Tüm filtreleri kaldır" (Faz 5) | `remove(chip)`, `clear-all` |
 | `Pagination` | `page: number`, `totalPages: number`, `siblingCount?: number` — Faz 5'ten beri yalnız `/stores` kullanır (ürün listelemeleri `ListingLoadMore`); ilk / son sayfada önceki / sonraki oku `aria-disabled="true"` (odakta kalır; aralık dışı sayfa yayılmaz) | `update:page(page: number)` |
@@ -1065,8 +1068,7 @@ düzenlenmez; güncel çıktı: 46 sayfa dosyası, 5 layout, 130 bileşen — 25
   `Breadcrumb` `variant?`, `DrawerShell` `variant?`, `ModalShell` `variant?`, `InfoCard` `iconStrokeWidth?`, `ProductCard` `layout?` /
   `comparable?` / `specRow?`, `ProductCardSkeleton` `layout?` / `comparable?`, `GuideCard` `reverse?`, `GuideToc` `showTitle?`, `FeatureSlider` `label?` (tablo yukarıda).
   SFC `<script>` bloğundan dışa aktarılan sabit: `DEFAULT_SORT_OPTIONS`. Tipler (`SliderPerView`, `SortOption`, `PriceRangeValue`,
-  `TabNavItem`) Faz 3'te (UYUM-06) `types/ui.ts`'e taşındı → `import type { … } from '~/types'`; SFC'ler eski içe aktarmalar için aynı adla
-  yeniden dışa aktarır.
+  `TabNavItem`) Faz 3'te (UYUM-06) `types/ui.ts`'e taşındı → `import type { … } from '~/types'`.
 - `SliderTrack` her slot çocuğunu (v-for/Fragment düzleştirilir) `role="group"` slayta sarar; klavye odağı yarım görünen slayta gelince
   slaytın tamamını görünür yapar (yalnız yatayda); `defineExpose({ prev, next, scrollToIndex, canPrev, canNext,
   progress, scrollable })` → okları başlık satırında isteyen organizma `:show-controls="false"` verip ref ile `CarouselControls`'ü `SectionHeader #actions` slotuna koyar.
