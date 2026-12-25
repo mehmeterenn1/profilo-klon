@@ -100,7 +100,7 @@ export const APPLICATION_RULES: ValidationSchema<ApplicationFormValues> = {
   shopStatus: [shopStatusSelected],
   staffCount: [countOf('Personel sayısı')],
   vehicleCount: [countOf('Araç sayısı')],
-  experience: [lengthBetween(10, APPLICATION_TEXT_MAX, 'Geçmiş tecrübenizi 10-1000 karakterle anlatın.')],
+  experience: [lengthBetween(10, APPLICATION_TEXT_MAX, 'Deneyiminizi 10-1000 karakterle anlatın.')],
   message: [rules.maxLength(APPLICATION_TEXT_MAX, 'Mesajınız en fazla 1000 karakter olabilir.')],
   kvkkAccepted: [rules.accepted('Devam etmek için KVKK aydınlatma metnini onaylamanız gerekir.')],
 }

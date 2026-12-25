@@ -55,7 +55,7 @@ export function validateApplicationInput(body: Record<string, unknown>): Applica
   if (!isCount(body.vehicleCount)) details.vehicleCount = `Araç sayısı 0-${APPLICATION_COUNT_MAX} arasında bir tam sayı olmalıdır.`
 
   const experience = readText(body.experience)
-  if (experience.length < 10 || experience.length > 1000) details.experience = 'Geçmiş tecrübenizi 10-1000 karakterle anlatın.'
+  if (experience.length < 10 || experience.length > 1000) details.experience = 'Deneyiminizi 10-1000 karakterle anlatın.'
   const message = readText(body.message)
   if (message.length > 1000) details.message = 'Mesajınız en fazla 1000 karakter olabilir.'
 

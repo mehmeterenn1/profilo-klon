@@ -21,6 +21,7 @@ import {
   type ApplicationFormValues,
 } from '~/utils/application'
 import { TURKISH_CITIES } from '~/utils/constants'
+import { focusFirstInvalid } from '~/utils/dom'
 import { getApiErrorDetails, getApiErrorMessage, getApiErrorStatus } from '~/utils/errors'
 import { formatDate } from '~/utils/format'
 
@@ -30,8 +31,8 @@ const props = defineProps<{
 
 type ApplicationField = keyof ApplicationFormValues
 
-/** DOM sırası: ilk hatalı alana odaklanmak için */
-const FIELD_ORDER: readonly ApplicationField[] = [
+/** Formun alanları (422 yanıtındaki alan adlarını tanımak için) */
+const FIELDS: readonly ApplicationField[] = [
   'firstName',
   'lastName',
   'email',
@@ -69,6 +70,7 @@ const { values, errors, validate, touch, reset, setErrors } = useFormValidation<
   APPLICATION_RULES,
 )
 
+const formEl = ref<HTMLFormElement | null>(null)
 const submitting = ref(false)
 const formError = ref<string | null>(null)
 const result = ref<ApplicationReceipt | null>(null)
@@ -82,15 +84,7 @@ function fieldId(field: ApplicationField): string {
 }
 
 function isApplicationField(value: string): value is ApplicationField {
-  return FIELD_ORDER.some((field) => field === value)
-}
-
-function focusFirstInvalid(): void {
-  const first = FIELD_ORDER.find((field) => errors.value[field])
-  if (!first) return
-  void nextTick(() => {
-    document.getElementById(fieldId(first))?.focus()
-  })
+  return FIELDS.some((field) => field === value)
 }
 
 async function onSubmit(): Promise<void> {
@@ -98,7 +92,7 @@ async function onSubmit(): Promise<void> {
   formError.value = null
   const input = validate() ? toApplicationInput(props.type, values) : null
   if (!input) {
-    focusFirstInvalid()
+    void focusFirstInvalid(formEl.value)
     return
   }
 
@@ -119,7 +113,7 @@ async function onSubmit(): Promise<void> {
       }
       setErrors(fieldErrors)
       formError.value = ['Lütfen işaretli alanları kontrol edin.', ...otherMessages].join(' ')
-      focusFirstInvalid()
+      void focusFirstInvalid(formEl.value)
     } else {
       formError.value = getApiErrorMessage(error, 'Başvurunuz gönderilemedi. Lütfen daha sonra tekrar deneyin.')
       await nextTick()
@@ -155,7 +149,7 @@ async function startNewApplication(): Promise<void> {
       <BaseButton variant="outline" icon-left="plus" @click="startNewApplication">Yeni başvuru</BaseButton>
     </div>
 
-    <form v-else class="application-form__form" novalidate @submit.prevent="onSubmit">
+    <form v-else ref="formEl" class="application-form__form" novalidate @submit.prevent="onSubmit">
       <AlertBox variant="info" title="Bu bir eğitim projesidir" :live="false">
         Başvurunuz gerçek bir kuruma iletilmez, bilgileriniz kalıcı olarak saklanmaz. Formu denemek için kurgusal
         bilgiler kullanabilirsiniz.
@@ -386,7 +380,7 @@ async function startNewApplication(): Promise<void> {
           <FormField
             v-slot="{ id, describedby, invalid }"
             :id="fieldId('experience')"
-            label="Geçmiş tecrübeleriniz"
+            label="Deneyiminiz"
             required
             :error="errors.experience"
             class="application-form__text"
