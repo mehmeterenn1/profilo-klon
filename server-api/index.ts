@@ -14,7 +14,13 @@ try {
 
 const port = Number(process.env.API_PORT) || 3001
 
-const server = createApp().listen(port, () => {
+// Express 5 dinleme hatasını da (ör. port kullanımda) bu geri çağrıya verir
+const server = createApp().listen(port, (error?: NodeJS.ErrnoException) => {
+  if (error) {
+    if (error.code === 'EADDRINUSE') console.error(`[api] ${port} portu kullanımda. API_PORT ile başka bir port seçin.`)
+    else console.error('[api] Sunucu başlatılamadı:', error)
+    process.exit(1)
+  }
   const summary = Object.entries(getDataCounts())
     .map(([name, count]) => `${name}: ${count}`)
     .join(', ')
@@ -23,12 +29,6 @@ const server = createApp().listen(port, () => {
   console.log(`[api] CORS: ${parseCorsOrigins(process.env.API_CORS_ORIGIN).join(', ')}`)
   const delay = parseDelay(process.env.API_DELAY_MS)
   if (delay > 0) console.log(`[api] Yapay gecikme etkin: ${delay} ms`)
-})
-
-server.on('error', (error: NodeJS.ErrnoException) => {
-  if (error.code === 'EADDRINUSE') console.error(`[api] ${port} portu kullanımda. API_PORT ile başka bir port seçin.`)
-  else console.error('[api] Sunucu başlatılamadı:', error)
-  process.exit(1)
 })
 
 function shutdown(signal: string): void {
