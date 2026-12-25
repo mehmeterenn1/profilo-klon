@@ -5,9 +5,8 @@
  * - Düğme: `facet.label` + chevron (`aria-expanded`, `aria-controls`); Profilo görünümü: beyaz, kenarlıksız 48px,
  *   14px yarı kalın etiket + 12px aralıkla 24px chevron. Seçim varken 1px turuncu kenarlık (etiket koyu kalır, rozet
  *   yok); seçili sayısı yalnız ekran okuyucuya okunur.
- * - Panel (Profilo): düğmenin 24px altında 400px beyaz kutu, katmanlı gölge. Üstte 64px arama satırı (açık mavi-gri
- *   48px kutu, 16px büyüteç, "Aramak istediğiniz kelimeyi yazın ..."): seçenekleri adına göre süzer. Altında 48px
- *   satırlar — solda 24px turuncu onay kutusu + yarı kalın etiket, sağda soluk adet.
+ * - Panel (Profilo): düğmenin 24px altında 400px beyaz kutu, katmanlı gölge; içeriği FilterGroup (`panel`): arama
+ *   kutusu + onay kutusu satırları.
  * - Profilo'daki gibi "Temizle/Uygula" yoktur: bir kutu işaretlenince (ya da kaldırılınca) seçim HEMEN uygulanır
  *   (`update:selected` tam listeyle, facet sırasıyla) ve panel kapanır; odak düğmeye döner.
  * - Dışarı tıklama (`useClickOutside`), Esc ve klavyeyle bileşenden çıkma paneli kapatır (Esc'de odak düğmeye döner).
@@ -16,7 +15,7 @@
  *   yer varsa) Profilo gibi düğmenin üstünde açılır; alt kenarı düğmenin üst kenarından 8px aşağıda kalır (≥720).
  */
 import { computed, nextTick, ref, useId } from 'vue'
-import type { FacetOption, ProductFacet } from '~/types'
+import type { ProductFacet } from '~/types'
 import { useClickOutside } from '~/composables/useClickOutside'
 
 const props = defineProps<{
@@ -29,45 +28,17 @@ const emit = defineEmits<{ 'update:selected': [values: string[]] }>()
 const baseId = useId()
 const triggerId = `${baseId}-trigger`
 const panelId = `${baseId}-panel`
-const searchId = `${baseId}-search`
 
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
-const options = ref<HTMLElement | null>(null)
 const open = ref(false)
 const alignEnd = ref(false)
 const openAbove = ref(false)
-const search = ref('')
 
-const selectedSet = computed(() => new Set(props.selected))
-const selectedCount = computed(() => props.facet.options.filter((option) => selectedSet.value.has(option.value)).length)
-
-/** Türkçe büyük/küçük harf duyarsız arama ("İ" / "ı") */
-function normalize(text: string): string {
-  return text.toLocaleLowerCase('tr-TR').trim()
-}
-
-const visibleOptions = computed<FacetOption[]>(() => {
-  const term = normalize(search.value)
-  if (term === '') return props.facet.options
-  return props.facet.options.filter((option) => normalize(option.label).includes(term))
-})
-
-/** Kimlik facet içindeki sıradan üretilir (değerler kimlikte geçersiz karakter içerebilir) */
-function optionId(option: FacetOption): string {
-  return `${baseId}-option-${props.facet.options.indexOf(option)}`
-}
-
-/** Facet sırasını korur; facet'te olmayan (eski) değerler sona eklenir */
-function orderValues(values: ReadonlySet<string>): string[] {
-  const known = props.facet.options.map((option) => option.value).filter((value) => values.has(value))
-  const unknown = [...values].filter((value) => !props.facet.options.some((option) => option.value === value))
-  return [...known, ...unknown]
-}
+const selectedCount = computed(() => props.facet.options.filter((option) => props.selected.includes(option.value)).length)
 
 async function openPanel(): Promise<void> {
-  search.value = ''
   alignEnd.value = false
   openAbove.value = false
   open.value = true
@@ -84,7 +55,7 @@ async function openPanel(): Promise<void> {
     const spaceBelow = window.innerHeight - (anchorTop + element.offsetTop)
     openAbove.value = element.offsetHeight > spaceBelow && anchorTop > spaceBelow
   }
-  options.value?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus({ preventScroll: true })
+  element.querySelector<HTMLInputElement>('li input:not(:disabled)')?.focus({ preventScroll: true })
 }
 
 function closePanel(returnFocus: boolean): void {
@@ -99,11 +70,8 @@ function toggle(): void {
 }
 
 /** Profilo: işaretleme anında uygulanır ve panel kapanır */
-function onOptionChange(value: string, checked: boolean): void {
-  const next = new Set(props.selected)
-  if (checked) next.add(value)
-  else next.delete(value)
-  emit('update:selected', orderValues(next))
+function onSelect(values: string[]): void {
+  emit('update:selected', values)
   closePanel(true)
 }
 
@@ -113,11 +81,6 @@ function onKeydown(event: KeyboardEvent): void {
   event.preventDefault()
   event.stopPropagation()
   closePanel(true)
-}
-
-/** Arama kutusunda Enter formu göndermesin / sayfayı yenilemesin */
-function onSearchKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Enter') event.preventDefault()
 }
 
 /** Klavyeyle (Tab) bileşenden çıkılınca kapat; işaretçi etkileşimlerini useClickOutside yönetir */
@@ -165,42 +128,7 @@ useClickOutside(root, () => closePanel(false))
         role="group"
         :aria-labelledby="triggerId"
       >
-        <div v-if="facet.options.length > 0" class="filter-dropdown__search">
-          <label :for="searchId" class="filter-dropdown__search-box">
-            <BaseIcon name="search" :size="16" class="filter-dropdown__search-icon" />
-            <span class="visually-hidden">{{ facet.label }} seçeneklerinde ara</span>
-            <input
-              :id="searchId"
-              v-model="search"
-              type="search"
-              class="filter-dropdown__search-input"
-              placeholder="Aramak istediğiniz kelimeyi yazın ..."
-              autocomplete="off"
-              enterkeyhint="search"
-              @keydown="onSearchKeydown"
-            />
-          </label>
-        </div>
-
-        <ul v-if="visibleOptions.length > 0" ref="options" class="filter-dropdown__options">
-          <li v-for="option in visibleOptions" :key="option.value" class="filter-dropdown__item">
-            <BaseCheckbox
-              :id="optionId(option)"
-              :model-value="selectedSet.has(option.value)"
-              :value="option.value"
-              :disabled="option.count === 0 && !selectedSet.has(option.value)"
-              tone="primary"
-              class="filter-dropdown__checkbox"
-              @update:model-value="onOptionChange(option.value, $event)"
-            >
-              <span class="filter-dropdown__option-label">{{ option.label }}</span>
-              <span class="filter-dropdown__option-count">{{ option.count }}<span class="visually-hidden"> ürün</span></span>
-            </BaseCheckbox>
-          </li>
-        </ul>
-        <p v-else class="filter-dropdown__empty" role="status">
-          {{ facet.options.length > 0 ? 'Aramanıza uygun seçenek bulunamadı.' : 'Bu filtre için seçenek bulunmuyor.' }}
-        </p>
+        <FilterGroup :facet="facet" :selected="selected" variant="panel" @update:selected="onSelect" />
       </div>
     </Transition>
   </div>
@@ -286,105 +214,6 @@ useClickOutside(root, () => closePanel(false))
     top: auto;
     bottom: calc(100% - var(--space-2));
   }
-}
-
-/* Arama satırı (Profilo): 64px, 8px iç boşluk; içinde 48px açık mavi-gri kutu, 16px büyüteç + 16/24 metin */
-.filter-dropdown__search {
-  flex-shrink: 0;
-  padding: var(--space-2);
-}
-
-.filter-dropdown__search-box {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 3rem;
-  padding: 0 var(--space-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-  cursor: text;
-  transition: border-color var(--transition-fast);
-}
-
-.filter-dropdown__search-box:focus-within {
-  border-color: var(--color-accent-light);
-}
-
-.filter-dropdown__search-icon {
-  flex-shrink: 0;
-  color: var(--color-text);
-}
-
-.filter-dropdown__search-input {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0 var(--space-2);
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--fs-md);
-  line-height: 1.5rem;
-  outline: none;
-}
-
-.filter-dropdown__search-input::placeholder {
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-}
-
-.filter-dropdown__options {
-  max-height: 24rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.filter-dropdown__item {
-  display: flex;
-}
-
-/* 48px satır: 12px/16px iç boşluk; solda 24px kutu + etiket, sağda adet */
-.filter-dropdown__item .filter-dropdown__checkbox {
-  width: 100%;
-  min-height: 3rem;
-  padding: var(--space-3) var(--space-4);
-  align-items: center;
-}
-
-.filter-dropdown__checkbox :deep(.base-checkbox__label) {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-@media (hover: hover) {
-  .filter-dropdown__item .filter-dropdown__checkbox:not(.base-checkbox--disabled):hover {
-    background: var(--color-surface-muted);
-  }
-}
-
-.filter-dropdown__option-label {
-  color: var(--color-text);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: 1.25rem;
-}
-
-/* Profilo: adet sağda, 12px, %65 opak */
-.filter-dropdown__option-count {
-  flex-shrink: 0;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-regular);
-  line-height: 1rem;
-}
-
-.filter-dropdown__empty {
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
 }
 
 /* ---- Geçiş ---- */

@@ -1,22 +1,27 @@
 <script setup lang="ts">
 /**
- * FilterGroup — "Tüm filtreler" çekmecesinde tek bir özelliğin (Yükseklik, Renk, Enerji sınıfı ...) alt görünümü.
+ * FilterGroup — tek bir özelliğin (Yükseklik, Renk, Enerji sınıfı ...) seçenekleri: arama kutusu + onay kutusu listesi.
+ * İki yerde kullanılır: "Tüm filtreler" çekmecesi (`drawer`) ve filtre çubuğunun açılır paneli (`panel`, FilterDropdown).
  *
- * - Profilo görünümü: üstte 64px açık mavi-gri arama kutusu (16px büyüteç, 16/24 metin, "Aramak istediğiniz kelimeyi
- *   yazın ..."; seçenekleri adına göre süzer), 32px altında onay kutusu listesi — 48px satırlar, aralarında 8px; solda
- *   24px turuncu kutu + 14/20 yarı kalın etiket, sağda 12/16 soluk adet.
+ * - Ortak (Profilo): açık mavi-gri arama kutusu (16px büyüteç, 16/24 metin, "Aramak istediğiniz kelimeyi yazın ...";
+ *   seçenekleri adına göre süzer), 48px satırlar; solda 24px turuncu kutu + 14/20 yarı kalın etiket, sağda 12/16 soluk adet.
+ * - `drawer`: 64px arama kutusu, 32px altında aralarında 8px olan satırlar. `panel`: 48px arama kutusu (8px pay),
+ *   bitişik satırlar, en çok 24rem yükseklikte kendi içinde kayan liste.
  * - Sonuç sayısı 0 olan seçenek (seçili değilse) devre dışıdır.
- * - Her değişiklikte `update:selected` tam listeyle (facet sırasına göre) yayılır; seçim çekmecede anında uygulanır
- *   (Profilo), görünüm açık kalır.
- * - Başlık (facet adı) çekmecenin başlık satırındadır; liste `aria-label` ile adlandırılır.
+ * - Her değişiklikte `update:selected` tam listeyle (facet sırasına göre) yayılır; seçim anında uygulanır (Profilo).
+ * - Başlık (facet adı) kapsayıcıdadır (çekmece başlığı / açılır düğme); liste `aria-label` ile adlandırılır.
  */
 import { computed, ref, useId } from 'vue'
 import type { FacetOption, ProductFacet } from '~/types'
 
-const props = defineProps<{
-  facet: ProductFacet
-  selected: string[]
-}>()
+const props = withDefaults(
+  defineProps<{
+    facet: ProductFacet
+    selected: string[]
+    variant?: 'drawer' | 'panel'
+  }>(),
+  { variant: 'drawer' },
+)
 
 const emit = defineEmits<{ 'update:selected': [values: string[]] }>()
 
@@ -63,7 +68,7 @@ function onSearchKeydown(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <div class="filter-group">
+  <div class="filter-group" :class="`filter-group--${variant}`">
     <label v-if="facet.options.length > 0" :for="searchId" class="filter-group__search">
       <BaseIcon name="search" :size="16" class="filter-group__search-icon" />
       <span class="visually-hidden">{{ facet.label }} seçeneklerinde ara</span>
@@ -194,12 +199,48 @@ function onSearchKeydown(event: KeyboardEvent): void {
   font-size: var(--fs-sm);
 }
 
+/* ---- Açılır panel (FilterDropdown): 64px arama satırı, altında bitişik 48px satırlar ---- */
+.filter-group--panel {
+  gap: 0;
+  min-height: 0;
+}
+
+.filter-group--panel .filter-group__search {
+  flex-shrink: 0;
+  margin: var(--space-2);
+}
+
+.filter-group--panel .filter-group__options {
+  gap: 0;
+  max-height: 24rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.filter-group--panel .filter-group__item {
+  flex-shrink: 0;
+}
+
+.filter-group--panel .filter-group__checkbox {
+  padding: var(--space-3) var(--space-4);
+}
+
+.filter-group--panel .filter-group__empty {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+@media (hover: hover) {
+  .filter-group--panel .filter-group__checkbox:not(.base-checkbox--disabled):hover {
+    background: var(--color-surface-muted);
+  }
+}
+
 @media (min-width: 720px) {
-  .filter-group {
+  .filter-group--drawer {
     gap: var(--space-8);
   }
 
-  .filter-group__search {
+  .filter-group--drawer .filter-group__search {
     min-height: 4rem;
   }
 }
