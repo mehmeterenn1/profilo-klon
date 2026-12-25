@@ -135,11 +135,16 @@ describe('parseSpotlights', () => {
     ['boş metin bloğu', { blocks: [{ type: 'text', paragraphs: [] }] }],
     ['site dışı bağlantı', { blocks: [{ type: 'text', paragraphs: ['Metin.'], links: [{ label: 'Dış', to: 'https://ornek.test' }] }] }],
     ['başlıksız kart bölümü', { blocks: [{ type: 'cards', cards: [] }] }],
+    ['geçersiz odak noktası', { heroPosition: 'sol üst' }],
   ])('%s sunucuyu açıklayıcı hatayla durdurur', (_label, change) => {
     expect(() => parseSpotlights([{ ...valid, ...change }])).toThrow(/spotlights\.json/)
   })
 
   it('yinelenen slug kabul edilmez', () => {
     expect(() => parseSpotlights([valid, { ...valid, order: 2 }])).toThrow(/slug/)
+  })
+
+  it('yinelenen sıra kabul edilmez', () => {
+    expect(() => parseSpotlights([valid, { ...valid, slug: 'ikinci' }])).toThrow(/sıra/)
   })
 })

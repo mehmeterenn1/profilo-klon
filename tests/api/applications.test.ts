@@ -1,6 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import express from 'express'
+import request from 'supertest'
+import { describe, expect, it, vi } from 'vitest'
+import { applicationsRouter } from '../../server-api/routes/applications'
+import type { StoredApplication } from '../../server-api/routes/applications'
 import type { ApplicationInput, ApplicationReceipt } from '../../types'
 import { dataOf, errorOf, get, post } from './helpers'
+
+/** Başvuru numarası için sıradaki sayılar; boşken gerçek üretici çalışır */
+const nextNumbers = vi.hoisted((): number[] => [])
+
+vi.mock('node:crypto', async (importOriginal) => {
+  const crypto = await importOriginal<typeof import('node:crypto')>()
+  return { ...crypto, randomInt: (max: number) => nextNumbers.shift() ?? crypto.randomInt(max) }
+})
 
 const valid: ApplicationInput = {
   type: 'service-center',
@@ -25,6 +37,33 @@ async function detailsFor(patch: Record<string, unknown>): Promise<Record<string
   return error.details ?? {}
 }
 
+describe('başvuru kayıtları', () => {
+  function submitTo(inbox: StoredApplication[]) {
+    const app = express().use(express.json(), applicationsRouter(inbox))
+    return request(app).post('/applications').send(valid).expect(201)
+  }
+
+  it('daha önce verilmiş numara yeniden verilmez', async () => {
+    const inbox: StoredApplication[] = []
+    nextNumbers.push(1, 1, 2)
+    await submitTo(inbox)
+    await submitTo(inbox)
+    expect(inbox.map((application) => application.reference)).toEqual(['YS-000001', 'YS-000002'])
+  })
+
+  it('en yeni 500 başvuru tutulur', async () => {
+    const inbox = Array.from({ length: 500 }, (_, index): StoredApplication => {
+      const reference = `YS-${String(index).padStart(6, '0')}`
+      return { ...valid, reference, receivedAt: '2026-01-01T00:00:00.000Z' }
+    })
+    nextNumbers.push(999)
+    await submitTo(inbox)
+    expect(inbox).toHaveLength(500)
+    expect(inbox[0]?.reference).toBe('YS-000001')
+    expect(inbox[499]?.reference).toBe('YS-000999')
+  })
+})
+
 describe('POST /api/applications', () => {
   it('geçerli başvuru → 201; numara türe göre YS ya da BF ile başlar', async () => {
     const service = await post('/api/applications').send(valid).expect(201).expect('Content-Type', /application\/json/)
@@ -43,15 +82,6 @@ describe('POST /api/applications', () => {
   it('yanıt başvuranın bilgilerini geri göndermez', async () => {
     const res = await post('/api/applications').send(valid).expect(201)
     expect(Object.keys(dataOf<ApplicationReceipt>(res)).sort()).toEqual(['receivedAt', 'reference', 'type'])
-  })
-
-  it('her başvuru farklı numara alır', async () => {
-    const references = new Set<string>()
-    for (let index = 0; index < 5; index++) {
-      const res = await post('/api/applications').send(valid).expect(201)
-      references.add(dataOf<ApplicationReceipt>(res).reference)
-    }
-    expect(references.size).toBe(5)
   })
 
   it('boş gövde → 422; ek mesaj dışındaki bütün alanlar zorunludur', async () => {
@@ -80,6 +110,7 @@ describe('POST /api/applications', () => {
     })
     expect(await detailsFor({ lastName: 'K'.repeat(51) })).toEqual({ lastName: 'Soyad 2-50 karakter olmalıdır.' })
     expect(await detailsFor({ city: '   ' })).toEqual({ city: 'Lütfen il seçin.' })
+    expect(await detailsFor({ city: 'a'.repeat(41) })).toEqual({ city: 'Lütfen il seçin.' })
   })
 
   it('e-posta ve cep telefonu biçimi', async () => {
