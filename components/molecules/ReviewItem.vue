@@ -2,8 +2,8 @@
 /**
  * ReviewItem — tek bir ürün yorumu.
  * Yıldızlar + yarı kalın başlık, kısaltılmış kullanıcı adı ("Ahmet Yılmaz" → "Ahmet Y.") + tarih, yorum metni,
- * tavsiye ediyorsa yeşil tik ile "Evet, bu ürünü öneririm", "Bu yorum faydalı mıydı? Evet / Hayır" (`vote`) ve
- * `canEdit` ise "Düzenle" / "Sil". Oy verildikten sonra düğmeler kilitlenir ve teşekkür notu duyurulur (yerel durum).
+ * tavsiye ediyorsa yeşil tik ile "Evet, bu ürünü öneririm", "Bu yorum faydalı mıydı? Evet / Hayır" ve
+ * `canEdit` ise "Düzenle" / "Sil". Oy simülasyondur: kaydedilmez, yalnız düğmeler kilitlenir ve teşekkür notu duyurulur.
  * `showHelpful=false` → oylama bölümü çizilmez (ör. kullanıcının kendi yorumu, Değerlendirmelerim sayfası).
  */
 import { computed, ref, useId } from 'vue'
@@ -23,7 +23,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   edit: [review: Review]
   delete: [review: Review]
-  vote: [helpful: boolean]
 }>()
 
 const titleId = useId()
@@ -44,9 +43,7 @@ const rating = computed(() => (Number.isFinite(props.review.rating) ? Math.min(M
 const title = computed(() => props.review.title.trim() || 'Değerlendirme')
 
 function onVote(helpful: boolean): void {
-  if (vote.value !== null) return
-  vote.value = helpful
-  emit('vote', helpful)
+  if (vote.value === null) vote.value = helpful
 }
 </script>
 
