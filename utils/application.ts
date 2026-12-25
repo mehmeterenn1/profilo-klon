@@ -5,6 +5,7 @@
  * Nuxt auto-import'una güvenmez (göreli import).
  */
 import type {
+  ApplicationFormValues,
   ApplicationInput,
   ApplicationShopStatus,
   ApplicationType,
@@ -39,14 +40,6 @@ export const APPLICATION_SHOP_STATUS_OPTIONS: SelectOption[] = [
   { value: 'yes', label: 'Dükkânım var' },
   { value: 'no', label: 'Dükkânım yok' },
 ]
-
-/** Formdaki ham değerler: seçim ve sayılar metindir, gönderirken `toApplicationInput` ile çevrilir */
-export interface ApplicationFormValues
-  extends Omit<ApplicationInput, 'type' | 'shopStatus' | 'staffCount' | 'vehicleCount'> {
-  shopStatus: string
-  staffCount: string
-  vehicleCount: string
-}
 
 export function isApplicationType(value: unknown): value is ApplicationType {
   return APPLICATION_TYPES.some((type) => type === value)

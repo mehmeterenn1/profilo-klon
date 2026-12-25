@@ -16,7 +16,7 @@ import {
   parseApplicationCount,
   toApplicationInput,
 } from '../../utils/application'
-import type { ApplicationFormValues } from '../../utils/application'
+import type { ApplicationFormValues } from '../../types'
 
 const valid: ApplicationFormValues = {
   firstName: 'Deniz',

@@ -27,6 +27,14 @@ export interface ApplicationInput {
   kvkkAccepted: boolean
 }
 
+/** Başvuru formunun ham değerleri: seçim ve sayılar metindir, gönderirken `toApplicationInput` (utils/application) çevirir */
+export interface ApplicationFormValues
+  extends Omit<ApplicationInput, 'type' | 'shopStatus' | 'staffCount' | 'vehicleCount'> {
+  shopStatus: string
+  staffCount: string
+  vehicleCount: string
+}
+
 /** POST /api/applications → 201 */
 export interface ApplicationReceipt {
   /** YS-NNNNNN (yetkili servis) ya da BF-NNNNNN (yetkili satıcı) */

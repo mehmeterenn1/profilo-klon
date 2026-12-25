@@ -12,13 +12,18 @@
  *   diğer hatalar → hata kutusu (girilenler korunur). Gönderim sürerken ikinci gönderim yok sayılır.
  */
 import { computed, nextTick, ref, useId } from 'vue'
-import type { ApiResponse, ApplicationReceipt, ApplicationType, SelectOption } from '~/types'
+import type {
+  ApiResponse,
+  ApplicationFormValues,
+  ApplicationReceipt,
+  ApplicationType,
+  SelectOption,
+} from '~/types'
 import {
   APPLICATION_RULES,
   APPLICATION_SHOP_STATUS_OPTIONS,
   APPLICATION_TEXT_MAX,
   toApplicationInput,
-  type ApplicationFormValues,
 } from '~/utils/application'
 import { TURKISH_CITIES } from '~/utils/constants'
 import { focusFirstInvalid } from '~/utils/dom'
