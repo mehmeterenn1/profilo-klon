@@ -145,6 +145,7 @@ site çalışmaya devam eder, üyelik formları anlaşılır bir Türkçe uyarı
 ```
 ├─ app.vue                 # Kök: layout + sayfa, global katmanlar (mini sepet, modallar, toast, çerez bandı), katalog önyükleme
 ├─ app/router.options.ts   # Kaydırma: sayfa değişiminde anında başa dön, sayfa içi çapada yumuşak kaydır
+├─ app/spa-loading-template.html # CSR sayfalar açılırken (JavaScript yüklenene kadar) dönen gösterge
 ├─ error.vue               # Genel hata sayfası (404 / 500)
 ├─ nuxt.config.ts          # routeRules (SSR/SSG/CSR), runtimeConfig, modüller
 ├─ package.json            # Bağımlılıklar ve npm betikleri (§3)
