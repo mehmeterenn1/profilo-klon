@@ -97,8 +97,8 @@ useHead({
           <NuxtLink to="/buying-guides/klima-secimi">Klima Satın Alma Rehberi</NuxtLink>’ni okuyun.
         </li>
         <li>
-          Modelleri kapasiteye, renge ve fiyata göre süzmek için <NuxtLink to="/category/klima">tüm klimaları</NuxtLink>
-          açın.
+          Modelleri kapasiteye, renge ve fiyata göre süzmek için <NuxtLink to="/category/klima">klima listesine</NuxtLink>
+          gidin.
         </li>
         <li>
           Klimaların öne çıkan özelliklerini <NuxtLink to="/spotlight/klimalar">Profilo klimalar</NuxtLink> sayfasında

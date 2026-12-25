@@ -21,7 +21,7 @@ const helpLinks: readonly GuideLink[] = [
 const usefulLinks: readonly GuideLink[] = [
   { label: 'Ürün etiketi sorgulama', to: '/product-label' },
   { label: 'Teknik destek', to: '/spotlight/teknik-destek' },
-  { label: 'Sık sorulan sorular', to: '/faq' },
+  { label: 'Sıkça sorulan sorular', to: '/faq' },
   { label: 'Servis hizmetlerimiz', to: '/services' },
   { label: 'Garanti koşulları', to: '/warranty' },
 ]
@@ -29,7 +29,7 @@ const usefulLinks: readonly GuideLink[] = [
 const toast = useToast()
 
 function onDocumentOpen(document: ProductDocument): void {
-  toast.info(`Demo: "${document.title}" dokümanı bu eğitim amaçlı klonda indirilemez.`)
+  toast.info(`Demo: “${document.title}” belgesi bu eğitim amaçlı klonda indirilemez.`)
 }
 
 useSeo({

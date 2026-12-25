@@ -3,7 +3,7 @@
  * /product-label — Ürün Etiketi Sorgulama (info layout; routeRules prerender → SSG, dev'de SSR). Sayfa veri çekmeden çizilir.
  *
  * ModelLookup: H1 + kısa metin + model numarası alanı, sağda görsel. Sonuç: AB enerji etiketi (BaseEnergyLabel; sınıfı
- * olmayan ürün gruplarında bilgi notu) + ürünün etiketle ilgili teknik değerleri (`pickLabelSpecs`: enerji, su,
+ * olmayan üründe bilgi notu) + ürünün etiketle ilgili teknik değerleri (`pickLabelSpecs`: enerji, su,
  * kapasite, ses, güç) + kılavuz sayfasına bağlantı. `?model=CGK264Z0TR` sonucu doğrudan açar.
  * "AB Ürün Bilgi Formu" ürün sayfasındaki gibi bilgilendirme bildirimi (toast) açar; klonda gerçek dosya yoktur.
  */
@@ -21,6 +21,15 @@ const toast = useToast()
 
 function onEnergyInfo(): void {
   toast.info('Demo: AB Ürün Bilgi Formu bu eğitim amaçlı klonda indirilemez.')
+}
+
+/** Fırınların AB etiketi, 2021'de yenilenen A–G ölçeğini kullanmaz */
+const OVEN_CATEGORIES: readonly string[] = ['firin', 'ankastre-firin']
+
+function energyScaleNote(product: Product): string {
+  return OVEN_CATEGORIES.includes(product.categorySlug)
+    ? 'Fırınların etiketi çamaşır ve bulaşık makinelerinden farklı bir ölçek kullanır; sınıfı yalnız başka fırınlarla karşılaştırın.'
+    : 'Ölçekte A en verimli, G en az verimli sınıftır.'
 }
 
 function labelSpecs(product: Product): ProductSpec[] {
@@ -51,11 +60,11 @@ useSeo({
             <div v-if="product.energyClass" class="label-result__energy">
               <BaseEnergyLabel :energy-class="product.energyClass" size="lg" show-info-link @info-click="onEnergyInfo" />
               <p class="label-result__text">
-                Ürünün enerji sınıfı {{ product.energyClass }}. Ölçekte A en verimli, G en az verimli sınıftır.
+                Ürünün enerji sınıfı {{ product.energyClass }}. {{ energyScaleNote(product) }}
               </p>
             </div>
             <AlertBox v-else variant="info" :live="false" class="label-result__note">
-              Bu ürün grubunda enerji etiketi bilgisi bulunmuyor.
+              Bu ürün için enerji etiketi bilgisi bulunmuyor.
             </AlertBox>
           </section>
 

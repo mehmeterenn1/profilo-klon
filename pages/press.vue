@@ -79,7 +79,7 @@ async function onPageUpdate(next: number): Promise<void> {
 useSeo(() => ({
   title: 'Basın Bültenleri',
   description:
-    'Ev aletlerinin kullanımı, bakımı ve enerji tüketimi üzerine bilgi notlarını aylara göre arayın. Eğitim amaçlı örnek metinlerdir, resmî bülten değildir.',
+    'Ev aletlerinin kullanımı, bakımı ve enerji tüketimi üzerine bilgi notlarını aylara göre arayın. Metinler eğitim amaçlı örneklerdir, resmî bülten değildir.',
   path: '/press',
   noindex: Boolean(error.value),
 }))

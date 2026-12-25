@@ -155,7 +155,7 @@ function restart(): void {
 
         <p v-if="unanswered" :id="errorId" class="btu-calculator__error" role="alert">
           <BaseIcon name="alert-circle" :size="16" />
-          <span>Devam etmek için bir seçenek seçin.</span>
+          <span>Devam etmek için seçeneklerden birini işaretleyin.</span>
         </p>
       </fieldset>
 
@@ -212,7 +212,7 @@ function restart(): void {
             icon-right="arrow-right"
             class="btu-calculator__button btu-calculator__button--main"
           >
-            {{ formatBtu(result.capacity) }} klimaları görün
+            {{ formatBtu(result.capacity) }} kapasiteli klimaları görün
           </BaseButton>
           <BaseButton
             variant="outline"

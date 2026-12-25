@@ -140,7 +140,7 @@ function showAllSpecs(): void {
 }
 
 function onDocumentOpen(document: ProductDocument): void {
-  toast.info(`Demo: "${document.title}" dokümanı bu eğitim amaçlı klonda indirilemez.`)
+  toast.info(`Demo: “${document.title}” belgesi bu eğitim amaçlı klonda indirilemez.`)
 }
 </script>
 
