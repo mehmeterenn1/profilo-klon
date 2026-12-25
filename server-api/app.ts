@@ -21,6 +21,7 @@ import { faqRouter } from './routes/faq'
 import { guidesRouter } from './routes/guides'
 import { healthRouter } from './routes/health'
 import { navigationRouter } from './routes/navigation'
+import { pressRouter } from './routes/press'
 import { productsRouter } from './routes/products'
 import { searchRouter } from './routes/search'
 import { createServiceRequestStore } from './lib/service-requests'
@@ -107,6 +108,7 @@ export function createApp(): Express {
     faqRouter(),
     guidesRouter(),
     spotlightsRouter(),
+    pressRouter(),
     commerceRouter(),
     contactRouter(contactInbox),
     serviceRequestsRouter(serviceRequests),
