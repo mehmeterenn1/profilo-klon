@@ -111,10 +111,10 @@ useSeo({
         <div class="info-row__text">
           <div class="info-row__body">
             <h2 id="contact-dealer-title" class="info-row__title">Profilo yetkili satıcısı olmak ister misiniz?</h2>
-            <p>Başvurunuzu iletişim formumuz üzerinden iletebilirsiniz.</p>
+            <p>Başvuru formunu doldurarak işletmenizi bize tanıtabilirsiniz.</p>
           </div>
           <div class="info-row__actions">
-            <BaseButton to="/contact?subject=other#iletisim-formu" size="sm-md" class="info-row__cta" aria-current="false">
+            <BaseButton to="/applications/dealer" size="sm-md" class="info-row__cta">
               Yetkili Satıcı Başvuru Formu
             </BaseButton>
           </div>

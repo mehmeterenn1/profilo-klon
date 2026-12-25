@@ -80,6 +80,12 @@ const dataCategories: readonly DataCategoryRow[] = [
     storage: 'Demo API belleği (kalıcı kayıt tutulmaz)',
   },
   {
+    category: 'Servis talepleri ve başvurular',
+    examples:
+      'Servis talebindeki ad, telefon, adres ve ürün bilgileri; yetkili servis ve yetkili satıcı başvurusundaki iletişim, işletme ve deneyim bilgileri',
+    storage: 'Demo API belleği (kalıcı kayıt tutulmaz)',
+  },
+  {
     category: 'Tercih ve kullanım',
     examples: 'Çerez tercihiniz, karşılaştırma listesi, son incelediğiniz ürünler, son aramalarınız',
     storage:
@@ -95,7 +101,7 @@ const retention: readonly RetentionRow[] = [
   },
   { data: 'Adresler', period: 'Hesabınızdan silene ya da üyeliğiniz sona erene kadar.' },
   { data: 'Ürün değerlendirmeleri', period: 'Yayında kaldığı sürece; talebiniz üzerine kaldırılır.' },
-  { data: 'İletişim talepleri', period: 'Talebin sonuçlanmasından itibaren 2 yıl.' },
+  { data: 'İletişim ve servis talepleri, başvurular', period: 'Sonuçlanmasından itibaren 2 yıl.' },
   {
     data: 'Tarayıcıda tutulan veriler',
     period:
@@ -233,6 +239,7 @@ useSeo({
         <li>Siparişlerinizi almak; teslimat, kurulum ve faturalandırma süreçlerini yürütmek</li>
         <li>İade, değişim, garanti ve servis taleplerinizi sonuçlandırmak</li>
         <li>Soru, öneri ve şikâyetlerinizi yanıtlamak</li>
+        <li>Yetkili servis ve yetkili satıcı başvurularını değerlendirmek</li>
         <li>Ürün değerlendirmelerinizi yayımlamak ve uygunsuz içerikleri denetlemek</li>
         <li>Sitenin güvenliğini sağlamak, hataları tespit etmek ve kötüye kullanımı önlemek</li>
         <li>Açık rızanız olması hâlinde size özel kampanya ve ürün önerileri sunmak</li>
