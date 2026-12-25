@@ -9,8 +9,12 @@ export function useCart() {
   const store = useCartStore()
   const ui = useUiStore()
   const toast = useToast()
+  const { isMobile } = useBreakpoint()
 
-  /** Ürünü sepete ekler; başarıda bildirim gösterir ve mini sepeti açar */
+  /**
+   * Ürünü sepete ekler ve mini sepeti açar. Mobilde başarı bildirimi gösterilmez: tam ekran çekmece aynı bilgiyi ve
+   * "Sepete Git" düğmesini verir, bildirim kargo satırını örterdi.
+   */
   function add(product: ProductSummary, quantity = 1): void {
     const maxQuantity = getMaxCartQuantity(product)
     if (maxQuantity === 0) {
@@ -25,7 +29,7 @@ export function useCart() {
     }
     if (limited) {
       toast.warning(`${added} adet sepetinize eklendi. ${limitMessage}`)
-    } else {
+    } else if (!isMobile.value) {
       toast.show({
         type: 'success',
         message: 'Ürün sepetinize eklendi',
