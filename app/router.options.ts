@@ -1,13 +1,19 @@
 /**
  * Yönlendirici kaydırma davranışı.
  *
- * Nuxt'ın varsayılanının (nuxt/dist/pages/runtime/router.options) aynısıdır; tek fark, SAYFA DEĞİŞİMİNDE başa dönüşün ve
- * geri/ileri ile konum geri yüklemesinin `behavior: 'instant'` ile yapılmasıdır. `assets/css/main.css` içindeki
- * `html { scroll-behavior: smooth }` yalnız sayfa içi çapa geçişlerini yumuşatsın diye; aksi hâlde yeni sayfa açılırken
- * tarayıcı eski kaydırma konumundan başa doğru animasyonla kayıyordu.
+ * Nuxt'ın varsayılanından (nuxt/dist/pages/runtime/router.options) üç noktada ayrılır:
+ * 1. SAYFA DEĞİŞİMİNDE başa dönüş ve geri/ileri ile konum geri yüklemesi `behavior: 'instant'` ile yapılır.
+ *    `assets/css/main.css` içindeki yumuşak kaydırma (`html.smooth-scroll`) yalnız sayfa içi çapa geçişleri içindir;
+ *    aksi hâlde yeni sayfa açılırken tarayıcı eski kaydırma konumundan başa doğru animasyonla kayıyordu.
+ * 2. Aynı sayfadaki çapalar arasında geri/ileri okurun kaldığı yere döner (varsayılan: sayfa başı ya da bölümün başı).
+ *    Rehberin yapışkan bölüm çubuğundan çapaya sayfanın her yerinden gidilebilir. Çapa bağlantısına tıklamak geri/ileri
+ *    değildir: bölüm daha önce açılmış olsa da başına gidilir (`historyTraversal`).
+ * 3. Yenilemede (F5) okunan yerde kalınır (varsayılan: sayfa başı ya da çapanın bölümü): konumu tarayıcı geri getirir,
+ *    açılışta kaydırılmaz (`restoring`).
  *
- * - Aynı sayfada yalnız sorgu değişirse (filtre, sıralama, sayfalama) kaydırma yapılmaz — listeleme sayfaları kendi odak
- *   ve kaydırma yönetimini yapar.
+ * - Aynı sayfada sorgu değişirse (filtre, sıralama, sayfalama) kaydırma yapılmaz — listeleme sayfaları kendi odak ve
+ *   kaydırma yönetimini yapar. Adreste çapa varken de öyle: listeleme sorguyu `replace` ile yazar, çapa adresten düşer.
+ *   Çapalı adresten aynı sayfanın çapasız bağlantısına tıklanınca (push) sayfa başına gidilir.
  * - Aynı sayfadaki çapa geçişleri (#bolum) CSS'teki yumuşak kaydırmayı kullanır; hedefin üstünde html `scroll-padding-top`
  *   + hedefin `scroll-margin-top` değeri kadar boşluk bırakılır (yapışkan header altında kalmasın).
  * - `scroll-padding-top` header'ın o anki yüksekliğini izler (main.css): tam boy AppHeader varken tam yükseklik + 1rem,
@@ -24,6 +30,41 @@ import { holdDocumentScrollAnchoring } from '~/utils/scroll-anchoring'
 
 type ScrollResult = Awaited<ReturnType<RouterScrollBehavior>>
 type SavedPosition = Parameters<RouterScrollBehavior>[2]
+
+/**
+ * Son `popstate` geri/ileri miydi? Sayfa içi yerel bağlantı (`<a href="#bolum">`) da popstate üretir ama durumu boştur;
+ * vue-router onu geri/ileri gibi işler ve o çapadan son ayrılınan konumu `savedPosition` diye verir. Dinleyici yakalama
+ * evresindedir: vue-router'ınkinden önce çalışır.
+ */
+let historyTraversal = false
+
+/**
+ * Sayfa yenilendi ya da başka bir siteden geri dönüldü: okunan yeri tarayıcı geri getirir, okur bir yere tıklayana kadar
+ * yönlendirici aynı sayfada kaydırmaz (statik sayfada Nuxt çapayı adrese açılıştan sonra ikinci bir gezinmeyle yazar).
+ * vue-router'ın kapanırken yazdığı konuma güvenilmez: yenilemede kaybolur, geriye sekme son gizlendiğindeki konum kalır.
+ */
+let restoring = false
+
+if (import.meta.client) {
+  const [entry] = performance.getEntriesByType('navigation')
+  restoring = entry instanceof PerformanceNavigationTiming && (entry.type === 'reload' || entry.type === 'back_forward')
+  const endRestoring = (): void => {
+    restoring = false
+  }
+  window.addEventListener('click', endRestoring, { capture: true, once: true })
+  window.addEventListener(
+    'popstate',
+    (event) => {
+      endRestoring()
+      historyTraversal = event.state !== null
+    },
+    { capture: true },
+  )
+  // Site içi gezinmeden sonra konumu yönlendirici yönetir ('manual'); sayfa kapanırken iş tarayıcıya bırakılır
+  window.addEventListener('pagehide', () => {
+    window.history.scrollRestoration = 'auto'
+  })
+}
 
 /** Çapa hedefinin üstünde bırakılacak boşluk (Nuxt varsayılanıyla aynı hesap). */
 function hashOffset(selector: string): number {
@@ -59,14 +100,17 @@ export default {
     const nuxtApp = useNuxtApp()
     const router = useRouter()
 
-    if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
-      if (from.hash && !to.hash) return { left: 0, top: 0 }
-      if (to.hash) {
-        // Azaltılmış harekette (main.css: scroll-behavior auto) kaydırma anlıktır → yeni sayfadaki gibi sabitleme kapatılır
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) holdDocumentScrollAnchoring()
-        return { el: to.hash, top: hashOffset(to.hash) }
-      }
-      return false
+    const samePath = to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')
+    if (restoring && (samePath || from === START_LOCATION)) return false
+
+    if (samePath) {
+      if (!from.hash && !to.hash) return false
+      // Azaltılmış harekette (main.css: scroll-behavior auto) kaydırma anlıktır → yeni sayfadaki gibi sabitleme kapatılır
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) holdDocumentScrollAnchoring()
+      if (savedPosition && historyTraversal) return savedPosition
+      if (to.hash) return { el: to.hash, top: hashOffset(to.hash) }
+      const listingUpdate = window.history.state?.replaced === true && JSON.stringify(to.query) !== JSON.stringify(from.query)
+      return listingUpdate ? false : { left: 0, top: 0 }
     }
 
     const allowScrollToTop = typeof to.meta.scrollToTop === 'function' ? to.meta.scrollToTop(to, from) : to.meta.scrollToTop
