@@ -886,7 +886,8 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
     ve tek veri dosyası), basın bültenleri, yetkili servisler, iki başvuru formu, BTU hesaplama asistanı, kılavuz ve ürün etiketi sorgusu,
     ürün kaydı. Bunun için 4 yeni API ucu yazıldı (toplam 28). Klonda olmayan ürün grupları README §15'te yazılı.
   - **Firestore'a ulaşılamayınca** Siparişlerim ve Adreslerim "kaydınız yok" diyordu; artık hata ve "Tekrar dene" çıkıyor. Ödeme anında
-    bağlantı koparsa ikinci sipariş oluşmuyor.
+    bağlantı yoksa sipariş sıraya girmiyor; sonradan kendiliğinden oluşup yeniden denemede ikinciye yol açmıyor. (Sunucuya ulaşan siparişin
+    yanıtı yolda kaybolur ya da 8 saniyede gelmezse yeniden deneme yine ikinci sipariş açabilir.)
   - Yanıt vermeyen API'ye 10 saniyelik süre sınırı; yavaş geçişte ve CSR sayfaların ilk açılışında yüklenme göstergesi; hatalı aramada
     "0 sonuç" yazılmaması; dolu portta anlaşılır ileti; ürün meta açıklamalarının benzersizleşmesi. `nuxt build` ve `nuxt generate` artık
     doğrudan çalıştırılınca da API'yi kendisi açıyor (`modules/build-api.ts`).
@@ -906,3 +907,6 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
   10/10, video akışının provası 18/18. Lighthouse 7 sayfada yeniden ölçüldü (mobil 3 koşunun medyanı / masaüstü): performans 69–85 /
   96–99, erişilebilirlik 96–97, en iyi uygulamalar ve SEO 100. GitHub'dan alınan temiz kopya (`98cc7c3`, 307 commit) `npm install` ve
   `npm run dev:full` ile açıldı; testler, `build` ve `generate` orada da hatasız.
+- **Sonradan düzeltilen yazılar (26.12.2026):** Belgeler koda ve Git kaydına karşı bir kez daha okunurken yedi yazının gerçeği tam
+  söylemediği görüldü; öğrencinin onayıyla düzeltildi. README'de iki söz: sepet store'u için "KDV hesabı" (öyle bir hesap yok) ve son
+  commit'ler için "tek tek". Bu kayıtta bir cümle: çift sipariş. Dört bileşende renk açıklaması: geri alınmış koyu turuncuyu anlatıyordu.
