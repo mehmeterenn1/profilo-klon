@@ -910,3 +910,33 @@ işaretlenen düzeltme ve kararlar Claude Code'undur; öğrencinin istekleri, ka
 - **Sonradan düzeltilen yazılar (26.12.2026):** Belgeler koda ve Git kaydına karşı bir kez daha okunurken yedi yazının gerçeği tam
   söylemediği görüldü; öğrencinin onayıyla düzeltildi. README'de iki söz: sepet store'u için "KDV hesabı" (öyle bir hesap yok) ve son
   commit'ler için "tek tek". Bu kayıtta bir cümle: çift sipariş. Dört bileşende renk açıklaması: geri alınmış koyu turuncuyu anlatıyordu.
+
+### 29. Demo videosunun hazırlanması (iş akışları, 25 ajan)
+- **Araç:** Claude Code. Site ekranları, deponun Firebase emülatörüyle çalışan ayrı bir kopyasında başsız Edge ve DevTools protokolüyle
+  otomatik kaydedildi; slaytlar (store ve molekül kat planı, kod alıntıları) koddan üretildi; kurgu Python (Pillow) ve ffmpeg ile yapıldı;
+  cümle süreleri Windows'un Türkçe sesiyle ölçüldü. Uygulama koduna dokunulmadı. Kayıt için gerçek Firebase projesine ve profilo.com'a
+  istek atılmadı; yan yana karşılaştırmadaki gerçek site tarafı 23.12.2026 tarihli ekran görüntüleridir.
+- **İstem:** "bu sohbette websitesi için gerekli 4 5 dklık tanıtım videosunu sen bana hazırlayacaksın", "videoyu ben seslendireceğim sen
+  söylemem gerekenleri sahne sahne yaz" ve "videoyu da sen hazırlayacaksın ona göre ben sadece sesi ekleyeceğim" (26.12.2026).
+- **Çıktı:** Sessiz demo videosu (1920×1080, 4 dk 49 sn), sahne sahne seslendirme metni, cümleleri ekrana yazan sufler kopyası ve
+  öğrencinin ses kayıtlarını videoya yerleştiren bir araç. Teslim edilen video sessizdir, ses eklenmedi.
+- **Gözden geçirme:** Senaryo ayrı ajanlarla koda karşı denetlendi (8 bulgu). Bitmiş video üç tur kare kare incelendi (26, 16 ve 7 bulgu),
+  seslendirme cümleleri ve savunma notları koda karşı okundu (132 iddia, 11 bulgu), son hali de baştan bir kez daha incelendi
+  (3 bulgu). Video turlarının ve metin denetiminin bulgularını ayrı ajanlar doğrulamaya ya da çürütmeye çalıştı.
+- **Düzeltilenler (ana ajan):**
+  - **Molekül tablosu** yanlıştı: araç, import zincirini ve `v-if` ile çizilmeyen bileşenleri de sayıyordu (ör. `CouponForm` altı sayfada
+    görünüyordu, yalnız sepette çizilir). Sayım koşulları hesaba katacak biçimde yeniden yazıldı ve çalışan sitede gezilerek karşılaştırıldı.
+  - **Store kat planı** route middleware'inden gelen kullanımı atlıyordu; 56 molekülün tek tek nerede durduğu gösterilmiyordu.
+  - **Yanlış sözler:** "pencereler app.vue'dan her sayfada açılır" (pencereler bir kez bağlanır, açan düğme ilgili yerdedir), "moleküller
+    yalnız props alıp emit gönderir", terminal görünümünde komutların yazmadığı satırlar, savunma notlarında anlatılan kodu içermeyen dosya
+    adları ve "puanlar demo verisidir" (24 ürünün puanı kaynaktan).
+  - **Son kabul:** 8. ve 9. sahnelerde farklı sipariş numarası görünüyordu (9. sahne tek başına yeniden kaydedilmişti); üç görüntü tek
+    geçişte yeniden kaydedildi. Sufler şeridinde sahne başlığı cümleye biniyordu; bir savunma notunda iki sitenin sıralama farkı eksikti.
+  - **Görüntü:** boş yükleme iskeletini çerçeveleyen vurgu, ekran dışında kalan kargo vurgusu, adres düğmelerini örten etiket, sayfa
+    değişmeden başlayan cümle, kesilen tablo satırı.
+- **Karar (öğrenci):** Videoyu yapay zekâ hazırlar, öğrenci yalnız sesini ekler; sonra videoyu sessiz teslim etmeye karar verdi. Hazırlığın
+  sonunda "biraz daha acele et sürekli kontrol etmene gerek yok" dedi; yeni başlatılan süreklilik denetimi sonuç vermeden durduruldu.
+- **Doğrulama:** Video 4 dk 49 sn; 50 cümlenin her biri kendi görüntü süresine sığıyor. Molekül tablosu çalışan sitede 52 rota
+  (100 ürün, 19 kategori) gezilerek karşılaştırıldı; tek fark yalnız yönlendirme yapan `/checkout` sayfasındaki `AddressCard` (beklenen).
+  Ses ekleme aracı sentetik sesle, sahne sahne ve tek parça kayıtla denendi (en büyük ses kayması 0,1 sn; `sesi-ekle.bat` de
+  çalıştırıldı); gerçek insan sesiyle denenmedi.
