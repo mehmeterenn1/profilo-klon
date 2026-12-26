@@ -127,7 +127,7 @@ const currentNumber = computed(() => items.value.find((item) => item.state === '
   color: var(--color-text-inverse);
 }
 
-/* Beyaz numara → AA için koyu turuncu dolgu (--color-primary-fill) */
+/* Beyaz numara, Profilo turuncusu dolgu (--color-primary-fill): 3.11:1, bilinçli tercih (bkz. main.css) */
 .step-indicator__step--current .step-indicator__marker {
   border-color: var(--color-primary-fill);
   background: var(--color-primary-fill);
