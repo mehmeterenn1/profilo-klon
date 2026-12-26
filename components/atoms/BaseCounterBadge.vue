@@ -48,7 +48,7 @@ const display = computed(() => (safeCount.value > props.max ? `${props.max}+` : 
   pointer-events: none;
 }
 
-/* Beyaz 11px sayı → AA için koyu turuncu dolgu (--color-primary-fill 4.72:1) */
+/* Beyaz 11px sayı, Profilo turuncusu dolgu (--color-primary-fill): 3.11:1, bilinçli tercih (bkz. main.css) */
 .base-counter-badge--orange {
   background: var(--color-primary-fill);
 }

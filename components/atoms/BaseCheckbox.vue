@@ -174,7 +174,7 @@ function controlAttrs(): Record<string, unknown> {
   }
 }
 
-/* İşaretli: beyaz tik için sitenin AA turuncu dolgusu */
+/* İşaretli: beyaz tik, Profilo turuncusu dolgu (--color-primary-fill) */
 .base-checkbox--primary .base-checkbox__input:checked + .base-checkbox__box {
   border-color: var(--color-primary-fill);
   background: var(--color-primary-fill);

@@ -91,7 +91,7 @@ withDefaults(
 }
 
 /* ---- Renk varyantları ---- */
-/* Beyaz 11-12px metin → AA için koyu turuncu dolgu (--color-primary-fill 4.72:1; #eb6e01 yalnız 3.11:1) */
+/* Beyaz 11-12px metin, Profilo turuncusu dolgu (--color-primary-fill): 3.11:1, bilinçli tercih (bkz. main.css) */
 .base-badge--orange {
   background: var(--color-primary-fill);
   color: var(--color-text-inverse);
